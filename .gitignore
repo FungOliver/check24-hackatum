@@ -1,0 +1,12 @@
+# Secrets: the real team key lives only in .env (see .env.example)
+.env
+
+# Python
+.venv/
+__pycache__/
+
+# Node
+node_modules/
+
+# Cloned target repos for analysis
+work/

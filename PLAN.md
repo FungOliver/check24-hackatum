@@ -1,5 +1,21 @@
 # CHECK24 @ hackaTUM 2026: "Visualise and judge a codebase" (v2)
 
+## Immediate next step: key hygiene (approved scope of this execution)
+The user decided to keep the team API key out of git. Do only this now; nothing from the build plan below.
+1. `.gitignore`: `.env`, `.venv/`, `__pycache__/`, `node_modules/`, `work/` (cloned target repos).
+2. `.env.example` (committed):
+   - `LLM_API_KEY=your-team-key`
+   - `ANTHROPIC_BASE_URL=https://llm.hackatum.check24.de/api/v1/proxy/anthropic/auto`
+   - a comment saying to set `ANTHROPIC_AUTH_TOKEN` to the same key.
+3. `.env` (local only) with the real key, the same three entries as `.env.example`.
+4. Copy this updated plan to `PLAN.md` (it adds the Bedrock and `usage.cost` notes).
+5. Commit **only** `.gitignore`, `.env.example` and `PLAN.md`, then push to `origin/main`. The staged PDF stays uncommitted.
+
+Checks before pushing:
+- `git check-ignore -v .env` shows that `.env` is ignored;
+- `git show --stat HEAD` lists only the 3 files;
+- `git show HEAD | grep -c 'sk-'` returns 0.
+
 ## Context
 CHECK24 merged 122 repos into 1 and now ships 65% more PRs, many of them AI-assisted. Nobody can tell whether the code is
 getting better or worse. The challenge is to build a tool that **visualises** a codebase and **judges** its quality.
@@ -63,6 +79,7 @@ schemas/*.json        frozen in hour 2 (contract between analyzer and site)
 web/                  Vite + React + TS: ModuleMap (ELK layered), IssueList, CodePanel, Drift
 out/<repo>/           precomputed outputs; the site deploys to GitHub Pages
 .env (gitignored)     LLM_API_KEY; never committed, never in the frontend
+.env.example          committed with a placeholder value; the real key is shared privately
 ```
 - **Python libraries:** `tree-sitter`, `tree-sitter-language-pack`, `networkx`, `lizard`, `pydantic`, `anthropic`, `typer`.
 - **Node:** `dependency-cruiser`, which resolves tsconfig paths, barrel files and `.vue` files, so we don't write our own TS resolver.
@@ -138,9 +155,11 @@ out/<repo>/           precomputed outputs; the site deploys to GitHub Pages
   - `client.messages.parse(..., output_format=<Pydantic>)`;
   - model `claude-opus-5-5` with `output_config.effort` set to `high` for judgments and `low` for module lines;
   - `AsyncAnthropic` with about 8 concurrent requests;
-  - check `stop_reason` and try server-side `fallbacks="default"`, dropping it if the proxy rejects the beta header.
+  - the proxy sends Claude requests to **Amazon Bedrock** (seen in a test call), where server-side refusal fallbacks
+    and probably the Batch API aren't available. Check `stop_reason`, and on a `refusal` skip that annotation;
+  - the key was tested against the proxy with `claude-haiku-5-5`: HTTP 200.
 - **Budget:**
-  - `budget.py` adds up `usage` × the portal prices and aborts a run above $15;
+  - `budget.py` adds up the `usage.cost` field (USD) that the proxy returns on every response, and aborts a run above $15;
   - a full run costs about $5–10;
   - **don't point coding agents at the team key.** The slides say to use personal plans for coding, otherwise the analysis budget drains.
 
