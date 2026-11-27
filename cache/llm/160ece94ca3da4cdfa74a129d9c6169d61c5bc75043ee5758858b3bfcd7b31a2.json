@@ -1,0 +1,48 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 4000,
+ "output_tokens": 896,
+ "cost_usd": 0.03392,
+ "output": {
+  "assessment": "RepresentationToModel is a 1592-line static utility with 375 decision points, changed in 29 commits by 15 authors. It converts representations to models for many unrelated domains (clients, roles, groups, credentials, components, authorization policies/resources/scopes, organizations), so any feature touching import or admin updates lands here. createClient (CCN 22) mixes mapping with feature-flag dispatch, backwards-compat handling, SAML defaults, flow-reference validation and persistence calls.",
+  "responsibilities": [
+   "mapping",
+   "validation",
+   "persistence",
+   "integration"
+  ],
+  "root_cause": "A single static 'utils' class became the catch-all conversion point for every Keycloak domain, and each domain's import/update rules (validation, compat shims, provider lookups) were added inline rather than in per-domain mappers.",
+  "suggestion": "Split the class by domain, starting with the hottest area: move createClient/updateClient/updateClientProperties and their helpers into a dedicated ClientRepresentationToModel class. Within that class, extract the auth-flow-override resolution and the deprecated 'directGrantsOnly' handling into separate methods. Keep RepresentationToModel as thin delegating facades so callers don't change.",
+  "claims": [
+   {
+    "claim": "createClient resolves client types through a session provider behind a feature flag, mixing provider integration into mapping.",
+    "file": "server-spi-private/src/main/java/org/keycloak/models/utils/RepresentationToModel.java",
+    "start": 372,
+    "end": 375,
+    "quote": "ClientTypeManager mgr = session.getProvider(ClientTypeManager.class);"
+   },
+   {
+    "claim": "createClient embeds backwards-compatibility handling for a deprecated representation field.",
+    "file": "server-spi-private/src/main/java/org/keycloak/models/utils/RepresentationToModel.java",
+    "start": 380,
+    "end": 385,
+    "quote": "// Backwards compatibility only"
+   },
+   {
+    "claim": "createClient validates auth flow binding references against the realm and throws, adding validation to the conversion.",
+    "file": "server-spi-private/src/main/java/org/keycloak/models/utils/RepresentationToModel.java",
+    "start": 403,
+    "end": 405,
+    "quote": "throw new RuntimeException(\"Unable to resolve auth flow binding override for: \" + entry.getKey());"
+   },
+   {
+    "claim": "updateComponent filters config keys against provider configuration and strips secret placeholder values, mixing provider-aware validation into mapping.",
+    "file": "server-spi-private/src/main/java/org/keycloak/models/utils/RepresentationToModel.java",
+    "start": 1236,
+    "end": 1253,
+    "quote": "v.equals(ComponentRepresentation.SECRET_VALUE)"
+   }
+  ]
+ }
+}

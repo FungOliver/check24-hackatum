@@ -1,0 +1,39 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 2913,
+ "output_tokens": 778,
+ "cost_usd": 0.030248,
+ "output": {
+  "assessment": "All six findings pair OpenAPI-generated files under `schema/openapi/generated/` in `packages/catalog-client` and `plugins/catalog-backend`, e.g. Api.client.ts and router.ts co-changing in 8 commits with confidence 1.0. The two QueryEntitiesByPredicateRequest.model.ts files are byte-identical generated copies, so this coupling is the expected effect of regenerating both sides from one spec rather than a hand-written design flaw. It is low priority. The real risk is that someone regenerates only one side, and that is cheaper to guard with CI than to refactor.",
+  "responsibilities": [
+   "mapping",
+   "integration"
+  ],
+  "root_cause": "The same OpenAPI catalog spec is code-generated into separate, duplicated model and API files in both the client package and the backend plugin. Every spec change therefore lands as paired edits across the stack.",
+  "suggestion": "Add a CI check that regenerates both the client and server outputs from the shared catalog OpenAPI spec and fails on drift. Optionally, move the shared model types (e.g. QueryEntitiesByPredicateRequest) into one common generated package that both sides import.",
+  "claims": [
+   {
+    "claim": "The client-side generated model defines QueryEntitiesByPredicateRequest with cursor/limit/offset fields.",
+    "file": "packages/catalog-client/src/schema/openapi/generated/models/QueryEntitiesByPredicateRequest.model.ts",
+    "start": 29,
+    "end": 33,
+    "quote": "export interface QueryEntitiesByPredicateRequest  {"
+   },
+   {
+    "claim": "The backend contains an identical generated copy of the same model, including the totalItems enum field.",
+    "file": "plugins/catalog-backend/src/schema/openapi/generated/models/QueryEntitiesByPredicateRequest.model.ts",
+    "start": 37,
+    "end": 40,
+    "quote": "'totalItems'?: QueryEntitiesByPredicateRequestTotalItemsEnum;"
+   },
+   {
+    "claim": "The client API file is generated transport plumbing (typed response wrappers), which changes whenever the spec changes.",
+    "file": "packages/catalog-client/src/schema/openapi/generated/apis/Api.client.ts",
+    "start": 52,
+    "end": 54,
+    "quote": "export type TypedResponse<T> = Omit<Response, 'json'> & {"
+   }
+  ]
+ }
+}

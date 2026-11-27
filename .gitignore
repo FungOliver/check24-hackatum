@@ -10,3 +10,8 @@ node_modules/
 
 # Cloned target repos for analysis
 work/
+
+# Build output and generated analysis (regenerate with `codejudge analyze`; cache/llm/ IS committed so
+# LLM judgments reproduce without spending budget)
+web/dist/
+out/

@@ -1,0 +1,48 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 9331,
+ "output_tokens": 940,
+ "cost_usd": 0.056124,
+ "output": {
+  "assessment": "OID4VCIssuerEndpoint is a 1451-LOC JAX-RS resource with 218 decision points that changed in 71 commits (13 bug fixes) by 18 authors. Its handlers do far more than HTTP: requestCredential (CCN 45) authenticates, decrypts, validates encryption parameters, checks authorization_details and loads offer state, and createCredentialOffer (CCN 22) mixes input validation, session-binding policy, storage and QR rendering. Every OID4VCI spec change lands in this one class, so the churn and bug-fix rate are likely to continue.",
+  "responsibilities": [
+   "orchestration",
+   "validation",
+   "authorization",
+   "persistence"
+  ],
+  "root_cause": "Every step of the OID4VCI issuance protocol was added as inline logic inside the REST endpoint methods instead of being placed in dedicated services, so the endpoint became the place where all protocol rules live.",
+  "suggestion": "Extract the response-encryption checks (lines 821-855, together with validateEncryptionParameters and isSupportedCompression) and the authorization_details/offer-state resolution (lines 880-921) into separate classes, e.g. CredentialResponseEncryptionValidator and CredentialRequestAuthorizer. These should return validated values or throw typed errors that the endpoint translates into events and responses.",
+  "claims": [
+   {
+    "claim": "requestCredential validates response encryption parameters against issuer metadata inline, with repeated log/event/throw blocks.",
+    "file": "services/src/main/java/org/keycloak/protocol/oid4vc/issuance/OID4VCIssuerEndpoint.java",
+    "start": 828,
+    "end": 855,
+    "quote": "if (isEncryptionRequired || encryptionParams != null) {"
+   },
+   {
+    "claim": "The same method also interprets access-token authorization_details and loads credential offer state from storage.",
+    "file": "services/src/main/java/org/keycloak/protocol/oid4vc/issuance/OID4VCIssuerEndpoint.java",
+    "start": 885,
+    "end": 916,
+    "quote": "offerState = offerStorage.getOfferStateById(credOfferId);"
+   },
+   {
+    "claim": "createCredentialOffer embeds session-type policy for binding offers to originating sessions.",
+    "file": "services/src/main/java/org/keycloak/protocol/oid4vc/issuance/OID4VCIssuerEndpoint.java",
+    "start": 554,
+    "end": 570,
+    "quote": "boolean bindOriginatingSession = !transientUserSession"
+   },
+   {
+    "claim": "createCredentialOffer also persists the offer state and renders QR codes in the same method.",
+    "file": "services/src/main/java/org/keycloak/protocol/oid4vc/issuance/OID4VCIssuerEndpoint.java",
+    "start": 583,
+    "end": 603,
+    "quote": "offerStorage.putOfferState(offerState);"
+   }
+  ]
+ }
+}

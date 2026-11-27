@@ -1,0 +1,199 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "low",
+ "input_tokens": 10378,
+ "output_tokens": 2325,
+ "cost_usd": 0.099728,
+ "output": {
+  "modules": [
+   {
+    "id": "server/adapters/saml",
+    "purpose": "SAML service-provider adapter for apps, including Elytron/WildFly integration, session stores and deployment configuration."
+   },
+   {
+    "id": "server/adapters/spi",
+    "purpose": "Shared adapter interfaces: HTTP facade, session ID mapping, login module, auth outcomes and errors."
+   },
+   {
+    "id": "server/authz/client",
+    "purpose": "Java client for authorization services: permissions, protected resources, policies and token retrieval."
+   },
+   {
+    "id": "server/authz/policy",
+    "purpose": "Built-in authorization policy types: role, group, user, client, time, JavaScript, aggregate, UMA."
+   },
+   {
+    "id": "server/authzen/services",
+    "purpose": "AuthZEN authorization API endpoints, well-known discovery metadata and request ID filter."
+   },
+   {
+    "id": "server/authzen/tests",
+    "purpose": "Test framework extension, injectable client and sample policies for AuthZEN tests."
+   },
+   {
+    "id": "server/common",
+    "purpose": "General utilities: Base64, URI building, reflection, encoding, feature profile, network helpers."
+   },
+   {
+    "id": "server/core",
+    "purpose": "Shared representations and tokens: realm/client DTOs, JWT/ID tokens, verifiers, SD-JWT, mdoc credentials."
+   },
+   {
+    "id": "server/crypto/default",
+    "purpose": "BouncyCastle-based crypto provider: certificates, OCSP, PEM, ECDSA, ECDH-ES, Argon2 hashing."
+   },
+   {
+    "id": "server/crypto/elytron",
+    "purpose": "Crypto provider implementation using WildFly Elytron for certificates, OCSP, PEM, JWE algorithms."
+   },
+   {
+    "id": "server/crypto/fips1402",
+    "purpose": "FIPS 140-2 compliant crypto provider using BouncyCastle FIPS, including strict mode."
+   },
+   {
+    "id": "server/distribution/downloads",
+    "purpose": "Build helper that copies dependencies for distribution downloads."
+   },
+   {
+    "id": "server/federation/ipatuura",
+    "purpose": "User storage provider federating users from an Ipatuura SCIM service."
+   },
+   {
+    "id": "server/federation/kerberos",
+    "purpose": "Kerberos user federation with SPNEGO and username/password authentication."
+   },
+   {
+    "id": "server/federation/ldap",
+    "purpose": "LDAP/Active Directory user federation with operation management and attribute, group, role mappers."
+   },
+   {
+    "id": "server/federation/sssd",
+    "purpose": "User federation via SSSD and PAM on Unix systems using native library bindings."
+   },
+   {
+    "id": "server/integration/admin-client",
+    "purpose": "RESTEasy client provider, Jackson and stream body readers wiring for the admin client."
+   },
+   {
+    "id": "server/integration/admin-client-core",
+    "purpose": "Java admin REST client: typed resources for realms, users, clients, groups, organizations, tokens."
+   },
+   {
+    "id": "server/integration/admin-client-jackson3",
+    "purpose": "Jackson 3 serializers, deserializers and providers for the admin client."
+   },
+   {
+    "id": "server/integration/client-cli",
+    "purpose": "Admin command-line tool commands, HTTP helpers and v2 request/descriptor builders."
+   },
+   {
+    "id": "server/integration/client-registration",
+    "purpose": "Java client for the dynamic client registration API."
+   },
+   {
+    "id": "server/model/infinispan",
+    "purpose": "Infinispan caching of realms, users, authz data and storage of user sessions, clustering setup."
+   },
+   {
+    "id": "server/model/jpa",
+    "purpose": "JPA database persistence for realms, users, organizations, sessions, identity providers, workflows."
+   },
+   {
+    "id": "server/model/storage",
+    "purpose": "Base classes and SPIs for pluggable user and other storage providers."
+   },
+   {
+    "id": "server/model/storage-private",
+    "purpose": "Storage managers, export/import, migrations, persistent session adapters and federation sync tasks."
+   },
+   {
+    "id": "server/model/storage-services",
+    "purpose": "Directory and single-file realm export/import providers and user storage admin endpoint."
+   },
+   {
+    "id": "server/operator",
+    "purpose": "Kubernetes operator reconciling Keycloak deployments, ingress, realm imports, updates and status."
+   },
+   {
+    "id": "server/quarkus/config-api",
+    "purpose": "Definitions of server configuration options grouped by category: database, HTTP, logging, caching."
+   },
+   {
+    "id": "server/quarkus/deployment",
+    "purpose": "Quarkus build-time processors and build items for augmenting the server."
+   },
+   {
+    "id": "server/quarkus/runtime",
+    "purpose": "Quarkus runtime: Picocli CLI, property mappers to Quarkus config, JPA and HTTP providers."
+   },
+   {
+    "id": "server/quarkus/tests",
+    "purpose": "Test harness running raw or Docker distributions with CLI checks and database containers."
+   },
+   {
+    "id": "server/rest/admin-ui-ext",
+    "purpose": "Extra admin REST endpoints for the admin console: role mappings, sessions, brute force users."
+   },
+   {
+    "id": "server/rest/admin-v2",
+    "purpose": "New admin API v2 for clients with representations, OpenAPI generation and validation."
+   },
+   {
+    "id": "server/saml-core",
+    "purpose": "SAML parsing, writing, XML signature/encryption and binding utilities."
+   },
+   {
+    "id": "server/saml-core-api",
+    "purpose": "SAML, XML-DSig and WS-Trust data types and protocol constants."
+   },
+   {
+    "id": "server/scim/client",
+    "purpose": "Client for SCIM servers covering users, groups, schemas and configuration."
+   },
+   {
+    "id": "server/scim/core",
+    "purpose": "SCIM protocol model: schemas, attributes, filtering, search and patch requests."
+   },
+   {
+    "id": "server/scim/model",
+    "purpose": "Maps users and groups to SCIM schemas with resource type providers and JPA query predicates."
+   },
+   {
+    "id": "server/scim/services",
+    "purpose": "Realm-level REST endpoints exposing SCIM resource types."
+   },
+   {
+    "id": "server/scim/tests",
+    "purpose": "Test framework extension and injectable SCIM client for tests."
+   },
+   {
+    "id": "server/server-spi",
+    "purpose": "Public model interfaces: realm, client, user, group, credential, component, policies."
+   },
+   {
+    "id": "server/server-spi-private",
+    "purpose": "Internal SPIs and model utilities: representation conversion, default flows, HTTP, authorization."
+   },
+   {
+    "id": "server/services",
+    "purpose": "Main server logic: OIDC/SAML endpoints, authentication, brokering, admin REST API, credential issuance."
+   },
+   {
+    "id": "server/ssf/core",
+    "purpose": "Shared Signals Framework event types, subjects, stream representations and transmitter metadata."
+   },
+   {
+    "id": "server/ssf/services",
+    "purpose": "Realm and admin REST resources bootstrapping Shared Signals Framework support."
+   },
+   {
+    "id": "server/ssf/transmitter",
+    "purpose": "SSF transmitter: stream management, subject handling, security event token creation and dispatch."
+   },
+   {
+    "id": "server/util/embedded-ldap",
+    "purpose": "Embedded LDAP server with Kerberos keytab and StartTLS support for testing."
+   }
+  ]
+ }
+}

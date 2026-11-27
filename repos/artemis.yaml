@@ -1,0 +1,30 @@
+# ls1intum/Artemis: Spring Boot server (Java) + Angular client (TypeScript)
+name: artemis
+url: https://github.com/ls1intum/Artemis
+sha: null  # null = HEAD of work/artemis; the resolved SHA is written to out/artemis/meta.json
+
+include:
+  - "src/main/java/**/*.java"
+  - "src/main/webapp/app/**/*.ts"
+exclude:
+  - "**/*.spec.ts"
+  - "src/main/webapp/app/openapi/**"  # generated REST clients
+
+modules:
+  - side: server
+    pattern: "^src/main/java/de/tum/cit/aet/artemis/(?P<name>[^/]+)/(?:(?P<sub>[^/]+)/)?"
+  - side: client
+    pattern: "^src/main/webapp/app/(?P<name>[^/]+)/(?:(?P<sub>[^/]+)/)?"
+
+# Spring layering inside each server module, top layer first
+layers: [web, service, repository, domain]
+layers_side: server
+
+# Declared by Artemis itself (AbstractModuleAccessArchitectureTest): code outside a module may only
+# use the module's api, domain and dto packages.
+boundary:
+  public_packages: [api, domain, dto]
+  applies_to_side: server
+  require_package: api
+  exempt_modules: [core]  # shared kernel
+  enforced_modules: [athena, atlas, exam, fileupload, hyperion, iris, lecture, lti, modeling, plagiarism, text, tutorialgroup]

@@ -1,0 +1,48 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 5771,
+ "output_tokens": 881,
+ "cost_usd": 0.040704,
+ "output": {
+  "assessment": "TokenManager is a 1428-line class with 255 decision points that changed in 50 commits (8 bug fixes) by 21 authors. It bundles token validation (validateToken, CCN 26), scope validation with organization and parameterized-scope rules (isValidScope, CCN 28), userinfo claim mapping (generateUserInfoClaims, CCN 28), confirmation binding, logout-token verification and response building. Every OIDC feature change lands in this one file, so it is worth splitting.",
+  "responsibilities": [
+   "validation",
+   "mapping",
+   "authorization",
+   "computation"
+  ],
+  "root_cause": "TokenManager is the central static/instance utility for all OIDC token concerns, so each new feature (organizations, parameterized scopes, DPoP-style binding) adds branches to existing methods instead of new collaborators.",
+  "suggestion": "Extract isValidScope and its helpers (getRequestedClientScopes, tryResolveOrganizationScope, tryResolveOrganizationClientScope, isRepeatableScope) into a dedicated ScopeValidator class. Organization-scope rules and parameterized-scope rules should each live in their own small check methods inside it.",
+  "claims": [
+   {
+    "claim": "isValidScope mixes organization-scope type checks into general scope validation.",
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/TokenManager.java",
+    "start": 737,
+    "end": 749,
+    "quote": "if (Organizations.isEnabled(session)) {"
+   },
+   {
+    "claim": "The always-consent check is duplicated within isValidScope, once over all scopes and again per requested scope.",
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/TokenManager.java",
+    "start": 833,
+    "end": 835,
+    "quote": "if (!client.isConsentRequired() && clientScope.isAlwaysConsent()) {"
+   },
+   {
+    "claim": "Parameterized-scope repeatability rules, gated by a feature flag, are also embedded in the same method.",
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/TokenManager.java",
+    "start": 815,
+    "end": 816,
+    "quote": "boolean parameterizedScopesEnabled = Profile.isFeatureEnabled(Feature.PARAMETERIZED_SCOPES);"
+   },
+   {
+    "claim": "generateUserInfoClaims is a pure field-by-field mapping whose complexity comes from repeated null checks, unrelated to token lifecycle logic.",
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/TokenManager.java",
+    "start": 1005,
+    "end": 1007,
+    "quote": "claims.put(\"name\", userInfo.getName());"
+   }
+  ]
+ }
+}

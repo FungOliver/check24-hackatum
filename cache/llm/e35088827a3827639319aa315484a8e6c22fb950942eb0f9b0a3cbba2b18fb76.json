@@ -1,0 +1,47 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 2804,
+ "output_tokens": 841,
+ "cost_usd": 0.028036,
+ "output": {
+  "assessment": "The server enum Feature.java and the client enum FeatureToggle in feature-toggle.service.ts are hand-maintained duplicates; they co-changed in 5 of 5 client commits (confidence 1.0), and the shown excerpts already differ (server has AtlasML, Memiris, GlobalSearchReconcile, etc.). Similarly Constants.java duplicates validation limits that a comment says must match the client, with 7 co-changes against input.constants.ts. This is a contract-drift risk worth fixing since every new feature toggle requires a cross-stack edit.",
+  "responsibilities": [
+   "configuration",
+   "validation",
+   "mapping"
+  ],
+  "root_cause": "Shared contracts (feature-toggle names and input validation limits) are defined separately in Java and TypeScript with no generated or served single source of truth, so synchronization relies on manual edits and comments.",
+  "suggestion": "Generate the TypeScript FeatureToggle enum and the shared length constants from Feature.java/Constants.java at build time (e.g., via the OpenAPI/typescript generator), or expose them through an endpoint the client consumes, and delete the hand-written copies.",
+  "claims": [
+   {
+    "claim": "The server defines feature toggles as a Java enum listing every toggle name.",
+    "file": "src/main/java/de/tum/cit/aet/artemis/core/service/feature/Feature.java",
+    "start": 6,
+    "end": 8,
+    "quote": "ProgrammingExercises, PlagiarismChecks, Exports, LearningPaths, Science"
+   },
+   {
+    "claim": "The client re-declares the same toggle names as string literals in its own enum.",
+    "file": "src/main/webapp/app/foundation/feature-toggle/feature-toggle.service.ts",
+    "start": 13,
+    "end": 16,
+    "quote": "ProgrammingExercises = 'ProgrammingExercises',"
+   },
+   {
+    "claim": "Constants.java explicitly documents that validation limits must be kept identical to client constants by hand.",
+    "file": "src/main/java/de/tum/cit/aet/artemis/core/config/Constants.java",
+    "start": 14,
+    "end": 15,
+    "quote": "// NOTE: those 4 values have to be the same as in app.constants.ts"
+   },
+   {
+    "claim": "FeatureToggleService also mixes in startup configuration flags for specific features.",
+    "file": "src/main/java/de/tum/cit/aet/artemis/core/service/feature/FeatureToggleService.java",
+    "start": 33,
+    "end": 37,
+    "quote": "@Value(\"${artemis.iris.lecture-content-processing.enabled:false}\")"
+   }
+  ]
+ }
+}

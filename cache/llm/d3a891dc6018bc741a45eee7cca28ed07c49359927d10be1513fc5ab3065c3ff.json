@@ -1,0 +1,115 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "low",
+ "input_tokens": 4567,
+ "output_tokens": 1122,
+ "cost_usd": 0.047694,
+ "output": {
+  "modules": [
+   {
+    "id": "client/account-ui",
+    "purpose": "End-user account console: linked accounts, applications, credentials, shared resources and permissions."
+   },
+   {
+    "id": "client/admin-ui",
+    "purpose": "Admin console shell: routing, left navigation, banners, cache clearing and admin client setup."
+   },
+   {
+    "id": "client/authentication",
+    "purpose": "Admin screens for authentication flows, flow diagrams, executions, OTP and WebAuthn policies."
+   },
+   {
+    "id": "client/client-scopes",
+    "purpose": "Admin pages for creating client scopes and managing their protocol mappers."
+   },
+   {
+    "id": "client/clients",
+    "purpose": "Admin pages for client configuration, capabilities, scope evaluation and SSF stream/receiver settings."
+   },
+   {
+    "id": "client/components",
+    "purpose": "Reusable admin UI widgets: group, user, role and organization pickers, tables and dialogs."
+   },
+   {
+    "id": "client/context",
+    "purpose": "React context providers for current realm, logged-in user, access rights, groups and identity providers."
+   },
+   {
+    "id": "client/dashboard",
+    "purpose": "Admin welcome dashboard showing server info and enabled features in tabs."
+   },
+   {
+    "id": "client/events",
+    "purpose": "Admin views for searching and displaying user events and admin events."
+   },
+   {
+    "id": "client/groups",
+    "purpose": "Admin group management: group tree, members, role mappings and group modals."
+   },
+   {
+    "id": "client/i18n",
+    "purpose": "Small translation helpers with a key-value type."
+   },
+   {
+    "id": "client/identity-providers",
+    "purpose": "Admin pages to configure identity providers, their mappers, descriptors and credential settings."
+   },
+   {
+    "id": "client/keycloak-admin-client",
+    "purpose": "TypeScript client library for the admin REST API: users, clients, realms, authentication."
+   },
+   {
+    "id": "client/organizations",
+    "purpose": "Admin pages for organizations: details, domains, members, invitations and linked identity providers."
+   },
+   {
+    "id": "client/page",
+    "purpose": "Generic pages for listing and editing pluggable page components with routing params."
+   },
+   {
+    "id": "client/permissions-configuration",
+    "purpose": "Admin screens defining fine-grained permissions, assigning policies and evaluating access."
+   },
+   {
+    "id": "client/realm",
+    "purpose": "Realm listing and new-realm creation form."
+   },
+   {
+    "id": "client/realm-roles",
+    "purpose": "Admin pages and routes for listing, adding and editing realm roles."
+   },
+   {
+    "id": "client/realm-settings",
+    "purpose": "Realm settings tabs: tokens, client policies, localization translations, message bundles and more."
+   },
+   {
+    "id": "client/root",
+    "purpose": "Single small top-level client file; content not detailed by available evidence."
+   },
+   {
+    "id": "client/sessions",
+    "purpose": "Admin sessions table with filtering and session revocation."
+   },
+   {
+    "id": "client/ui-shared",
+    "purpose": "Shared UI library: data tables, form fields, cell renderers, actions and data loaders."
+   },
+   {
+    "id": "client/user",
+    "purpose": "Admin user pages: profile form, credentials, password reset, groups, organizations and IdP links."
+   },
+   {
+    "id": "client/user-federation",
+    "purpose": "Admin settings for LDAP and Kerberos user federation providers, including connection tests and sync."
+   },
+   {
+    "id": "client/utils",
+    "purpose": "Helper functions and hooks: feature flags, permissions, path params, string replacement, typing utilities."
+   },
+   {
+    "id": "client/workflows",
+    "purpose": "Admin pages for listing and editing workflows."
+   }
+  ]
+ }
+}

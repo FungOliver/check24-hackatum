@@ -1,0 +1,46 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 3170,
+ "output_tokens": 908,
+ "cost_usd": 0.03084,
+ "output": {
+  "assessment": "The admin-client JAX-RS interfaces (UserVerifiableCredentialResource, OrganizationGroupsResource in admin-client-core) restate the REST contract of the server resource classes in services by hand, so every endpoint change must be mirrored. The tool reports 6 and 5 co-changes (confidence 1.0 and 0.833) with no compile-time link between the pairs. This is a known duplication of the HTTP contract, and drift only surfaces at runtime or in integration tests. It is worth addressing if these endpoints are still evolving.",
+  "responsibilities": [
+   "integration",
+   "mapping"
+  ],
+  "root_cause": "The HTTP contract (paths, methods, media types, query params) is declared twice: once as annotations on the server implementation classes and again as a separate client-side interface, with no shared type enforcing consistency.",
+  "suggestion": "Extract the JAX-RS annotated interface (e.g., UserVerifiableCredentialResource, OrganizationGroupsResource) into a shared API module that both admin-client-core uses as its proxy type and the services classes implement. Path or signature drift then becomes a compile error. Failing that, add a contract test comparing the client interface's annotations against the server resource's annotations.",
+  "claims": [
+   {
+    "claim": "The client side is a hand-written JAX-RS interface that redeclares server paths and methods.",
+    "file": "integration/admin-client-core/src/main/java/org/keycloak/admin/client/resource/UserVerifiableCredentialResource.java",
+    "start": 37,
+    "end": 39,
+    "quote": "@Path(\"credentials/{credentialScopeName}\")"
+   },
+   {
+    "claim": "The server UserVerifiableCredentialResource is a standalone class that does not implement the client interface.",
+    "file": "services/src/main/java/org/keycloak/protocol/oid4vc/resources/admin/UserVerifiableCredentialResource.java",
+    "start": 65,
+    "end": 65,
+    "quote": "public class UserVerifiableCredentialResource {"
+   },
+   {
+    "claim": "The client OrganizationGroupsResource duplicates the query-parameter contract of the server's group listing endpoint.",
+    "file": "integration/admin-client-core/src/main/java/org/keycloak/admin/client/resource/OrganizationGroupsResource.java",
+    "start": 45,
+    "end": 53,
+    "quote": "@QueryParam(\"briefRepresentation\") boolean briefRepresentation,"
+   },
+   {
+    "claim": "The server OrganizationGroupsResource is likewise an independent class wired to server-only models, with no shared interface.",
+    "file": "services/src/main/java/org/keycloak/organization/admin/resource/OrganizationGroupsResource.java",
+    "start": 70,
+    "end": 74,
+    "quote": "public class OrganizationGroupsResource {"
+   }
+  ]
+ }
+}

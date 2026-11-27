@@ -1,0 +1,48 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 5682,
+ "output_tokens": 932,
+ "cost_usd": 0.041368,
+ "output": {
+  "assessment": "DefaultEntitiesCatalog.queryEntities (CCN 43, ~295 lines) builds cursor parsing, filter combination, full-text search predicates, CTE construction with sort/no-sort branches, and dialect-specific ordering in one method, while runOrderedEntitiesQuery (CCN 13) separately hand-rolls a two-phase Postgres/non-Postgres ordered query. With 40 commits, 14 of them bug fixes, in a 759-LOC file at the 99.9th percentile for both churn and complexity, this is a hot, fragile spot worth decomposing now.",
+  "responsibilities": [
+   "orchestration",
+   "persistence",
+   "computation",
+   "mapping"
+  ],
+  "root_cause": "Every new query feature (permission filters, full-text fast paths, set filters, NULLS-LAST semantics, pagination cursors) was added as inline closures and branches inside the catalog service methods instead of separate query-builder components.",
+  "suggestion": "Extract the SQL-building parts of queryEntities (applyPredicates, the full-text match subquery, and the sorted/unsorted 'filtered' CTE) plus runOrderedEntitiesQuery's two-phase ordering into a dedicated EntitiesQueryBuilder module, leaving DefaultEntitiesCatalog to parse the cursor, call the builder, and map rows to responses.",
+  "claims": [
+   {
+    "claim": "queryEntities defines a nested applyPredicates closure that combines entity filters, set-filter selection, and full-text search logic.",
+    "file": "plugins/catalog-backend/src/service/DefaultEntitiesCatalog.ts",
+    "start": 432,
+    "end": 452,
+    "quote": "if (options?.asSet && this.useSetFilter(filter)) {"
+   },
+   {
+    "claim": "Full-text filtering branches between a fast-path LIKE on an already-joined search row and a separate subquery.",
+    "file": "plugins/catalog-backend/src/service/DefaultEntitiesCatalog.ts",
+    "start": 457,
+    "end": 481,
+    "quote": "options?.searchInScope &&"
+   },
+   {
+    "claim": "runOrderedEntitiesQuery embeds database-dialect branching for ordering semantics directly in the service.",
+    "file": "plugins/catalog-backend/src/service/DefaultEntitiesCatalog.ts",
+    "start": 243,
+    "end": 287,
+    "quote": "const isPg = db.client.config.client === 'pg';"
+   },
+   {
+    "claim": "The same method also does manual offset/limit slicing across two query phases, mixing pagination arithmetic with SQL construction.",
+    "file": "plugins/catalog-backend/src/service/DefaultEntitiesCatalog.ts",
+    "start": 317,
+    "end": 330,
+    "quote": "wantedRows - Math.min(withFieldRows.length, (offset ?? 0) + limit + 1);"
+   }
+  ]
+ }
+}

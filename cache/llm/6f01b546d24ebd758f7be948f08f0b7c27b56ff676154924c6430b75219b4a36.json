@@ -1,0 +1,95 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "low",
+ "input_tokens": 3958,
+ "output_tokens": 940,
+ "cost_usd": 0.038212,
+ "output": {
+  "modules": [
+   {
+    "id": "backend/app",
+    "purpose": "Serves the frontend bundle and static assets, with fallback handling and config schema injection."
+   },
+   {
+    "id": "backend/auth",
+    "purpose": "Sign-in providers, OAuth flows, and an OIDC server issuing authorization codes and access tokens."
+   },
+   {
+    "id": "backend/backend",
+    "purpose": "Core backend framework: plugin initialization, database connectors, cache, scheduler tasks, OpenAPI tooling."
+   },
+   {
+    "id": "backend/catalog",
+    "purpose": "Software catalog backend, including entity providers ingesting GitHub organizations, users and teams."
+   },
+   {
+    "id": "backend/connections",
+    "purpose": "Service for querying and managing plugin connection definitions."
+   },
+   {
+    "id": "backend/devtools",
+    "purpose": "Developer tools API exposing installed package lockfile information and backend diagnostics."
+   },
+   {
+    "id": "backend/events",
+    "purpose": "Event bus with database-backed delivery and publishers consuming from Google Pub/Sub and AWS SQS."
+   },
+   {
+    "id": "backend/example",
+    "purpose": "Sample plugin exposing a simple todo list API with filters."
+   },
+   {
+    "id": "backend/gateway",
+    "purpose": "Small entry point, likely routing or proxying backend requests; no types to confirm."
+   },
+   {
+    "id": "backend/integration",
+    "purpose": "Manages AWS account configuration and credential providers for integrations."
+   },
+   {
+    "id": "backend/kubernetes",
+    "purpose": "Fetches objects from multiple clusters and proxies requests to Kubernetes APIs."
+   },
+   {
+    "id": "backend/mcp",
+    "purpose": "Model Context Protocol server service with configurable filtering and session tracking."
+   },
+   {
+    "id": "backend/notifications",
+    "purpose": "Stores and delivers notifications and broadcasts, with Slack and email processors and user settings."
+   },
+   {
+    "id": "backend/permission",
+    "purpose": "Permission evaluation client and routers applying conditional rules to resources."
+   },
+   {
+    "id": "backend/proxy",
+    "purpose": "Configurable HTTP proxy endpoints forwarding requests to external services with credential policies."
+   },
+   {
+    "id": "backend/scaffolder",
+    "purpose": "Runs software templates as tasks, storing task state and executing actions like GitHub pull requests."
+   },
+   {
+    "id": "backend/search",
+    "purpose": "Search indexing and query engines backed by Elasticsearch and Lunr."
+   },
+   {
+    "id": "backend/secrets",
+    "purpose": "Resolves secret references through a registry of pluggable secret providers."
+   },
+   {
+    "id": "backend/signals",
+    "purpose": "Pushes real-time signal payloads to connected frontend clients."
+   },
+   {
+    "id": "backend/techdocs",
+    "purpose": "Builds MkDocs documentation and publishes it to S3, Azure, GCS, Swift, or local storage."
+   },
+   {
+    "id": "backend/user",
+    "purpose": "Database storage and API for per-user settings."
+   }
+  ]
+ }
+}
