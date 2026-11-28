@@ -123,7 +123,7 @@ def test_cycle_cut_and_scoring():
     assert abs(scores["a"].absolute - (half + 6.0)) < 1e-2
     assert abs(scores["a"].relative - scores["a"].absolute / (scores["a"].kloc_eff + 2)) < 1e-2
     assert abs(scores["b"].absolute - half) < 1e-2 and scores["c"].absolute == 0.0
-    assert scores["a"].rank_abs == 1 and scores["c"].rank_abs == 3
+    assert scores["a"].rank_abs == 3 and scores["c"].rank_abs == 1  # highest rank = most debt
 
 
 def test_validation_flags_bounds_and_unassigned():

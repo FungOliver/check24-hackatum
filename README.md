@@ -52,19 +52,22 @@ band. The table and the unit drawer show each decision with its source and reaso
 
 ## Using the dashboard
 
-- **Header:** repository, the path of the current level (repo › unit › part ...), split version and source (LLM /
-  build files / human),
-  commit picker, time range (last month, last year, full history, custom), re-projected vs lineage history.
+- **Header:** on the left the repository picker as the start of the path (repo › unit › part; ⌂ goes back to the top
+  level; "+ Add GitHub repo…" is the last entry of the picker), in the centre the *Code structure / Teams & authors*
+  switch, on the right the commit picker (latest, a date, or search by sha, message or author), the time range (last
+  month, last year, full history, custom) and ⚙ settings. History is always shown with today's split applied to
+  every past commit, so the lines stay comparable.
 - **Dependency graph:** size = KLOC, colour = score, edge style = type (import/build solid, API dashed, messaging and
   database dotted), red edges are inside a cycle and *cut* marks the cheapest edge to remove. Double-click a unit
   that is split further to open its level. Low-confidence (heuristic) edges can be hidden.
 - **System-level problems:** cycles, forbidden directions, layer violations, hubs, unstable foundations, high coupling,
   change coupling and duplication across units, each with the edges or files involved and links into the code.
-- **Ranking over time** (absolute or relative, score or rank position, hover shows the commit, click jumps to it) and
+- **Problems over time** (relative or absolute, rank position or problem points; the highest rank = most problems, on top;
+  every unit labelled, highlighted ones in colour; hover shows the commit, click jumps to it) and
   the **ranking table** (change over the range, top problem categories, test and generated sub-scores).
 - **Code structure / Teams & authors** tabs in the header. *Teams & authors* is a placeholder (TODO in
   `web/src/radar/PeopleView.tsx`) for an analysis on the team and author level.
-- **⚙ Settings** (next to the repository picker) opens a popup with two tabs for the current level:
+- **⚙ Settings** (far right of the header) opens a popup with two tabs for the current level:
   **Discovered units** and **Scoring weights**.
 - **Discovered units:** paths and purpose of each unit; rename, move a folder, add, merge, set kind/layer/purpose, add
   an explicit dependency (architect review), re-run the LLM split, edit history with revert, split versions with
@@ -88,7 +91,7 @@ band. The table and the unit drawer show each decision with its source and reaso
 | Edge types: import, build, API, messaging, shared DB, manual | `resolve.py`; heuristic edges carry a confidence; manual edges from `radar-edges.yaml` in the repo or `repos/<name>.edges.yaml` |
 | Partitioner steps 1–3, majority of 3 LLM runs, cache by structural input | `partition.py` |
 | Structural trigger, previous split as hint, human overrides, lineage (same/split/merge/new/retired) | `partition.ensure_partition`, `partition.lineage`, `override` table |
-| Re-projection (default) and lineage view | `unit_score.mode` = `reprojected` / `lineage`; toggle in the header |
+| Re-projection of history | every past commit is scored with today's split (`unit_score.mode` = `reprojected`) |
 | Graph problems on one common graph: cycles (Tarjan SCC, cheapest cut), hubs, unstable foundations, forbidden directions, layer rules | `graph.py` |
 | File-level problems C4–C8 | `findings.py` |
 | Absolute / relative score, cross-unit split, roll-up, test and generated sub-scores, language normalisation | `scoring.py` |
@@ -106,8 +109,8 @@ Severities are count-like (≈1 per typical instance). Cycles and change couplin
 involved; duplication is split between the two files' units; hubs, coupling and rule violations count fully against
 their unit. A unit's score includes the graph problems of every level inside it (found once at the finest level and
 rolled up through all levels above). Tests and
-generated code are scored separately (a unit of test code only is scored entirely in its test sub-score). Rank 1 =
-most structural debt.
+generated code are scored separately (a unit of test code only is scored entirely in its test sub-score). The highest rank (N of N) =
+most structural debt, rank 1 = least.
 
 ## Status against the roadmap
 
@@ -126,8 +129,9 @@ most structural debt.
 - **Duplication** uses our own line-window fingerprints (polyglot, cached per file) instead of jscpd/PMD CPD.
 - **Dead modules (C7)** are reported for TS/JS, Python and Java/Kotlin only; Go, PHP and C# resolve at package or
   namespace level, where "nothing imports this file" is not meaningful.
-- **Lineage mode** works on every level. Below the repository level, a historic structure that the current LLM split
-  no longer fits gets a folder split (no LLM call for history below the top).
+- **No lineage view.** The plan's optional toggle to show history with the split as it was at each commit was
+  dropped; history is always re-projected onto today's split. Split versions and how units were split or merged
+  are still listed under Settings → Discovered units.
 - **Language line factors** (jvm 0.75, C# 0.8, Go 0.85, PHP 0.95, others 1.0) are placeholders until calibration.
 - **No server-side refusal fallback**: the hackathon proxy rejects that beta; a refused or invalid LLM answer falls
   back to the deterministic split instead. Some proxy backends reject structured outputs; those calls are retried with
@@ -144,8 +148,7 @@ Measured on this machine (4-core AMD Phenom II):
 | grafana/grafana (Go + TypeScript) | 20,619 files in scope, 2.9M lines (incl. tests and generated), 20,918 commits since 2025, 116 units, ~311k file edges | 166 s (4 workers) | 30–35 s each (300–400 changed files per day) | ~7 s per snapshot |
 
 **Recursive levels on Artemis** (95 analysed commits, measured on this machine): a rescore of all history visits about
-3,500–6,300 level scopes (35–67 per commit, re-projected plus lineage, depending on how many units are split) and
-takes 240–305 s, about 3 s per commit, against about 2.6 s for the earlier fixed two-level version. Moving to levels
+about 5,100 level scopes for all 183 sampled commits (~28 per commit) and takes 271 s, about 1.5 s per commit, against about 2.6 s for the earlier fixed two-level version. Moving to levels
 cost no LLM calls for history (the existing splits still fit); labelling the root and refining the twelve biggest
 scopes cost about $3.30 (36 calls). Artemis ends up with up to five levels, e.g. repository › webapp › course-lecture ›
 course › manage.

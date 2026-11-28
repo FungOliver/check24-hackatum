@@ -96,6 +96,7 @@ def seed_views(con: sqlite3.Connection) -> None:
                         (cfg["view"], db.dumps(cfg), db.now(), "default", "initial config"))
             con.execute("INSERT INTO view_def_history VALUES (?,?,?,?,?,?)", (cfg["view"], 1, db.dumps(cfg), db.now(), "default", "initial config"))
     migrate_to_levels(con)
+    con.execute("DELETE FROM unit_score WHERE mode != 'reprojected'")  # lineage mode was removed: history is re-projected
     con.commit()
 
 
@@ -429,15 +430,6 @@ ROOT_SCOPE = "repo"
 VIEW = "level"
 
 
-def lineage_partition(con, scope: str, root: str, files, edges, bnds, llm, sid: int, cur: Partition) -> Partition:
-    """The split of `scope` as it was at snapshot `sid`, linked to the split used for the next newer snapshot."""
-    r = con.execute("SELECT us.partition FROM unit_score us JOIN snapshot s ON s.id=us.snapshot JOIN snapshot me ON me.id=? "
-                    "WHERE us.view=? AND us.scope=? AND us.mode='lineage' AND (s.date>me.date OR (s.date=me.date AND s.id>me.id)) "
-                    "ORDER BY s.date, s.id LIMIT 1", (sid, VIEW, scope)).fetchone()
-    newer = load_partition(con, r[0]) if r else cur
-    return ensure_partition(con, VIEW, scope, root, files, edges, bnds, llm, sid, as_current=False, newer=newer)
-
-
 def _run_views(ctx: Ctx, sid: int, files, edges, ff) -> dict:
     con = ctx.con
     cfg = view_cfg(con, VIEW)
@@ -446,13 +438,11 @@ def _run_views(ctx: Ctx, sid: int, files, edges, ff) -> dict:
     cur = active_partition(con, VIEW, ROOT_SCOPE)
     if newest or cur is None:
         cur = ensure_partition(con, VIEW, ROOT_SCOPE, "", scope_all, edges, bounds(cfg, True), ctx.llm, sid, as_current=True)
-    hist = cur if newest else lineage_partition(con, ROOT_SCOPE, "", scope_all, edges, bounds(cfg, True), ctx.llm, sid, cur)
     con.execute("DELETE FROM unit_score WHERE snapshot=?", (sid,))
     con.execute("DELETE FROM finding WHERE snapshot=? AND view IS NOT NULL", (sid,))
-    stats = {"scopes": 0, "lineage_scopes": 0}
+    stats = {"scopes": 0}
     candidates: list[dict] = []
     score_level(ctx, sid, cfg, ROOT_SCOPE, cur, scope_all, edges, ff, "reprojected", newest, 0, candidates, stats)
-    score_level(ctx, sid, cfg, ROOT_SCOPE, hist, scope_all, edges, ff, "lineage", newest, 0, None, stats)
     if newest and ctx.llm is not None and getattr(ctx.llm, "available", False):
         queue_refinements(ctx, cfg, candidates)
     return stats
@@ -500,7 +490,7 @@ def score_level(ctx: Ctx, sid: int, cfg: dict, scope: str, part: Partition, file
     they sit in, so each problem is counted once at the finest level and rolled up through all levels.
     """
     con = ctx.con
-    stats["scopes" if mode == "reprojected" else "lineage_scopes"] += 1
+    stats["scopes"] += 1
     a = part.assign(files)
     nonprod = {p for p, f in files.items() if f.role == "code" and f.kind in ("test", "generated")}
     graph = build_unit_graph(a, edges, cfg.get("edges", []), cfg.get("min_confidence", 0.0), nonprod)
@@ -532,13 +522,8 @@ def score_level(ctx: Ctx, sid: int, cfg: dict, scope: str, part: Partition, file
         if k >= float(cfg.get("depth", {}).get("min_kloc", 8)) or any(o["kind"] == "deeper" and o["payload"].get("uid") == u.uid
                                                                       for o in active_overrides(con, VIEW, scope)):
             child = active_partition(con, VIEW, child_scope)
-            if mode == "reprojected" and (newest or child is None):
+            if newest or child is None:
                 child = ensure_partition(con, VIEW, child_scope, root, ufiles, uedges, cbounds, None, sid, as_current=True)
-            elif mode == "lineage":
-                if child is None:
-                    child = ensure_partition(con, VIEW, child_scope, root, ufiles, uedges, cbounds, None, sid, as_current=True)
-                if not newest:
-                    child = lineage_partition(con, child_scope, root, ufiles, uedges, cbounds, None, sid, child)
         dec = depth_decision(con, cfg, scope, part, u, k, child, ufiles, depth)
         dec["child"] = child_scope if dec["deeper"] else None
         decisions[u.uid] = dec
@@ -643,7 +628,7 @@ def rescore(ctx: Ctx, views: list[str] | None = None) -> int:
     for sid in sids:
         files, edges, ff = load_snapshot(ctx, sid)
         st = run_views(ctx, sid, files, edges, ff, in_rescore=True)
-        scopes += st["scopes"] + st["lineage_scopes"]
+        scopes += st["scopes"]
         ctx.con.commit()
     ctx.log(f"[rescore] {len(sids)} snapshots, {scopes} level scopes in {time.time() - t0:.1f}s")
     return len(sids)

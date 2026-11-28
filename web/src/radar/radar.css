@@ -138,3 +138,15 @@ button:disabled { opacity: 0.5; cursor: default; }
   .top-center { order: -1; }
   .top-right { justify-content: flex-start; }
 }
+
+.repo-select { font-weight: 600; }
+.picker { position: relative; }
+.picker-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 25; width: 420px; max-width: 90vw; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); padding: 10px; display: grid; gap: 8px; }
+.picker-search { width: 100%; }
+.picker-list { max-height: 300px; overflow: auto; border-top: 1px solid var(--grid); }
+.picker-item { padding: 4px 6px; border-bottom: 1px solid var(--grid); cursor: pointer; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.picker-item:hover, .picker-item.sel { background: var(--surface-2); }
+.picker-msg { color: var(--ink-2); }
+
+.icon-btn { font-size: 16px; line-height: 1; padding: 4px 9px; }

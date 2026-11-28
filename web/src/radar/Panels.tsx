@@ -117,7 +117,7 @@ export function RankingTable(props: {
     return out
   }, [series, metric])
   const rows = [...data.units].sort((a, b) => {
-    const r = (u: Unit) => (metric === 'absolute' ? u.rank_abs : u.rank_rel) ?? 9999
+    const r = (u: Unit) => -((metric === 'absolute' ? u.rank_abs : u.rank_rel) ?? -9999) // highest rank (most debt) first
     switch (sort) {
       case 'name': return a.name.localeCompare(b.name)
       case 'absolute': return b.absolute - a.absolute
@@ -179,7 +179,7 @@ export function RankingTable(props: {
         </tbody>
       </table>
       <div className="faint small" style={{ marginTop: 6 }}>
-        Rank 1 = most structural debt. Absolute = penalty points; relative = points per 1,000 (language-normalised) lines + k. Δ = change over the selected time range (▲ = more debt).
+        Rank N of N = most structural debt (needs the most attention), rank 1 = least. Absolute = penalty points; relative = points per 1,000 (language-normalised) lines + k. Δ = change over the selected time range (▲ = more debt).
       </div>
     </div>
   )
@@ -557,8 +557,8 @@ export function WeightsPanel(props: { view: string; scope: string; units: Unit[]
   }
   const runCal = async () => {
     setErr(null)
-    const ranking = Object.entries(expert).filter(([, v]) => v.trim() !== '' && !isNaN(Number(v))).sort((a, b) => Number(a[1]) - Number(b[1])).map(([k]) => k)
-    if (ranking.length < 3) return setErr('Give at least three units an expert rank (1 = most structural debt).')
+    const ranking = Object.entries(expert).filter(([, v]) => v.trim() !== '' && !isNaN(Number(v))).sort((a, b) => Number(b[1]) - Number(a[1])).map(([k]) => k) // most debt first
+    if (ranking.length < 3) return setErr('Give at least three units an expert rank (the highest number = most structural debt).')
     try { setCal(await api.calibrate(view, scope, ranking, calMetric)) } catch (e) { setErr(String(e)) }
   }
   const applyCal = async () => {
@@ -605,13 +605,13 @@ export function WeightsPanel(props: { view: string; scope: string; units: Unit[]
       <div className="row"><button onClick={saveRules}>Save rules (uses author and reason above)</button></div>
 
       <h3>Calibrate against an expert ranking</h3>
-      <div className="note">Rank units the way experienced engineers would (1 = most structural debt; leave the rest empty). The tool reports how well
+      <div className="note">Rank units the way experienced engineers would (the highest number = most structural debt, 1 = least; leave the rest empty). The tool reports how well
         the current scores agree (Spearman ρ) and fits category weights that reproduce your order. Applying saves a new config version.</div>
       <div style={{ maxHeight: 240, overflow: 'auto', marginTop: 6 }}>
         <table>
           <thead><tr><th>Unit</th><th className="num">current rank (rel.)</th><th className="num">your rank</th></tr></thead>
           <tbody>
-            {[...units].filter((u) => u.rank_rel !== null).sort((a, b) => (a.rank_rel ?? 0) - (b.rank_rel ?? 0)).map((u) => (
+            {[...units].filter((u) => u.rank_rel !== null).sort((a, b) => (b.rank_rel ?? 0) - (a.rank_rel ?? 0)).map((u) => (
               <tr key={u.uid}><td>{u.name}</td><td className="num">{u.rank_rel}</td>
                 <td className="num"><input type="number" min={1} style={{ width: 70 }} value={expert[u.uid] ?? ''} onChange={(e) => setExpert({ ...expert, [u.uid]: e.target.value })} /></td></tr>
             ))}

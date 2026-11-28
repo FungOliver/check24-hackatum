@@ -4,12 +4,12 @@ import { RankingChart, SLOTS } from './Chart'
 import { Graph } from './Graph'
 import { Problems, RankingTable, SplitPanel, UnitDrawer, WeightsPanel } from './Panels'
 import { PeopleView } from './PeopleView'
+import { CommitPicker } from './CommitPicker'
 
 interface Route {
   repo: string
   scope: string // level path: repo, repo/<unit>, repo/<unit>/<part>, ...
   snapshot?: number
-  mode: 'reprojected' | 'lineage'
   range: string // month | year | full | custom:<from>:<to>
   tab: 'structure' | 'people' // code structure levels, or teams & authors
 }
@@ -23,7 +23,6 @@ function parseHash(): Route {
     repo: decodeURIComponent(repo || ''),
     scope: scope.startsWith('repo') ? scope : 'repo',
     snapshot: p.get('snapshot') ? Number(p.get('snapshot')) : undefined,
-    mode: p.get('mode') === 'lineage' ? 'lineage' : 'reprojected',
     range: p.get('range') ?? 'full',
     tab: p.get('tab') === 'people' ? 'people' : 'structure',
   }
@@ -32,12 +31,14 @@ function parseHash(): Route {
 function toHash(r: Route): string {
   const p = new URLSearchParams()
   if (r.snapshot) p.set('snapshot', String(r.snapshot))
-  if (r.mode !== 'reprojected') p.set('mode', r.mode)
   if (r.range !== 'full') p.set('range', r.range)
   if (r.tab !== 'structure') p.set('tab', r.tab)
   const qs = p.toString()
   return `#/${encodeURIComponent(r.repo)}/${r.scope.split('/').map(encodeURIComponent).join('/')}${qs ? `?${qs}` : ''}`
 }
+
+// history is always shown with today's split applied to every past commit (re-projected)
+const MODE = 'reprojected'
 
 const STATUS_LABEL: Record<string, string> = { cloning: 'cloning', queued: 'queued', analysing: 'analysing', ready: 'ready', error: 'error' }
 
@@ -48,8 +49,8 @@ export default function App() {
   const [data, setData] = useState<ViewData | null>(null)
   const [series, setSeries] = useState<Series | null>(null)
   const [err, setErr] = useState<string | null>(null)
-  const [metric, setMetric] = useState<'absolute' | 'relative'>('absolute')
-  const [as, setAs] = useState<'score' | 'rank'>('score')
+  const [metric, setMetric] = useState<'absolute' | 'relative'>('relative')
+  const [as, setAs] = useState<'score' | 'rank'>('rank')
   const [highlight, setHighlight] = useState<Record<string, number>>({})
   const [highlightKey, setHighlightKey] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
@@ -147,20 +148,20 @@ export default function App() {
     let alive = true
     setErr(null)
     setRepo(route.repo)
-    api.view(VIEW, route.scope, route.snapshot, route.mode)
+    api.view(VIEW, route.scope, route.snapshot, MODE)
       .then((d) => { if (alive) setData(d) })
       .catch((e) => { if (alive) { setData(null); setErr(String(e)) } })
     return () => { alive = false }
-  }, [route.repo, route.scope, route.snapshot, route.mode, reload, ready])
+  }, [route.repo, route.scope, route.snapshot, reload, ready])
   useEffect(() => {
     if (!route.repo || !ready) { setSeries(null); return }
     let alive = true
     setRepo(route.repo)
-    api.series(VIEW, route.scope, route.mode, rangeBounds[0], rangeBounds[1])
+    api.series(VIEW, route.scope, MODE, rangeBounds[0], rangeBounds[1])
       .then((d) => { if (alive) setSeries(d) })
       .catch((e) => { if (alive) setErr(String(e)) })
     return () => { alive = false }
-  }, [route.repo, route.scope, route.mode, rangeBounds, reload, ready])
+  }, [route.repo, route.scope, rangeBounds, reload, ready])
 
   useEffect(() => {
     setSelected(null)
@@ -169,7 +170,7 @@ export default function App() {
   useEffect(() => {
     const key = data ? `${route.repo}/${data.view.name}/${data.scope}` : ''
     if (!data || key === highlightKey) return
-    const top = [...data.units].filter((u) => u.rank_abs !== null).sort((a, b) => (a.rank_abs ?? 99) - (b.rank_abs ?? 99)).slice(0, 5)
+    const top = [...data.units].filter((u) => u.rank_abs !== null).sort((a, b) => (b.rank_abs ?? 0) - (a.rank_abs ?? 0)).slice(0, 5) // the five that need the most attention
     setHighlight(Object.fromEntries(top.map((u, i) => [u.uid, i])))
     setHighlightKey(key)
   }, [data, highlightKey, route.repo])
@@ -217,39 +218,34 @@ export default function App() {
       <div className="top">
         <div className="top-left">
         <span className="brand">Code Quality Radar</span>
-        <select value={route.repo} onChange={(e) => go({ repo: e.target.value, scope: 'repo', snapshot: undefined })} title="repository">
-          {(repos?.repos ?? []).map((r) => (
-            <option key={r.name} value={r.name}>{r.name}{r.status !== 'ready' ? ` (${STATUS_LABEL[r.status]})` : ''}</option>
-          ))}
-        </select>
-        <button onClick={() => setSettings(true)} disabled={!data || route.tab !== 'structure'} title="discovered units and scoring weights of this level">⚙ Settings</button>
-        <button onClick={() => setAdding((x) => !x)} title="analyse another GitHub repository">+ GitHub repo</button>
-        {route.tab === 'structure' && <span className="crumbs">
-          {(data?.breadcrumb ?? [{ scope: 'repo', name: route.repo, label: '' }]).map((c, i, all) => (
-            <span key={c.scope} className="row" style={{ gap: 6 }}>
-              {i > 0 && <span className="faint">›</span>}
-              {i < all.length - 1 ? <a onClick={() => go({ scope: c.scope })} title={c.label}>{c.name}</a> : <span title={c.label}>{c.name}</span>}
-            </span>
-          ))}
-        </span>}
-        {route.tab === 'structure' && data && (
-          <span className="badge" title={data.partition.style}>
-            split v{data.partition.version} · {data.partition.source === 'llm' ? 'proposed by LLM' : data.partition.source === 'human' ? 'edited by human' : 'from build files + folders'}
-          </span>
-        )}
+        {/* the repository picker is the first element of the path: repo › unit › part */}
+        <span className="crumbs">
+          <select className="repo-select" value={route.repo} title="repository"
+            onChange={(e) => (e.target.value === '__add__' ? setAdding(true) : go({ repo: e.target.value, scope: 'repo', snapshot: undefined }))}>
+            {(repos?.repos ?? []).map((r) => (
+              <option key={r.name} value={r.name}>{r.name}{r.status !== 'ready' ? ` (${STATUS_LABEL[r.status]})` : ''}</option>
+            ))}
+            <option value="__add__">+ Add GitHub repo…</option>
+          </select>
+          {route.tab === 'structure' && data && data.breadcrumb.length > 1 && (
+            <>
+              <a onClick={() => go({ scope: 'repo' })} title={`top level: ${data.breadcrumb[0].label}`}>⌂</a>
+              {data.breadcrumb.slice(1).map((c, i, all) => (
+                <span key={c.scope} className="row" style={{ gap: 6 }}>
+                  <span className="faint">›</span>
+                  {i < all.length - 1 ? <a onClick={() => go({ scope: c.scope })} title={c.label}>{c.name}</a> : <span title={c.label}>{c.name}</span>}
+                </span>
+              ))}
+            </>
+          )}
+        </span>
         </div>
         <span className="seg top-center" title="what to analyse">
           <button className={route.tab === 'structure' ? 'on' : ''} onClick={() => go({ tab: 'structure' })}>Code structure</button>
           <button className={route.tab === 'people' ? 'on' : ''} onClick={() => go({ tab: 'people' })}>Teams &amp; authors</button>
         </span>
         <div className="top-right">
-        <label className="small row" style={{ gap: 4 }}>
-          commit
-          <select value={route.snapshot ?? ''} onChange={(e) => go({ snapshot: e.target.value ? Number(e.target.value) : undefined })} style={{ maxWidth: 240 }}>
-            <option value="">latest {latest ? `(${fmtDate(latest.date)} · ${latest.sha.slice(0, 8)})` : ''}</option>
-            {done.map((s) => <option key={s.id} value={s.id}>{fmtDate(s.date)} · {s.sha.slice(0, 8)} · {s.tier}</option>)}
-          </select>
-        </label>
+        <CommitPicker snapshots={done} value={route.snapshot} onChange={(sid) => go({ snapshot: sid })} />
         <span className="seg small">
           {(['month', 'year', 'full'] as const).map((r) => (
             <button key={r} className={route.range === r ? 'on' : ''} onClick={() => go({ range: r })}>{r === 'month' ? 'Last month' : r === 'year' ? 'Last year' : 'Full history'}</button>
@@ -262,10 +258,7 @@ export default function App() {
             <input type="date" value={customTo} onChange={(e) => go({ range: `custom:${customFrom}:${e.target.value}` })} />
           </span>
         )}
-        {route.tab === 'structure' && <span className="seg small" title="Re-projected: today's split applied to every past commit (comparable lines). Lineage: the split as it was at each commit, with split/merge markers.">
-          <button className={route.mode === 'reprojected' ? 'on' : ''} onClick={() => go({ mode: 'reprojected' })}>Re-projected</button>
-          <button className={route.mode === 'lineage' ? 'on' : ''} onClick={() => go({ mode: 'lineage' })}>Lineage</button>
-        </span>}
+        <button onClick={() => setSettings(true)} disabled={!data || route.tab !== 'structure'} title="Settings: discovered units and scoring weights of this level" aria-label="Settings" className="icon-btn">⚙</button>
         </div>
       </div>
 
@@ -326,7 +319,7 @@ export default function App() {
 
           <div className="card span2">
             <div className="row" style={{ marginBottom: 6 }}>
-              <h2 style={{ margin: 0 }}>Ranking over time</h2>
+              <h2 style={{ margin: 0 }}>Problems over time</h2>
               <span className="faint small">{series ? `${series.snapshots.length} analysed commits in range` : ''}</span>
               <span className="grow" />
               <span className="seg small">
@@ -334,7 +327,7 @@ export default function App() {
                 <button className={metric === 'relative' ? 'on' : ''} onClick={() => setMetric('relative')}>Relative (per KLOC)</button>
               </span>
               <span className="seg small">
-                <button className={as === 'score' ? 'on' : ''} onClick={() => setAs('score')}>Score</button>
+                <button className={as === 'score' ? 'on' : ''} onClick={() => setAs('score')}>Problems</button>
                 <button className={as === 'rank' ? 'on' : ''} onClick={() => setAs('rank')}>Rank position</button>
               </span>
             </div>
@@ -372,7 +365,7 @@ export default function App() {
       )}
 
       {route.tab === 'structure' && data && selected && (
-        <UnitDrawer data={data} uid={selected === '__file__' ? '' : selected} mode={route.mode} file={file} onFile={onFile}
+        <UnitDrawer data={data} uid={selected === '__file__' ? '' : selected} mode={MODE} file={file} onFile={onFile}
           onClose={() => { setSelected(null); setFile(null) }} onOpenChild={openChild} onChanged={() => setReload((x) => x + 1)} />
       )}
     </>

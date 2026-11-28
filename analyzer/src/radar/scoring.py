@@ -10,7 +10,7 @@
 - Findings are counted once at the finest level and rolled up: a unit's score includes the graph problems of its
   child view (e.g. a cycle between the parts of a service), never twice.
 - Test and generated code get separate sub-scores and never enter the main score.
-- Rank 1 = most structural debt.
+- Rank 1 = least structural debt; the highest rank (N of N) is the unit that needs the most attention.
 """
 
 from __future__ import annotations
@@ -123,7 +123,7 @@ def score_units(scoring: dict, uids: list[str], files: dict[str, SnapFile], assi
 
     ranked = [u for u in scores if u != "unassigned" and (scores[u].kloc > 0 or scores[u].absolute > 0)]
     for key, attr in (("absolute", "rank_abs"), ("relative", "rank_rel")):
-        order = sorted(ranked, key=lambda u: (-getattr(scores[u], key), u))
+        order = sorted(ranked, key=lambda u: (getattr(scores[u], key), u))
         for i, u in enumerate(order, 1):
             setattr(scores[u], attr, i)
     return scores

@@ -4,7 +4,7 @@ import { fmt, fmtDate, type Series } from './api'
 export const SLOTS = 8
 export const slotColor = (slot: number) => `var(--s${slot + 1})`
 
-const M = { top: 12, right: 150, bottom: 28, left: 44 }
+const M = { top: 12, right: 160, bottom: 28, left: 58 }
 const H = 330
 
 // Ranking over time: one line per unit. Units not highlighted are thin grey context lines; highlighted units keep a
@@ -50,7 +50,8 @@ export function RankingChart(props: {
   const x = (i: number) => M.left + (t1 === t0 ? iw / 2 : ((snaps[i].date - t0) / (t1 - t0)) * iw)
   const maxRank = Math.max(1, ...lines.flatMap((l) => l.pts.map((p) => p.v)))
   const maxV = as === 'rank' ? maxRank : Math.max(1e-9, ...lines.flatMap((l) => l.pts.map((p) => p.v))) * 1.05
-  const y = (v: number) => (as === 'rank' ? M.top + ((v - 1) / Math.max(1, maxRank - 1)) * ih : M.top + ih - (v / maxV) * ih)
+  // rank: the highest number = most problems = needs the most attention, drawn on top
+  const y = (v: number) => (as === 'rank' ? M.top + ((maxRank - v) / Math.max(1, maxRank - 1)) * ih : M.top + ih - (v / maxV) * ih)
   const ticks = as === 'rank' ? niceRankTicks(maxRank) : niceTicks(maxV)
   const years = yearTicks(t0, t1)
 
@@ -67,11 +68,17 @@ export function RankingChart(props: {
 
   const hi = lines.filter((l) => l.uid in highlight).sort((a, b) => highlight[a.uid] - highlight[b.uid])
   const ctx = lines.filter((l) => !(l.uid in highlight))
-  // end labels, nudged apart so they never collide
-  const labels = hi
-    .map((l) => ({ l, y: y(l.pts[l.pts.length - 1].v), x: x(l.pts[l.pts.length - 1].i) }))
-    .sort((a, b) => a.y - b.y)
-  for (let k = 1; k < labels.length; k++) if (labels[k].y - labels[k - 1].y < 14) labels[k].y = labels[k - 1].y + 14
+  // every line gets an end label (highlighted ones in ink, the others muted), nudged apart and kept inside the chart
+  const labels = lines
+    .map((l) => ({ l, y: y(l.pts[l.pts.length - 1].v), x: x(l.pts[l.pts.length - 1].i), on: l.uid in highlight }))
+    .sort((a, b) => a.y - b.y || a.l.name.localeCompare(b.l.name))
+  const gap = Math.max(9, Math.min(13, (ih + 16) / Math.max(1, labels.length)))
+  for (let k = 1; k < labels.length; k++) if (labels[k].y - labels[k - 1].y < gap) labels[k].y = labels[k - 1].y + gap
+  const bottom = M.top + ih + 8
+  for (let k = labels.length - 1; k >= 0; k--) {
+    const limit = k === labels.length - 1 ? bottom : labels[k + 1].y - gap
+    if (labels[k].y > limit) labels[k].y = limit
+  }
 
   const onMove = (ev: React.MouseEvent<SVGRectElement>) => {
     const r = (ev.currentTarget as SVGRectElement).getBoundingClientRect()
@@ -106,27 +113,8 @@ export function RankingChart(props: {
         <line x1={M.left} x2={M.left + iw} y1={M.top + ih} y2={M.top + ih} stroke="var(--axis)" />
         {years.map((t) => {
           const xx = M.left + (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * iw)
-          return <text key={t} x={xx} y={H - 8} fontSize={11} fill="var(--muted)" textAnchor="middle">{fmtDate(t).slice(0, as === 'rank' || t1 - t0 > 2 * 365 * 86400 ? 4 : 7)}</text>
+          return <text key={t} x={xx} y={H - 8} fontSize={11} fill="var(--muted)" textAnchor="middle">{fmtDate(t).slice(0, t1 - t0 > 2 * 365 * 86400 ? 4 : 7)}</text>
         })}
-        {series.mode === 'lineage' &&
-          (() => {
-            // only real structure changes (split / merge / new / retired / partial), labels thinned so they never overlap
-            let lastLabel = -1e9
-            return series.events.filter((e) => e.relations.length > 0).map((e) => {
-              const i = idxOf.get(e.snapshot)
-              if (i === undefined) return null
-              const kinds = [...new Set(e.relations.map((r) => r.relation))].join('/')
-              const showLabel = x(i) - lastLabel > 70
-              if (showLabel) lastLabel = x(i)
-              return (
-                <g key={`${e.snapshot}-${e.to_partition}`}>
-                  <title>{e.relations.map((r) => `${r.relation}: ${r.old_uid ?? '∅'} → ${r.new_uid ?? '∅'}`).join('\n')}</title>
-                  <line x1={x(i)} x2={x(i)} y1={M.top} y2={M.top + ih} stroke="var(--muted)" strokeDasharray="3 3" />
-                  {showLabel && <text x={x(i) + 3} y={M.top + 10} fontSize={10} fill="var(--muted)">{kinds}</text>}
-                </g>
-              )
-            })
-          })()}
         {selIdx !== undefined && <line x1={x(selIdx)} x2={x(selIdx)} y1={M.top} y2={M.top + ih} stroke="var(--accent)" strokeWidth={1.5} />}
         {ctx.map((l) => (
           <path key={l.uid} d={path(l.pts)} fill="none" stroke={hoverUnit === l.uid ? 'var(--ink-2)' : 'var(--context-line)'} strokeWidth={hoverUnit === l.uid ? 2 : 1} />
@@ -134,9 +122,13 @@ export function RankingChart(props: {
         {hi.map((l) => (
           <path key={l.uid} d={path(l.pts)} fill="none" stroke={slotColor(highlight[l.uid])} strokeWidth={2} strokeLinejoin="round" />
         ))}
-        {labels.map(({ l, y: ly, x: lx }) => (
-          <text key={l.uid} x={lx + 6} y={ly + 4} fontSize={11} fill="var(--ink)">{l.name}</text>
+        {labels.map(({ l, y: ly, x: lx, on }) => (
+          <text key={l.uid} x={lx + 6} y={ly + 4} fontSize={on ? 11 : 10} fill={on ? 'var(--ink)' : 'var(--muted)'} fontWeight={on ? 600 : 400}
+            style={{ cursor: 'pointer' }} onClick={() => onToggle(l.uid)}>{l.name}</text>
         ))}
+        <text transform={`translate(14, ${M.top + ih / 2}) rotate(-90)`} textAnchor="middle" fontSize={11} fill="var(--ink-2)">
+          {as === 'rank' ? 'Rank' : 'Problems'}
+        </text>
         {hoverIdx !== null && (
           <g pointerEvents="none">
             <line x1={x(hoverIdx)} x2={x(hoverIdx)} y1={M.top} y2={M.top + ih} stroke="var(--ink-2)" strokeWidth={1} />
@@ -163,7 +155,7 @@ export function RankingChart(props: {
             <table style={{ marginTop: 4 }}>
               <tbody>
                 {hoverRows
-                  .sort((a, b) => (as === 'rank' ? a.p!.v - b.p!.v : b.p!.v - a.p!.v))
+                  .sort((a, b) => b.p!.v - a.p!.v)
                   .map(({ l, p }) => (
                     <tr key={l.uid}>
                       <td style={{ border: 0, padding: '1px 4px' }}><span className="swatch" style={{ background: slotColor(highlight[l.uid]) }} />{l.name}</td>
@@ -190,9 +182,11 @@ function niceTicks(max: number): number[] {
 }
 
 function niceRankTicks(n: number): number[] {
+  // always label the top (worst, n) and the bottom (1)
   const step = Math.max(1, Math.ceil(n / 6))
-  const out = [1]
-  for (let v = 1 + step; v <= n; v += step) out.push(v)
+  const out = [n]
+  for (let v = n - step; v > 1; v -= step) out.push(v)
+  if (n > 1) out.push(1)
   return out
 }
 
