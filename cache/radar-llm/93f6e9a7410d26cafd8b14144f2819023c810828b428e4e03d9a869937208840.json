@@ -1,0 +1,104 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.109784,
+ "output": {
+  "level_label": "Feature module groups",
+  "style": "Feature modules grouped by business capability, since 'other' is a bag of independent small modules with almost no cross-module imports (only sso-oidc\u2192provisioning.ee, workflow-reviews\u2192inbox, root\u2192apps/mcp-servers).",
+  "units": [
+   {
+    "name": "identity-provisioning",
+    "purpose": "Inbound user identity: SCIM provisioning, LDAP sync and OIDC single sign-on",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/scim/**",
+     "packages/cli/src/modules/ldap.ee/**",
+     "packages/cli/src/modules/sso-oidc/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Three independent sizable modules (~11k LOC) worth judging separately"
+   },
+   {
+    "name": "auth-tokens-credentials",
+    "purpose": "Inbound auth core, OAuth token exchange, JWE tokens, runtime credentials and encryption key management",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/inbound-auth-core/**",
+     "packages/cli/src/modules/token-exchange/**",
+     "packages/cli/src/modules/oauth-jwe/**",
+     "packages/cli/src/modules/runtime-credentials/**",
+     "packages/cli/src/modules/encryption-key-manager/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Several modules, token-exchange has its own controller/service/database layering"
+   },
+   {
+    "name": "instance-operations",
+    "purpose": "Instance registry health checks, instance reporting, version history and log streaming destinations",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/instance-registry/**",
+     "packages/cli/src/modules/instance-reporting.ee/**",
+     "packages/cli/src/modules/instance-version-history/**",
+     "packages/cli/src/modules/log-streaming.ee/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Four modules (~10k LOC) each with internal storage/checks/destinations structure"
+   },
+   {
+    "name": "data-governance",
+    "purpose": "Execution data redaction strategies and policy infrastructure",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/redaction/**",
+     "packages/cli/src/modules/policy-infrastructure/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size and cohesive around data policies"
+   },
+   {
+    "name": "mcp-and-apps",
+    "purpose": "MCP server discovery, MCP servers and app bindings",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/mcp-discovery/**",
+     "packages/cli/src/modules/mcp-servers/**",
+     "packages/cli/src/modules/apps/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small modules (~4k LOC) with flat structure"
+   },
+   {
+    "name": "workflow-user-features",
+    "purpose": "Workflow index, user favorites and inbox notifications",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/workflow-index/**",
+     "packages/cli/src/modules/favorites/**",
+     "packages/cli/src/modules/inbox/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, flat feature modules"
+   },
+   {
+    "name": "module-registry",
+    "purpose": "Root module loader/registry files and shared module tests",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/*",
+     "packages/cli/src/modules/__tests__/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Thin glue code wiring modules together"
+   }
+  ],
+  "shared_folders": []
+ }
+}

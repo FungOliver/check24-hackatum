@@ -1,0 +1,153 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.094406,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the agents module is organized by functional subfolders (builder, integrations, tools, sub/system agents, persistence), so the previous feature-based split is kept unchanged.",
+  "units": [
+   {
+    "name": "agents (top level)",
+    "purpose": "Core agents runtime services, controllers and orchestration files directly in the module root",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of root files with no subfolder structure to split by directory"
+   },
+   {
+    "name": "background",
+    "purpose": "Background agent task execution and job handling",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/background/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive module of about 10 source files plus tests"
+   },
+   {
+    "name": "builder",
+    "purpose": "Agent builder including the interactive builder flow and builder skills",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/builder/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Has distinct interactive and skills submodules alongside the core builder"
+   },
+   {
+    "name": "integrations",
+    "purpose": "Chat and platform integrations (Slack, Teams, WhatsApp, Discord, Telegram, Linear, webhook) and recording",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/integrations/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (~62k LOC) with per-platform adapters and a shared core"
+   },
+   {
+    "name": "json-config",
+    "purpose": "JSON-based agent configuration parsing and validation",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/json-config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive config module"
+   },
+   {
+    "name": "other",
+    "purpose": "Supporting modules: utils, approval, plans, entities, evaluation, runtime, scheduling, adapters, types, execution log",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/utils/**",
+     "packages/cli/src/modules/agents/approval/**",
+     "packages/cli/src/modules/agents/plans/**",
+     "packages/cli/src/modules/agents/entities/**",
+     "packages/cli/src/modules/agents/evaluation/**",
+     "packages/cli/src/modules/agents/runtime/**",
+     "packages/cli/src/modules/agents/scheduling/**",
+     "packages/cli/src/modules/agents/adapters/**",
+     "packages/cli/src/modules/agents/types/**",
+     "packages/cli/src/modules/agents/execution-log/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Grab-bag of several independent small modules worth judging separately"
+   },
+   {
+    "name": "repositories",
+    "purpose": "Persistence repositories for agent entities",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/repositories/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive data access layer"
+   },
+   {
+    "name": "simulation",
+    "purpose": "Agent simulation and dry-run of tools and conversations",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/simulation/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive module"
+   },
+   {
+    "name": "sub-agents",
+    "purpose": "Sub-agent delegation and orchestration",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/sub-agents/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive module"
+   },
+   {
+    "name": "system-agents",
+    "purpose": "Built-in system agents provided by the platform",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/system-agents/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, single concern"
+   },
+   {
+    "name": "__tests__",
+    "purpose": "Tests for the top-level agents module files",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/__tests__/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Test suite mirroring root files; no architectural value in splitting"
+   },
+   {
+    "name": "tools",
+    "purpose": "Agent tool definitions including knowledge tools",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/tools/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive tool set with a single small knowledge subfolder"
+   }
+  ],
+  "shared_folders": []
+ }
+}

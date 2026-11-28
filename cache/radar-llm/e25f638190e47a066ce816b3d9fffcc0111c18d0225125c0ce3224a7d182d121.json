@@ -1,0 +1,132 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.119288,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the 'other' bucket is a set of independent domain folders under src, so I grouped them by cohesive concern rather than by technical layer.",
+  "units": [
+   {
+    "name": "security-access",
+    "purpose": "Authentication, MFA, SSO, JWKS, user email flows, permissions, access policies and security auditing",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/auth/**",
+     "packages/cli/src/mfa/**",
+     "packages/cli/src/sso.ee/**",
+     "packages/cli/src/jwks/**",
+     "packages/cli/src/user-management/**",
+     "packages/cli/src/permissions.ee/**",
+     "packages/cli/src/policy/**",
+     "packages/cli/src/security/**",
+     "packages/cli/src/security-audit/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~12k LOC across distinct auth, policy and audit subdomains"
+   },
+   {
+    "name": "realtime-messaging",
+    "purpose": "Event bus with message classes and writers, push connections, collaboration and chat",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/eventbus/**",
+     "packages/cli/src/push/**",
+     "packages/cli/src/collaboration/**",
+     "packages/cli/src/chat/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Eventbus, push and chat are separate subsystems with their own internal structure"
+   },
+   {
+    "name": "node-workflow-runtime",
+    "purpose": "Node catalog, node execution, tool generation, hooks API, binary data and expression observability",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/node-execution/**",
+     "packages/cli/src/node-catalog/**",
+     "packages/cli/src/tool-generation/**",
+     "packages/cli/src/hooks-api/**",
+     "packages/cli/src/binary-data/**",
+     "packages/cli/src/expression-observability/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Several independent workflow-runtime features totalling ~13k LOC"
+   },
+   {
+    "name": "instance-config",
+    "purpose": "Instance settings loaders, config, environment variables, licensing, deprecation checks, constants and types",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/instance-settings-loader/**",
+     "packages/cli/src/config/**",
+     "packages/cli/src/environments.ee/**",
+     "packages/cli/src/license/**",
+     "packages/cli/src/deprecation/**",
+     "packages/cli/src/constants/**",
+     "packages/cli/src/types/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Settings loader has its own loaders/sso substructure, while license and environments are separate concerns"
+   },
+   {
+    "name": "observability",
+    "purpose": "Telemetry, observability, error reporting and crash-loop detection",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/telemetry/**",
+     "packages/cli/src/observability/**",
+     "packages/cli/src/error-reporting/**",
+     "packages/cli/src/crash-loop/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size and a cohesive monitoring concern"
+   },
+   {
+    "name": "data-persistence",
+    "purpose": "Database repositories, encryption, idempotency and deduplication",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/databases/**",
+     "packages/cli/src/encryption/**",
+     "packages/cli/src/idempotency/**",
+     "packages/cli/src/deduplication/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of cohesive data-handling helpers"
+   },
+   {
+    "name": "core-infra",
+    "purpose": "Shared errors, concurrency control, HTTP middlewares and shutdown handling",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/errors/**",
+     "packages/cli/src/concurrency/**",
+     "packages/cli/src/middlewares/**",
+     "packages/cli/src/shutdown/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cross-cutting primitives"
+   },
+   {
+    "name": "package-tooling",
+    "purpose": "Package root config files and build scripts",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/cli/*",
+     "packages/cli/scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "A handful of small config and script files"
+   }
+  ],
+  "shared_folders": []
+ }
+}

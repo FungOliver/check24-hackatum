@@ -64,12 +64,13 @@ band. The table and the unit drawer show each decision with its source and reaso
   score, edge style = type, red = inside a cycle, *cut* = cheapest edge to remove) next to the list of dependency
   problems (cycles, too many relationships, rule and layer violations): by default every affected unit is ringed in
   red; picking one problem highlights only its units and dependencies, optionally hiding all other edges.
-  Double-click a unit that is split further to open its level.
+- **Clicking a unit** in the graph or in *Problems over time* opens the same page: its own level if it is split
+  further, otherwise its **unit page**, which shows only the *Problems* widget with that unit's problems (findings in
+  its files and its problems with other units), with links into the code.
 - **Problems over time** (relative or absolute, rank position or problem points; the highest rank = most problems, on top;
   every unit labelled, highlighted ones in colour, the worst highlighted by default; hover shows the commit, clicking
   the background jumps to that commit, clicking a line or label opens that unit; the legend's "other units" menu adds a highlight,
-  clicking a coloured name removes it). A unit that is not split further opens a placeholder **unit overview**
-  (TODO in `web/src/radar/LeafView.tsx`).
+  clicking a coloured name removes it).
 - **Code structure / Teams & authors** tabs in the header. *Teams & authors* is a placeholder (TODO in
   `web/src/radar/PeopleView.tsx`) for an analysis on the team and author level.
 - **⚙ Settings** (far right of the header) opens a popup with two tabs for the current level:

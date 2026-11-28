@@ -1,0 +1,92 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.11938,
+ "output": {
+  "level_label": "Components",
+  "style": "Component split by top-level folder (credentials, nodes, utils, support tooling), since nodes-base is a plugin library organised by artifact type rather than by layers; the previous split is kept as is.",
+  "units": [
+   {
+    "name": "credentials",
+    "purpose": "Credential type definitions for all integrations, including shared AWS credential helpers and their tests",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/credentials/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly flat, homogeneous credential definition files; small common/aws subfolder only"
+   },
+   {
+    "name": "nodes",
+    "purpose": "Hundreds of built-in integration and core nodes (Google, Microsoft, AWS, databases, triggers, etc.)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/nodes/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Huge (~930k LOC) with distinct vendor families and core nodes worth judging separately"
+   },
+   {
+    "name": "utils",
+    "purpose": "Shared helper utilities used across nodes (utilities, descriptions, binary/sendAndWait helpers)",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/utils/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive helper library"
+   },
+   {
+    "name": "nodes-base (top level)",
+    "purpose": "Package manifest, build and lint configuration files",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Only config files"
+   },
+   {
+    "name": "scripts",
+    "purpose": "Build and maintenance scripts for the nodes package",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of scripts"
+   },
+   {
+    "name": "test",
+    "purpose": "Shared test harness, workflow test helpers and fixtures for nodes",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/test/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive shared test infrastructure"
+   },
+   {
+    "name": "types",
+    "purpose": "Ambient TypeScript type declarations for third-party modules",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/types/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few declaration files"
+   }
+  ],
+  "shared_folders": [
+   "packages/nodes-base/utils",
+   "packages/nodes-base/credentials/common"
+  ]
+ }
+}

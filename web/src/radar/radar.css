@@ -161,7 +161,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 
 /* problems overview */
 .dominant { font-size: 14px; margin-bottom: 10px; }
-.share { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; margin-bottom: 12px; background: var(--surface); }
+.share { display: flex; gap: 2px; height: 20px; border-radius: 7px; overflow: hidden; margin-bottom: 12px; background: var(--surface); }
 .share-seg { min-width: 4px; cursor: pointer; }
 .cat-rows { display: grid; gap: 4px; }
 .cat-row { border: 1px solid var(--border); border-radius: 8px; }
@@ -188,3 +188,5 @@ button:disabled { opacity: 0.5; cursor: default; }
   .cat-head { grid-template-columns: 1fr 60px 16px; }
   .cat-bar, .cat-kinds, .cat-num.faint { display: none; }
 }
+.share-seg { display: flex; align-items: center; overflow: hidden; }
+.share-label { color: #fff; font-size: 11px; font-weight: 600; padding: 0 6px; white-space: nowrap; }

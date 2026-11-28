@@ -1,52 +1,51 @@
-import { useEffect, useMemo, useState } from 'react'
-import { api, CATEGORY, fmt, VIEW, type UnitDetail } from './api'
+import { useEffect, useState } from 'react'
+import { api, VIEW, type UnitDetail, type ViewData } from './api'
+import { ProblemsOverview } from './Overview'
+import { UnitDrawer } from './Panels'
 
-// TODO(unit-overview): a dedicated overview for a single unit that is not split further (a leaf of the level tree):
-// what it contains, its own problems over time, its files and findings, and who changes it. For now this page shows
-// what the API already offers for the unit (from its parent level) so that every unit can be opened.
-export function LeafView(props: { scope: string; onGo: (scope: string) => void }) {
-  const { scope, onGo } = props
+// The page of a unit that is not split further (a leaf of the level tree): only the Problems widget, filled with this
+// unit's own problems (its files' findings and its problems with other units at the parent level).
+// TODO(unit-overview): a richer single-unit overview is planned on top of this.
+export function LeafView(props: { scope: string; snapshot?: number; onGo: (scope: string) => void }) {
+  const { scope, snapshot, onGo } = props
   const parts = scope.split('/')
   const uid = parts[parts.length - 1]
-  const parent = parts.slice(0, -1).join('/')
+  const parentScope = parts.slice(0, -1).join('/')
+  const [parent, setParent] = useState<ViewData | null>(null)
   const [d, setD] = useState<UnitDetail | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  const [file, setFile] = useState<{ path: string; lines?: [number, number] } | null>(null)
   useEffect(() => {
     let alive = true
     setD(null)
-    api.unit(VIEW, parent, uid, undefined, 'reprojected').then((x) => { if (alive) setD(x) }).catch((e) => { if (alive) setErr(String(e)) })
+    setParent(null)
+    api.view(VIEW, parentScope, snapshot, 'reprojected').then((x) => { if (alive) setParent(x) }).catch((e) => { if (alive) setErr(String(e)) })
+    api.unit(VIEW, parentScope, uid, snapshot, 'reprojected').then((x) => { if (alive) setD(x) }).catch((e) => { if (alive) setErr(String(e)) })
     return () => { alive = false }
-  }, [parent, uid])
-  const byCat = useMemo(() => {
-    const m: Record<string, number> = {}
-    for (const f of d?.findings ?? []) m[f.category] = (m[f.category] ?? 0) + 1
-    return Object.entries(m).sort((a, b) => a[0].localeCompare(b[0]))
-  }, [d])
+  }, [parentScope, uid, snapshot])
+  const u = parent?.units.find((x) => x.uid === uid)
   return (
     <div className="page">
+      <div className="span2 row">
+        <div>
+          <h2 style={{ margin: 0 }}>{d?.name ?? uid} <span className="faint small">{d?.kind}{u ? ` · ${u.kloc.toFixed(1)} KLOC` : ''}</span></h2>
+          <div className="question">{d?.purpose || 'Not split further: too small or cohesive to have parts of its own.'}</div>
+        </div>
+        <span className="grow" />
+        <a onClick={() => onGo(parentScope)}>← back to {parent?.label ?? 'its level'}</a>
+      </div>
+      {err && <div className="card span2 err">{err}</div>}
       <div className="card span2">
-        <div className="row">
-          <h2 style={{ margin: 0 }}>{d?.name ?? uid}</h2>
-          <span className="faint small">{d?.kind}</span>
-          <span className="grow" />
-          <a onClick={() => onGo(parent)}>← back to its level</a>
-        </div>
-        {d?.purpose && <div className="question">{d.purpose}</div>}
-        <div className="note" style={{ marginTop: 10 }}>
-          <b>TODO:</b> unit overview. This unit is not split further (too small or cohesive), so it has no level of its own.
-          A dedicated overview for single units is planned; below is what is already known about it.
-        </div>
-        {err && <div className="err">{err}</div>}
-        {d && (
-          <div className="small" style={{ marginTop: 10 }}>
-            <div><span className="mono">{d.globs.join('  ')}</span> · {d.file_count} files · {fmt(d.files.filter((f) => f.kind === 'source').reduce((a, f) => a + f.ncloc, 0) / 1000)} KLOC of production code</div>
-            <h3>Findings</h3>
-            {byCat.length === 0 ? <div className="muted">None.</div> : byCat.map(([c, n]) => <span key={c} className="chip">{c} {CATEGORY[c]} · {n}</span>)}
-            <h3>Largest files</h3>
-            {d.files.slice(0, 12).map((f) => <div key={f.path}><span className="mono">{f.path}</span> <span className="faint">{f.ncloc} lines{f.churn ? ` · ${f.churn} commits in 12 months` : ''}</span></div>)}
-          </div>
+        <div className="row" style={{ marginBottom: 10 }}><h2 style={{ margin: 0 }}>Problems</h2></div>
+        {!d || !parent ? <div className="muted small">loading…</div> : (
+          <ProblemsOverview data={parent} problems={d.findings} onUnit={(x) => onGo(`${parentScope}/${x}`)} onFile={(path, lines) => setFile(path ? { path, lines } : null)}
+            subject={`${d.findings.length} problems in ${d.name}`}
+            note={`Problems of ${d.name}: findings in its own files and its problems with other units, in penalty points (severity × the weight of the kind, as in the scores). Click a category to see its problems.`} />
         )}
       </div>
+      {parent && file && (
+        <UnitDrawer data={parent} uid={uid} mode="reprojected" file={file} onFile={(path, lines) => setFile(path ? { path, lines } : null)} onClose={() => setFile(null)} />
+      )}
     </div>
   )
 }

@@ -1,0 +1,37 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.067852,
+ "output": {
+  "level_label": "Services",
+  "style": "Services split: the repo is a single Quarkus backend with a bundled Vue/TypeScript web UI, so it splits into one backend service and one frontend.",
+  "units": [
+   {
+    "name": "turnierplaner-backend",
+    "purpose": "Quarkus Java backend: REST resources, JPA entities and repositories, tournament logic, mails and startup test data, plus its tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/main/resources/**",
+     "src/test/**",
+     ".mvn/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "About 6k LOC of main code plus 3.5k LOC of tests, with clear internal layers (resources, model, logic, db) worth judging separately."
+   },
+   {
+    "name": "turnierplaner-webui",
+    "purpose": "TypeScript single-page web frontend talking to the backend API, with security/auth integration",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webui/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive SPA (~3.5k LOC) whose parts are tightly coupled."
+   }
+  ],
+  "shared_folders": []
+ }
+}

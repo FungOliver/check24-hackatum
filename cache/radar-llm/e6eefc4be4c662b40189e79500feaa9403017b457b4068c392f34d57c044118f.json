@@ -1,0 +1,194 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.131481,
+ "output": {
+  "level_label": "Components",
+  "style": "Feature/component split following top-level source folders (previous split retained), since the CLI is organized by functional areas rather than strict layers",
+  "units": [
+   {
+    "name": "credentials",
+    "purpose": "Credential storage, encryption handling and credential services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/credentials/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive folder"
+   },
+   {
+    "name": "evaluation.ee",
+    "purpose": "Enterprise workflow evaluation and test runner",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/evaluation.ee/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, single feature"
+   },
+   {
+    "name": "events",
+    "purpose": "Internal event service and telemetry/log relays",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/events/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive event bus with few relays"
+   },
+   {
+    "name": "executions",
+    "purpose": "Workflow execution management, retrieval and recovery",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/executions/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive single domain"
+   },
+   {
+    "name": "modules",
+    "purpose": "Built-in feature modules (agents, instance-ai, mcp, n8n-packages, SSO, external secrets, etc.)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "750k LOC across dozens of independent feature modules"
+   },
+   {
+    "name": "other",
+    "purpose": "Core server infrastructure: commands, controllers, scaling, scheduling, metrics, auth, databases, task runners and utilities",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/controllers/**",
+     "packages/cli/src/scaling/**",
+     "packages/cli/src/scheduling/**",
+     "packages/cli/src/*",
+     "packages/cli/src/metrics/**",
+     "packages/cli/src/oauth/**",
+     "packages/cli/src/commands/**",
+     "packages/cli/src/task-runners/**",
+     "packages/cli/src/execution-lifecycle/**",
+     "packages/cli/src/memory-guard/**",
+     "packages/cli/src/utils/**",
+     "packages/cli/src/chat/**",
+     "packages/cli/src/instance-settings-loader/**",
+     "packages/cli/src/node-execution/**",
+     "packages/cli/src/auth/**",
+     "packages/cli/src/eventbus/**",
+     "packages/cli/src/push/**",
+     "packages/cli/src/node-catalog/**",
+     "packages/cli/src/telemetry/**",
+     "packages/cli/src/middlewares/**",
+     "packages/cli/src/policy/**",
+     "packages/cli/src/encryption/**",
+     "packages/cli/src/user-management/**",
+     "packages/cli/src/tool-generation/**",
+     "packages/cli/src/databases/**",
+     "packages/cli/src/concurrency/**",
+     "packages/cli/*",
+     "packages/cli/src/environments.ee/**",
+     "packages/cli/src/observability/**",
+     "packages/cli/src/hooks-api/**",
+     "packages/cli/src/binary-data/**",
+     "packages/cli/src/security-audit/**",
+     "packages/cli/src/permissions.ee/**",
+     "packages/cli/src/errors/**",
+     "packages/cli/src/collaboration/**",
+     "packages/cli/src/crash-loop/**",
+     "packages/cli/src/deprecation/**",
+     "packages/cli/src/idempotency/**",
+     "packages/cli/src/license/**",
+     "packages/cli/src/expression-observability/**",
+     "packages/cli/src/sso.ee/**",
+     "packages/cli/src/mfa/**",
+     "packages/cli/scripts/**",
+     "packages/cli/src/deduplication/**",
+     "packages/cli/src/shutdown/**",
+     "packages/cli/src/security/**",
+     "packages/cli/src/error-reporting/**",
+     "packages/cli/src/jwks/**",
+     "packages/cli/src/config/**",
+     "packages/cli/src/types/**",
+     "packages/cli/src/constants/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large grab-bag of many distinct infrastructure areas"
+   },
+   {
+    "name": "public-api",
+    "purpose": "Versioned public REST API (v1) controllers and handlers",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/public-api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive API surface"
+   },
+   {
+    "name": "services",
+    "purpose": "Shared application services used across controllers and modules",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/services/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat collection of services"
+   },
+   {
+    "name": "test",
+    "purpose": "Integration and migration test suites with shared test utilities",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/test/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large test tree with integration and migration sub-suites"
+   },
+   {
+    "name": "__tests__",
+    "purpose": "Unit tests for top-level server files",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/__tests__/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Test folder only"
+   },
+   {
+    "name": "webhooks",
+    "purpose": "Webhook registration, routing and request handling",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/webhooks/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive single domain"
+   },
+   {
+    "name": "workflows",
+    "purpose": "Workflow CRUD, publication, triggers and workflow services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/workflows/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size with only a couple of subfolders"
+   }
+  ],
+  "shared_folders": []
+ }
+}

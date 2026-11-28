@@ -202,6 +202,11 @@ export default function App() {
     const child = data?.units.find((u) => u.uid === uid)?.depth?.child
     if (child) go({ scope: child, snapshot: route.snapshot })
   }, [data, go, route.snapshot])
+  // clicking a unit (graph or chart) opens its page: its own level if it is split further, otherwise its unit page
+  const openUnit = useCallback((uid: string) => {
+    if (data) go({ scope: `${data.scope}/${uid}`, snapshot: route.snapshot })
+  }, [data, go, route.snapshot])
+  const onGraphSelect = useCallback((uid: string | null) => { if (uid) openUnit(uid) }, [openUnit])
   const onFile = useCallback((path: string, lines?: [number, number]) => {
     setFile(path ? { path, lines } : null)
     if (path && !selected) setSelected('__file__')
@@ -304,7 +309,7 @@ export default function App() {
         <div className="card" style={{ margin: 16 }}>No repositories yet. Use “+ GitHub repo” to add one.</div>
       )}
       {route.tab === 'people' && <PeopleView repo={current} />}
-      {route.tab === 'structure' && leaf && !data && <LeafView scope={route.scope} onGo={(scope) => go({ scope })} />}
+      {route.tab === 'structure' && leaf && !data && <LeafView scope={route.scope} snapshot={route.snapshot} onGo={(scope) => go({ scope })} />}
       {route.tab === 'structure' && data && (
         <div className="page">
           <div className="span2 row">
@@ -327,7 +332,7 @@ export default function App() {
             </div>
             {main === 'problems'
               ? <ProblemsOverview data={data} onUnit={setSelected} onFile={onFile} />
-              : <GraphOverview data={data} selected={selected} onSelect={setSelected} onOpen={openChild} onUnit={setSelected} onFile={onFile} />}
+              : <GraphOverview data={data} selected={selected} onSelect={onGraphSelect} onOpen={openUnit} onUnit={setSelected} onFile={onFile} />}
           </div>
 <div className="card span2">
             <div className="row" style={{ marginBottom: 6 }}>
@@ -343,7 +348,7 @@ export default function App() {
                 <button className={as === 'rank' ? 'on' : ''} onClick={() => setAs('rank')}>Rank position</button>
               </span>
             </div>
-            {series && <RankingChart series={series} metric={metric} as={as} highlight={highlight} onToggle={toggle} onOpen={(uid) => go({ scope: `${data.scope}/${uid}` })}
+            {series && <RankingChart series={series} metric={metric} as={as} highlight={highlight} onToggle={toggle} onOpen={openUnit}
               selectedSnapshot={data.snapshot.id} onPickSnapshot={(sid) => go({ snapshot: sid })} />}
           </div>
 

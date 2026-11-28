@@ -1,0 +1,1185 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.333384,
+ "output": {
+  "level_label": "Services, frontends and libraries",
+  "style": "Package-level split following the package.json/pyproject manifests of the pnpm monorepo. Tiny lint/build config packages and the codemirror language packs are grouped, and each packages/modules feature keeps its backend and frontend together. Templates, fixtures, benchmark setups and docker/devcontainer folders are folded into their owners or excluded as deploy-only.",
+  "units": [
+   {
+    "name": "cli",
+    "purpose": "Main n8n server application (REST API, webhooks, executions, scaling, backend modules)",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "packages/cli/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Over 1M LOC with many feature modules under src/modules"
+   },
+   {
+    "name": "core",
+    "purpose": "Workflow execution engine and node execution contexts",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/core/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "execution-engine and node-execution-context are distinct sub-areas"
+   },
+   {
+    "name": "workflow",
+    "purpose": "Shared workflow data model, expressions and interfaces",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/workflow/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive core model library"
+   },
+   {
+    "name": "nodes-base",
+    "purpose": "Built-in integration nodes and credentials",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Nearly 1M LOC split across many vendor node families"
+   },
+   {
+    "name": "nodes-langchain",
+    "purpose": "AI/LangChain nodes (agents, LLMs, vector stores, vendors)",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large package with distinct node groups"
+   },
+   {
+    "name": "agents",
+    "purpose": "Agents SDK and runtime",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/agents/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "88k LOC with a separate runtime subsystem"
+   },
+   {
+    "name": "ai-node-sdk",
+    "purpose": "SDK for building AI nodes",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/ai-node-sdk/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "ai-utilities",
+    "purpose": "Shared AI helper utilities for nodes",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/ai-utilities/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive utility library"
+   },
+   {
+    "name": "ai-workflow-builder",
+    "purpose": "AI workflow builder agent and its evaluations",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/ai-workflow-builder.ee/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Has code-builder, tools and evaluation sub-areas"
+   },
+   {
+    "name": "api-types",
+    "purpose": "Shared API DTOs and schemas between frontend and backend",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/api-types/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Type definitions only"
+   },
+   {
+    "name": "app-sdk",
+    "purpose": "SDK for n8n apps",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/app-sdk/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "backend-common",
+    "purpose": "Common backend helpers",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/backend-common/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "backend-docs-site",
+    "purpose": "Backend documentation site",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/backend-docs-site/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small docs tooling"
+   },
+   {
+    "name": "backend-network",
+    "purpose": "Backend HTTP and networking utilities",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/backend-network/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive library"
+   },
+   {
+    "name": "backend-services",
+    "purpose": "Shared backend services",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/backend-services/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, cohesive"
+   },
+   {
+    "name": "backend-test-utils",
+    "purpose": "Backend test helpers",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/backend-test-utils/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small test helpers"
+   },
+   {
+    "name": "blob-storage",
+    "purpose": "Blob storage abstraction",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/blob-storage/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "chat-hub",
+    "purpose": "Chat hub shared logic",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/chat-hub/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "n8n-cli-tool",
+    "purpose": "@n8n/cli command line client",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/cli/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small CLI"
+   },
+   {
+    "name": "client-oauth2",
+    "purpose": "OAuth2 client library",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/client-oauth2/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "code-runtime-js",
+    "purpose": "JavaScript code execution runtime",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/code-runtime-js/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "code-task-contract",
+    "purpose": "Contract types for code tasks",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/code-task-contract/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small contract package"
+   },
+   {
+    "name": "codemirror-langs",
+    "purpose": "CodeMirror language packs (n8n expressions, HTML, SQL)",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/codemirror-lang/**",
+     "packages/@n8n/codemirror-lang-html/**",
+     "packages/@n8n/codemirror-lang-sql/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small related grammar packages"
+   },
+   {
+    "name": "config",
+    "purpose": "Backend configuration schema",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive config library"
+   },
+   {
+    "name": "constants",
+    "purpose": "Shared constants",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/constants/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny"
+   },
+   {
+    "name": "crdt",
+    "purpose": "CRDT collaboration primitives",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/crdt/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "create-node",
+    "purpose": "Scaffolder for community nodes",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/create-node/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "db",
+    "purpose": "Database entities, repositories and migrations",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/db/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Persistence layer, cohesive"
+   },
+   {
+    "name": "decorators",
+    "purpose": "Backend decorators for controllers and modules",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/decorators/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "di",
+    "purpose": "Dependency injection container",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/di/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny"
+   },
+   {
+    "name": "engine",
+    "purpose": "New workflow engine (v2)",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/engine/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, cohesive"
+   },
+   {
+    "name": "errors",
+    "purpose": "Shared error classes",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/errors/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny"
+   },
+   {
+    "name": "lint-build-configs",
+    "purpose": "Shared eslint, oxlint, stylelint, TypeScript, vitest and vite configs",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/eslint-config/**",
+     "packages/@n8n/oxlint-config/**",
+     "packages/@n8n/stylelint-config/**",
+     "packages/@n8n/typescript-config/**",
+     "packages/@n8n/vitest-config/**",
+     "packages/frontend/@n8n/frontend-vite-config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Config-only packages"
+   },
+   {
+    "name": "eslint-plugin-community-nodes",
+    "purpose": "ESLint rules for community node packages",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/eslint-plugin-community-nodes/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of lint rules"
+   },
+   {
+    "name": "expression-runtime",
+    "purpose": "Sandboxed expression evaluation runtime",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/expression-runtime/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive library"
+   },
+   {
+    "name": "extension-sdk",
+    "purpose": "SDK for n8n extensions",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/extension-sdk/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "hooks-api",
+    "purpose": "Hooks API definitions",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/hooks-api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "imap",
+    "purpose": "IMAP client library",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/imap/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "inbound-auth",
+    "purpose": "Inbound request authentication",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/inbound-auth/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "instance-ai",
+    "purpose": "Instance AI agent, tools and evaluations",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "190k LOC with tools, orchestration and evaluations"
+   },
+   {
+    "name": "json-schema-to-zod",
+    "purpose": "JSON Schema to Zod converter",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/json-schema-to-zod/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "leases",
+    "purpose": "Lease and locking primitives",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/leases/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "mcp-apps",
+    "purpose": "MCP apps web components",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/mcp-apps/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small package"
+   },
+   {
+    "name": "mcp-browser",
+    "purpose": "MCP browser automation server",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/mcp-browser/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive package"
+   },
+   {
+    "name": "mcp-browser-extension",
+    "purpose": "Browser extension for MCP browser control",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/mcp-browser-extension/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small package"
+   },
+   {
+    "name": "module-cli",
+    "purpose": "CLI for scaffolding n8n modules",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/module-cli/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "n8n-node-codegen",
+    "purpose": "Node code generation tool",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/n8n-node-codegen/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "node-cli",
+    "purpose": "CLI for building community nodes, with project templates",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/node-cli/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tool plus template fixtures"
+   },
+   {
+    "name": "node-engine-compatibility",
+    "purpose": "Node engine compatibility checks",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/node-engine-compatibility/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "permissions",
+    "purpose": "RBAC permission definitions",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/permissions/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "scan-community-package",
+    "purpose": "Security scanner for community packages",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/scan-community-package/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "scheduler",
+    "purpose": "Job scheduling library",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/scheduler/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive library"
+   },
+   {
+    "name": "syslog-client",
+    "purpose": "Syslog client",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/syslog-client/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny"
+   },
+   {
+    "name": "task-runner",
+    "purpose": "JavaScript task runner process",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/task-runner/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive runner"
+   },
+   {
+    "name": "task-runner-python",
+    "purpose": "Python task runner process",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/task-runner-python/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive runner"
+   },
+   {
+    "name": "telemetry",
+    "purpose": "Telemetry helpers",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/telemetry/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "tournament",
+    "purpose": "Expression AST transformer",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/tournament/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "typeorm",
+    "purpose": "Forked TypeORM",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/typeorm/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Vendored ORM, mostly tests"
+   },
+   {
+    "name": "utils",
+    "purpose": "Generic shared utilities",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/utils/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "workflow-engine-check",
+    "purpose": "Workflow engine compatibility checker",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/workflow-engine-check/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "workflow-sdk",
+    "purpose": "Programmatic workflow builder SDK and codegen",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/workflow-sdk/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "90k LOC with codegen, validation and builder parts"
+   },
+   {
+    "name": "node-dev",
+    "purpose": "Legacy node development CLI",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/node-dev/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "editor-ui",
+    "purpose": "Main n8n editor web application",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "packages/frontend/editor-ui/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "627k LOC organised into feature folders"
+   },
+   {
+    "name": "chat",
+    "purpose": "Embeddable chat widget",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/chat/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small package"
+   },
+   {
+    "name": "composables",
+    "purpose": "Shared Vue composables",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/composables/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "design-system",
+    "purpose": "Vue component library",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/design-system/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of components"
+   },
+   {
+    "name": "eslint-plugin-design-system",
+    "purpose": "Lint rules for design system usage",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/eslint-plugin-design-system/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "frontend-constants",
+    "purpose": "Frontend constants",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/frontend-constants/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny"
+   },
+   {
+    "name": "frontend-module-sdk",
+    "purpose": "SDK for frontend modules",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/frontend-module-sdk/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "frontend-test-utils",
+    "purpose": "Frontend test helpers",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/frontend-test-utils/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "frontend-utils",
+    "purpose": "Frontend utility functions",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/frontend-utils/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "i18n",
+    "purpose": "Frontend internationalization",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/i18n/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Locale data and helpers"
+   },
+   {
+    "name": "rest-api-client",
+    "purpose": "Frontend REST API client",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/rest-api-client/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "stores",
+    "purpose": "Shared Pinia stores",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/stores/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small library"
+   },
+   {
+    "name": "storybook",
+    "purpose": "Storybook setup for components",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/frontend/@n8n/storybook/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tooling config"
+   },
+   {
+    "name": "module-api-keys",
+    "purpose": "API keys module (frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/api-keys/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-apps",
+    "purpose": "Apps module (backend and frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/apps/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-code-sandbox",
+    "purpose": "Code sandbox module (backend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/code-sandbox/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-data-table",
+    "purpose": "Data table module (backend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/data-table/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-durable-leases",
+    "purpose": "Durable leases module (backend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/durable-leases/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-engine-v2",
+    "purpose": "Engine v2 module (frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/engine-v2/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-execution-ledger",
+    "purpose": "Execution ledger module (backend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/execution-ledger/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-execution-limits",
+    "purpose": "Execution limits module (backend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/execution-limits/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-html-display-mode",
+    "purpose": "HTML display mode module (frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/html-display-mode/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-inbox",
+    "purpose": "Inbox module (frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/inbox/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-insights",
+    "purpose": "Insights module (backend and frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/insights/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-instance-registry",
+    "purpose": "Instance registry module (frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/instance-registry/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-mcp-servers",
+    "purpose": "MCP servers module (backend and frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/mcp-servers/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-mcp",
+    "purpose": "MCP module (frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/mcp/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-otel",
+    "purpose": "OpenTelemetry module (frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/otel/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-promotions",
+    "purpose": "Promotions module (frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/promotions/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-quick-connect",
+    "purpose": "Quick connect module (backend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/quick-connect/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-roles",
+    "purpose": "Roles module (frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/roles/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-self-healing",
+    "purpose": "Self-healing module (frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/self-healing/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-type-availability-policies",
+    "purpose": "Type availability policies module (frontend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/type-availability-policies/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "module-workflow-builder",
+    "purpose": "Workflow builder module (backend)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/modules/workflow-builder/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small module"
+   },
+   {
+    "name": "efficiency-benchmarks",
+    "purpose": "Microbenchmarks and scale benchmark suite with n8n setups",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/quality/efficiency/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Benchmark tooling"
+   },
+   {
+    "name": "test-containers",
+    "purpose": "Containerized test environments",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/quality/environments/containers/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Test infrastructure"
+   },
+   {
+    "name": "code-health",
+    "purpose": "Code health policy checks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/quality/policy/code-health/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "rules-engine",
+    "purpose": "Policy rules engine",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/quality/policy/rules-engine/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "engine-parity",
+    "purpose": "Engine parity test suite",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/quality/testing/engine-parity/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Test suite"
+   },
+   {
+    "name": "janitor",
+    "purpose": "Test code janitor/analyzer",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/quality/testing/janitor/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "Playwright end-to-end tests and fixtures",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/quality/testing/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "E2E test suite"
+   },
+   {
+    "name": "test-impact",
+    "purpose": "Test impact analysis tool",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/quality/testing/test-impact/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "rig",
+    "purpose": "Experimental dev rig scripts",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "scripts/experimental/rig/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool"
+   },
+   {
+    "name": "github-scripts",
+    "purpose": "CI helper scripts",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     ".github/scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small scripts"
+   }
+  ],
+  "shared_folders": []
+ }
+}

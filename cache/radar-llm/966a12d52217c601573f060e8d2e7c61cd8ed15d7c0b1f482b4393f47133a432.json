@@ -1,0 +1,176 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.120617,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: each folder under modules is a self-contained pluggable backend feature, so the previous split by module is kept unchanged.",
+  "units": [
+   {
+    "name": "agents",
+    "purpose": "AI agents runtime: builder, integrations (Slack/Teams/WhatsApp), repositories, tools, sub/system agents",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/agents/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Very large (219k LOC) with distinct subfolders like integrations, builder, repositories"
+   },
+   {
+    "name": "breaking-changes",
+    "purpose": "Breaking-change detection rules (v2/v3), migrations and sync",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/breaking-changes/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Has distinct rules, migrations and sync parts"
+   },
+   {
+    "name": "chat-hub",
+    "purpose": "Chat hub backend for conversational interactions",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/chat-hub/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive, mostly flat module"
+   },
+   {
+    "name": "dynamic-credentials.ee",
+    "purpose": "Enterprise dynamic credential resolution services and resolvers",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/dynamic-credentials.ee/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size with a single services/resolvers structure"
+   },
+   {
+    "name": "instance-ai",
+    "purpose": "Instance AI assistant: assistant agent, eval, self-healing, event bus, storage",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/instance-ai/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (135k LOC) with many feature subfolders"
+   },
+   {
+    "name": "mcp",
+    "purpose": "MCP server exposing n8n tools including workflow builder",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/mcp/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with core server and tool subpackages"
+   },
+   {
+    "name": "n8n-packages",
+    "purpose": "Package import/export of n8n entities (workflows, credentials, agents, data tables)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/n8n-packages/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Has engine, entities and io parts"
+   },
+   {
+    "name": "oauth-server",
+    "purpose": "OAuth authorization server implementation",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/oauth-server/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive single-purpose module"
+   },
+   {
+    "name": "promotions.ee",
+    "purpose": "Enterprise environment promotions built on n8n-packages",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/promotions.ee/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat cohesive module"
+   },
+   {
+    "name": "skills",
+    "purpose": "Skills management module with services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/skills/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, simple module/services structure"
+   },
+   {
+    "name": "source-control.ee",
+    "purpose": "Enterprise git-based source control integration",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/source-control.ee/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive flat module"
+   },
+   {
+    "name": "other",
+    "purpose": "Smaller feature modules: SSO, SCIM, LDAP, external secrets, otel, knowledge, registries, etc.",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/cli/src/modules/external-secrets.ee/**",
+     "packages/cli/src/modules/workflow-reviews.ee/**",
+     "packages/cli/src/modules/type-availability-policies/**",
+     "packages/cli/src/modules/engine-v2/**",
+     "packages/cli/src/modules/knowledge/**",
+     "packages/cli/src/modules/sso-saml/**",
+     "packages/cli/src/modules/otel/**",
+     "packages/cli/src/modules/community-packages/**",
+     "packages/cli/src/modules/agent-evals/**",
+     "packages/cli/src/modules/mcp-registry/**",
+     "packages/cli/src/modules/provisioning.ee/**",
+     "packages/cli/src/modules/scim/**",
+     "packages/cli/src/modules/inbound-auth-core/**",
+     "packages/cli/src/modules/redaction/**",
+     "packages/cli/src/modules/token-exchange/**",
+     "packages/cli/src/modules/instance-registry/**",
+     "packages/cli/src/modules/instance-reporting.ee/**",
+     "packages/cli/src/modules/ldap.ee/**",
+     "packages/cli/src/modules/log-streaming.ee/**",
+     "packages/cli/src/modules/sso-oidc/**",
+     "packages/cli/src/modules/apps/**",
+     "packages/cli/src/modules/workflow-index/**",
+     "packages/cli/src/modules/policy-infrastructure/**",
+     "packages/cli/src/modules/favorites/**",
+     "packages/cli/src/modules/oauth-jwe/**",
+     "packages/cli/src/modules/mcp-discovery/**",
+     "packages/cli/src/modules/inbox/**",
+     "packages/cli/src/modules/runtime-credentials/**",
+     "packages/cli/src/modules/mcp-servers/**",
+     "packages/cli/src/modules/instance-version-history/**",
+     "packages/cli/src/modules/encryption-key-manager/**",
+     "packages/cli/src/modules/__tests__/**",
+     "packages/cli/src/modules/*"
+    ],
+    "deeper": true,
+    "deeper_reason": "Aggregates many independent modules worth judging separately"
+   }
+  ],
+  "shared_folders": []
+ }
+}

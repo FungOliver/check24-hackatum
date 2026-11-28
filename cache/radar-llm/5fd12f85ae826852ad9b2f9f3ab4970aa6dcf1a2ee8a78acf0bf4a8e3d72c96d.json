@@ -1,0 +1,159 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.128192,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules by node category, matching the package's nodes/<category> folder structure and the previous split, with shared utils as its own module.",
+  "units": [
+   {
+    "name": "agents",
+    "purpose": "AI Agent nodes (Tools, ReAct, SQL, Conversational agents) and the OpenAI Assistant node",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/nodes/agents/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large, with versioned agent implementations and helper subtrees"
+   },
+   {
+    "name": "chains",
+    "purpose": "LLM chain nodes: basic LLM chain, retrieval QA, summarization, extractor, classifier, sentiment",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/nodes/chains/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Several independent chain nodes worth judging separately"
+   },
+   {
+    "name": "embeddings",
+    "purpose": "Embedding model provider nodes",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/nodes/embeddings/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Homogeneous set of thin provider wrappers"
+   },
+   {
+    "name": "Guardrails",
+    "purpose": "Guardrails node for validating and sanitizing LLM input/output",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/nodes/Guardrails/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive single node"
+   },
+   {
+    "name": "llms",
+    "purpose": "Chat and completion language model provider nodes",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/nodes/llms/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with many provider subfolders"
+   },
+   {
+    "name": "mcp",
+    "purpose": "Model Context Protocol client, client tool, registry, and trigger nodes",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/nodes/mcp/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "McpTrigger has transport/session/protocol/execution layers plus shared client code"
+   },
+   {
+    "name": "other",
+    "purpose": "Smaller node categories (memory, output parsers, loaders, splitters, retrievers, code, selectors) plus credentials and package root files",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/nodes/memory/**",
+     "packages/@n8n/nodes-langchain/credentials/**",
+     "packages/@n8n/nodes-langchain/nodes/output_parser/**",
+     "packages/@n8n/nodes-langchain/nodes/document_loaders/**",
+     "packages/@n8n/nodes-langchain/nodes/ToolExecutor/**",
+     "packages/@n8n/nodes-langchain/nodes/retrievers/**",
+     "packages/@n8n/nodes-langchain/nodes/ModelSelector/**",
+     "packages/@n8n/nodes-langchain/nodes/code/**",
+     "packages/@n8n/nodes-langchain/nodes/text_splitters/**",
+     "packages/@n8n/nodes-langchain/nodes/rerankers/**",
+     "packages/@n8n/nodes-langchain/*",
+     "packages/@n8n/nodes-langchain/test/**",
+     "packages/@n8n/nodes-langchain/scripts/**",
+     "packages/@n8n/nodes-langchain/types/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Grab-bag of distinct small categories that could be judged separately"
+   },
+   {
+    "name": "tools",
+    "purpose": "Agent tool nodes (HTTP request, code, workflow, vector store, search)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/nodes/tools/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Multiple distinct tools, some versioned"
+   },
+   {
+    "name": "trigger",
+    "purpose": "Chat trigger node and its hosted chat UI handling",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/nodes/trigger/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Essentially a single cohesive node"
+   },
+   {
+    "name": "utils",
+    "purpose": "Shared helpers: agent execution, output parsers, AWS/Databricks/custom endpoint helpers",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/utils/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Contains several distinct helper libraries"
+   },
+   {
+    "name": "vector_store",
+    "purpose": "Vector store nodes for many backends built on a shared vector store factory",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/nodes/vector_store/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Shared core plus many backend adapters"
+   },
+   {
+    "name": "vendors",
+    "purpose": "Vendor-specific multi-action nodes (OpenAI, Gemini, Anthropic, Ollama, etc.)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/nodes-langchain/nodes/vendors/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest area, one substantial node per vendor"
+   }
+  ],
+  "shared_folders": [
+   "packages/@n8n/nodes-langchain/utils"
+  ]
+ }
+}

@@ -1,0 +1,164 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.087988,
+ "output": {
+  "level_label": "Components",
+  "style": "Feature modules: the package is organized by functional directories (agent, tools, runtime, workspace, tracing, evaluations), so the previous component split is kept as is.",
+  "units": [
+   {
+    "name": "agent",
+    "purpose": "Agent construction, prompts and agent-level behavior for the instance AI assistant",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/src/agent/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, cohesive agent setup"
+   },
+   {
+    "name": "approval-review",
+    "purpose": "Review and approval of agent-proposed actions",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/src/approval-review/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive"
+   },
+   {
+    "name": "evaluations",
+    "purpose": "Evaluation harness, CLI, binary checks, comparison and reporting for the assistant",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/evaluations/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "68k LOC with distinct harness, run, cli, checks and discovery submodules"
+   },
+   {
+    "name": "other",
+    "purpose": "Smaller supporting modules: parsers, skills, storage, MCP, domain access, debug, knowledge base, scripts and package config",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/src/parsers/**",
+     "packages/@n8n/instance-ai/src/skills/**",
+     "packages/@n8n/instance-ai/src/storage/**",
+     "packages/@n8n/instance-ai/src/mcp/**",
+     "packages/@n8n/instance-ai/src/__tests__/**",
+     "packages/@n8n/instance-ai/src/domain-access/**",
+     "packages/@n8n/instance-ai/src/debug/**",
+     "packages/@n8n/instance-ai/src/knowledge-base/**",
+     "packages/@n8n/instance-ai/scripts/**",
+     "packages/@n8n/instance-ai/src/context-budget/**",
+     "packages/@n8n/instance-ai/src/prompts/**",
+     "packages/@n8n/instance-ai/*",
+     "packages/@n8n/instance-ai/src/workflow-builder/**",
+     "packages/@n8n/instance-ai/src/memory/**",
+     "packages/@n8n/instance-ai/src/errors/**",
+     "packages/@n8n/instance-ai/assets/**",
+     "packages/@n8n/instance-ai/src/event-bus/**",
+     "packages/@n8n/instance-ai/src/constants/**",
+     "packages/@n8n/instance-ai/src/self-healing/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Grab-bag of independent small modules worth judging separately"
+   },
+   {
+    "name": "runtime",
+    "purpose": "Runtime execution of agent runs and session lifecycle",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/src/runtime/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive runtime module"
+   },
+   {
+    "name": "src (top level)",
+    "purpose": "Package entry points, public exports and shared types",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/src/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of entry files"
+   },
+   {
+    "name": "stream",
+    "purpose": "Streaming of agent output events to clients",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/src/stream/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive"
+   },
+   {
+    "name": "tools",
+    "purpose": "Agent tools: workflows, orchestration, verification, attachments, data tables, apps and more",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/src/tools/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "71k LOC with clear subfolders like workflows, orchestration and attachments"
+   },
+   {
+    "name": "tracing",
+    "purpose": "Tracing and observability of agent runs",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/src/tracing/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive, single concern"
+   },
+   {
+    "name": "utils",
+    "purpose": "Shared helper utilities",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/src/utils/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small leaf helpers"
+   },
+   {
+    "name": "workflow-loop",
+    "purpose": "Iterative workflow build/verify loop state machine",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/src/workflow-loop/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive single concern"
+   },
+   {
+    "name": "workspace",
+    "purpose": "Sandbox workspace management for the agent",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/@n8n/instance-ai/src/workspace/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, cohesive"
+   }
+  ],
+  "shared_folders": [
+   "packages/@n8n/instance-ai/src/utils"
+  ]
+ }
+}

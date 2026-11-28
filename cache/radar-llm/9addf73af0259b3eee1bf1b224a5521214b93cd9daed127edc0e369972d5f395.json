@@ -1,0 +1,92 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.1189,
+ "output": {
+  "level_label": "Components",
+  "style": "Feature/component split by top-level folders (credentials, nodes, utils, support), kept from the previous split since the structure is unchanged; this is a plugin library, not a layered service.",
+  "units": [
+   {
+    "name": "credentials",
+    "purpose": "Credential type definitions for all integrations, including shared AWS auth helpers and tests",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/credentials/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly flat, homogeneous credential definitions with a small common subfolder"
+   },
+   {
+    "name": "nodes",
+    "purpose": "All built-in integration and core workflow nodes (Google, Microsoft, AWS, databases, SaaS apps, triggers)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/nodes/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Huge (~930k LOC) with vendor families and core nodes worth grouping separately"
+   },
+   {
+    "name": "utils",
+    "purpose": "Shared helper utilities used across nodes (utilities, descriptions, binary/file helpers)",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/utils/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive helper library"
+   },
+   {
+    "name": "nodes-base (top level)",
+    "purpose": "Package manifest, build and lint configuration files",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Config files only"
+   },
+   {
+    "name": "scripts",
+    "purpose": "Build and maintenance scripts for the nodes package",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of scripts"
+   },
+   {
+    "name": "test",
+    "purpose": "Shared test harness and helpers for node workflow tests",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/test/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive test infrastructure"
+   },
+   {
+    "name": "types",
+    "purpose": "Shared TypeScript type declarations for the package",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/nodes-base/types/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny leaf of type declarations"
+   }
+  ],
+  "shared_folders": [
+   "packages/nodes-base/utils",
+   "packages/nodes-base/types"
+  ]
+ }
+}

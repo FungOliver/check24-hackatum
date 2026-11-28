@@ -19,8 +19,10 @@ type Handlers = { onUnit: (uid: string) => void; onFile: (path: string, lines?: 
 
 // ---------------------------------------------------------------------------------------------- problems by category
 
-export function ProblemsOverview(props: { data: ViewData } & Handlers) {
-  const { data, onUnit, onFile } = props
+export function ProblemsOverview(props: { data: ViewData; problems?: Problem[]; note?: string; subject?: string } & Handlers) {
+  // problems: defaults to the problems between the units of the level; a unit page passes that unit's own problems
+  const { onUnit, onFile } = props
+  const data = props.problems ? { ...props.data, problems: props.problems } : props.data
   const weights = data.view.scoring?.weights ?? {}
   const [open, setOpen] = useState<string | null>(null)
   const groups = useMemo(() => {
@@ -50,15 +52,17 @@ export function ProblemsOverview(props: { data: ViewData } & Handlers) {
       <div className="dominant">
         <span className="swatch" style={{ background: catColor(top.cat) }} />
         Main problem: <b>{CATEGORY[top.cat]}</b>, {Math.round((top.pts / total) * 100)}% of the problem points
-        <span className="faint"> · {data.problems.length} problems between units · {affected.size} of {data.units.filter((u) => u.uid !== 'unassigned').length} units affected</span>
+        <span className="faint"> · {props.subject ?? `${data.problems.length} problems between units · ${affected.size} of ${data.units.filter((u) => u.uid !== 'unassigned').length} units affected`}</span>
       </div>
 
       {/* share of problem points per category: one bar, segments separated by a surface gap */}
       <div className="share" role="img" aria-label="share of problem points per category">
         {groups.map((g) => (
-          <div key={g.cat} className="share-seg" style={{ flexGrow: g.pts, background: catColor(g.cat) }}
+          <div key={g.cat} className="share-seg" style={{ flexGrow: g.pts, flexBasis: 0, background: catColor(g.cat) }}
             title={`${g.cat} ${CATEGORY[g.cat]}: ${fmt(g.pts, 0)} points (${Math.round((g.pts / total) * 100)}%)`}
-            onClick={() => setOpen(open === g.cat ? null : g.cat)} />
+            onClick={() => setOpen(open === g.cat ? null : g.cat)}>
+            {g.pts / total >= 0.08 && <span className="share-label" style={{ color: g.cat === 'C4' ? '#0b0b0b' : '#fff' }}>{g.cat} {Math.round((g.pts / total) * 100)}%</span>}
+          </div>
         ))}
       </div>
 
@@ -88,8 +92,8 @@ export function ProblemsOverview(props: { data: ViewData } & Handlers) {
         })}
       </div>
       <div className="faint small" style={{ marginTop: 6 }}>
-        Problems between the units of this level, in penalty points (severity × the weight of the kind, as in the
-        scores). Problems inside a unit are on its own level. Click a category to see its problems.
+        {props.note ?? <>Problems between the units of this level, in penalty points (severity × the weight of the kind, as in the
+        scores). Problems inside a unit are on its own level. Click a category to see its problems.</>}
       </div>
     </div>
   )

@@ -24,7 +24,18 @@ export function problemSummary(p: Problem, units: Unit[]): string {
     case 'change_coupling':
       return `${p.files.join(' ⇄ ')} changed together ${d.co_changes}× (${Math.round((d.confidence as number) * 100)}%) with no static dependency`
     case 'duplication_across_units':
+    case 'duplication_block':
       return `${d.lines} lines shared by ${p.files[0]} and ${p.files[1]}`
+    case 'god_module':
+      return `${p.files[0]}: ${d.ncloc} lines (norm for this language in the repo: ${d.threshold})`
+    case 'complexity': {
+      const top = d.top_fn as [string, number, number, number] | undefined
+      return `${p.files[0]}: ${d.complex_nloc} lines in ${d.complex_fns} very complex functions (max complexity ${d.ccn_max})${top ? `, e.g. ${top[0]}` : ''}`
+    }
+    case 'dead_module':
+      return `${p.files[0]}: nothing imports this file (${d.ncloc} lines)`
+    case 'hotspot':
+      return `${p.files[0]}: ${d.commits_12m} commits in 12 months and complexity ${d.ccn_sum}`
     default:
       return p.files.join(', ')
   }
@@ -81,6 +92,16 @@ export function Problems(props: { data: ViewData; items?: Problem[]; onUnit: (ui
                 {(p.kind === 'layer_violation' || p.kind === 'forbidden_dependency') &&
                   ((d.samples as string[][]) ?? []).map((s) => <div key={s.join()}><a className="mono" onClick={() => onFile(s[0])}>{s[0]}</a> → <span className="mono">{s[1]}</span></div>)}
                 {p.kind === 'change_coupling' && p.files.map((f) => <div key={f}><a className="mono" onClick={() => onFile(f)}>{f}</a></div>)}
+                {p.kind === 'duplication_block' && (
+                  <div>
+                    <a className="mono" onClick={() => onFile(p.files[0], d.a as [number, number])}>{p.files[0]}:{(d.a as number[])[0]}</a>{' ↔ '}
+                    <a className="mono" onClick={() => onFile(p.files[1], d.b as [number, number])}>{p.files[1]}:{(d.b as number[])[0]}</a>
+                  </div>
+                )}
+                {['god_module', 'complexity', 'dead_module', 'hotspot'].includes(p.kind) && (() => {
+                  const top = d.top_fn as [string, number, number, number] | undefined
+                  return <div><a className="mono" onClick={() => onFile(p.files[0], p.kind === 'complexity' && top ? [top[1], top[2]] : undefined)}>{p.files[0]}</a></div>
+                })()}
                 <div className="faint">analyser: {p.analyser}</div>
               </div>
             )}

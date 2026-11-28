@@ -1,0 +1,36 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.064892,
+ "output": {
+  "level_label": "Services",
+  "style": "Services: a single Quarkus backend with an embedded web UI frontend (Quinoa-style), split into the Java service and the TypeScript frontend; Docker/Keycloak folders are deployment-only.",
+  "units": [
+   {
+    "name": "turnierplaner-backend",
+    "purpose": "Quarkus Java backend: REST resources, JPA entities/repositories, tournament logic, mails and startup test data",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     ".mvn/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~6k LOC with clear internal layers (resources, model DTOs, logic/tools, db entities/repositories)"
+   },
+   {
+    "name": "webui",
+    "purpose": "TypeScript web frontend for tournament management, with backend API client, interfaces and security",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webui/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small (~3.5k LOC) and cohesive single frontend app"
+   }
+  ],
+  "shared_folders": []
+ }
+}
