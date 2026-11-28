@@ -1,0 +1,29 @@
+[project]
+name = "codedrift"
+version = "0.1.0"
+description = "Before vs After AI architectural drift, emerging hotspots, back-test, and AI risk analysis"
+requires-python = ">=3.13"
+dependencies = [
+    "tree-sitter>=0.25",
+    "tree-sitter-language-pack>=0.9",
+    "networkx>=3.4",
+    "pydantic>=2.9",
+    "anthropic>=0.75",
+    "typer>=0.15",
+    "pyyaml>=6",
+]
+
+[project.scripts]
+codedrift = "codedrift.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/codedrift"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
