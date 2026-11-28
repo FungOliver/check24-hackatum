@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Service wiring files change with the message queue classes they register",
+  "explanation": "The DependencyInjection files message-queue.php and scheduled-task.php are service definition files that reference message queue classes so the container can build them. Adding a telemetry resolver or metric naturally means registering it there too, so the imports into internal classes are wiring, not misplaced logic.",
+  "suggested_fix": "Keep the service definitions in DependencyInjection, which is the normal place for container wiring of message queue and scheduled task services."
+ }
+}

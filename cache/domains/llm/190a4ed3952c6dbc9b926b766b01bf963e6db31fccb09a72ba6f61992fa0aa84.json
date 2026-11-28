@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Backend modules and editor UI change together for full-stack features",
+  "explanation": "The shared commits add features end to end, such as skills, agents and custom MCP servers, touching the server's repositories, services and controllers alongside the matching UI views, stores and API clients. There are no imports between the two folders, so this is client/server layering of the same features.",
+  "suggested_fix": "Keep the server modules and the frontend feature folders separate, communicating only over the HTTP API; consider shared API types if contracts drift."
+ }
+}

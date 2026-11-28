@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Assistant skills tool evolves with the cli skills backend it fronts",
+  "explanation": "The skills tool in the instance-ai package changes alongside the cli skills services, adapter and MCP skill tools when skill features are added or reshaped. There are no imports between the sides, which suggests the tool talks to cli through an adapter interface. That is a normal contract-and-implementation split.",
+  "suggested_fix": "Keep the tool in instance-ai behind the adapter interface, and keep skill logic in cli's skills module rather than importing it directly."
+ }
+}

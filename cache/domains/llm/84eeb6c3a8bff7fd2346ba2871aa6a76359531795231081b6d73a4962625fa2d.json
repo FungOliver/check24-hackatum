@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "SPI contracts change with their OID4VC and grant implementations",
+  "explanation": "The four files are SPI interfaces, models and constants (grant type, authorization details processor, credential scope model) that the services module implements. All imports go one way, from implementations to the SPI, which is the normal contract-and-implementation layering. Feature commits naturally touch both.",
+  "suggested_fix": "Keep these contracts in the SPI module; consider moving OID4VC-only constants next to their implementation if no other module uses them."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Generic exercise and assessment code reaches into programming internals",
+  "explanation": "Most of the 118 imports among these folders hit internal services and entities, and they run both ways: exercise imports programming, and the generic AssessmentService imports ProgrammingAssessmentService. The shared commits are mostly assessment features, yet generic modules depend on a specific exercise type, forming cycles.",
+  "suggested_fix": "Make AssessmentService and exercise services depend on an interface that programming implements, removing exercise\u2192programming and assessment\u2192programming imports so dependencies flow one way."
+ }
+}

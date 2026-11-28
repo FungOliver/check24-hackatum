@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Engine v2 feature spans its engine package, adapters and CLI integration",
+  "explanation": "The engine v2 work touches the engine package, the v1 compatibility adapters, the eligibility check and the CLI module that hosts it. All 32 imports go through published entry points, none into internal files, and they point one way toward the engine. This looks like layered packages of one feature evolving together.",
+  "suggested_fix": "Keep the separate packages and the rule of importing only through each package's index; watch the many shared edits to the engine index for an unstable API."
+ }
+}

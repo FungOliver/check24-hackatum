@@ -450,14 +450,14 @@ def create_repo_app(name: str, llm=None) -> FastAPI:
                         comm[f] = k
         return {"resolution": resolution, "community": comm}
 
-    violations_cache: dict[tuple[int, bool], dict] = {}
+    violations_cache: dict[tuple[int, bool, str], dict] = {}
 
-    def violations_data(end: int, use_llm: bool) -> dict:
+    def violations_data(end: int, use_llm: bool, graph: str) -> dict:
         from . import violations
 
-        key = (end, use_llm)
+        key = (end, use_llm, graph)
         if key not in violations_cache:
-            r = violations.analyse(con(), end, use_llm=use_llm)
+            r = violations.analyse(con(), end, use_llm=use_llm, repo=repo_path(), graph=graph)
             if use_llm and not all(i["judged"] for i in r["issues"]):
                 return r  # an LLM call failed (or the budget ran out): ask again next time
             if len(violations_cache) >= 8:
@@ -466,10 +466,12 @@ def create_repo_app(name: str, llm=None) -> FastAPI:
         return violations_cache[key]
 
     @app.get("/api/violations")
-    def domain_violations(snapshot: int | None = None, llm: bool = False):
+    def domain_violations(snapshot: int | None = None, llm: bool = False, graph: str = "hybrid"):
         """Domain violations on the change-coupling graph of the newest 10 % of commits (at least 200), see
         radar/violations.py. Without `llm` only cached LLM verdicts are used (fast); with it, missing ones are asked."""
-        return violations_data(cochange_end(snapshot), llm)
+        if graph not in ("hybrid", "cochange"):
+            raise HTTPException(400, "graph must be hybrid or cochange")
+        return violations_data(cochange_end(snapshot), llm, graph)
 
     @app.get("/api/source", response_class=PlainTextResponse)
     def source(path: str, snapshot: int | None = None):

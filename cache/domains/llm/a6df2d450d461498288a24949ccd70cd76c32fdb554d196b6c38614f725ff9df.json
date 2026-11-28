@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Rust front-end crates co-evolve when syntax changes",
+  "explanation": "The AST definitions, the parser, macro expansion and AST validation/feature gating are successive layers of one compiler front-end. Commits like adding new syntax, replacing builtin forms with k# keywords, or allowing C-variadics naturally touch the AST, parser and feature gate together.",
+  "suggested_fix": "Keep the crate split; syntax features inherently span AST definition, parsing, expansion and validation, so co-changes here are expected."
+ }
+}

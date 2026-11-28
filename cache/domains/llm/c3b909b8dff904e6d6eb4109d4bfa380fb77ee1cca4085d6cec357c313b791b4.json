@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Rate limiting and usage statistics are split between admin and core",
+  "explanation": "Rate-limit settings and types live in core, but the services using them live in admin, and they change together often. Core also imports admin 11 times, so the shared base folder depends back on a feature folder. Most admin imports of core go into internal files like Constants.",
+  "suggested_fix": "Gather the rate-limiting classes into one package, either core or admin, and remove core's 11 imports of admin so dependencies run only admin\u2192core."
+ }
+}

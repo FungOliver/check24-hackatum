@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Parameterized scope feature spans SPI, implementation and session helpers",
+  "explanation": "The commits all concern parameterized client scopes and authorization request parsing. The SPI interfaces sit in the private SPI module and their implementations in the OIDC protocol code, which is the normal SPI layout. Most imports go to published interfaces; only three reach internal helpers like the client session context.",
+  "suggested_fix": "Keep the SPI interfaces in server-spi-private and implementations in protocol; optionally move scope-specific logic from AuthorizationContextUtil into the oidc scope package."
+ }
+}

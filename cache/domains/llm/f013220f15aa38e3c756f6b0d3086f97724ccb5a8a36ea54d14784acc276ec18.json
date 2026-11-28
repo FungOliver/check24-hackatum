@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Admin UI and its REST client library evolve together by design",
+  "explanation": "The admin UI calls the server through the admin client library, so new endpoints such as organizations, verifiable credentials and user lookups are added to both in one commit. Only one import crosses the folders, and it points at a representation type that is effectively part of the client's API.",
+  "suggested_fix": "Keep the UI and the client library separate. Consider exporting representation types from the client's public index so the UI never imports deep file paths."
+ }
+}

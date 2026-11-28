@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "rust-analyzer's semantic layers change together by design",
+  "explanation": "The hir-def, hir-expand and hir crates are stacked layers of one semantic model: macro expansion, definitions, and the public semantics API. Commits like storing macro depth in MacroCallId, salsa upgrades and new built-in derives naturally ripple through all three.",
+  "suggested_fix": "Keep the crate split; just try to keep macro-call identifiers and database query signatures stable so cross-crate edits stay small."
+ }
+}

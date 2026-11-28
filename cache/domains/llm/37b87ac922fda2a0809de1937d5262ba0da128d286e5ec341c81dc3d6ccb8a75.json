@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "IDE display/diagnostics layer evolves with the type system it renders",
+  "explanation": "The IDE-facing display and diagnostics code formats types, MIR and inference results produced by the type-checking crate. Commit subjects are cross-cutting refactors (removing interner arguments, merging expression variants, HRTB lowering, salsa macro paths) that naturally ripple into code rendering those structures.",
+  "suggested_fix": "Keep the split; the display and diagnostics code consuming type-system output is a normal layered dependency, ideally via public type-system APIs rather than internals."
+ }
+}

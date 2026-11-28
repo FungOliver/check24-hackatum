@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Generated OpenAPI client changes with the Hyperion quiz pool feature",
+  "explanation": "The openapi file is the client generated from the Hyperion quiz question pool REST endpoints, so it naturally changes whenever the server resource and its UI change. The only import goes from the Hyperion service into this published client, not into internals.",
+  "suggested_fix": "Keep the generated client in the openapi folder and keep regenerating it alongside Hyperion endpoint changes."
+ }
+}

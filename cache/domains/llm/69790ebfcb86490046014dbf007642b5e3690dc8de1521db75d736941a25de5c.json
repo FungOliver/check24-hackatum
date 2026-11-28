@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Assessment and exercise depend on each other's internals in both directions",
+  "explanation": "Of 219 imports between the folders, 168 go into internal files, in both directions (146 one way, 73 the other). Exercise-side files hold assessment concepts such as structured grading criteria and unreferenced feedback, and the two sides change together in 24 commits.",
+  "suggested_fix": "Move grading-criterion and unreferenced-feedback code from exercise into assessment, and have assessment use exercise only through published APIs or DTOs instead of entity internals."
+ }
+}

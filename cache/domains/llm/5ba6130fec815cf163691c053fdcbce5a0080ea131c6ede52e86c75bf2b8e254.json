@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Editor UI and design system evolve together through feature work",
+  "explanation": "The editor app uses the design system only through its published index (51 imports, none into internal files, all one direction). Shared commits are features like chat scroll areas, approval cards and command bar items that add a component and its first use together.",
+  "suggested_fix": "Keep editor-ui importing the design system only through its published index, and keep generic components like ChatInput and ApprovalCard in the design system."
+ }
+}

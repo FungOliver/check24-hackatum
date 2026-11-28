@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "HIR facade and its IDE-facing helper crate evolve together",
+  "explanation": "The hir crate is the public semantic layer, and hir-ide supplies display and diagnostics built on the same internals. Shared commits are cross-cutting refactors like removing database arguments or merging expression variants, plus features such as hover field hiding, which naturally touch both layers.",
+  "suggested_fix": "Keep the split; hir-ide display and diagnostics staying aligned with hir's public API is the expected layering for semantic refactors."
+ }
+}

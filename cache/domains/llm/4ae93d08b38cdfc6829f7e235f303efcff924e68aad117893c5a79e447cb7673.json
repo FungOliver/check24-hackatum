@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Public account endpoint lives in core but belongs with account logic",
+  "explanation": "PublicAccountResource sits in core, yet it changes alongside six account services, the repository and the account endpoint. Core also imports account code 47 times, so the shared core layer depends on account. Account using core constants is normal, but the account REST endpoint seems misplaced.",
+  "suggested_fix": "Move PublicAccountResource, and possibly UserDTO and KeyAndPasswordVM, into the account module so core no longer depends on account internals."
+ }
+}

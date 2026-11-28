@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "OIDC-specific logic sits in a generic services util folder",
+  "explanation": "The util classes that change with the OIDC code, such as the client session context, the authorization context helper and the DPoP helper, carry OIDC scope and token logic. Imports run both ways: 90 from protocol into util and 9 back, all into internal files. Fixes to scope types and token refresh keep touching both folders.",
+  "suggested_fix": "Move AuthorizationContextUtil, DefaultClientSessionContext and DPoPUtil into the OIDC protocol package so that generic util never imports protocol code."
+ }
+}

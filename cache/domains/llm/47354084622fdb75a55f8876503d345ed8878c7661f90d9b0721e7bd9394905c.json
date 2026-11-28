@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared view-name constants change when new editor settings pages are added",
+  "explanation": "The constants file holds view names that the editor's router and settings pages use. Each new settings page (Skills, knowledge collections, review requirement) adds a name there and wires it up in the editor. The only import runs from the editor into the constants package, which is the normal direction.",
+  "suggested_fix": "Keep the view-name constants in the shared constants package and keep the editor importing them; no restructuring needed."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "WebAuthn policy features span Keycloak's layered modules by design",
+  "explanation": "Each WebAuthn policy option touches the realm representation, its JPA storage, export/import, server defaults, the authenticators and the login-page scripts. Imports flow downward from storage and services into shared model and SPI types, which matches a layered design rather than misplaced code.",
+  "suggested_fix": "Keep the layer split, so representation, persistence, SPI defaults, authenticators and theme scripts each stay in their own modules."
+ }
+}

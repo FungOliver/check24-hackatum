@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Iris sync API is a published contract used by lecture's sync feature",
+  "explanation": "The single iris file is a published API that lecture's dispatch service calls. It imports lecture domain entities only to describe what gets synced. The two shared commits both build or refine the lecture-to-Pyris sync feature, so co-change across both folders is expected.",
+  "suggested_fix": "Keep the sync API in iris as the published entry point, and keep lecture depending only on that API rather than on iris internals."
+ }
+}

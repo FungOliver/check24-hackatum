@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Single-use object storage: Infinispan and JPA backends evolved together",
+  "explanation": "Both shared commits added storage features (single-use objects in the database, revoked-token SPI) that touched the Infinispan factories and the new JPA expiration and revoked-token code. There are no imports between the two folders, so these are parallel backend implementations of one contract, not misplaced code.",
+  "suggested_fix": "Keep the Infinispan factories in the Infinispan module and the JPA expiration and revoked-token classes in the JPA module, coordinating only through the shared SPI."
+ }
+}

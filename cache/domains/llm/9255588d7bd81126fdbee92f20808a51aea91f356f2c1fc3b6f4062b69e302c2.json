@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "App and Webhook folders reach into each other's internals both ways",
+  "explanation": "Eight commits changed both folders, and 16 imports cross between them in both directions, all into internal classes. Webhook code depends on App's manifest and entities, while App's validator and lifecycle handler use Webhook's subscription and validation internals. This two-way coupling suggests webhook authorization logic is split across both domains.",
+  "suggested_fix": "Move the shared subscription validation and webhook lifecycle handling into Webhook behind a small public interface, so App calls only that interface instead of Webhook internals."
+ }
+}

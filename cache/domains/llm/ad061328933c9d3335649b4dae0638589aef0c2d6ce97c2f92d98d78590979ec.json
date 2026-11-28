@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Java backend and Vue prepare pages change together for full-stack features",
+  "explanation": "The Java side (competition resource, mail templates, creation-progress enum) is the server for the Vue preparation management pages. Commits like publishing preparation and postponement notifications touch both layers on purpose, and there are no imports between them.",
+  "suggested_fix": "Keep the backend and the Vue preparation pages separate; consider a shared API contract or generated types for the creation-progress steps."
+ }
+}

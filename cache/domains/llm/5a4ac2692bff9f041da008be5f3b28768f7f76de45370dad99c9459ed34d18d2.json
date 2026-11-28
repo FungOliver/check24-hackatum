@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Database-backed cluster code in the cache module reaches into JPA classes",
+  "explanation": "Most shared commits pair a cache provider with the database provider it wraps, such as organizations, users and auth sessions, which is normal. However, the database-aware cluster classes in the Infinispan module import the concrete JPA cluster event store directly, and other cache classes import JPA factories and utilities.",
+  "suggested_fix": "Move the database-aware cluster provider and poller beside the JPA cluster event store, or have them use a published store interface instead of concrete JPA classes."
+ }
+}

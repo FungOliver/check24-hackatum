@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Account logic is spread into core, with two-way imports between them",
+  "explanation": "The core folder holds account-specific code such as the public account endpoint, passkey session services and JWT handling, and it changes together with account services. Core imports account internals 9 times while account imports core 17 times, so the two folders depend on each other. Most cross-folder imports reach internal files.",
+  "suggested_fix": "Move the public account endpoint, the passkey token renewal service and the session freshness service from core into the account folder, so core no longer imports account."
+ }
+}

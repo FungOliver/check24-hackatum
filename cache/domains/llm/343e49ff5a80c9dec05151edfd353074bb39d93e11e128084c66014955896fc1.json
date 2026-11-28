@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared API contract package changes alongside the editor UI",
+  "explanation": "The API types package holds the request and response schemas the frontend uses. All 236 imports go one way, from the editor UI into the package's published index, with none into internal files. Shared commits are full-stack features like skills, agents and custom MCP servers.",
+  "suggested_fix": "Keep the editor UI importing API types only through the package's published index, and keep schemas in the shared types package."
+ }
+}

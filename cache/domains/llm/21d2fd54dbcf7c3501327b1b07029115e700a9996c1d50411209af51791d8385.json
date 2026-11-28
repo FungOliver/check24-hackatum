@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Submission handling spread across exercise types by design",
+  "explanation": "Each exercise type (quiz, modeling, text, file upload) keeps its own submission service and endpoint, all building on shared participation code in the exercise folder. Commits were cross-cutting work like input validation, duplication cleanup and team or exam features. Imports flow one way into the shared exercise module, mostly into its services and repositories.",
+  "suggested_fix": "Keep per-type submission code in its folders; consider extracting the duplicated modeling/text submission logic into a shared exercise-level base service."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Authorization services build on the private SPI layer by design",
+  "explanation": "All 55 imports go one way, from the authorization services code into server-spi-private, which is a lower-level module meant for internal use by other server modules. Shared commits are authorization and admin-permission fixes that touch both the contract, such as AdminPermissionsSchema and AdminRoles, and its implementation.",
+  "suggested_fix": "Keep the one-way dependency from authorization into server-spi-private, and never let server-spi-private import authorization service classes."
+ }
+}

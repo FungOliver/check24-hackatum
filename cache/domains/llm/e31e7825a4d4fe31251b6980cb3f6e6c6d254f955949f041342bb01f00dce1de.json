@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Protocol implementations change alongside their server SPI contracts",
+  "explanation": "The server-spi-private folder holds SPI interfaces, models and utilities such as LoginProtocolFactory, AuthorizationDetailsProcessor and ParameterizedScopeTypeProvider. The protocol code in services implements them. All 407 imports go one way, from implementation to SPI, and the pairs are contracts with their implementations. Shared commits are cross-cutting security fixes.",
+  "suggested_fix": "Keep the one-way dependency from services protocol code to server-spi-private, and never import services classes back into the SPI module."
+ }
+}

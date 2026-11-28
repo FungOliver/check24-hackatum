@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Durable scheduler feature spans its package, DB entity, constants and CLI wiring",
+  "explanation": "The shared commits add scheduler features (lease heartbeat, job timeouts) and widen column limits, which naturally touch the scheduler package, its database entity, shared constants and the CLI services that use them. The only imports go from the CLI into the database package's published index, not into internal files.",
+  "suggested_fix": "Keep the split, with the CLI consuming the scheduler and database packages only through their published index files, and shared limits kept in the constants package."
+ }
+}

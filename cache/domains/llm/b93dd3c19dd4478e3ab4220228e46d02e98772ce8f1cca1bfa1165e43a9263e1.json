@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Store API MCP tool lives with SalesChannel and uses the MCP framework",
+  "explanation": "The SalesChannel context tool is one MCP tool that plugs into the shared MCP framework. It changed alongside the core tools during cross-cutting work: grouping tools, describing toolsets and annotating read-only or destructive tools. It imports the framework's result, response and group types, which is how a plugin uses a framework's building blocks.",
+  "suggested_fix": "Keep the tool in SalesChannel, and consider marking McpToolResult and McpToolResponse as the framework's public API so domain tools don't rely on internals."
+ }
+}

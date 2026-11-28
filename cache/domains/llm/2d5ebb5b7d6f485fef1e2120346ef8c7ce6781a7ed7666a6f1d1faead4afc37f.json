@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Feedback and grading-criterion code split between exercise and assessment folders",
+  "explanation": "Text, programming and modeling assessment screens using shared assessment pieces is normal. But unreferenced-feedback and structured-grading-criterion code sits in the exercise folder while assessment components import it, and it imports them back. This two-way dependency on internal files suggests assessment code living in the wrong folder.",
+  "suggested_fix": "Move the unreferenced-feedback component and structured-grading-criterion services from the exercise folder into the assessment folder, next to their detail and layout components."
+ }
+}

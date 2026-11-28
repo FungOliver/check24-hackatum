@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared constants and token types in core used by protocol services",
+  "explanation": "The core files are shared constants, error types and representation classes that the protocol services import, always one-way from protocol to core. Commits are features (OID4VCI, refresh tokens) touching both the shared types and their server implementation, which is normal layering.",
+  "suggested_fix": "Keep these constants and representations in core as the shared contract, and keep imports flowing only from protocol services into core."
+ }
+}

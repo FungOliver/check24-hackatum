@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "JSON provider and sansio app change together mainly through repo-wide sweeps",
+  "explanation": "Most shared commits are project-wide maintenance: linting, typing, annotations, dropping old Python versions and removing deprecated code. The one mutual import pair links the app and its JSON provider, which the app configures and the provider refers back to. That is a normal plug-in relationship, not misplaced code.",
+  "suggested_fix": "Keep the JSON provider in its own folder; make sure the provider's reference to the app is a type-only import so the two-way link stays light."
+ }
+}

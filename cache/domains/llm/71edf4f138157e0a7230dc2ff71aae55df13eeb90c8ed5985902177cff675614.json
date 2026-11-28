@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Lint definitions crate changes together with the lint engine by design",
+  "explanation": "The lint definitions folder declares lints and shared lint types. The lint engine folder implements, registers and reports them, so adding, removing or reshaping a lint naturally touches both. The commit subjects show this kind of work: new lints, removed lints, Lintname plumbing and declare_lint changes.",
+  "suggested_fix": "Keep the split between lint declarations and lint implementation; the frequent co-changes come from lints being defined in one crate and emitted from the other."
+ }
+}

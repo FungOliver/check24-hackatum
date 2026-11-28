@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Execution engine and its CLI host evolve together across features",
+  "explanation": "The core execution engine and the CLI's runner, scaling and redaction code change together for cross-cutting features like stopping sub-workflows, redaction and billing. No imports were found between these files, so this looks like one feature spanning the engine and its host, not misplaced code.",
+  "suggested_fix": "Keep the execution engine in core and the runner, scaling and redaction wiring in cli; shared changes reflect end-to-end features."
+ }
+}

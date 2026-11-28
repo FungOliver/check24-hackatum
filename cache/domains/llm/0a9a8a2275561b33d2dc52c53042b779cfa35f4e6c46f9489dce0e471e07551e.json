@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Parallel exercise types evolve together through shared cross-cutting changes",
+  "explanation": "Modeling, text and file-upload exercises have parallel resources, DTOs and repositories that get the same treatment in cross-cutting commits like DTO migration, import/export and duplication reduction. Their imports go one way into shared assessment and plagiarism domain types such as grading criteria, which is normal for sibling exercise types.",
+  "suggested_fix": "Keep each exercise type in its own folder; consider extracting shared resource logic into a common exercise service to reduce repeated parallel edits."
+ }
+}

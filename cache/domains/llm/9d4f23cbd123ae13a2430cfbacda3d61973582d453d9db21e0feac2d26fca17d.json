@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Plagiarism case repository touched by two course-wide feature commits",
+  "explanation": "The repository changed with course files in only two commits: one making course dates and semester required, and one adding data privacy cleanup for old courses. No imports link the two sides. This looks like broad features reaching plagiarism data, not misplaced code.",
+  "suggested_fix": "Keep the plagiarism case repository in the plagiarism folder; course services should keep using it through its repository interface."
+ }
+}

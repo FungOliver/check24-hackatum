@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Apps backend module split into subfolders that evolve together",
+  "explanation": "All these files belong to one new apps backend module, divided into versions, storage, auth and serving subfolders. The shared commits are feature work building that module from scaffold onward. Most imports come from the module's root file wiring up its own parts, which is normal for a single module.",
+  "suggested_fix": "Keep the apps module as one domain with its subfolders, and let the root module file remain the place that wires them together."
+ }
+}

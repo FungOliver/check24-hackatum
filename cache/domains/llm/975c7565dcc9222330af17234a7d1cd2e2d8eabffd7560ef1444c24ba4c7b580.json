@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Storefront theme MCP tool follows framework-wide MCP tool changes",
+  "explanation": "ThemeConfigTool is a Storefront-specific tool plugged into the framework's MCP tool system. The shared commits are cross-cutting sweeps (grouping, annotating, documenting all MCP tools), so it naturally changes alongside the core tools. Its imports are one-way into the framework's tool contract, including result and response helpers.",
+  "suggested_fix": "Keep the tool in Storefront; consider marking McpToolResult, McpToolResponse and McpContextProvider as published API so extensions don't depend on internals."
+ }
+}

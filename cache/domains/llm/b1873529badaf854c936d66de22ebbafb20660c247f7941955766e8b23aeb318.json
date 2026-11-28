@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "CI and build-agent specific code lives in the shared core folder",
+  "explanation": "The local CI server and build agent changing together is expected, since they form one build pipeline. However, core holds build-specific classes such as BuildAgentGitPasswordValidator and StaticCodeAnalysisConfigurer, and core imports localci internals three times. A general core module depending on one feature suggests misplaced code.",
+  "suggested_fix": "Move BuildAgentGitPasswordValidator and StaticCodeAnalysisConfigurer into the localci or buildagent folders, and remove core's three imports of localci internal files."
+ }
+}

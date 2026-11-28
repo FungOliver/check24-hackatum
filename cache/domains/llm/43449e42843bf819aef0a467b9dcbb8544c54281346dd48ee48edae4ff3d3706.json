@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Telemetry event contracts change alongside the server features that emit them",
+  "explanation": "The shared telemetry package defines event types, and the server code emits those events. All 42 imports go one way, from the server into the package's published index, with none into internal files. New features naturally add an event definition and the code that sends it in the same commit.",
+  "suggested_fix": "Keep event definitions in the telemetry package and keep importing them only through its published index from the server code."
+ }
+}

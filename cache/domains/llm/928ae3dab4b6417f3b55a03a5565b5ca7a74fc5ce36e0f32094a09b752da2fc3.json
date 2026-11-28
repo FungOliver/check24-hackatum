@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Rate limiting and SSH proxy code split across core, admin and localvc",
+  "explanation": "Several commits are broad hardening sweeps, but specific links stand out: rate-limit types live in core while the rate-limit service sits in admin and is imported by core and localvc. Core's SSH proxy configuration changes with localvc's SSH classes, and core's public JWT endpoint imports account's SAML2Service.",
+  "suggested_fix": "Move rate-limiting classes into one shared package core can own, and move the SSH proxy protocol configuration next to the SSH classes in localvc."
+ }
+}

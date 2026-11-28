@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "App webhook lifecycle handler is tightly bound to Webhook internals",
+  "explanation": "The webhook lifecycle handler in the App folder changes almost only with Webhook files, in commits about webhook ownership and authorization. It also imports two internal Webhook classes (a target validator and a cache clearer), so webhook rules appear to leak into the App lifecycle code.",
+  "suggested_fix": "Move the webhook-specific persistence and validation logic into Framework/Webhook behind a public service, leaving the App lifecycle handler as a thin caller."
+ }
+}

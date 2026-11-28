@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Java backend and web UI change together for full-stack features",
+  "explanation": "The Java server resources and mail templates change alongside the web UI's routes and entry point because features like legal pages, mail verification and publishing span both server and client. There are no imports between the two sides, which fits a normal client/server split.",
+  "suggested_fix": "Keep the backend and web UI in separate folders; the shared commits reflect features that deliberately touch both layers."
+ }
+}

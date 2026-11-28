@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Type display and expression diagnostics follow changes in the type engine",
+  "explanation": "Type display and expression diagnostics consume the type system's data structures, so refactors there (solver interner, lowering, lifetime classification, removing `Expr::Unsafe`) ripple into them. The shared commits are type-IR refactors, which fits a downstream consumer rather than misplaced code.",
+  "suggested_fix": "Keep both files in hir-ide, but have them use hir-ty's public types rather than its internals (MIR lowering, solver interner) where possible."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared MCP server schema changes with its backend and frontend module",
+  "explanation": "The schema file is the shared contract for custom MCP servers, so it naturally changes in the same feature commits as the module's controllers, services and UI. No direct imports were found between the two folders. This is a contract and its implementation evolving together.",
+  "suggested_fix": "Keep the MCP server schema in the shared API types package so backend and frontend use one published contract."
+ }
+}

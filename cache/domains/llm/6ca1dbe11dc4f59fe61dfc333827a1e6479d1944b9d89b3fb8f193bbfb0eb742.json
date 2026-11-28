@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared registry and token list in backend-services, filled by cli modules",
+  "explanation": "The two shared files are a handler registry and a list of token purposes. Feature modules in cli (agents, SCIM) add their entries when new features are built, as the commit subjects about agent cleanup and SCIM tokens show. There are no imports into internal files, so this is the normal pattern of an extension point plus its users.",
+  "suggested_fix": "Keep the registry and token purposes in backend-services as a shared extension point, and keep feature-specific handlers inside the cli modules."
+ }
+}

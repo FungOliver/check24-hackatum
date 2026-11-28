@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Admin course endpoints and screens naturally follow course domain changes",
+  "explanation": "The admin course endpoint and course-request screen are admin entry points onto course features. They change with course DTOs, domain and services whenever course fields or rules change, and imports run one way only, from admin into course. That is a normal admin-layer-over-domain dependency, though it reaches into many course services rather than one facade.",
+  "suggested_fix": "Keep the admin endpoint and screen in admin, and consider routing their course access through a small published course service API instead of many internal services."
+ }
+}

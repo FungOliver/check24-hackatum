@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Result reporting UI spread across pages, shared items and set API",
+  "explanation": "These files are the result-reporting feature: dialogs and rows for entering points, the views that show results, shared display components and the set backend client. Commits like \"Improve set reporting\" and \"Let directors report games in management page\" touched them together, and no imports cross between the folders.",
+  "suggested_fix": "Keep the layout, with reusable pieces in items and the API client in backend; optionally group reporting dialogs if more pages start reusing them."
+ }
+}

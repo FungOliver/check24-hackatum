@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Attribute pipeline spans parsing, IR, feature gating and checking crates",
+  "explanation": "Adding or porting a compiler attribute normally requires a feature registry entry, a parser, an IR data type with cross-crate encoding, and validation in the checking pass. The commit subjects (porting attributes, lint helper namespace) are exactly such end-to-end attribute work, so these crates changing together reflects one feature crossing deliberate layers.",
+  "suggested_fix": "Keep the layered crate split; optionally document the checklist of files to touch when adding a new built-in attribute."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Client security fixes span admin, registration, policy and shared model code",
+  "explanation": "The shared commits are security fixes touching client handling across admin endpoints, dynamic client registration and client policies. Imports run one way, from service folders into shared model utilities and managers in the lower-level module, which is the normal layering. No folder reaches into another feature folder's internals.",
+  "suggested_fix": "Keep the current layering, with admin, registration and policy code depending only downward on shared model utilities such as AdminRoles and StripSecretsUtils."
+ }
+}

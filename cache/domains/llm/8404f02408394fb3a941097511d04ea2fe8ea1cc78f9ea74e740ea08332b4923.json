@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Sans-IO core and WSGI app layer change together by design",
+  "explanation": "The sansio folder holds the base app and scaffold that the main flask app builds on, so features like merging contexts or option responses touch both layers. Many shared commits are repo-wide chores: linting, typing and dropping Python versions. The 14 imports from sansio back into flask modules are the one point worth watching.",
+  "suggested_fix": "Keep the sansio base/subclass split, but keep sansio's imports of flask modules limited to shared utilities or type-checking-only imports, so the core stays independent."
+ }
+}

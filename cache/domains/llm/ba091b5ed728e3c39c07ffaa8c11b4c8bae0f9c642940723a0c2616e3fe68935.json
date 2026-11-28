@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Quarkus application subclass co-evolves with its base application class",
+  "explanation": "The Quarkus application class imports and extends the generic Keycloak application in the services module. The shared commits concern startup, async initialization and shutdown, which naturally touch both the base class and its Quarkus runtime integration. This is a base class plus platform implementation pattern, not misplaced code.",
+  "suggested_fix": "Keep the generic application class in services and the Quarkus-specific startup logic in the quarkus runtime, extending through the base class."
+ }
+}

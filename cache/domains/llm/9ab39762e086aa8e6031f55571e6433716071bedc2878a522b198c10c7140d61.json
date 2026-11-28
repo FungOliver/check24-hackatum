@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared workflow contract changes ripple into node packages",
+  "explanation": "The node packages and the network package all import the workflow package only through its published index. The shared commits were cross-cutting features such as WebDAV support, operation annotations and trusted-source authentication, which extend the shared types and then update the nodes that use them.",
+  "suggested_fix": "Keep node packages depending only on the workflow package's published index, and keep adding shared types there rather than reaching into its internal files."
+ }
+}

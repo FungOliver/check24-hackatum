@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "OIDC session context class lives in a generic util folder",
+  "explanation": "DefaultClientSessionContext changes mostly with OIDC token and scope code, imports OIDC internals like TokenManager and OIDCLoginProtocol, and is imported by many OIDC grant types and endpoints. That two-way dependency suggests it is OIDC protocol logic sitting in a utility folder.",
+  "suggested_fix": "Move DefaultClientSessionContext into the protocol OIDC package, or split its OIDC-specific scope logic out of the utility class into protocol code."
+ }
+}

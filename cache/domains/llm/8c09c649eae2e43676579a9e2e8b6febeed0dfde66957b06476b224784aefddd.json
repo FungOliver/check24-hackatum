@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Rust standard library layers core, alloc and std evolve together by design",
+  "explanation": "The alloc library builds on core, and std re-exports and extends both, so features like allocator APIs, lint attributes, macros and doc cleanups naturally touch all three crate roots and matching modules. The shared commits describe cross-library features and sweeping maintenance, not one library reaching into another's internals.",
+  "suggested_fix": "Keep the core/alloc/std layering as is; the co-changes reflect deliberate re-exports and library-wide features rather than misplaced code."
+ }
+}

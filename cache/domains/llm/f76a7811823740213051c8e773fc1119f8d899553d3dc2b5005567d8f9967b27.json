@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "CLI uses shared backend services only through their published entry point",
+  "explanation": "All 380 imports go one way, from the CLI into the shared backend services package, and none reach internal files. The co-changes come from shared registries, pubsub message types and token purposes that CLI features extend, as the feature commits show.",
+  "suggested_fix": "Keep the one-way dependency through the package's index, and keep adding new pubsub types, token purposes and handler registrations there as features need them."
+ }
+}

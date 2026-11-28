@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Frontend config type mirrors backend config endpoint",
+  "explanation": "The web UI's config interface changes alongside the Java config resource and user config model because they describe the same data on both sides of the API. Both shared commits (auth config loading, legal notice) extended that contract, and there are no imports between the sides.",
+  "suggested_fix": "Keep the TypeScript config interface in the web UI folder and update it alongside the backend config resource as the API contract evolves."
+ }
+}

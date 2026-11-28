@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Client policy executor reaches into X.509 authenticator internals",
+  "explanation": "The CA subject DN executor changed with the X.509 client authenticator and certificate validator in both commits. Both commits added the same CA subject DN check, and the executor imports both authentication classes directly. A policy executor depending on authenticators is plausible, but the shared check may belong in a common helper.",
+  "suggested_fix": "Move the CA subject DN check into a small public helper in authentication that both the executor and authenticators call, rather than importing authenticator internals."
+ }
+}

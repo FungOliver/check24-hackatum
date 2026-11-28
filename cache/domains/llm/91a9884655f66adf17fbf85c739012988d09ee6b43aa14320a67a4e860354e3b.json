@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Service wiring files change with the App code they register",
+  "explanation": "The DependencyInjection folder holds service definition files (app.php, webhook.php) that register App classes in the container. Adding or changing an App service naturally means editing its wiring, so all 93 imports go one way, from wiring into App classes. That is how a container configuration normally works.",
+  "suggested_fix": "Keep the one-way dependency from the service definition files to App classes, and keep App code free of any imports from DependencyInjection."
+ }
+}

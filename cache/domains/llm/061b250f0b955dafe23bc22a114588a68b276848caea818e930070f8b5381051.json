@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Promotion review inbox feature spans UI, backend and shared types",
+  "explanation": "The files belong to one feature, promotion reviews shown in the Inbox, split into frontend module, backend service and shared API types. There are no imports between the folders, and the commits are features touching all layers at once, which is the normal client/server/contract layout.",
+  "suggested_fix": "Keep the split; the frontend and backend should keep talking only through the shared promotion review and inbox types in the API types package."
+ }
+}

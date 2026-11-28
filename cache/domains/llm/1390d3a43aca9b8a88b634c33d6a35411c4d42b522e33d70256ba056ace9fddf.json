@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "App service wiring file lives in the central DI config folder",
+  "explanation": "The app.php file is a service-container configuration that registers the App module's classes, so it naturally imports many App classes and changes whenever App services are added or changed. Keeping per-module service definitions in a central dependency-injection folder is a common convention, not leaked domain logic.",
+  "suggested_fix": "Keep app.php in the DependencyInjection folder as the App module's wiring, unless the project moves service configs into each module's own folder."
+ }
+}

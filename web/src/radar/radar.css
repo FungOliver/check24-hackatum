@@ -295,3 +295,5 @@ button:disabled { opacity: 0.5; cursor: default; }
 .vio-files { max-height: 360px; overflow: auto; }
 .vio-path { word-break: break-all; }
 @media (max-width: 900px) { .vio-page { grid-template-columns: 1fr; } .vio-list { position: static; max-height: none; } }
+.chip.ev-internal { color: var(--critical); border-color: var(--critical); }
+.chip.ev-api, .chip.ev-none { color: var(--muted); }

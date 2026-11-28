@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Local CI and programming exercises depend on each other's internals",
+  "explanation": "The two folders import each other in both directions (54 and 30 imports), and 48 of those imports go into internal files. A feedback-creation service for programming exercises lives in the CI folder and changes with exercise DTOs and test-case code.",
+  "suggested_fix": "Move ProgrammingExerciseFeedbackCreationService into programming and have localci reach programming only through a narrow published API, removing the reverse imports."
+ }
+}

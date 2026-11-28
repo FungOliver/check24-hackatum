@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Static-analysis baseline changes alongside Content code fixes",
+  "explanation": "The root file is the PHPStan baseline, a generated list of suppressed analysis warnings. Whenever Content code is fixed or refactored, entries for it are added or removed from the baseline in the same commit. There are no imports between the sides, so this is tooling bookkeeping, not misplaced code.",
+  "suggested_fix": "Keep the structure as is; optionally exclude the PHPStan baseline from co-change analysis, since it is generated and touched by many unrelated commits."
+ }
+}

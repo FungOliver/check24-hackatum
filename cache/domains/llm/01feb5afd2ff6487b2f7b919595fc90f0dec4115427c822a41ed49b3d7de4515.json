@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Event and telemetry wiring spans server, telemetry package and UI by design",
+  "explanation": "The shared commits are features that emit new telemetry or audit events and add settings screens, which naturally touch the event relays, the telemetry event definitions, and the editor UI together. All 13 imports go through published entry points, with none into internal files.",
+  "suggested_fix": "Keep the event relays in cli and the event definitions in @n8n/telemetry, and keep importing only through their published index files."
+ }
+}

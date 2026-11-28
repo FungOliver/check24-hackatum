@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Frontend API client modules sit alongside the app's routes and entry point",
+  "explanation": "The backend folder holds the web UI's API client modules, and each one imports the app entry file, likely for a shared HTTP client or app instance. They change with the routes because features add pages and API calls together, as commits like \"Allow deleting player\" show. This is one frontend layered by purpose.",
+  "suggested_fix": "Keep the backend client folder next to the routes; optionally move the shared HTTP client out of the entry file into its own module so the API clients don't import it."
+ }
+}

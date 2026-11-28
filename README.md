@@ -122,7 +122,34 @@ band. The table and the unit drawer show each decision with its source and reaso
     explanation and a fix. Answers are cached in `cache/domains/llm`.
   - *Detail view:* the files as a graph boxed by folder, with cross-folder links in red. It also lists the shared
     commits, the strongest file pairs and the files.
-  - *API:* `GET /api/r/<repo>/violations?snapshot=&llm=true`. Without `llm`, only cached verdicts are used. The page
+  - *Co-change + imports* (default; switch at the top right). The static imports of the commit at the window's end
+    come from the `/web` language plugins (Java, TypeScript, Python, PHP; cached per blob in
+    `cache/domains/facts.sqlite`). They are mixed into the graph between the active files as
+    0.3 × import + 0.7 × Jaccard, and edges of hub files (the most imported 1 %) are damped by 1 / log2(2 + fan-in).
+    The imports are also evidence for each candidate: *into internals*, *via public API*, *none*, or *unknown* when
+    no parser covers the files (Rust, `.vue`). The rank is multiplied by 1, 0.6, 0.35 or 1. The LLM sees the import
+    counts and examples.
+  - *How the weights were chosen:* the window's commits were split at random into two halves. Domains were built on
+    one half and scored on the other half's co-change graph with modularity (Q, higher = the domains predict
+    future co-change). Stability between the two halves was measured with ARI. Results (Q A→B / Q B→A / ARI):
+
+    | repo | co-change only | 0.6/0.4 like /web | **0.3/0.7** | 0.6/0.4 incl. import-only files |
+    |---|---|---|---|---|
+    | turnierplaner | .27 / .18 / .18 | .15 / .17 / .23 | **.30 / .31 / .57** | .29 / .42 / .54 (coverage .48) |
+    | artemis | .65 / .67 / .30 | .56 / .54 / .36 | **.64 / .65 / .42** | .26 / .32 / .39 (coverage .88) |
+    | keycloak | .69 / .74 / .50 | .70 / .75 / .52 | **.72 / .80 / .65** | .52 / .40 / .36 |
+    | shopware | .67 / .69 / .77 | .70 / .69 / .82 | **.70 / .68 / .77** | .58 / .34 / .50 |
+    | n8n | .68 / .69 / .35 | .57 / .59 / .54 | **.68 / .68 / .50** | .51 / .52 / .56 |
+
+    With 0.3/0.7, the domains predict co-change as well as co-change alone or better, and they are clearly more stable.
+    The /web weights (0.6/0.4) predict worse on artemis and n8n. Adding files that only have imports covers more code,
+    but static structure then dominates and Q drops. Excluding imports into public APIs from the clustering made no
+    difference.
+  - *Effect on the verdicts* (likely violations of 24 candidates, before → after): artemis 8 → 13, keycloak 0 → 5,
+    shopware 0 → 2, n8n 0 → 0. In n8n, the cross-package imports go into the published `@n8n/api-types`, so its
+    candidates stay intended. Examples of new findings in keycloak: Infinispan cluster classes import the concrete
+    JPA event store, and OIDC-specific code sits in a generic `util` folder.
+  - *API:* `GET /api/r/<repo>/violations?snapshot=&llm=true&graph=hybrid|cochange`. Without `llm`, only cached verdicts are used. The page
     loads that fast version first, then asks for the missing verdicts.
 - **Code structure / Teams & authors** tabs in the header. *Teams & authors* is a placeholder (TODO in
   `web/src/radar/PeopleView.tsx`) for an analysis on the team and author level.

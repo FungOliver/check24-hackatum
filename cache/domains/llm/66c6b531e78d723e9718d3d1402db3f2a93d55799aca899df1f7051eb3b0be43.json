@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Assistant agent library and its server module evolve together by design",
+  "explanation": "The server-side instance-ai module imports the agent library almost entirely through its published entry point (78 of 79 imports go that way). Shared commits are Assistant features that need both a new tool or type and its server wiring. Only one import reaches an internal file.",
+  "suggested_fix": "Keep the library-plus-adapter split, and have the one internal-messages import go through the published index or move that file into the public API."
+ }
+}

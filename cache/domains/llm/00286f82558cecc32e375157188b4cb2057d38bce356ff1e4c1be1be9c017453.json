@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "CLI services and their database repositories change together by design",
+  "explanation": "The cli package holds services and controllers, and @n8n/db holds the repositories they use. All 704 imports go one way, from cli into the database package's published index, with none reaching internal files. Features like executions, users and workflows naturally touch both layers.",
+  "suggested_fix": "Keep the one-way dependency through the published index, and keep repository code inside @n8n/db rather than adding repositories under cli modules."
+ }
+}

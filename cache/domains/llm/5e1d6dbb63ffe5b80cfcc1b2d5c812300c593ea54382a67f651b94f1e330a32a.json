@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "API caller types used and changed only by webhook authorization",
+  "explanation": "ApiCaller and ApiCallerType sit in the API access-control folder, but all three shared commits are webhook-authorization work. Every import comes from webhook code into them. They may be a general API concept that webhooks merely use first, or webhook-specific helpers placed in the wrong folder.",
+  "suggested_fix": "Check for users outside webhooks; if none are planned, move both files into the webhook authorization folder, otherwise keep them in Api/Acl."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Scheduling UI changes together with its backend API client modules",
+  "explanation": "The backend folder holds the web UI's API client code for matches, tournaments and competitions. The scheduling pages use it, so features like rescheduling matches or reworking match loading touch both. No imports between the two sides were found in the facts, so nothing points to misplaced code.",
+  "suggested_fix": "Keep the API client modules in the backend folder separate from the scheduling page components, and keep this as the normal client-plus-UI feature layering."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Programming feedback service sits in the local CI folder",
+  "explanation": "The feedback creation service changes almost only with programming files during programming exercise work. It imports programming internals such as the test case entity and task service, and the programming grading service imports it back. This two-way dependency suggests it belongs to the programming domain.",
+  "suggested_fix": "Move ProgrammingExerciseFeedbackCreationService into the programming service folder, keeping only truly CI-specific logic in localci."
+ }
+}

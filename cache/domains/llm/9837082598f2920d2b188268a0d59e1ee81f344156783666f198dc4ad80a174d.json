@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Separate microservices changed together by cross-cutting commits",
+  "explanation": "These are independent services (frontend, email, recommendation, load generator) with no imports between them. They changed together because of repo-wide work: dependency bundles, trace context propagation, a new feature, and form validation that the load generator had to follow.",
+  "suggested_fix": "Keep each service in its own folder; the shared commits reflect cross-cutting updates and the load generator tracking frontend endpoints, not misplaced code."
+ }
+}

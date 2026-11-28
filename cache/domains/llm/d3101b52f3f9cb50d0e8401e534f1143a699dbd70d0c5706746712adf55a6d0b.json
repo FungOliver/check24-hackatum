@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Agent evals schema evolves with the editor's Evals UI",
+  "explanation": "The shared API types schema for agent evals changed in 3 commits alongside the editor's agent eval screens, all feature work on the Evals tab. No imports cross between the sides, so this looks like a shared contract evolving with its main consumer.",
+  "suggested_fix": "Keep the agent evals schema in the shared API types package so server and editor use one contract."
+ }
+}

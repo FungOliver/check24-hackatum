@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "cfg macros rely on the shared cfg attribute parser by design",
+  "explanation": "The `cfg!` and `cfg_select!` macro expanders are thin front-ends that call the cfg predicate parsing living in the attribute-parsing crate. Commits like tracking items behind `cfg_select` or changing the parser's target type naturally touch both the parser and its macro callers.",
+  "suggested_fix": "Keep the macro expanders in the builtin-macros crate and the shared cfg predicate parsing in the attribute-parsing crate."
+ }
+}

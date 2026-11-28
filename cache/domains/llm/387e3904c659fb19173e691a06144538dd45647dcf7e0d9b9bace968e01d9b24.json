@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Frontend views change with their backend counterparts in full-stack features",
+  "explanation": "These editor UI files change alongside the server-side code they talk to: credentials, migration findings, OAuth consent and workflow history. The commits are full-stack features and fixes, and there are no imports between the two sides. That points to UI and server layers of the same features, not misplaced code.",
+  "suggested_fix": "Keep the UI components in the editor and the services in the backend, and keep them talking through the API rather than direct imports."
+ }
+}

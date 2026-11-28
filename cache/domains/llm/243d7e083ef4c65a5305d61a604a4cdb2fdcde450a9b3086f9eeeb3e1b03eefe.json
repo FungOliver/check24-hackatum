@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Iris toggle component changed alongside Athena course settings work",
+  "explanation": "The Iris toggle changed only in two Athena feature commits that reworked course settings, likely as a reference or for consistent toggles. The imports are normal: the toggle reads the course model and the control center embeds the toggle. With just two commits, this does not show the component belongs in course.",
+  "suggested_fix": "Keep the Iris toggle in iris; if Athena and Iris toggles share logic, extract a shared feature-toggle component rather than moving it."
+ }
+}

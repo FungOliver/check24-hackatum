@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Student exercise page split between course and exercise folders",
+  "explanation": "The student exercise details components under course import exercise header internals (10 imports), and exercise code imports back into course (4). This two-way dependency, plus repeated joint commits on headers and action buttons, suggests one feature is split across two domains. The markdown utilities in foundation look like normal shared helpers.",
+  "suggested_fix": "Move the course overview exercise-details components next to the exercise headers in the exercise folder, removing the exercise-to-course imports and the resulting cycle."
+ }
+}

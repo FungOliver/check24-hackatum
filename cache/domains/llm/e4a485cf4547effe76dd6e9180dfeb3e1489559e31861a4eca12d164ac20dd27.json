@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Match calendar views share a backend client and evolve together",
+  "explanation": "Several calendar pages (scheduling, execution, public matches) all display matches and use the shared match and tournament backend modules. Commits like reworking match loading and calendar adaptation naturally touch all of them, and there are no imports between the folders.",
+  "suggested_fix": "Keep the page-specific folders; optionally extract shared calendar/match display logic into a common component to reduce repeated edits."
+ }
+}

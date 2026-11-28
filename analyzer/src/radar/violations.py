@@ -13,6 +13,13 @@ and the folder structure disagree.
    - scattered:  one domain whose files are spread over three or more folders;
    - entangled:  two folders in different domains that nevertheless change together in many commits.
 6. Verdict per candidate by an LLM that sees only the counted facts and the subjects of the shared commits.
+
+Hybrid graph (default, `graph="hybrid"`): the static imports of the commit at the window's end (parsed with the
+`domains` language plugins, as on /web) are added between the active files: weight = 0.3 x import + 0.7 x Jaccard,
+edges of hub files (most imported 1 %) damped by 1 / log2(2 + fan-in). Measured on held-out commits (README,
+"Domain violations"): domains predict the other half of the commits as well as co-change alone, and are clearly more
+stable. The imports also become evidence: a candidate whose files import each other's internals ranks above one that
+only changes together (often the layers of one feature: UI, API types, server).
 """
 
 from __future__ import annotations
@@ -20,8 +27,11 @@ from __future__ import annotations
 import json
 import math
 import sqlite3
+import subprocess
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 import networkx as nx
@@ -40,6 +50,8 @@ MISPLACED_TO, MISPLACED_OWN = 0.6, 0.2
 SCATTER_MIN_SHARE = 0.10
 ENTANGLED_MIN, ENTANGLED_RATIO = 5, 0.25
 PER_KIND = 8
+W_IMPORT, W_COCHANGE = 0.3, 0.7  # best on held-out commits of five repositories; /web uses 0.6 / 0.4 for clustering
+EVIDENCE_FACTOR = {"internal": 1.0, "api": 0.6, "none": 0.35, "unknown": 1.0}  # rank weight by import evidence
 LLM_MODEL = "claude-opus-5-5"
 
 
@@ -54,12 +66,79 @@ def window(con: sqlite3.Connection, end: int) -> dict:
     return {"start": start, "end": end, "window_commits": n, "human_commits": len(human)}
 
 
-def _jaccard_graph(d: dict, activity: int) -> nx.Graph:
+@dataclass
+class Static:
+    """Import edges of one commit, from the `domains` language plugins (cached per file blob)."""
+
+    sha: str
+    files: int
+    imp: dict[tuple[str, str], float]  # undirected pair (sorted) -> strength 0..1
+    edges: list[tuple[str, str, int, bool]]  # directed (src, dst, line, into an internal file), one per file pair
+    damp: dict[str, float]  # hub file -> damping factor
+    parsed: frozenset[str]  # files a plugin could read (imports of other files are unknown, e.g. Rust or .vue)
+
+
+_static_cache: dict[str, Static | None] = {}
+
+
+def static_imports(repo: Path, end: int, log=print) -> Static | None:
+    """Imports at the last commit on or before `end`; None when no plugin language is in the repository."""
+    from domains import git as dgit
+    from domains.core import API_SURFACE
+    from domains.pipelines import Context, couple, parse
+
+    try:
+        sha = subprocess.run(["git", "-C", str(repo), "rev-list", "-1", f"--before={end}", "HEAD"], capture_output=True,
+                             text=True, check=True).stdout.strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return None
+    if not sha:
+        return None
+    if sha not in _static_cache:
+        ctx = Context(name=repo.name, repo=repo, log=lambda s: None)
+        ctx.sha, ctx.date = dgit.rev(repo, sha)
+        ctx.tree = dgit.tree(repo, sha)
+        parse.run(ctx)
+        couple.run(ctx)  # imports, fan-in and hubs (no commits given: the co-change part stays empty)
+        if not ctx.edges:
+            _static_cache[sha] = None
+        else:
+            seen, edges = set(), []
+            for e in sorted(ctx.edges, key=lambda e: (e.src, e.dst, e.kind != "import")):
+                if e.kind == "ref" or (e.src, e.dst) in seen:
+                    continue
+                seen.add((e.src, e.dst))
+                internal = e.kind != "public" and "api-surface" not in ctx.facts[e.dst].tags and not API_SURFACE.search(e.dst)
+                edges.append((e.src, e.dst, e.line, internal))
+            damp = {p: 1 / math.log2(2 + ctx.fan_in[p]) for p in ctx.hubs}
+            _static_cache[sha] = Static(sha, len(ctx.facts), ctx.imports, edges, damp, frozenset(ctx.facts))
+            log(f"[violations] {repo.name}@{sha[:8]}: {len(ctx.facts)} files, {len(edges)} import edges")
+    return _static_cache[sha]
+
+
+def _graph(d: dict, activity: int, st: Static | None = None) -> nx.Graph:
+    """Jaccard co-change graph of the active files; with `st`, imports between them are mixed in (hybrid)."""
     c = [f["commits"] for f in d["files"]]
     g = nx.Graph()
     for a, b, w in d["pairs"]:
         if w >= MIN_SHARED and c[a] >= activity and c[b] >= activity:
-            g.add_edge(a, b, weight=w / (c[a] + c[b] - w), shared=w)
+            g.add_edge(a, b, weight=w / (c[a] + c[b] - w), shared=w, imp=0.0)
+    if st is None:
+        return g
+    idx = {f["path"]: k for k, f in enumerate(d["files"])}
+    nodes = set(g.nodes)
+    for (pa, pb), w in st.imp.items():
+        a, b = idx.get(pa), idx.get(pb)
+        if a is None or b is None or a not in nodes or b not in nodes:
+            continue  # only between files the history already places
+        if g.has_edge(a, b):
+            g[a][b]["imp"] = w
+        else:
+            g.add_edge(a, b, weight=0.0, shared=0, imp=w)
+    paths = [f["path"] for f in d["files"]]
+    for a, b, e in g.edges(data=True):
+        e["cc"] = e["weight"]
+        e["weight"] = (W_IMPORT * e["imp"] + W_COCHANGE * e["cc"]) * st.damp.get(paths[a], 1.0) * st.damp.get(paths[b], 1.0)
     return g
 
 
@@ -68,13 +147,13 @@ def _louvain(g: nx.Graph, resolution: float) -> list[list[int]]:
     return sorted((sorted(p) for p in parts), key=lambda p: (-len(p), p[0]))
 
 
-def tune(d: dict) -> dict:
+def tune(d: dict, st: Static | None = None) -> dict:
     """Pick the activity threshold, then the resolution whose number of domains is closest to the target."""
     c = [f["commits"] for f in d["files"]]
     activity = 2
     while sum(1 for x in c if x >= activity) > MAX_ACTIVE:
         activity += 1
-    g = _jaccard_graph(d, activity)
+    g = _graph(d, activity, st)
     nodes = g.number_of_nodes()
     target = max(MIN_DOMAINS, min(MAX_DOMAINS, round(nodes / FILES_PER_DOMAIN)))
     tried = []
@@ -95,7 +174,7 @@ def tune(d: dict) -> dict:
 # ---------------------------------------------------------------------------------------------- detection
 
 class Detector:
-    def __init__(self, d: dict, t: dict):
+    def __init__(self, d: dict, t: dict, st: Static | None = None):
         from domains.pipelines.cluster import module_keys
 
         self.d, self.t = d, t
@@ -111,6 +190,12 @@ class Detector:
         for k, fl in enumerate(self.commits):
             for f in fl:
                 self.commits_of[f].append(k)
+        self.st = st
+        self.out: dict[int, list[tuple[int, int, bool]]] = defaultdict(list)  # imports between files of the window
+        for src, dst, line, internal in (st.edges if st else []):
+            a, b = self.idx.get(src), self.idx.get(dst)
+            if a is not None and b is not None:
+                self.out[a].append((b, line, internal))
 
     def m(self, f: int) -> str:
         return self.mod[self.paths[f]]
@@ -137,7 +222,7 @@ class Detector:
             if a not in self.g:
                 continue
             for b, e in self.g[a].items():
-                if b in side_b:
+                if b in side_b and e["shared"]:
                     out.append({"a": self.paths[a], "b": self.paths[b], "shared": e["shared"], "jaccard": round(e["weight"], 3)})
         out.sort(key=lambda p: (-p["shared"], -p["jaccard"], p["a"], p["b"]))
         return out[:limit]
@@ -157,9 +242,35 @@ class Detector:
             for b, e in self.g[a].items():
                 if b in ks and a < b:
                     cross = self.m(a) != self.m(b)
-                    edges.append({"a": self.paths[a], "b": self.paths[b], "shared": e["shared"], "jaccard": round(e["weight"], 3),
+                    edges.append({"a": self.paths[a], "b": self.paths[b], "shared": e["shared"], "jaccard": round(e.get("cc", e["weight"]), 3),
+                                  "imports": e["imp"] > 0,
                                   "cross": cross, "highlight": cross if focus is None else ((a, b) in focus or (b, a) in focus)})
         return {"nodes": nodes, "edges": edges}
+
+    def imports(self, src: set[int], dst: set[int], cross_only: bool = False, limit: int = 12) -> dict | None:
+        """Import statements from files of `src` to files of `dst` (None when the imports are unknown)."""
+        if self.st is None or not any(self.paths[f] in self.st.parsed for f in src | dst):
+            return None
+        es = [(s, t, line, internal) for s in src for t, line, internal in self.out.get(s, [])
+              if t in dst and (not cross_only or self.m(s) != self.m(t))]
+        es.sort(key=lambda e: (not e[3], self.paths[e[0]], self.paths[e[1]]))
+        by_dir = Counter(f"{self.m(s)} → {self.m(t)}" for s, t, _, _ in es)
+        return {"count": len(es), "internal": sum(1 for e in es if e[3]),
+                "directions": [{"direction": k, "imports": n} for k, n in by_dir.most_common(6)],
+                "sites": [{"src": self.paths[s], "dst": self.paths[t], "line": line, "internal": internal} for s, t, line, internal in es[:limit]]}
+
+    @staticmethod
+    def merge_imports(*xs: dict | None) -> dict | None:
+        xs = [x for x in xs if x is not None]
+        if not xs:
+            return None
+        dirs = Counter()
+        for x in xs:
+            for d in x["directions"]:
+                dirs[d["direction"]] += d["imports"]
+        sites = sorted((s for x in xs for s in x["sites"]), key=lambda s: not s["internal"])
+        return {"count": sum(x["count"] for x in xs), "internal": sum(x["internal"] for x in xs),
+                "directions": [{"direction": k, "imports": n} for k, n in dirs.most_common(6)], "sites": sites[:12]}
 
     def by_module(self, fs: list[int]) -> list[dict]:
         cnt = Counter(self.m(f) for f in fs)
@@ -195,7 +306,9 @@ class Detector:
             side_b = {q for f in fs for q in self.g[f] if self.m(q) == dom}
             n_shared, commits = self.shared_commits(side_a, side_b)
             n = len(fs)
+            mates = {q for q in range(len(self.paths)) if self.m(q) == dom}
             out.append({
+                "imports": self.merge_imports(self.imports(side_a, mates), self.imports(mates, side_a)),
                 "kind": "misplaced", "modules": [own, dom], "score": float(sum(r[2] for r in rows)),
                 "title": f"{n} file{'s' if n > 1 else ''} in '{own}' change{'s' if n == 1 else ''} mostly with '{dom}'",
                 "summary": (f"{n} file{'s' if n > 1 else ''} in {own} ({', '.join(self.paths[f].rsplit('/', 1)[-1] for f in fs[:3])}"
@@ -231,6 +344,7 @@ class Detector:
                     prs += self.pairs(side[mods[x]], side[mods[y]], 6)
             prs.sort(key=lambda p: (-p["shared"], -p["jaccard"]))
             out.append({
+                "imports": self.imports(ms, ms, cross_only=True),
                 "kind": "scattered", "modules": mods, "score": float(len(cross)), "domain": k,
                 "title": f"One domain of {len(members)} files spread over {', '.join(repr(m) for m in mods)}",
                 "summary": (f"{len(members)} files that change together form one domain, but they live in {len(mods)} folders "
@@ -275,6 +389,7 @@ class Detector:
                 continue
             small, big = (a, b) if per_mod[a] <= per_mod[b] else (b, a)
             out.append({
+                "imports": self.merge_imports(self.imports(sa, sb), self.imports(sb, sa)),
                 "kind": "entangled", "modules": [a, b], "score": round(n * ratio, 3),
                 "title": f"'{a}' and '{b}' belong to different domains but change together",
                 "summary": (f"{n} commits changed both {a} and {b}: {round(ratio * 100)} % of the {per_mod[small]} commits that touched "
@@ -287,6 +402,11 @@ class Detector:
     def candidates(self) -> list[dict]:
         out = []
         for lst in (self.misplaced(), self.scattered(), self.entangled()):
+            for i in lst:  # files that import each other's internals are stronger evidence than co-change alone
+                imp = i["imports"]
+                i["evidence"] = "unknown" if imp is None else "internal" if imp["internal"] else "api" if imp["count"] else "none"
+                i["cochange_score"] = i["score"]
+                i["score"] = round(i["score"] * EVIDENCE_FACTOR[i["evidence"]], 3)
             lst.sort(key=lambda i: (-i["score"], i["title"]))
             top = lst[:PER_KIND]
             best = top[0]["score"] if top else 1
@@ -325,6 +445,13 @@ Rules:
 - Write for a developer new to this code; no internal metric names (Jaccard, Louvain, scores)."""
 
 
+IMPORT_RULES = """
+- FACTS also list the import statements between the two sides: how many, in which direction, and how many go into
+  internal files (not a published API, DTO or index file). Files that change together AND import each other's internals
+  across folders are the strongest sign of misplaced code. Co-change without imports, or with imports only into
+  published APIs, usually means the layers of one feature (UI, API types, server) or a contract and its implementation."""
+
+
 class Verdict(BaseModel):
     verdict: Literal["likely_violation", "intended", "unclear"]
     title: str = Field(description="headline, max 80 characters, no file paths")
@@ -338,7 +465,11 @@ def llm_facts(i: dict) -> dict:
         "files_by_folder": {m["module"]: [f["path"] for f in i["files"] if f["module"] == m["module"]][:12] for m in i["by_module"][:6]},
         "pairs_that_change_together": [{"a": p["a"], "b": p["b"], "shared_commits": p["shared"]} for p in i["pairs"][:12]],
         "shared_commit_subjects": [c["subject"] for c in i["commits"][:12]],
-    }
+    } | ({} if i.get("imports") is None else {"imports_between_the_sides": {
+        "import_statements": i["imports"]["count"], "into_internal_files": i["imports"]["internal"],
+        "by_direction": i["imports"]["directions"],
+        "examples": [f"{s['src'].rsplit('/', 1)[-1]} imports {s['dst'].rsplit('/', 1)[-1]}{'' if s['internal'] else ' (published API)'}"
+                     for s in i["imports"]["sites"][:8]]}})
 
 
 def judge(cands: list[dict], budget: float = 2.0, offline: bool = False, log=print) -> dict:
@@ -349,7 +480,8 @@ def judge(cands: list[dict], budget: float = 2.0, offline: bool = False, log=pri
 
     def ask(i):
         try:
-            return llm.ask(SYSTEM, "FACTS:\n" + json.dumps(llm_facts(i), indent=1), Verdict)
+            system = SYSTEM if i.get("imports") is None else SYSTEM + IMPORT_RULES
+            return llm.ask(system, "FACTS:\n" + json.dumps(llm_facts(i), indent=1), Verdict)
         except Budget as e:
             log(f"[violations] {e}")
         except Exception as e:  # a failing call must not lose the deterministic result
@@ -368,11 +500,13 @@ def judge(cands: list[dict], budget: float = 2.0, offline: bool = False, log=pri
 ORDER = {"likely_violation": 0, "unclear": 1, None: 1, "intended": 2}
 
 
-def analyse(con: sqlite3.Connection, end: int, use_llm: bool = True, log=print) -> dict:
+def analyse(con: sqlite3.Connection, end: int, use_llm: bool = True, log=print, repo: Path | None = None,
+            graph: str = "hybrid") -> dict:
     w = window(con, end)
     d = cochange.compute(con, w["start"], end, MAX_FILES, True, "last")
-    t = tune(d)
-    det = Detector(d, t)
+    st = static_imports(repo, end, log) if graph == "hybrid" and repo is not None and repo.exists() else None
+    t = tune(d, st)
+    det = Detector(d, t, st)
     cands = det.candidates()
     for i in cands:
         i.setdefault("verdict", None)
@@ -385,5 +519,6 @@ def analyse(con: sqlite3.Connection, end: int, use_llm: bool = True, log=print) 
         **w, "counted_commits": d["commits"], "skipped": d["skipped"], "files": len(d["files"]),
         "activity": t["activity"], "resolution": t["resolution"], "target_domains": t["target"], "active_files": t["nodes"],
         "tried": t["tried"], "domains": det.domains(), "modules": len(set(det.mod.values())),
-        "issues": cands, "llm": stats,
+        "issues": cands, "llm": stats, "graph": "hybrid" if st else "cochange", "requested_graph": graph,
+        "imports": None if st is None else {"sha": st.sha, "files": st.files, "edges": len(st.edges), "hubs": len(st.damp)},
     }

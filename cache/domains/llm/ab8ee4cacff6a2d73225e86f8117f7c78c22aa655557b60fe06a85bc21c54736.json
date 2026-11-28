@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Instance AI feature spans UI, server and shared API schemas by design",
+  "explanation": "These files are the frontend, backend and shared schema layers of one feature, the n8n Assistant and its cloud browser. The commits each add one end-to-end capability. No files import each other's internals across folders, so the shared changes come from the common contract, not from misplaced code.",
+  "suggested_fix": "Keep the split, with the shared schemas in the API types package as the single contract between the editor UI and the CLI instance-ai module."
+ }
+}

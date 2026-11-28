@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Identity brokering spread across SPI, base providers and social subclasses",
+  "explanation": "The group is the identity brokering feature: an SPI base class in server-spi-private, OIDC/SAML/OAuth2 providers in broker, and social providers like Twitter and GitLab that extend them. Shared commits are cross-cutting broker features (federated tokens, broker token API, closing HTTP responses), and imports flow from implementations toward the SPI.",
+  "suggested_fix": "Keep the layering of SPI, generic broker providers and social subclasses; just keep imports pointing from implementations toward server-spi-private and never the reverse."
+ }
+}

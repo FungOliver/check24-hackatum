@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "MCP service wiring lives in the central container configuration folder",
+  "explanation": "The two files are the service definitions and a compiler pass that register the MCP classes with the dependency container. Wiring files must reference concrete classes, which explains the 69 imports. They change whenever MCP features add or rename services, as the commit subjects show.",
+  "suggested_fix": "Keep mcp.php and the compiler pass with the other container configuration files, unless the project chooses to colocate service wiring with each feature."
+ }
+}

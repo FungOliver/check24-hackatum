@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Product features spanning backend, cart wiring and admin UI change together",
+  "explanation": "The shared commits are feature work like the EU guarantee label and CMS language inheritance, touching backend logic, its admin form and cart registration together. Checkout's service configuration imports product cart classes to register them, which is normal service wiring rather than misplaced code.",
+  "suggested_fix": "Keep the product cart processors in the Product area and their registration in the checkout service configuration; the admin components rightly stay in the Administration folder."
+ }
+}

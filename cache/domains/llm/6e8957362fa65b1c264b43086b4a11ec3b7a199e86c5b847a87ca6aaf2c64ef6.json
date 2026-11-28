@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "PAR client-policy executor depends heavily on OIDC protocol internals",
+  "explanation": "SecureParContentsExecutor lives with the client policy executors, but all 8 of its cross-folder imports go into internal OIDC endpoint and request-parser classes. It changed with the PAR and authorization endpoint files in 4 commits, mostly FAPI2 conformance fixes, so protocol changes keep forcing edits here.",
+  "suggested_fix": "Have the protocol side expose a small published API for parsed PAR/request-object parameters, so the executor stops reusing endpoint and parser internals directly."
+ }
+}

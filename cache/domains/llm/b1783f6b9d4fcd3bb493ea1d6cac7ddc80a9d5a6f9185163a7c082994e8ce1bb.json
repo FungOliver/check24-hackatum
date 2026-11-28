@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Frontend API client modules change with the execution calendar UI",
+  "explanation": "The backend folder holds the web UI's client calls for matches and tournaments, and the execution calendar pages use them. Shared commits are feature work such as rescheduling, match loading and calendar display. No imports into internal files were found, so this looks like one feature spanning UI and API client.",
+  "suggested_fix": "Keep the API client modules in the backend folder separate from the calendar pages, and keep calling them through their exported functions."
+ }
+}

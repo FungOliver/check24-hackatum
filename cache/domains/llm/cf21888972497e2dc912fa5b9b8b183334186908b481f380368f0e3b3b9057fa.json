@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Organization feature spans SPI, JPA store, cache and REST layers by design",
+  "explanation": "Commits like \"Multi-IdP for orgs: Data Model\" and \"REST API\" touch the interface, JPA storage, Infinispan cache and admin endpoints of one feature. Most imports point into the shared server SPI. The exception is a JPA adapter importing the Organizations helper from the services module.",
+  "suggested_fix": "Keep the SPI, JPA, cache and REST layering, but consider moving the Organizations helper logic used by the JPA adapter into the SPI layer."
+ }
+}

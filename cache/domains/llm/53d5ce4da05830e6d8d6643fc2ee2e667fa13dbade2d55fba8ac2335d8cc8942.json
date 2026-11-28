@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Framework bundle class wires its own dependency-injection setup",
+  "explanation": "Framework.php is the bundle class that registers the compiler passes and loads the configuration in its DependencyInjection subfolder. That is the standard Symfony bundle layout, so edits to framework features naturally touch both the bundle and its container configuration. The imports mostly point from the bundle into its own compiler passes.",
+  "suggested_fix": "Keep the DependencyInjection subfolder as the bundle's container setup, with Framework.php and Bundle.php registering the compiler passes from it."
+ }
+}

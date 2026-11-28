@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Database migrations change alongside the product stream features they support",
+  "explanation": "The co-changing migration adds a column to product streams, and the same commits update the product stream entity, definition, hydrator and the listing code that reads it. That is one feature spanning schema and code. Migrations importing entity definitions and constants like mail template types is a common pattern in this kind of framework.",
+  "suggested_fix": "Keep shipping each schema migration in the same commit as its entity changes; where possible, have migrations reference table names rather than live entity classes so they stay stable."
+ }
+}

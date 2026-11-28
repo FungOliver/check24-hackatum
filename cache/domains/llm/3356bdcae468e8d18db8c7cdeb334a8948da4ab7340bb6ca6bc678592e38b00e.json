@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Promotions feature spans frontend, CLI client and shared API types",
+  "explanation": "The group is one promotions feature split across its natural layers: shared request/response types, the editor UI, the command-line client and the server module. Commits add promotion capabilities end-to-end. There are no imports between the folders, so nothing reaches into another folder's internals.",
+  "suggested_fix": "Keep the promotion contract in the shared API types package and let the UI, CLI and server each consume it through those published types."
+ }
+}

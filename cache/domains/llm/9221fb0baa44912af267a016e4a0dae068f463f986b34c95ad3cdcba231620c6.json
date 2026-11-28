@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Storage implementation uses shared model utilities from the private SPI",
+  "explanation": "All 51 imports go one way, from the storage module into the private server SPI, which is a lower-level shared library of model helpers such as converters, permission schema and defaults. Export/import and migrations naturally change when those representation mappings change, as the feature-driven commit subjects show.",
+  "suggested_fix": "Keep the one-way dependency from storage onto the SPI utilities, and make sure the SPI never imports storage internals back."
+ }
+}

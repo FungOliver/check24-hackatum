@@ -402,15 +402,23 @@ export interface VioIssue {
   explanation?: string
   suggested_fix?: string
   score: number
+  cochange_score: number
   norm_score: number
   shared_commits: number
+  evidence: 'internal' | 'api' | 'none' | 'unknown'
+  imports: {
+    count: number
+    internal: number
+    directions: { direction: string; imports: number }[]
+    sites: { src: string; dst: string; line: number; internal: boolean }[]
+  } | null
   files: VioFile[]
   pairs: VioPair[]
   commits: VioCommit[]
   by_module: { module: string; files: number; commits: number }[]
   graph: {
     nodes: { id: string; module: string; commits: number; domain: number }[]
-    edges: { a: string; b: string; shared: number; jaccard: number; cross: boolean; highlight: boolean }[]
+    edges: { a: string; b: string; shared: number; jaccard: number; imports: boolean; cross: boolean; highlight: boolean }[]
   }
 }
 export interface Violations {
@@ -430,6 +438,9 @@ export interface Violations {
   modules: number
   issues: VioIssue[]
   llm: { model: string; calls: number; cached: number; cost_usd: number }
+  graph: 'hybrid' | 'cochange'
+  requested_graph: 'hybrid' | 'cochange'
+  imports: { sha: string; files: number; edges: number; hubs: number } | null
 }
 
 // every per-repository call goes to api/r/<repo>/...
@@ -458,7 +469,8 @@ export const api = {
     get<{ resolution: number; community: number[] }>(`${R()}cochange/louvain?${q({ period, snapshot, max_files: maxFiles, skip_refactors: skipRefactors ? 'true' : undefined, resolution })}`),
   cochange: (period: string, snapshot: number | undefined, maxFiles: number, skipRefactors: boolean) =>
     get<Cochange>(`${R()}cochange?${q({ period, snapshot, max_files: maxFiles, skip_refactors: skipRefactors ? 'true' : undefined })}`),
-  violations: (snapshot: number | undefined, llm: boolean) => get<Violations>(`${R()}violations?${q({ snapshot, llm: llm ? 'true' : undefined })}`),
+  violations: (snapshot: number | undefined, llm: boolean, graph: 'hybrid' | 'cochange') =>
+    get<Violations>(`${R()}violations?${q({ snapshot, llm: llm ? 'true' : undefined, graph })}`),
   setStructurePaused: (paused: boolean) => send<{ paused: boolean }>('POST', 'api/structure', { paused }),
   addRepo: (url: string) => send<RepoSummary>('POST', 'api/repos', { url }),
   stopAnalysis: (name: string) => send<RepoSummary>('POST', `api/repos/${encodeURIComponent(name)}/stop`, {}),

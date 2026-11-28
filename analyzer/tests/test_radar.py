@@ -281,3 +281,20 @@ def test_violations_domains_and_misplaced_file():
     mis = [c for c in cands if c["kind"] == "misplaced"]
     assert len(mis) == 1 and mis[0]["modules"] == ["shipping", "billing"]
     assert [f["path"] for f in mis[0]["files"]][0] == "src/shipping/Invoice.py"
+
+
+def test_violations_hybrid_graph_mixes_imports_and_damps_hubs():
+    import pytest
+
+    from radar import violations
+
+    d = {"files": [{"path": p, "commits": 4} for p in ("a.py", "b.py", "c.py", "hub.py")],
+         "pairs": [[0, 1, 2], [1, 2, 2], [2, 3, 2]]}
+    st = violations.Static("x", 4, {("a.py", "c.py"): 1.0, ("a.py", "z.py"): 1.0, ("b.py", "hub.py"): 1.0}, [], {"hub.py": 0.5},
+                           frozenset({"a.py", "b.py", "c.py", "hub.py"}))
+    g = violations._graph(d, 2, st)
+    jac = 2 / (4 + 4 - 2)
+    assert g[0][1]["weight"] == pytest.approx(violations.W_COCHANGE * jac)  # co-change only
+    assert g[0][2]["weight"] == pytest.approx(violations.W_IMPORT)  # import only, between active files
+    assert g[1][3]["weight"] == pytest.approx(violations.W_IMPORT * 0.5)  # import to a hub, damped
+    assert g.number_of_nodes() == 4  # z.py (not changed in the window) is not added

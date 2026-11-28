@@ -12,6 +12,12 @@ const KIND_HELP: Record<string, string> = {
   scattered: 'one group of files that change together, spread over three or more folders',
   entangled: 'two folders of different domains that still change together in many commits',
 }
+const EVIDENCE: Record<string, [string, string]> = {
+  internal: ['imports into internals', 'the files also import internal (non-API) files across the folders: strongest evidence'],
+  api: ['imports via public API', 'the only imports across go to published APIs, DTOs or index files: often layers of one feature'],
+  none: ['no imports', 'the files only change together; they do not import each other'],
+  unknown: ['imports unknown', 'no import parser for these files (e.g. Rust, .vue); judged from co-change only'],
+}
 const base = (p: string) => p.split('/').pop() ?? p
 const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim()
 // folders keep a fixed categorical slot in the order the issue lists them (largest first); the 9th and later are grey
@@ -26,6 +32,7 @@ export function ViolationsView(props: { repo: string; snapshot: number | undefin
   const [err, setErr] = useState<string | null>(null)
   const [pick, setPick] = useState<string | null>(null)
   const [showIntended, setShowIntended] = useState(false)
+  const [graph, setGraph] = useState<'hybrid' | 'cochange'>('hybrid')
 
   useEffect(() => {
     let alive = true
@@ -33,16 +40,16 @@ export function ViolationsView(props: { repo: string; snapshot: number | undefin
     setErr(null)
     setPick(null)
     // first the deterministic result with the verdicts already cached, then ask the LLM for the missing ones
-    api.violations(snapshot, false).then((d) => {
+    api.violations(snapshot, false, graph).then((d) => {
       if (!alive) return
       setData(d)
       if (d.issues.some((i) => !i.judged)) {
         setJudging(true)
-        api.violations(snapshot, true).then((j) => { if (alive) setData(j) }).catch(() => undefined).finally(() => { if (alive) setJudging(false) })
+        api.violations(snapshot, true, graph).then((j) => { if (alive) setData(j) }).catch(() => undefined).finally(() => { if (alive) setJudging(false) })
       }
     }).catch((e) => { if (alive) setErr(String(e)) })
     return () => { alive = false }
-  }, [repo, snapshot])
+  }, [repo, snapshot, graph])
 
   const { open, intended } = useMemo(() => {
     const issues = data?.issues ?? []
@@ -52,7 +59,7 @@ export function ViolationsView(props: { repo: string; snapshot: number | undefin
   const commitUrl = (sha: string) => (repoUrl ? `${repoUrl.replace(/\.git$/, '')}/commit/${sha}` : undefined)
 
   if (err) return <div className="page"><div className="card span2 muted">Could not compute domain violations: {err}</div></div>
-  if (!data) return <div className="page"><div className="card span2 muted">Computing domains from the change history…</div></div>
+  if (!data) return <div className="page"><div className="card span2 muted">Computing domains from the change history{graph === 'hybrid' ? ' and the imports' : ''}…</div></div>
 
   const counts = { likely: open.filter((i) => i.verdict === 'likely_violation').length, unclear: open.filter((i) => i.verdict !== 'likely_violation').length }
   return (
@@ -61,11 +68,18 @@ export function ViolationsView(props: { repo: string; snapshot: number | undefin
         <div className="row" style={{ marginBottom: 6 }}>
           <h2 style={{ margin: 0 }}>Domain violations</h2>
           <span className="faint small">where the domains the history shows (files that change together) and the folder structure disagree</span>
+          <span className="grow" />
+          <span className="seg small" title="graph the domains are found on">
+            <button className={graph === 'cochange' ? 'on' : ''} onClick={() => setGraph('cochange')}>Co-change</button>
+            <button className={graph === 'hybrid' ? 'on' : ''} onClick={() => setGraph('hybrid')}>Co-change + imports</button>
+          </span>
         </div>
         <div className="small vio-facts">
           <span><b>{fmt(data.window_commits, 0)}</b> newest of {fmt(data.human_commits, 0)} commits (10 %, at least 200) since {fmtDate(data.start)}</span>
           <span><b>{fmt(data.active_files, 0)}</b> files changed in ≥ {data.activity} of {fmt(data.counted_commits, 0)} counted commits</span>
           <span><b>{data.domains.length}</b> domains (Louvain, resolution {data.resolution}) vs <b>{data.modules}</b> folders</span>
+          {data.imports && <span>+ <b>{fmt(data.imports.edges, 0)}</b> imports at {data.imports.sha.slice(0, 8)} (weight 0.3, co-change 0.7)</span>}
+          {data.requested_graph === 'hybrid' && !data.imports && <span className="faint">no import parser for this repository: co-change only</span>}
           <span><b className="vio-likely">{counts.likely}</b> likely violations · {counts.unclear} unclear · {intended.length} intended</span>
           {judging && <span className="faint">asking the LLM for verdicts…</span>}
         </div>
@@ -78,6 +92,13 @@ export function ViolationsView(props: { repo: string; snapshot: number | undefin
             threshold (only files with at least {data.activity} commits) and the resolution are picked per repository so that there is about one
             domain per 20 active files (here aimed at {data.target_domains}; tried {data.tried.map((t) => `${t.resolution}→${t.domains}`).join(', ')}).
             Folders are the first meaningful directory of each path, split deeper when large.
+          </p>
+          <p style={{ margin: '6px 0' }}>
+            <b>Co-change + imports</b> adds the static imports of the commit at the window's end (the parsers of /web: Java, TypeScript,
+            Python, PHP) between the active files, weighted 0.3 against 0.7 for co-change, with the most imported files (hubs) damped.
+            On held-out commits these domains predict co-change as well as co-change alone and are clearly more stable. The imports are
+            also evidence: candidates whose files import each other's internals rank first; co-change without imports, or only through
+            published APIs, is usually the layers of one feature and ranks lower.
           </p>
           <p style={{ margin: '6px 0' }}>
             Three kinds of candidates: {Object.entries(KIND).map(([k, v]) => <span key={k}><b>{v}</b>: {KIND_HELP[k]}. </span>)}
@@ -115,6 +136,7 @@ function IssueRow(props: { i: VioIssue; on: boolean; onClick: () => void }) {
         <span className="row" style={{ gap: 4 }}>
           <span className={`vio-badge ${v}`}>{VERDICT[v]}</span>
           <span className="chip">{KIND[i.kind]}</span>
+          {i.evidence !== 'unknown' && <span className={`chip ev-${i.evidence}`} title={EVIDENCE[i.evidence][1]}>{EVIDENCE[i.evidence][0]}</span>}
           <span className="faint small vio-mods">{i.modules.join(i.kind === 'scattered' ? ' · ' : i.kind === 'misplaced' ? ' → ' : ' ↔ ')}</span>
         </span>
       </span>
@@ -132,6 +154,7 @@ function IssueDetail(props: { i: VioIssue; commitUrl: (sha: string) => string | 
         <div className="row" style={{ gap: 6, marginBottom: 6 }}>
           <span className={`vio-badge ${v}`}>{VERDICT[v]}</span>
           <span className="chip">{KIND[i.kind]}</span>
+          <span className={`chip ev-${i.evidence}`} title={EVIDENCE[i.evidence][1]}>{EVIDENCE[i.evidence][0]}</span>
         </div>
         <h2 style={{ fontSize: 17 }}>{i.title}</h2>
         <p className="vio-summary">{i.summary}</p>
@@ -143,7 +166,7 @@ function IssueDetail(props: { i: VioIssue; commitUrl: (sha: string) => string | 
         <div className="row" style={{ marginBottom: 4 }}>
           <h2 style={{ margin: 0 }}>Files that change together</h2>
           <span className="grow" />
-          <span className="faint small">boxes = folders · line width = shared commits · <span style={{ color: 'var(--critical)' }}>red</span> = across folders</span>
+          <span className="faint small">boxes = folders · line width = shared commits · dashed = import only · <span style={{ color: 'var(--critical)' }}>red</span> = across folders</span>
         </div>
         <IssueGraph i={i} order={order} />
         <div className="row small" style={{ marginTop: 6, gap: 10 }}>
@@ -171,6 +194,27 @@ function IssueDetail(props: { i: VioIssue; commitUrl: (sha: string) => string | 
           })}
         </div>
       </div>
+
+      {i.imports && i.imports.count > 0 && (
+        <div className="card">
+          <h2>Imports across the folders <span className="faint small">({fmt(i.imports.count, 0)}, {fmt(i.imports.internal, 0)} into internal files)</span></h2>
+          <div className="row small" style={{ gap: 12, marginBottom: 6 }}>
+            {i.imports.directions.map((d) => <span key={d.direction}>{d.direction} <b>{d.imports}</b></span>)}
+          </div>
+          <table className="small">
+            <tbody>
+              {i.imports.sites.map((s) => (
+                <tr key={s.src + s.dst}>
+                  <td className="mono" title={s.src}>{base(s.src)}{s.line ? `:${s.line}` : ''}</td>
+                  <td className="faint">imports</td>
+                  <td className="mono" title={s.dst}>{base(s.dst)}</td>
+                  <td className="faint">{s.internal ? 'internal' : 'published API'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {i.pairs.length > 0 && (
         <div className="card">
@@ -233,7 +277,7 @@ function IssueGraph(props: { i: VioIssue; order: string[] }) {
         ...g.nodes.map((n) => ({ data: { id: n.id, parent: `mod:${n.module}`, label: base(n.id), size: 10 + 22 * Math.sqrt(n.commits / maxC), color: color(n.module),
           tip: `${n.id} · ${n.commits} commits` } })),
         ...g.edges.map((e) => ({ data: { id: `${e.a}>${e.b}`, source: e.a, target: e.b, w: 1 + 7 * Math.sqrt(e.shared / maxS), hl: e.highlight ? 1 : 0,
-          tip: `${base(e.a)} ↔ ${base(e.b)}: ${e.shared} shared commits` } })),
+          dash: e.shared ? 0 : 1, tip: `${base(e.a)} ↔ ${base(e.b)}: ${e.shared} shared commits${e.imports ? ', import' : ''}` } })),
       ],
       style: [
         { selector: 'node', style: { width: 'data(size)', height: 'data(size)', 'background-color': 'data(color)', label: 'data(label)', 'font-size': 9,
@@ -242,6 +286,7 @@ function IssueGraph(props: { i: VioIssue; order: string[] }) {
         { selector: ':parent', style: { 'background-color': 'data(color)', 'background-opacity': 0.08, 'border-color': 'data(color)', 'border-width': 1.5,
           shape: 'round-rectangle', 'text-valign': 'top', 'text-margin-y': -4, 'font-size': 12, 'font-weight': 600, padding: '12px' } },
         { selector: 'edge', style: { width: 'data(w)', 'line-color': css('--muted'), opacity: 0.45, 'curve-style': 'haystack' } },
+        { selector: 'edge[dash = 1]', style: { 'line-style': 'dashed', width: 1.2 } },
         { selector: 'edge[hl = 1]', style: { 'line-color': css('--critical'), opacity: 0.85, 'z-index': 10 } },
         { selector: '.faded', style: { opacity: 0.12 } },
       ],

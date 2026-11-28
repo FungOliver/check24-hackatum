@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "JPA storage implements the server SPI interfaces it changes with",
+  "explanation": "The JPA folder holds implementations such as the user and organization providers, and the SPI folder holds the interfaces and models they implement. All imports go one way, from JPA into SPI, and the commits are features like multi-IdP organizations that extend a contract together with its implementation.",
+  "suggested_fix": "Keep the one-way dependency from JPA to SPI, and consider moving helpers like RoleUtils and ModelValidationException into a clearly published SPI package."
+ }
+}

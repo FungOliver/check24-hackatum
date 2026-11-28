@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "User and verifiable-credential feature spans its normal Keycloak layers",
+  "explanation": "The group is one feature cut through its usual layers: SPI model interfaces, the JPA and cache implementations, the converters between models and representations, and the admin REST endpoints. Imports point from implementations and endpoints toward the SPI and core contracts, never the other way. Commits such as adding credential columns or revoke endpoints naturally touch every layer.",
+  "suggested_fix": "Keep the split of SPI contracts, JPA and Infinispan implementations, and admin endpoints, with dependencies pointing only toward the SPI and core."
+ }
+}

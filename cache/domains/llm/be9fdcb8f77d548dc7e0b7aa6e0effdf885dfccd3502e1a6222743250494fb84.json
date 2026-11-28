@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Deprecation rollout for document types spans entities, language and PHPStan rules",
+  "explanation": "The shared commits prepare removal of document_type and add deprecation checks. The static-analysis rule changed alongside the entities it guards. The language entity imports document-type translation classes because translations are attached to the language through an association, which is the normal pattern for translatable entities.",
+  "suggested_fix": "Keep the structure; drop the language-to-document-type-translation association and the PHPStan exceptions together when document_type is finally removed."
+ }
+}

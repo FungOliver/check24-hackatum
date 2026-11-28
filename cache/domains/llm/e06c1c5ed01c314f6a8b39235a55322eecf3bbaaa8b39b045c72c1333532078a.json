@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Sales channel files feature spans server, admin UI and MCP loaders",
+  "explanation": "The PHP sales channel file API and the admin UI service and views change together because they are the server and client halves of one feature. The only import across folders is the sales channel exception reusing the MCP exception, a small link from shared feature work.",
+  "suggested_fix": "Keep the server/UI split; consider whether the sales channel exception should depend on the MCP exception or use its own error codes instead."
+ }
+}

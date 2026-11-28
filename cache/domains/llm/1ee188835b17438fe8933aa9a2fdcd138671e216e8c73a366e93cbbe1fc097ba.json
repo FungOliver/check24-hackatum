@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Webhook service wiring file changes alongside the webhook classes it registers",
+  "explanation": "The DependencyInjection folder holds service registration files like webhook.php, which import webhook classes in order to wire them up. When a webhook feature adds or changes subscribers, validators or policies, the registration file must change too. One-way imports from configuration into the feature are the normal pattern.",
+  "suggested_fix": "Keep the central service configuration as is, with webhook.php importing webhook classes only to register them and nothing in Webhook depending back on it."
+ }
+}

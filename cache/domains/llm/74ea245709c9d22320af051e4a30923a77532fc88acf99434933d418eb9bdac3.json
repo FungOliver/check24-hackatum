@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared API types change alongside the server features that use them",
+  "explanation": "The API types package holds request/response schemas and DTOs, and the server package implements those endpoints. All 645 imports go one way, from the server into the published index, never into internal files. Commits like new MCP server and agent endpoints naturally touch both the contract and its implementation.",
+  "suggested_fix": "Keep the API contracts in the shared types package and keep the server importing only through its published index."
+ }
+}

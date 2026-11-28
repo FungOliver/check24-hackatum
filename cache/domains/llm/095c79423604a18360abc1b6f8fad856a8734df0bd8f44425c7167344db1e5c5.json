@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout routes use the shared framework rate limiter",
+  "explanation": "Checkout routes such as cart add, password reset and login call the framework's RateLimiter service. The imports run one way, from Checkout into the framework. The shared commits add new rate limits to checkout features, which is normal use of a shared infrastructure service rather than misplaced code.",
+  "suggested_fix": "Keep RateLimiter as framework infrastructure consumed by Checkout, and keep checkout-specific limit configuration in Checkout's dependency injection files."
+ }
+}

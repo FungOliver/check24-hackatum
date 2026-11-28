@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Modeling exercises build on the shared exercise core, as expected",
+  "explanation": "Modeling is one exercise type, so most imports (111) run from modeling into exercise's shared participation, submission and grading code. The shared commits are broad cross-cutting changes like export/import of every exercise type and UI redesigns. The 8 reverse imports from exercise into modeling services and components are the only questionable part.",
+  "suggested_fix": "Keep modeling depending on the exercise core, but route the 8 exercise-to-modeling imports through a modeling API or registry instead of its services and components."
+ }
+}

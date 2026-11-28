@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Rate-limit configuration service lives in admin but is core infrastructure",
+  "explanation": "The rate-limit configuration service changes in 9 commits with core's rate-limit properties and type. It imports core internals, and core's request-limiting aspect and feature toggle service import it back. That two-way dependency suggests the service belongs to core's rate-limiting machinery.",
+  "suggested_fix": "Move RateLimitConfigurationService into core's security or config package next to RateLimitingProperties and RateLimitType, leaving only admin-facing endpoints in admin."
+ }
+}

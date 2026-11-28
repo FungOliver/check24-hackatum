@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "App shell and core config change together through shared constants and routes",
+  "explanation": "The app folder is the client's root shell: constants, routes and the root component that wires up core services like account, theme and error handling. Client constants mirror server constants, and new routes need navbar entries. Commits are cross-cutting features such as dashboards and settings, so this coupling is the normal bootstrap structure.",
+  "suggested_fix": "Keep the root shell importing core services; consider generating or documenting app.constants.ts values that must match Constants.java so they stay in sync."
+ }
+}

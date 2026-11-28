@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Test helper endpoint updated alongside OID4VCI credential offer changes",
+  "explanation": "The testing REST provider is a test-only server endpoint that exposes hooks for integration tests, so it is edited whenever the OID4VCI offer and pre-authorized code features change. There are no imports between the two sides, and all three shared commits are OID4VCI feature work.",
+  "suggested_fix": "Keep TestingResourceProvider in the testsuite; it is test infrastructure that naturally follows protocol feature changes."
+ }
+}

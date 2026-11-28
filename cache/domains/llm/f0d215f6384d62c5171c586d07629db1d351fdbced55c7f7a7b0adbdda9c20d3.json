@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Protocol implementations change alongside the shared core representations they use",
+  "explanation": "The core folder holds shared constants and representation classes, and the protocol code in services imports them one-way, with no imports back. Commits are OID4VCI features adding a representation or constant together with the endpoint, mapper or action that uses it, which is normal layering.",
+  "suggested_fix": "Keep representations and constants in core and protocol logic in services, and keep the dependency one-way from protocol to core."
+ }
+}

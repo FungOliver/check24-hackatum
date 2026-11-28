@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared Athena UI pieces co-evolve with the course Athena settings feature",
+  "explanation": "Two shared UI components (an Athena logo and an enabled toggle) changed with course files in only 2 commits, both building Athena settings features. Imports go only from course into these shared components, the normal direction for a reusable UI library, so this is one feature touching its building blocks.",
+  "suggested_fix": "Keep both components in shared-ui and keep course depending on them; consider moving the Athena logo next to Athena code only if no other area ever uses it."
+ }
+}

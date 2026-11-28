@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Telemetry instrumentation spread across domains by design",
+  "explanation": "The shared commits are telemetry features that added metrics to the data layer, message queue, flows and number ranges. Each domain keeps its own Telemetry subfolder and imports the central telemetry framework, while the dependency-injection files simply wire services. This is a cross-cutting concern applied per domain, not misplaced code.",
+  "suggested_fix": "Keep per-domain Telemetry subfolders depending on the central Telemetry framework; consider exposing Meter, Telemetry and DurationMetric as an explicitly published API."
+ }
+}

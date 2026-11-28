@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Infinispan cluster provider depends on the JPA event store's concrete class",
+  "explanation": "Most shared changes are SPI contracts plus their JPA or Infinispan implementations, which is normal. However, the database-aware cluster provider and its poller task in the Infinispan module import the concrete JPA cluster event store class rather than the ClusterEventStoreProvider interface, tying the two storage modules together.",
+  "suggested_fix": "Make DatabaseAwareClusterProvider and DatabaseClusterEventPollerTask use the ClusterEventStoreProvider SPI and move any needed methods onto that interface."
+ }
+}

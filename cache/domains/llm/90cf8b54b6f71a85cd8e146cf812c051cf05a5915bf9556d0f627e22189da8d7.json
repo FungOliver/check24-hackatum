@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Global search UI and its backend change together as one feature",
+  "explanation": "The co-changing files are the Angular global search UI under the navbar and the Java global search resource, DTO and services, matching the 'Global search' commits. The imports are separate Java-side links, mostly global search using shared core utilities like Constants, plus three core files referencing Weaviate classes.",
+  "suggested_fix": "Keep the UI/backend split as is; optionally move the Weaviate checks in ConfigurationValidator and ExceptionTranslator into globalsearch so core does not depend on it."
+ }
+}
