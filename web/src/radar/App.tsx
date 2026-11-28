@@ -3,6 +3,7 @@ import { api, fmtDate, setRepo, VIEW, type Meta, type ReposData, type RepoSummar
 import { RankingChart, SLOTS } from './Chart'
 import { Graph } from './Graph'
 import { Problems, RankingTable, SplitPanel, UnitDrawer, WeightsPanel } from './Panels'
+import { PeopleView } from './PeopleView'
 
 interface Route {
   repo: string
@@ -10,6 +11,7 @@ interface Route {
   snapshot?: number
   mode: 'reprojected' | 'lineage'
   range: string // month | year | full | custom:<from>:<to>
+  tab: 'structure' | 'people' // code structure levels, or teams & authors
 }
 
 function parseHash(): Route {
@@ -23,6 +25,7 @@ function parseHash(): Route {
     snapshot: p.get('snapshot') ? Number(p.get('snapshot')) : undefined,
     mode: p.get('mode') === 'lineage' ? 'lineage' : 'reprojected',
     range: p.get('range') ?? 'full',
+    tab: p.get('tab') === 'people' ? 'people' : 'structure',
   }
 }
 
@@ -31,6 +34,7 @@ function toHash(r: Route): string {
   if (r.snapshot) p.set('snapshot', String(r.snapshot))
   if (r.mode !== 'reprojected') p.set('mode', r.mode)
   if (r.range !== 'full') p.set('range', r.range)
+  if (r.tab !== 'structure') p.set('tab', r.tab)
   const qs = p.toString()
   return `#/${encodeURIComponent(r.repo)}/${r.scope.split('/').map(encodeURIComponent).join('/')}${qs ? `?${qs}` : ''}`
 }
@@ -211,28 +215,34 @@ export default function App() {
   return (
     <>
       <div className="top">
+        <div className="top-left">
         <span className="brand">Code Quality Radar</span>
         <select value={route.repo} onChange={(e) => go({ repo: e.target.value, scope: 'repo', snapshot: undefined })} title="repository">
           {(repos?.repos ?? []).map((r) => (
             <option key={r.name} value={r.name}>{r.name}{r.status !== 'ready' ? ` (${STATUS_LABEL[r.status]})` : ''}</option>
           ))}
         </select>
-        <button onClick={() => setSettings(true)} disabled={!data} title="discovered units and scoring weights of this level">⚙ Settings</button>
+        <button onClick={() => setSettings(true)} disabled={!data || route.tab !== 'structure'} title="discovered units and scoring weights of this level">⚙ Settings</button>
         <button onClick={() => setAdding((x) => !x)} title="analyse another GitHub repository">+ GitHub repo</button>
-        <span className="crumbs">
+        {route.tab === 'structure' && <span className="crumbs">
           {(data?.breadcrumb ?? [{ scope: 'repo', name: route.repo, label: '' }]).map((c, i, all) => (
             <span key={c.scope} className="row" style={{ gap: 6 }}>
               {i > 0 && <span className="faint">›</span>}
               {i < all.length - 1 ? <a onClick={() => go({ scope: c.scope })} title={c.label}>{c.name}</a> : <span title={c.label}>{c.name}</span>}
             </span>
           ))}
-        </span>
-        {data && (
+        </span>}
+        {route.tab === 'structure' && data && (
           <span className="badge" title={data.partition.style}>
             split v{data.partition.version} · {data.partition.source === 'llm' ? 'proposed by LLM' : data.partition.source === 'human' ? 'edited by human' : 'from build files + folders'}
           </span>
         )}
-        <span className="grow" />
+        </div>
+        <span className="seg top-center" title="what to analyse">
+          <button className={route.tab === 'structure' ? 'on' : ''} onClick={() => go({ tab: 'structure' })}>Code structure</button>
+          <button className={route.tab === 'people' ? 'on' : ''} onClick={() => go({ tab: 'people' })}>Teams &amp; authors</button>
+        </span>
+        <div className="top-right">
         <label className="small row" style={{ gap: 4 }}>
           commit
           <select value={route.snapshot ?? ''} onChange={(e) => go({ snapshot: e.target.value ? Number(e.target.value) : undefined })} style={{ maxWidth: 240 }}>
@@ -252,10 +262,11 @@ export default function App() {
             <input type="date" value={customTo} onChange={(e) => go({ range: `custom:${customFrom}:${e.target.value}` })} />
           </span>
         )}
-        <span className="seg small" title="Re-projected: today's split applied to every past commit (comparable lines). Lineage: the split as it was at each commit, with split/merge markers.">
+        {route.tab === 'structure' && <span className="seg small" title="Re-projected: today's split applied to every past commit (comparable lines). Lineage: the split as it was at each commit, with split/merge markers.">
           <button className={route.mode === 'reprojected' ? 'on' : ''} onClick={() => go({ mode: 'reprojected' })}>Re-projected</button>
           <button className={route.mode === 'lineage' ? 'on' : ''} onClick={() => go({ mode: 'lineage' })}>Lineage</button>
-        </span>
+        </span>}
+        </div>
       </div>
 
       {adding && (
@@ -289,7 +300,8 @@ export default function App() {
       {!route.repo && repos && repos.repos.length === 0 && (
         <div className="card" style={{ margin: 16 }}>No repositories yet. Use “+ GitHub repo” to add one.</div>
       )}
-      {data && (
+      {route.tab === 'people' && <PeopleView repo={current} />}
+      {route.tab === 'structure' && data && (
         <div className="page">
           <div className="span2 row">
             <div>
@@ -359,7 +371,7 @@ export default function App() {
         </div>
       )}
 
-      {data && selected && (
+      {route.tab === 'structure' && data && selected && (
         <UnitDrawer data={data} uid={selected === '__file__' ? '' : selected} mode={route.mode} file={file} onFile={onFile}
           onClose={() => { setSelected(null); setFile(null) }} onOpenChild={openChild} onChanged={() => setReload((x) => x + 1)} />
       )}

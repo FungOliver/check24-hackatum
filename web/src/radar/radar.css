@@ -66,7 +66,8 @@ h3 { font-size: 12px; margin: 14px 0 6px; text-transform: uppercase; letter-spac
 .seg button:last-child { border-radius: 0 6px 6px 0; }
 
 .top {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px;
+  /* three columns: the analysis switch stays centred whatever the two sides hold */
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 10px 16px;
   background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5;
 }
 .brand { font-weight: 700; }
@@ -128,3 +129,12 @@ pre.code .hl { background: rgba(208, 59, 59, 0.14); display: block; }
 .modal .bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .modal .body { overflow: auto; padding: 14px 16px 24px; }
 button:disabled { opacity: 0.5; cursor: default; }
+
+.top-left, .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.top-right { justify-content: flex-end; }
+.top-center { justify-self: center; }
+@media (max-width: 1100px) {
+  .top { grid-template-columns: 1fr; }
+  .top-center { order: -1; }
+  .top-right { justify-content: flex-start; }
+}
