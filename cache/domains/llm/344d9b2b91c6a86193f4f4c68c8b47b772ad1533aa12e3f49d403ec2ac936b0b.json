@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Generated OpenAPI client for Hyperion quiz pool changes with its backend",
+  "explanation": "The file in the openapi folder is a client generated from the Hyperion quiz question pool REST endpoints, so it naturally changes whenever those endpoints and their frontend users change. Both shared commits were Hyperion quiz pool features touching backend, client and UI together.",
+  "suggested_fix": "Keep the generated client in the central openapi folder and regenerate it alongside Hyperion quiz pool API changes."
+ }
+}

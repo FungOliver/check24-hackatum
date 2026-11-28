@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Social login providers change with the generic identity broker they extend",
+  "explanation": "The social providers (Twitter, GitLab, GitHub, Google) are specialised identity providers built on the generic OAuth2/OIDC broker classes. The shared commits are cross-cutting broker features such as federated token storage, token refresh, token-exchange removal and a security fix, which naturally apply to every provider at once.",
+  "suggested_fix": "Keep social providers as extensions of the broker base classes, and push shared token-handling logic into the broker base classes so fewer subclass edits are needed."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Programming exercise feedback service lives in the local CI folder",
+  "explanation": "The feedback creation service is named for programming exercises and changes mostly with programming test cases, DTOs and task services. All three shared commits are programming-exercise features (grading order, DTO migration, test setup feedback), suggesting it depends on programming internals rather than local CI concerns.",
+  "suggested_fix": "Move ProgrammingExerciseFeedbackCreationService into the programming module, and have local CI call it through a narrow programming-side API."
+ }
+}

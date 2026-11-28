@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Admin course files change mostly with course domain code",
+  "explanation": "Two admin files, the admin course resource and the course requests screen, were committed together with course domain code in 11 commits. Most shared commits are admin features for managing courses and course requests, which can legitimately touch course services, so the facts do not show clear misplacement.",
+  "suggested_fix": "Review whether the admin resource only calls course services or reaches into course repositories and DTOs directly, and move that logic behind a course-owned service if it does."
+ }
+}

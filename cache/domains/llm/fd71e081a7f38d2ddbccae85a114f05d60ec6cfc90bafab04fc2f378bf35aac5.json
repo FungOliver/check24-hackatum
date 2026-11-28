@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Exercise-overview files co-change across course, exercise and quiz folders",
+  "explanation": "The 29 files form one exercise-participation feature split across course overview, exercise headers, assessment and quiz folders. The shared commits mostly deliver features and fixes spanning these layers, such as practice mode and result handling, which is typical for one domain. Nothing points to code reaching into another domain's internals.",
+  "suggested_fix": "Keep the current layout; optionally consolidate shared exercise-header and participation logic into one folder if it grows."
+ }
+}

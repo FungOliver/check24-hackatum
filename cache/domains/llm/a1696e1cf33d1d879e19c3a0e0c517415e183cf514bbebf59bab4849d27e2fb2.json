@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Admin and core change together often, but the reason is unclear",
+  "explanation": "Admin and core share 34 commits, mostly rate limiting, usage statistics and feature toggles, plus several cross-cutting input validation sweeps. The pairing could be a normal feature split or admin code reaching into core internals, and the facts do not settle which.",
+  "suggested_fix": "Review whether the rate limit configuration in admin should read core settings through a narrow public interface instead of its internal classes."
+ }
+}

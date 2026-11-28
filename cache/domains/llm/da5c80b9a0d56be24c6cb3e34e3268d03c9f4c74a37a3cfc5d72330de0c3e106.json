@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Type display code in hir-ide mostly changes with hir-ty internals",
+  "explanation": "The display file in hir-ide shared 36 commits with hir-ty, touching type lowering, MIR evaluation and the solver interner, and rarely changed with its own crate. The commit subjects are broad hir-ty API refactors, which could be normal ripple to a caller or a sign that display logic belongs with hir-ty.",
+  "suggested_fix": "Check whether display.rs mainly formats hir-ty types; if so, move it into hir-ty, otherwise make it depend only on a stable public hir-ty API."
+ }
+}

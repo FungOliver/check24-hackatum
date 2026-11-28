@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Match calendar views share one feature across page folders",
+  "explanation": "Several pages (scheduling, execution, public matches) each show a match calendar, and they all read through the shared match and tournament client modules. Commits like reworking match loading or adapting to the new calendar naturally touch all of them, which is normal for one feature used by several pages plus its API client.",
+  "suggested_fix": "Keep the per-page folders and shared backend clients; optionally move common calendar logic into the shared calendar folder to reduce repeated edits."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Athena logo and toggle in shared UI changed only with course Athena settings",
+  "explanation": "Both shared UI components changed in just 2 commits, both adding Athena course settings features, alongside course settings code. Two commits are too few to tell whether these components are truly reusable building blocks or Athena/course-specific pieces placed in shared UI.",
+  "suggested_fix": "Check if the Athena logo and enabled toggle are used outside course Athena settings; if not, move them next to the course Athena components."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Student exercise view spans course, exercise, quiz and assessment by design",
+  "explanation": "The shared files make up the student-facing exercise page: the course overview's exercise details, the exercise header actions, the quiz participation view, and the result and assessment logic behind them. Commit subjects describe user-facing features such as feedback requests, practice mode and result selection, which naturally touch all these layers together.",
+  "suggested_fix": "Keep the per-domain folders; consider giving the exercise header actions a narrower interface so course overview buttons stop changing alongside it."
+ }
+}

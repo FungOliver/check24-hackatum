@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Port-and-adapter pair linking MCP servers module to CLI workflow runner",
+  "explanation": "The MCP servers module defines a workflow-tool port, and the CLI supplies the adapter and shared workflow runner that implement it. The four commits all add workflow tools to custom MCP servers, so changing the port and its host-side implementation together is expected for this design.",
+  "suggested_fix": "Keep the adapter and runner in cli, implementing the port exported from the mcp-servers module index rather than importing module internals."
+ }
+}

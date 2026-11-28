@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Programming exercise feedback logic appears to live inside the local CI folder",
+  "explanation": "Trigger services changing together across both folders is normal, since programming exercises start CI builds. However, the programming exercise feedback creation service sits in localci yet changes alongside programming exercise DTOs, test cases and task services in commits about static code analysis and grading.",
+  "suggested_fix": "Consider moving ProgrammingExerciseFeedbackCreationService into the programming folder, keeping localci limited to build triggering and execution behind its trigger service interface."
+ }
+}

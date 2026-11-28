@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Web UI API clients change alongside the Java REST resources they call",
+  "explanation": "The TypeScript files in the web UI's backend folder are client wrappers for Java REST resources, such as competition.ts with CompetitionResource and player.ts with PlayerResource. Commits like \"Allow deleting competition\" and \"Improve set reporting\" add a feature on both sides, so changing both is normal for a client/server pair.",
+  "suggested_fix": "Keep the one-to-one mapping between UI client files and Java resources, and consider generating the TypeScript clients from an API spec to reduce manual sync."
+ }
+}

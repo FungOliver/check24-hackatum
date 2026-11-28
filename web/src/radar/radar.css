@@ -269,3 +269,29 @@ button:disabled { opacity: 0.5; cursor: default; }
 }
 .xray-finding:hover { background: var(--surface-2); border-color: var(--accent); }
 .xray-finding.sel { background: var(--surface-2); border-color: var(--accent); }
+
+/* domain violations */
+.vio-page { grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.6fr); align-items: start; }
+.vio-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--ink-2); }
+.vio-likely { color: var(--critical); }
+.vio-list { display: flex; flex-direction: column; gap: 4px; padding: 8px; position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; }
+.vio-row { all: unset; box-sizing: border-box; display: flex; gap: 10px; align-items: flex-start; padding: 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.vio-row:hover { background: var(--surface-2); }
+.vio-row.sel { background: var(--surface-2); border-color: var(--border); }
+.vio-rank { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--surface); display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+.vio-row-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.vio-title { font-weight: 600; font-size: 13px; line-height: 1.35; }
+.vio-mods { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.vio-badge { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--border); color: var(--ink-2); white-space: nowrap; }
+.vio-badge.likely_violation { color: var(--critical); border-color: var(--critical); }
+.vio-badge.intended { color: var(--good); border-color: var(--good); }
+.vio-more { all: unset; cursor: pointer; color: var(--ink-2); padding: 8px; }
+.vio-detail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.vio-summary { font-weight: 600; margin: 0 0 8px; line-height: 1.45; }
+.vio-graph { height: 480px; border: 1px solid var(--border); }
+.vio-commits { display: flex; flex-direction: column; max-height: 320px; overflow: auto; }
+.vio-commit { display: grid; grid-template-columns: 80px 84px 1fr; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--border); }
+.vio-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vio-files { max-height: 360px; overflow: auto; }
+.vio-path { word-break: break-all; }
+@media (max-width: 900px) { .vio-page { grid-template-columns: 1fr; } .vio-list { position: static; max-height: none; } }

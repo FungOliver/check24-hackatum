@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared async config edited while adding the Deimos analysis feature",
+  "explanation": "The core async configuration changed in only 2 commits alongside Deimos, both introducing or hardening the Deimos analysis. Adding a thread pool or executor to central configuration for a new background feature is normal. Two commits are too few to show the file belongs to Deimos.",
+  "suggested_fix": "Keep the async configuration in core; move it into a Deimos-specific config class only if it gains more Deimos-only settings."
+ }
+}

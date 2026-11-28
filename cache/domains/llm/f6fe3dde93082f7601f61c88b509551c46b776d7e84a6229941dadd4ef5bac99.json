@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Public semantic API layer co-changes with the type-inference crate it wraps",
+  "explanation": "The hir crate is rust-analyzer's public facade over lower-level crates like hir-ty, re-exporting type inference, diagnostics and method resolution. Commits like new error diagnostics (E0220, E0308, E0600) add detection in inference and expose it through hir's diagnostics, so both change together by design.",
+  "suggested_fix": "Keep hir as the thin public facade over hir-ty; only consider stabilising the diagnostic conversion interface if per-diagnostic plumbing becomes burdensome."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "CLI package commands evolve with the server's package import/export engine",
+  "explanation": "The CLI's package import, export and error commands change alongside the server's n8n-packages engine because each feature, such as credential conflict policies or Agent packaging, adds options on both the server and its command-line client. This is a normal client/server pairing, not code in the wrong place.",
+  "suggested_fix": "Keep the CLI commands in their own package, and consider sharing import option and error types through a common contract instead of duplicating them."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Flask JSON subpackage co-changes with core only through repo-wide maintenance",
+  "explanation": "The JSON files are a subpackage of the main Flask package, so they are expected to change alongside it. The shared commits are almost all sweeping maintenance: linting, type-check fixes, Python version drops, dependency updates, and removing deprecated code. None show JSON logic living in the wrong place.",
+  "suggested_fix": "Keep the JSON provider and tagging code in its own subpackage; no restructuring is needed for these maintenance-driven co-changes."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Plagiarism case repository touched by course-wide feature work",
+  "explanation": "Only two commits link this repository to course files. Both were cross-cutting course features: required course dates/semester and a data privacy cleanup for old courses. Course archiving and data retention plausibly need queries over plagiarism cases, so the repository is still owned by the plagiarism domain.",
+  "suggested_fix": "Keep PlagiarismCaseRepository in plagiarism. Have course services call its public queries rather than moving plagiarism data access into the course folder."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Promotion review feature spans backend, shared types, permissions and inbox UI",
+  "explanation": "The commits describe one feature, promotion reviews, built across layers: the backend module, shared request/response types, permission scopes and the inbox frontend that shows them. The shared type index and permission constants are registry-style files that many features touch, so their co-changes are expected.",
+  "suggested_fix": "Keep the layered split; the promotion logic stays in its backend module, its shared types in the API types package, and its screens in the inbox frontend."
+ }
+}

@@ -385,6 +385,53 @@ export interface TeamsXrayData {
   scope?: string
 }
 
+// ---------------------------------------------------------------------------------------------- domain violations
+export interface VioFile { path: string; module: string; commits: number; domain: number }
+export interface VioCommit { sha: string; date: number; author: string; subject: string; files: number; a: string[]; b: string[] }
+export interface VioPair { a: string; b: string; shared: number; jaccard: number }
+export interface VioIssue {
+  rank: number
+  id: string
+  kind: 'misplaced' | 'scattered' | 'entangled'
+  title: string
+  fact_title?: string
+  modules: string[]
+  verdict: 'likely_violation' | 'intended' | 'unclear' | null
+  judged: boolean
+  summary: string
+  explanation?: string
+  suggested_fix?: string
+  score: number
+  norm_score: number
+  shared_commits: number
+  files: VioFile[]
+  pairs: VioPair[]
+  commits: VioCommit[]
+  by_module: { module: string; files: number; commits: number }[]
+  graph: {
+    nodes: { id: string; module: string; commits: number; domain: number }[]
+    edges: { a: string; b: string; shared: number; jaccard: number; cross: boolean; highlight: boolean }[]
+  }
+}
+export interface Violations {
+  start: number
+  end: number
+  window_commits: number
+  human_commits: number
+  counted_commits: number
+  skipped: { bots: number; large: number; refactor: number }
+  files: number
+  activity: number
+  resolution: number
+  target_domains: number
+  active_files: number
+  tried: { resolution: number; domains: number; largest: number }[]
+  domains: { id: number; files: number; modules: { module: string; share: number }[] }[]
+  modules: number
+  issues: VioIssue[]
+  llm: { model: string; calls: number; cached: number; cost_usd: number }
+}
+
 // every per-repository call goes to api/r/<repo>/...
 let REPO = ''
 export const setRepo = (r: string) => { REPO = r }
@@ -411,6 +458,7 @@ export const api = {
     get<{ resolution: number; community: number[] }>(`${R()}cochange/louvain?${q({ period, snapshot, max_files: maxFiles, skip_refactors: skipRefactors ? 'true' : undefined, resolution })}`),
   cochange: (period: string, snapshot: number | undefined, maxFiles: number, skipRefactors: boolean) =>
     get<Cochange>(`${R()}cochange?${q({ period, snapshot, max_files: maxFiles, skip_refactors: skipRefactors ? 'true' : undefined })}`),
+  violations: (snapshot: number | undefined, llm: boolean) => get<Violations>(`${R()}violations?${q({ snapshot, llm: llm ? 'true' : undefined })}`),
   setStructurePaused: (paused: boolean) => send<{ paused: boolean }>('POST', 'api/structure', { paused }),
   addRepo: (url: string) => send<RepoSummary>('POST', 'api/repos', { url }),
   stopAnalysis: (name: string) => send<RepoSummary>('POST', `api/repos/${encodeURIComponent(name)}/stop`, {}),

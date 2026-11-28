@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Core and alloc standard library layers evolve together by design",
+  "explanation": "The alloc library builds heap types like Vec, Box, Rc and Arc directly on core's slices, cells, pointers and allocator traits. Shared commits are stabilizations, version placeholder runs, tracking issue updates and allocator feature work that naturally span both layers of the standard library.",
+  "suggested_fix": "Keep the split: core holds allocation-free primitives and alloc holds heap-backed types built on them, with cross-cutting stabilizations touching both."
+ }
+}

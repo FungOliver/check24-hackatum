@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Global search feature spans its UI, search backend and Iris integration",
+  "explanation": "Nearly every shared commit is a global search feature change. Each one touches the navbar search UI, the global search backend and the Iris endpoints that stream answers and search lectures. This is one feature cutting across client, server and an AI integration layer, which is normal layering.",
+  "suggested_fix": "Keep the split as is: the search UI under core, the search backend in globalsearch, and the Iris-specific search DTOs and resource in iris."
+ }
+}

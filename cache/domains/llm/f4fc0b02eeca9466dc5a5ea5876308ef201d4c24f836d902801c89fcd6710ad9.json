@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Public account endpoint lives in core but changes with account services",
+  "explanation": "The public account endpoint sits in core, yet it changes together with the account services, user services, login options and user repository in up to 4 commits each. Password-reset and user data objects also sit in core. Sign-in, registration and validation work keeps touching both folders.",
+  "suggested_fix": "Move PublicAccountResource, KeyAndPasswordVM and other account-specific code from core into the account folder, keeping only truly shared types in core."
+ }
+}

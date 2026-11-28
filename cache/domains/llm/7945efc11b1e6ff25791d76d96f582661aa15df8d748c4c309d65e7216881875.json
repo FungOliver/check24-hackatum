@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Cross-service changes come from repo-wide updates, not shared internals",
+  "explanation": "These files belong to separate microservices and only change together in broad commits: dependency bundles, trace-context propagation, a new feature spanning services, and frontend form validation with matching load-test updates. That is normal for a multi-service demo repository and does not show one service reaching into another's code.",
+  "suggested_fix": "Keep each service in its own folder; continue to update the load generator alongside frontend handler changes as a deliberate test pairing."
+ }
+}

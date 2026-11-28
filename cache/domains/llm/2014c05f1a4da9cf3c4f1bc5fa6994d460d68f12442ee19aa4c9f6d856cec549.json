@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "TUM UI consumer demo app changes alongside the component library it showcases",
+  "explanation": "The tum-ui folder's only file here is a consumer app entry point, which appears to exercise the tum-aet-ui components. Commits like adding menu, tabs, form fields and date picker modes naturally update both the library and its demo consumer.",
+  "suggested_fix": "Keep the consumer app as a showcase of the library, and keep it to using the library's public exports rather than its internal files."
+ }
+}

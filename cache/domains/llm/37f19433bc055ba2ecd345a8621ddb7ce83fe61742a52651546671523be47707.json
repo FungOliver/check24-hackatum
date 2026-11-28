@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "TUM UI library and its consumer app change together by design",
+  "explanation": "Seven commits changed both the tum-aet-ui component library and the tum-ui consumer app. The shared commit subjects describe building TUM UI components such as menus, tabs, form fields and date pickers, which is the usual pattern of a library paired with the app that uses it.",
+  "suggested_fix": "Keep the consumer app depending only on the library's public exports, and leave the current library and app layout as it is."
+ }
+}

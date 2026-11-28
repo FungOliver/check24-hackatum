@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Deprecation sweep links document type entities to a static analysis rule",
+  "explanation": "The shared commits are about deprecations: preparing removal of document_type and enforcing that deprecated methods throw notices. A static analysis rule naturally changes alongside the code it checks during such sweeps. This is not a domain boundary problem.",
+  "suggested_fix": "Keep the document type entities in Checkout and the deprecation rule in DevOps; this co-change is temporary cleanup work, not shared domain logic."
+ }
+}

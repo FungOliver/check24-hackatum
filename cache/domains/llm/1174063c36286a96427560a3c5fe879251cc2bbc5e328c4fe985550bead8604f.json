@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Attribute pipeline layers change together when adding or porting attributes",
+  "explanation": "Adding or porting a compiler attribute means parsing it, defining its data type, encoding it across crates, and validating it. Those steps live in separate crates by design, so 170 commits touching them together reflects one feature crossing deliberate layers, as subjects like porting attributes to the lint helper namespace show.",
+  "suggested_fix": "Keep the parse, represent and check split across crates, and document the steps for adding a new attribute so contributors touch each layer consistently."
+ }
+}

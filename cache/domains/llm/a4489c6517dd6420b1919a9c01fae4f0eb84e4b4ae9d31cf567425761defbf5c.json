@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Java backend and Vue web UI change together for full-stack features",
+  "explanation": "The Java backend (mail templates, player and competition endpoints) and the web UI's entry and routing files are changed in the same commits because features like publishing, mail verification and legal pages need both a server endpoint and a client route. This is a normal server/client pairing, not one side reaching into the other.",
+  "suggested_fix": "Keep the backend resources and web UI routes as separate layers; optionally share API path constants to avoid route/API address conflicts."
+ }
+}

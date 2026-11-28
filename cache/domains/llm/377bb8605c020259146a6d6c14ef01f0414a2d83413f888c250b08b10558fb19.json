@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Attribute definitions and attribute checking evolve together by design",
+  "explanation": "The attribute folder defines the parsed attribute types, while the passes folder validates where those attributes may appear. Adding, renaming or porting an attribute (e.g. lint helper namespace, tool attributes) naturally touches both the definition and the check. This is a normal definition-plus-consumer split, not misplaced code.",
+  "suggested_fix": "Keep attribute data types in the attribute folder and placement checks in the passes folder; consider a checklist for adding new attributes to ease paired edits."
+ }
+}

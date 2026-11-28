@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Git hosting, build agents and repository code change together across folders",
+  "explanation": "Most shared commits are broad hardening or input-validation sweeps that touch many layers at once. The local Git hosting and build-agent feature naturally spans these folders. Some build-agent-specific classes in core, such as the git password validator and network policy, may belong with localvc or buildagent, but the facts don't prove this.",
+  "suggested_fix": "Check whether BuildAgentGitPasswordValidator, BuildAgentNetworkPolicy and SshProxyProtocolConfiguration in core belong in localvc or buildagent, and move them there if they are used only by those folders."
+ }
+}

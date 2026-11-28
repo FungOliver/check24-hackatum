@@ -29,7 +29,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, pipeline
+from . import cochange, db, pipeline
 from .config import DATA_DIR, ROOT, WORK_DIR
 from .graph import add_manual_edges, build_unit_graph
 from .history import git_bytes
@@ -88,27 +88,6 @@ class ModelIn(BaseModel):
     model: str
 
 
-SOURCE_EXT = re.compile(r"\.(rs|c|cc|cpp|cxx|h|hh|hpp|m|mm|swift|rb|scala|sc|kt|kts|dart|ex|exs|erl|hs|ml|fs|clj|cljs|lua|r|jl|zig|nim|"
-                        r"vue|svelte|sh|bash|ps1|sql|proto|graphql|cs|go|py|java|ts|tsx|js|jsx|mjs|cjs|php)$")
-# test support code that the general test pattern does not catch (benchmarks, test utils, fixtures, e2e runners)
-TEST_SUPPORT = re.compile(r"(^|/)([\w-]*test[-_]?utils?|[\w-]*-testing|testing|fixtures?|mock-data|mocks?|micro)?benchmarks?/|"
-                          r"(^|/)([\w-]*test[-_]?utils?|[\w-]*-testing|fixtures?|mock-data|__mocks__|cypress|playwright|vitest-config)/|"
-                          r"\.(cy|e2e|bench)\.[a-z]+$|\.(test|spec)\.(mjs|cjs|mts|cts)$|\.(test|spec)[.-][\w.-]+\.[a-z]+$|"
-                          r"(^|/)[\w.-]*(vitest|jest|karma|stryker)[\w.-]*\.(ts|js|mjs|cjs|mts|cts)$|"
-                          r"(^|/)(playwright|cypress)[\w.-]*\.config[\w.-]*\.[a-z]+$|"
-                          r"(^|/)\.[^/]+(/|$)", re.I)  # hidden folders and files: tooling (.github, .claude, .agents, .eslintrc.js ...)
-
-# tool configuration that changes with everything (lint rule updates, build tweaks) and links unrelated files
-TOOL_CONFIG = re.compile(r"(^|/)(eslint|prettier|stylelint|babel|webpack|rollup|vite|vitest|tsup|esbuild|tailwind|postcss|commitlint|"
-                         r"lint-staged|biome|turbo|nx|karma|jest|svelte|next|nuxt|astro|remix|metro|tsconfig)[\w.-]*\.(js|cjs|mjs|ts|cts|mts|json)$|"
-                         r"\.config\.(js|cjs|mjs|ts|cts|mts)$|(^|/)(eslint|eslint-rules|eslint-plugin[\w-]*|lint-rules)/")
-
-# commit messages of mass changes that say nothing about how the code belongs together
-REFACTOR = re.compile(
-    # the subject starts (after an optional "Area:" prefix) with what the commit does: a refactoring or mass change
-    r"^\s*(?:[\w .&/()-]{1,40}:\s*)?(?:\[[^\]]*\]\s*)?"
-    r"(refactor\w*|renam\w*|mov(e|es|ed|ing)\b|reformat\w*|format (the )?code|apply (prettier|spotless|formatting|linter)|"
-    r"lint\w*|migrat\w*|clean[- ]?up|bump\w*|upgrad\w*|update (the )?(license|copyright)|codemod|sort imports)", re.I)
 OVERRIDE_KINDS = {"rename", "move", "add_unit", "merge", "set_kind", "set_layer", "set_purpose", "edge", "stop", "deeper"}
 
 
@@ -421,58 +400,7 @@ def create_repo_app(name: str, llm=None) -> FastAPI:
         """Co-change counts for one period (cached: the slider-driven Louvain calls reuse them)."""
         days = {"week": 7, "month": 30, "year": 365, "all": None}[period]
         start = 0 if days is None else end - days * 86400  # all: every commit in the clone
-        from .extract import GENERATED_PATH, TEST_PATH, VENDORED, classify_path
-        from .history import BOT
-
-        by_commit: dict[str, set[int]] = defaultdict(set)
-        info: dict[str, tuple[str, str]] = {}
-        latest_path: dict[int, tuple[int, str]] = {}
-        for sha, date, path, fid, author, message in con().execute(
-                "SELECT ch.sha, ch.date, ch.path, ch.fid, cm.author, cm.message FROM git_change ch JOIN git_commit cm ON cm.sha=ch.sha "
-                "WHERE ch.date>? AND ch.date<=? ORDER BY ch.date", (start, end)):
-            info[sha] = (author or "", message or "")
-            # tests, test support, generated code and tool configuration would dominate and say nothing about structure
-            if TEST_PATH.search(path) or TEST_SUPPORT.search(path) or GENERATED_PATH.search(path) or TOOL_CONFIG.search(path):
-                continue
-            cls = classify_path(path)
-            # any common source language counts here, not just the five the structure analysis parses
-            if not (cls is not None and cls[1] == "code") and not (SOURCE_EXT.search(path) and not VENDORED.search(path)):
-                continue
-            by_commit[sha].add(fid)
-            if fid not in latest_path or date >= latest_path[fid][0]:
-                latest_path[fid] = (date, path)
-        pairs: dict[tuple[int, int], int] = defaultdict(int)
-        commits_per_file: dict[int, int] = defaultdict(int)
-        kept: list[list[int]] = []
-        skipped = {"bots": 0, "large": 0, "refactor": 0}
-        dropped = []
-        for sha, fids in by_commit.items():
-            author, message = info[sha]
-            reason = ("bots" if BOT.search(author) else "large" if len(fids) > max_files
-                      else "refactor" if skip_refactors and REFACTOR.search(message) else None)
-            if reason:
-                skipped[reason] += 1
-                dropped.append({"sha": sha, "files": len(fids), "reason": reason, "message": message[:140]})
-                continue
-            fl = sorted(fids)
-            kept.append(fl)
-            for f in fl:
-                commits_per_file[f] += 1
-            for a in range(len(fl)):
-                for b in range(a + 1, len(fl)):
-                    pairs[(fl[a], fl[b])] += 1
-        index = {fid: k for k, fid in enumerate(sorted(commits_per_file, key=lambda f: latest_path[f][1]))}
-        files = [{"path": latest_path[f][1], "commits": commits_per_file[f]} for f in sorted(index, key=index.get)]
-        dropped.sort(key=lambda x: (-x["files"], x["sha"]))
-        return {
-            "period": period, "start": start, "end": end, "commits": len(kept),
-            "skipped": skipped, "skipped_large": sum(skipped.values()), "largest_skipped": dropped[:12],
-            "files": files,
-            "pairs": [[index[a], index[b], w] for (a, b), w in pairs.items()],
-            # the files of every counted commit, so the browser can count distinct commits per (grouped) node
-            "commit_files": [[index[f] for f in fl] for fl in kept],
-            "max_files": max_files, "skip_refactors": skip_refactors,
-        }
+        return cochange.compute(con(), start, end, max_files, skip_refactors, period)
 
     def check_cochange_args(period: str, max_files: int):
         if period not in ("week", "month", "year", "all"):
@@ -490,7 +418,7 @@ def create_repo_app(name: str, llm=None) -> FastAPI:
         Louvain communities come from /api/cochange/louvain.
         """
         check_cochange_args(period, max_files)
-        return cochange_data(period, cochange_end(snapshot), max_files, skip_refactors)
+        return cochange.public(cochange_data(period, cochange_end(snapshot), max_files, skip_refactors))
 
     @app.get("/api/cochange/louvain")
     def cochange_louvain(period: str = "month", snapshot: int | None = None, max_files: int = 50, skip_refactors: bool = False,
@@ -521,6 +449,27 @@ def create_repo_app(name: str, llm=None) -> FastAPI:
                     for f in members:
                         comm[f] = k
         return {"resolution": resolution, "community": comm}
+
+    violations_cache: dict[tuple[int, bool], dict] = {}
+
+    def violations_data(end: int, use_llm: bool) -> dict:
+        from . import violations
+
+        key = (end, use_llm)
+        if key not in violations_cache:
+            r = violations.analyse(con(), end, use_llm=use_llm)
+            if use_llm and not all(i["judged"] for i in r["issues"]):
+                return r  # an LLM call failed (or the budget ran out): ask again next time
+            if len(violations_cache) >= 8:
+                violations_cache.pop(next(iter(violations_cache)))
+            violations_cache[key] = r
+        return violations_cache[key]
+
+    @app.get("/api/violations")
+    def domain_violations(snapshot: int | None = None, llm: bool = False):
+        """Domain violations on the change-coupling graph of the newest 10 % of commits (at least 200), see
+        radar/violations.py. Without `llm` only cached LLM verdicts are used (fast); with it, missing ones are asked."""
+        return violations_data(cochange_end(snapshot), llm)
 
     @app.get("/api/source", response_class=PlainTextResponse)
     def source(path: str, snapshot: int | None = None):

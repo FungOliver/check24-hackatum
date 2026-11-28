@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Policy providers and fine-grained permission evaluator evolve together",
+  "explanation": "The policy providers (aggregate, group) and the partial evaluation code for fine-grained admin permissions both implement authorization policy semantics. Commits such as fixing aggregate policy logic under fine-grained permissions or group child handling naturally touch both the provider and the evaluator that mirrors it.",
+  "suggested_fix": "Keep the split between policy providers and the SPI evaluator, but consider documenting the shared policy semantics so behavior changes are applied consistently in both places."
+ }
+}

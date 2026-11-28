@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Test helper endpoint tracks OID4VCI credential offer changes",
+  "explanation": "The testing resource provider is a test-only REST helper that exposes server internals to integration tests. When the OID4VCI credential offer storage, pre-authorized code grant and issuer endpoint were reworked, the helper was updated to match. This is normal test support code following the feature it tests.",
+  "suggested_fix": "Keep the helper in the testsuite; optionally move OID4VCI-specific test endpoints into a dedicated test resource to reduce coupling to one large class."
+ }
+}

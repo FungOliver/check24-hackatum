@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "SSF admin UI tabs change alongside the SSF server feature they configure",
+  "explanation": "The two admin console tabs are the user interface for the SSF transmitter and its admin endpoint. The shared commits add server-side SSF behaviour (subject authorization, emit validation, stream origin) and update the matching UI, which is a normal client/server pairing for one feature.",
+  "suggested_fix": "Keep the SSF tabs in the admin UI's clients/ssf folder; co-changing with the SSF server modules is expected feature work."
+ }
+}

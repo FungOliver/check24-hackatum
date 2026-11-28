@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Plagiarism repository co-changes with course code in two commits",
+  "explanation": "Only one plagiarism file changed alongside course files, in two commits. One commit adds data privacy cleanup for old courses, which plausibly needs plagiarism data, so the link may be legitimate cross-domain work.",
+  "suggested_fix": "Check whether course data cleanup should call a plagiarism service instead of its repository, and keep the cleanup logic where it is if that is the intended design."
+ }
+}

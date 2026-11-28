@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Rate limiting and usage statistics are split between admin and core",
+  "explanation": "Rate limiting has its services in admin but its settings and type in core, and they change together often (up to 9 shared commits). Usage statistics has its server side in admin but its web model and dashboard in core. Feature-toggle pairs look like normal registry edits.",
+  "suggested_fix": "Move the rate-limit properties and type next to the admin rate-limit services, and the usage-statistics web model and dashboard into the admin web folder."
+ }
+}

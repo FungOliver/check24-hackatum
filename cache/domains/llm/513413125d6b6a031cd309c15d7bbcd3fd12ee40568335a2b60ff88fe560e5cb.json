@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared data types in core change with the protocol code that uses them",
+  "explanation": "The core files involved are public representations and constants, such as verifiable-credential representations and OID4VC constants. The protocol code that implements those features in services uses them. The commit subjects are mostly OID4VCI features and fixes that naturally touch both the shared data model and its server-side implementation.",
+  "suggested_fix": "Keep representations and constants in core as the shared contract, and keep the OID4VC issuance and mapper logic in the protocol folder of services."
+ }
+}

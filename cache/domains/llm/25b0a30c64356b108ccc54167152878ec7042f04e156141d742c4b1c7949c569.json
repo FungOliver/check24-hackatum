@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "VCS access log feature is split between localvc and programming",
+  "explanation": "The access-log service and recorder sit in localvc, while their data object, database repository and operations interface sit in programming, and they change together. Many shared commits are broad validation sweeps, but the access-log split suggests one domain's internals live in the other's folder.",
+  "suggested_fix": "Move VcsAccessLogDTO, VcsAccessLogRepository and VcsAccessLogOperations next to VcsAccessLogService in localvc, exposing only a narrow interface to programming."
+ }
+}

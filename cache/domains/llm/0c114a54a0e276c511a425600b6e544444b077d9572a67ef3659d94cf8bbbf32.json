@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Timer SPI, its basic implementation and a workflow user change together",
+  "explanation": "The timer interface and its basic implementation naturally change together, since this is an SPI plus its provider. The workflow listener uses the timer to schedule its step runner, so features like scheduled workflow settings touched all three on purpose.",
+  "suggested_fix": "Keep the timer interface in the private SPI module and its implementation in services; just make sure workflow code uses only the public timer interface."
+ }
+}

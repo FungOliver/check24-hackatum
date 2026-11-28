@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared backend services package co-changes with the CLI that consumes it",
+  "explanation": "The backend-services folder holds shared types and registries: pubsub message types, an ownership-transfer handler registry, token purposes and a feature-flag client. CLI features register into or extend these when they add functionality, such as agent cleanup handlers or SCIM tokens. That is the normal pattern for a shared library and its main consumer.",
+  "suggested_fix": "Keep the shared registries and types in backend-services, and keep feature-specific logic such as agents and SCIM in the CLI modules that register into them."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "localvc and programming co-change in 38% of commits",
+  "explanation": "24 commits touched both folders, and many shared commits are broad fixes or input-validation sweeps spanning several features. The shared work looks mixed rather than a single clear dependency, so the facts do not establish that one domain reaches into the other's internals.",
+  "suggested_fix": "Review the VCS access log and repository export paths to confirm whether localvc calls programming through a stable service interface or depends on its internals."
+ }
+}

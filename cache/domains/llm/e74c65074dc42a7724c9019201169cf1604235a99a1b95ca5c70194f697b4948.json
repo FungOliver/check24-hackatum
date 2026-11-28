@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Attribute parsing and attribute checking evolve together by design",
+  "explanation": "Attribute parsing defines how each built-in attribute is parsed and where it is allowed. The passes folder's attribute checker validates those parsed attributes on items. Adding or porting an attribute, like the lint helper namespace work, naturally touches both. This is two stages of one feature pipeline, not one domain's code living in another's folder.",
+  "suggested_fix": "Keep the parser/checker split, and continue moving per-attribute target validation into attribute parsing so the checker shrinks over time."
+ }
+}

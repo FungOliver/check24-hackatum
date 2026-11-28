@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Iris API for lecture-unit sync changes alongside lecture's sync code",
+  "explanation": "The iris module's lecture-unit sync API is the public entry point that the lecture module uses to push units to Pyris. Both shared commits added or adjusted that sync feature across the two modules. An API facade evolving with its consumer is normal, and with only 2 commits the evidence is thin.",
+  "suggested_fix": "Keep IrisLectureUnitSyncApi in iris as the module's public boundary; ensure lecture code calls only this API, not iris internals."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Flask core app split into sansio and json subpackages changes as one unit",
+  "explanation": "The sansio and json folders are subpackages of the same framework core, deliberately split out from the main app code. Most shared commits are repo-wide maintenance (type-checker fixes, linter switch, dropping Python versions) or features spanning the app object, such as merging contexts.",
+  "suggested_fix": "Keep the sansio/json split as is. Treat broad co-change from lint, typing and Python-version commits as noise rather than a boundary problem."
+ }
+}

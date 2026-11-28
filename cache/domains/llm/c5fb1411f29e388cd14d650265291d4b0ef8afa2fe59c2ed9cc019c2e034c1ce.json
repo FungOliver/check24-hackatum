@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Frontend usage-statistics model mirrors backend admin usage DTO",
+  "explanation": "The TypeScript model is the client-side counterpart of the server's usage DTO and service. Each commit added new dashboard numbers end to end, so both sides changed together. This is a normal client/server pairing, not code living in the wrong domain.",
+  "suggested_fix": "Keep the frontend model in place; optionally move it under an admin or usage-statistics frontend folder so it sits next to its backend owner by name."
+ }
+}

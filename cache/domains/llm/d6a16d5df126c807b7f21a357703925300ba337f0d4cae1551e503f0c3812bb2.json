@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Intrinsic lowering naturally changes with the core codegen builder",
+  "explanation": "The intrinsic files are a submodule of the same GCC codegen backend and translate intrinsics through the builder, context and type helpers. Shared commits are API-wide refactors, ports and merges (indirect return, PassMode split, cg_ssa port), which touch every layer at once.",
+  "suggested_fix": "Keep the intrinsic submodule where it is as a focused part of the codegen backend; no relocation needed."
+ }
+}

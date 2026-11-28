@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Scheduling UI changes together with its frontend API client",
+  "explanation": "The backend folder holds the web UI's API client modules for matches, tournaments and competitions, which the match scheduling screens call. Commits like reworking match loading and saving scheduled matches naturally touch both. Some shared commits are repo-wide cleanups such as a new eslint config and translation fixes.",
+  "suggested_fix": "Keep the API client modules separate from the scheduling pages, and keep calling them through their public functions rather than duplicating request logic in components."
+ }
+}

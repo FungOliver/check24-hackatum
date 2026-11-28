@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Identity broker SPI and its implementations change together",
+  "explanation": "The server-spi-private files are the identity-provider contracts and base classes, such as the abstract provider and trust-material interfaces. The broker folder holds the concrete OIDC, SAML and trust providers built on them. Commits like adding trust-material IdPs or IdP config options naturally touch both the contract and its implementations.",
+  "suggested_fix": "Keep the provider contracts in server-spi-private and the concrete OIDC, SAML and trust implementations in services' broker package."
+ }
+}

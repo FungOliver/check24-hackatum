@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Core app template loader co-changes with Storefront only in large feature commits",
+  "explanation": "The template loader in the core app framework changed alongside Storefront theme and Twig files in just 3 commits. These were broad feature work (Storefront Components, sales channel files), one of them a revert of another. That is too little history to say the loader belongs in Storefront.",
+  "suggested_fix": "Check whether the template loader references Storefront-specific theme or Twig classes; if not, keep it in the core app framework and revisit as history grows."
+ }
+}

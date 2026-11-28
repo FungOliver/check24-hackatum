@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Generated OpenAPI client changes with the Hyperion quiz pool feature",
+  "explanation": "The openapi file is the generated TypeScript client for the Hyperion quiz question pool API. It changed in two commits that also touched the matching Java backend and Angular frontend, which is the normal client and server pairing for one feature.",
+  "suggested_fix": "Keep the openapi client regenerated alongside backend API changes so the client and server stay in sync."
+ }
+}

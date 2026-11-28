@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Intrinsics and reflection span library and compiler by design",
+  "explanation": "Compiler intrinsics and type reflection are declared in the core library and implemented in the compile-time evaluator, with Miri and Cranelift as further backends. Commits like making rounding intrinsics generic or adding reflection features must touch both sides, and the matching float files in core and std mirror each other.",
+  "suggested_fix": "Keep the split between library declarations and compiler implementations, and keep updating core, std and the evaluator together when intrinsics or reflection change."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "AsyncConfiguration changes only alongside Deimos feature commits",
+  "explanation": "The core async configuration file changed in just two commits, both adding or hardening the Deimos malicious participation analysis. That suggests the feature needed async setup, but the facts don't show whether the config holds Deimos-specific code or is generic shared infrastructure.",
+  "suggested_fix": "Check whether AsyncConfiguration contains Deimos-specific settings; if so, move them into the Deimos module, otherwise keep the file in core."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Admin permission (ACL) handling spans backend, admin UI and static checks",
+  "explanation": "These four files all deal with admin user permissions: the API source that holds privileges, the resolver that builds the request context, the admin UI privilege service, and a static-analysis rule validating permission names. The commits were about enforcing or adding ACL privileges, which naturally touches each layer.",
+  "suggested_fix": "Keep this layout; consider documenting that new privileges must be updated in the backend, the admin UI privilege service and the static-analysis helper together."
+ }
+}

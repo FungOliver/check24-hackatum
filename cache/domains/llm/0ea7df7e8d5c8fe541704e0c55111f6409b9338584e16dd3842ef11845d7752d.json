@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "AI Assistant feature spans its library, server adapter and editor UI",
+  "explanation": "The shared commits add Assistant tools, approval flows and agent publishing, which naturally touch the AI library, the server module that adapts it, and the editor screens that display tool labels and approvals. This is one feature cut into normal layers, with shared types already placed in the api-types package.",
+  "suggested_fix": "Keep the library/adapter/UI split; consider moving tool IDs and approval shapes the editor mirrors into the shared api-types package to reduce paired edits."
+ }
+}

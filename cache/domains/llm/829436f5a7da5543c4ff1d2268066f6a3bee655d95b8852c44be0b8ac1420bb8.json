@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Infinispan and JPA storage factories evolve together during storage migrations",
+  "explanation": "The shared commits moved single-use objects, revoked tokens and login failures from the Infinispan cache into the database. Such features naturally touch both the cache-based providers and the new database providers with their expiration tasks. The Infinispan files still implement cache storage, so they belong where they are.",
+  "suggested_fix": "Keep the Infinispan provider factories in the Infinispan module, with expiration logic in the JPA module, and keep shared logic behind common SPI interfaces."
+ }
+}

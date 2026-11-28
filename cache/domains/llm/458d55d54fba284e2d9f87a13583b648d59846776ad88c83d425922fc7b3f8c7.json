@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared API schemas evolve with the server features they describe",
+  "explanation": "The api-types files are request/response schemas and DTOs for skills, package imports, breaking changes and agents. The commits show features like skill imports and knowledge collection endpoints adding schema and server code together. Keeping contracts in a shared package so the editor and server both use them is the normal layout.",
+  "suggested_fix": "Keep these schemas in the shared API types package and make sure they hold only contract shapes, not server logic or database types."
+ }
+}

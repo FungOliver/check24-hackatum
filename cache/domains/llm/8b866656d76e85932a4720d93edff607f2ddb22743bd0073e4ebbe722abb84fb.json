@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "JPA storage implementation changes alongside the storage SPI that uses it",
+  "explanation": "The storage-private folder defines provider interfaces, the user storage manager, export/import and migrations, while the JPA folder implements them against the database. Shared commits are features like verifiable credentials for federated users, session persistence and organization data model, which naturally touch both the contract and its implementation.",
+  "suggested_fix": "Keep the split between storage contracts and the JPA implementation; just ensure the JPA code depends only on the provider interfaces, not on manager internals."
+ }
+}

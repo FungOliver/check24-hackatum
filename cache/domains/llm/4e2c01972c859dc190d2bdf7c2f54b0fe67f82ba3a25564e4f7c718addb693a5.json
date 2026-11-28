@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Framework bundle and its DI configuration evolve together by design",
+  "explanation": "The DependencyInjection folder holds the container configuration, service definitions and compiler passes for the Framework bundle itself. New framework features like MCP results, major feature flags and asset strategies naturally need both the bundle code and its service wiring changed in the same commit.",
+  "suggested_fix": "Keep the DependencyInjection subfolder as the Framework bundle's wiring layer; no restructuring needed."
+ }
+}

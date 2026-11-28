@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Attribute parsers and attribute data types evolve together by design",
+  "explanation": "One folder defines the parsed attribute data types, how they are encoded across crates and pretty-printed. The other parses source attributes into those types. Commit subjects show that adding or porting an attribute naturally touches its data type, encoding entry, parser and registration together.",
+  "suggested_fix": "Keep the split between attribute data definitions and parsing logic, and accept that each new attribute touches both folders."
+ }
+}

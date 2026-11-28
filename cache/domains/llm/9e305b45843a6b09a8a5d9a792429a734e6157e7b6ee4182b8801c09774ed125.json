@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Static-analysis baseline updated alongside Content code fixes",
+  "explanation": "The root file is the PHPStan baseline, a generated list of known static-analysis warnings. It is regenerated whenever code fixes or adds warnings, so it changes with mail, flow and import/export work. The commit subjects confirm ordinary feature and fix work, not a domain leak.",
+  "suggested_fix": "Keep regenerating the baseline in the same commit as the code fix, and exclude it from co-change analysis as a generated file."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Instance AI library and its CLI host module evolve together by design",
+  "explanation": "The instance-ai package defines the agent, tools and shared types, while the cli module named instance-ai adapts and hosts them inside the server. Commits are Assistant features that add a tool or behaviour and then wire it into the server, a normal library-plus-integration pattern.",
+  "suggested_fix": "Keep the split, but treat the package's types and index exports as a stable public contract so the cli adapter changes less often."
+ }
+}

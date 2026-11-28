@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Trust-material feature deliberately spans broker, OID4VC and client auth",
+  "explanation": "The shared commits introduce a trust-material mechanism (trust IdPs, X.509 trust material) that is reused by attestation-based client authentication and OID4VCI key attestation. The interface lives in the SPI module and the implementations in services, which is the normal layered layout for a cross-cutting feature.",
+  "suggested_fix": "Keep trust-material interfaces in the SPI module and have consumers depend only on those interfaces, not on broker implementation classes."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "OID4VP verifier feature spans backend broker, admin UI and shared credential code",
+  "explanation": "All three shared commits are OID4VP feature work: the initial verifier, multi-credential support and trust delegation. The strongest pairs link the OID4VP identity provider's config, factory and trust resolver to its admin settings screen, a normal server-plus-UI pairing. The issuance mappers likely changed alongside because both sides share claim handling.",
+  "suggested_fix": "Keep the broker and admin-UI split; if verifier changes keep editing the issuance mappers, move shared claim-path logic into a common credential module."
+ }
+}

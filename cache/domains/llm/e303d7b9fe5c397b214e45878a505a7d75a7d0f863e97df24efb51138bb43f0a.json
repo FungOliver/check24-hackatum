@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Clippy lints, utilities and dev tooling change together by design",
+  "explanation": "All files belong to the Clippy tool: individual lints, the lint registry, shared helper utilities and the lint-generation tooling. Adding a lint touches the registry and often symbol or version helpers, and compiler-wide API changes ripple through all Clippy crates at once, as the commit subjects show.",
+  "suggested_fix": "Keep the existing split between lints, shared utilities and dev tooling; the co-change reflects normal registry and helper usage within one tool."
+ }
+}

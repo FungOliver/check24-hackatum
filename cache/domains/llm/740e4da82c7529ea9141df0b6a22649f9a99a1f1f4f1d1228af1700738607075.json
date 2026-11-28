@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "ABI and layout work naturally spans the compiler's layered crates",
+  "explanation": "These files implement one concern, type layout and calling conventions. That concern is split by design into a core ABI crate, per-target rules, layout computation, and code generation backends. Commits like replacing AbiAlign with Align or adding x87_f80 ABI support must touch every layer, so changing them together is expected.",
+  "suggested_fix": "Keep the layered split between ABI definitions, target calling conventions, layout computation and backends; consider narrowing shared types to reduce wide signature churn."
+ }
+}

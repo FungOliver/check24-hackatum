@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Base Keycloak application class evolves with its Quarkus subclass",
+  "explanation": "KeycloakApplication in services is the general application/bootstrap class, and QuarkusKeycloakApplication in the Quarkus runtime extends it. The shared commits concern startup, async initialization and shutdown logic, which naturally touch both the base class and the Quarkus bootstrap pieces.",
+  "suggested_fix": "Keep KeycloakApplication in services as the runtime-neutral base, and keep Quarkus-specific startup, health and filter logic in the quarkus module."
+ }
+}

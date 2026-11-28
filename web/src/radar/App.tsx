@@ -7,13 +7,14 @@ import { PeopleView } from './PeopleView'
 import { CommitPicker } from './CommitPicker'
 import { LeafView } from './LeafView'
 import { CochangeView } from './CochangeView'
+import { ViolationsView } from './ViolationsView'
 
 interface Route {
   repo: string
   scope: string // level path: repo, repo/<unit>, repo/<unit>/<part>, ...
   snapshot?: number
   range: string // month | year | full | custom:<from>:<to>
-  tab: 'structure' | 'people' | 'cochange' // code structure levels, teams & authors, change coupling
+  tab: 'structure' | 'people' | 'cochange' | 'violations' // code structure levels, teams & authors, change coupling, domain violations
 }
 
 function parseHash(): Route {
@@ -26,7 +27,7 @@ function parseHash(): Route {
     scope: scope.startsWith('repo') ? scope : 'repo',
     snapshot: p.get('snapshot') ? Number(p.get('snapshot')) : undefined,
     range: p.get('range') ?? 'full',
-    tab: p.get('tab') === 'people' ? 'people' : p.get('tab') === 'cochange' ? 'cochange' : 'structure',
+    tab: p.get('tab') === 'people' ? 'people' : p.get('tab') === 'cochange' ? 'cochange' : p.get('tab') === 'violations' ? 'violations' : 'structure',
   }
 }
 
@@ -320,10 +321,11 @@ export default function App() {
           <button className={route.tab === 'structure' ? 'on' : ''} onClick={() => go({ tab: 'structure' })}>Code structure</button>
           <button className={route.tab === 'people' ? 'on' : ''} onClick={() => go({ tab: 'people' })}>Teams &amp; ownership</button>
           <button className={route.tab === 'cochange' ? 'on' : ''} onClick={() => go({ tab: 'cochange' })}>Change coupling</button>
+          <button className={route.tab === 'violations' ? 'on' : ''} onClick={() => go({ tab: 'violations' })}>Domain violations</button>
         </span>
         <div className="top-right">
         <CommitPicker snapshots={done} value={route.snapshot} onChange={(sid) => go({ snapshot: sid })} />
-        {route.tab !== 'cochange' && <span className="seg small">
+        {route.tab !== 'cochange' && route.tab !== 'violations' && <span className="seg small">
           {(['month', 'year', 'full'] as const).map((r) => (
             <button key={r} className={route.range === r ? 'on' : ''} onClick={() => go({ range: r })}>{r === 'month' ? 'Last month' : r === 'year' ? 'Last year' : 'Full history'}</button>
           ))}
@@ -408,6 +410,7 @@ export default function App() {
       )}
       {/* change coupling needs only the mined git history, not the code structure analysis */}
       {route.tab === 'cochange' && route.repo && current && current.status !== 'cloning' && current.status !== 'error' && <CochangeView repo={route.repo} snapshot={route.snapshot} />}
+      {route.tab === 'violations' && route.repo && current && current.status !== 'cloning' && current.status !== 'error' && <ViolationsView repo={route.repo} snapshot={route.snapshot} repoUrl={current.url} />}
       {route.tab === 'structure' && leaf && !data && <LeafView scope={route.scope} snapshot={route.snapshot} onGo={(scope) => go({ scope })} />}
       {route.tab === 'structure' && data && (
         <div className="page">

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Exercise import/export changes span several exercise types",
+  "explanation": "The shared commits are cross-cutting import and export work across exercise types, such as exporting and importing every exercise type. Cross-type calls go through the exposed Import API classes, which is the expected boundary for one feature.",
+  "suggested_fix": "Keep the per-type import services behind their Api classes and avoid direct cross-module calls into service internals."
+ }
+}

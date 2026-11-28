@@ -253,3 +253,31 @@ def test_hidden_paths_are_out_of_scope():
     for p in (".claude/agents/x.ts", ".agents/skills/run.py", "packages/a/.storybook/main.ts", ".github/scripts/a.mjs", ".eslintrc.js"):
         assert classify_path(p) is None, p
     assert classify_path("src/app/main.ts") is not None
+
+
+def test_violations_domains_and_misplaced_file():
+    """Four groups of files that change together; one file of group 'billing' lives in folder 'shipping'."""
+    from radar import violations
+
+    folders = ["billing", "shipping", "users", "search"]
+    paths = [f"src/{f}/F{k}.py" for f in folders for k in range(6)]
+    paths[1] = "src/shipping/Invoice.py"  # changes with billing, lives in shipping
+    commits = [[g * 6 + a, g * 6 + b] for g in range(4) for a in range(6) for b in range(a + 1, 6) for _ in range(2)]
+    pairs: dict[tuple[int, int], int] = {}
+    per_file = [0] * len(paths)
+    for c in commits:
+        for f in c:
+            per_file[f] += 1
+        pairs[tuple(c)] = pairs.get(tuple(c), 0) + 1
+    order = sorted(range(len(paths)), key=lambda i: paths[i])  # the server lists files sorted by path
+    pos = {old: new for new, old in enumerate(order)}
+    d = {"files": [{"path": paths[i], "commits": per_file[i]} for i in order],
+         "pairs": [[pos[a], pos[b], w] for (a, b), w in pairs.items()],
+         "commit_files": [sorted(pos[f] for f in c) for c in commits],
+         "commit_info": [{"sha": f"{k:040x}", "date": k, "author": "dev", "subject": "work"} for k in range(len(commits))]}
+    t = violations.tune(d)
+    assert len(t["domains"]) == 4 and t["activity"] == 2
+    cands = violations.Detector(d, t).candidates()
+    mis = [c for c in cands if c["kind"] == "misplaced"]
+    assert len(mis) == 1 and mis[0]["modules"] == ["shipping", "billing"]
+    assert [f["path"] for f in mis[0]["files"]][0] == "src/shipping/Invoice.py"

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Two shared-ui components change mostly with course Athena settings work",
+  "explanation": "The two shared-ui components changed together with course files in only two commits, both Athena settings feature work. Those commits may simply have touched a shared UI element, and the data does not show course code depending on shared-ui internals.",
+  "suggested_fix": "Check whether athena-logo is Athena-specific; if so, consider moving it into the course Athena folder, otherwise leave both components in shared-ui."
+ }
+}

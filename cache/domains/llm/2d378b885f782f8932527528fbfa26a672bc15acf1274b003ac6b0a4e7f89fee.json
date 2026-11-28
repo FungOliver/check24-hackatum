@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Admin UI and its admin REST client evolve together by design",
+  "explanation": "The admin client library is the typed wrapper the admin UI uses to call the server's admin REST API. Commits like new organization endpoints or verifiable credential features add a resource method or representation in the client and the screen that uses it in the same change, which is normal client/consumer layering.",
+  "suggested_fix": "Keep the admin client as the single typed API layer for the admin UI, and keep UI-specific logic out of its resources and representation definitions."
+ }
+}

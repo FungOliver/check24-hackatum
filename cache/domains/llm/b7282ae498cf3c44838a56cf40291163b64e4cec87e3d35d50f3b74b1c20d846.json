@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Schema migrations ship together with the content features they support",
+  "explanation": "The migration adding a display-as-group column to product streams changed alongside the product stream entity, definition, hydrator, builder and the listing code that uses the new field. In this codebase, database migrations live in one central folder and are naturally committed with the feature that needs the schema change.",
+  "suggested_fix": "Keep migrations in the central migration folder and commit them with their feature code; no structural change is needed."
+ }
+}

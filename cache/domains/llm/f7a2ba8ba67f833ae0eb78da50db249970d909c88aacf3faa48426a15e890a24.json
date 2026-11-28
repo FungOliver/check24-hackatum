@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Frontend config type mirrors backend config endpoint",
+  "explanation": "The web UI's config type describes the data returned by the backend's config resource and user config model. Both shared commits (loading auth config, adding legal notice and privacy policy) extended that one API on both sides, which is normal client/server pairing.",
+  "suggested_fix": "Keep the frontend config interface in the web UI interfaces folder, alongside the other API types, and update it together with the backend config resource."
+ }
+}

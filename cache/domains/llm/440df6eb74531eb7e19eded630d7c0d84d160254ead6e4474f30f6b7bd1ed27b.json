@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Grading and feedback UI code is split between the assessment and exercise folders",
+  "explanation": "Result, Submission and participation files changing together is a normal domain link. But the structured grading criterion services, the unreferenced feedback component and the feedback item service live under exercise, while their counterparts sit under assessment. Assessment-themed commits keep editing both folders.",
+  "suggested_fix": "Move the client-side structured-grading-criterion services, the unreferenced-feedback component and the feedback item service into the assessment folder, next to their related components."
+ }
+}

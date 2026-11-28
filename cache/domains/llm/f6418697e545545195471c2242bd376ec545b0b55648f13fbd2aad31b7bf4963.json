@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Feedback service co-changes with programming exercise code in three commits",
+  "explanation": "One localci feedback service changed alongside programming exercise test-case and DTO classes in three commits, all about programming exercise feedback, grading order, and DTO endpoints. That shows a shared feature across both areas, but three commits and one file are too little to tell whether the dependency is wrong.",
+  "suggested_fix": "Review whether the localci feedback service should depend on programming test-case and DTO types directly, or whether a narrower interface would suffice."
+ }
+}

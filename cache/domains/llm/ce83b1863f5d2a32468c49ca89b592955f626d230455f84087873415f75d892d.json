@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Service wiring files change with the message queue classes they register",
+  "explanation": "The DependencyInjection files message-queue.php and scheduled-task.php are service definitions that register message queue and scheduled task classes. When new telemetry resolvers or metrics were added, their registration had to be updated in the same commit, which is the normal way such wiring is organised.",
+  "suggested_fix": "Keep the service registration files in DependencyInjection alongside their message queue classes; no restructuring is needed for this co-change."
+ }
+}

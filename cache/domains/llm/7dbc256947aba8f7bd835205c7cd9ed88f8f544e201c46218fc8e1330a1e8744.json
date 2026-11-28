@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Parallel exercise-type import and resource code changes in lockstep",
+  "explanation": "Text, modeling and file-upload exercises each have their own import service, API and resource. Cross-cutting features like exporting and importing every exercise type, or simplifying import services, touch all of them at once. That is normal for sibling modules built on the shared exercise base. Exam and lecture files appear through broad cleanup commits.",
+  "suggested_fix": "Keep each exercise type in its own folder. Consider moving duplicated import logic into the shared exercise import service so future changes touch fewer files."
+ }
+}

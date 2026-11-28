@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared workflow types change alongside the server that uses them",
+  "explanation": "The workflow package holds shared contracts such as execution interfaces, run data and node helpers, and the cli server is their main consumer. Commits like stopping sub-workflows or recording why a run stopped extend a shared type and then use it in the server, which is a normal library/consumer pattern.",
+  "suggested_fix": "Keep these shared types and helpers in the workflow package; the cli package should keep depending only on their public exports."
+ }
+}

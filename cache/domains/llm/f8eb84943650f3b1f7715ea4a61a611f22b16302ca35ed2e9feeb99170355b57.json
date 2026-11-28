@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Product stream migration ships with the feature that uses its new column",
+  "explanation": "The migration adds a 'display as group' column to product streams. It changed only in one feature commit and its revert, together with the product stream definition, entity, builder and listing code that use that column. Keeping schema migrations in a central migration folder is the normal layout here.",
+  "suggested_fix": "Keep the migration in the versioned migration folder; co-change with product stream code is expected when a feature adds a database column."
+ }
+}

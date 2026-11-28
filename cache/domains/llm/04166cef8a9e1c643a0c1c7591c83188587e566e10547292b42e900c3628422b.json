@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "HTTP client code spread across SPI, default and Quarkus tracing layers",
+  "explanation": "These files are the HTTP client abstraction, its default implementation, a Quarkus tracing wrapper that extends it, and a user of the response type. The shared commits are cross-cutting HTTP client work: closing responses, adding a Vert.x client, fixing tracing and retry configuration. That is normal layering, not one domain leaking into another.",
+  "suggested_fix": "Keep the SPI, default implementation and Quarkus tracing extension in their separate modules, and route new HTTP client features through the shared builder and factory."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Account and core folders often change in the same commits",
+  "explanation": "25 commits touched both account and core, about 28% of account's commits. Many shared commits are client/server pairs or broad input-validation sweeps, which often cross layers on purpose, so the facts do not show a clear domain leak.",
+  "suggested_fix": "Review whether core's PublicAccountResource and Constants should depend on account services through a narrower interface, and confirm the shared commits were deliberate feature work."
+ }
+}

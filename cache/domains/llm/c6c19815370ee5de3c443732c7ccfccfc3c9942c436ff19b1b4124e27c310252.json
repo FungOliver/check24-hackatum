@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Client constants and routes change alongside server config and navbar",
+  "explanation": "The client constants file mirrors server-side constants and config, so features such as password limits or opt-in flags touch both. New dashboards add a route and a navbar entry together. This is a normal client/server pairing and route registration, not one domain reaching into another's internals.",
+  "suggested_fix": "Keep the shared constants mirrored and the route-plus-navbar registration together; optionally document which client constants must match the server's."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "MCP service wiring lives in the central dependency-injection folder",
+  "explanation": "The three files are the MCP service definition file and two compiler passes that register MCP server builders. New MCP tools, controllers and commands must be registered there, so they change alongside MCP features like toolsets, sessions and tool results. Keeping container configuration in one shared folder is a common, deliberate layout.",
+  "suggested_fix": "Keep mcp.php and the MCP compiler passes beside the other container configuration; move them into the MCP folder only if the project starts colocating wiring per domain."
+ }
+}

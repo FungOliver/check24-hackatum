@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared Instance AI telemetry event definitions change with the editor UI",
+  "explanation": "The file defines telemetry event shapes for the Instance AI Assistant. Commits adding or adjusting Assistant tracking naturally touch both the event definition and the UI components that emit those events. A shared telemetry package holding typed event contracts is a normal layering choice.",
+  "suggested_fix": "Keep the event definitions in the shared telemetry package so all emitters use one typed contract, and avoid adding UI logic there."
+ }
+}

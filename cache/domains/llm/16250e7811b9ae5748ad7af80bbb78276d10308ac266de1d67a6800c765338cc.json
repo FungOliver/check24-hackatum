@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Account logic partly lives in the core folder instead of account",
+  "explanation": "The public account endpoint, the user DTO and passkey and session services sit in core, yet change together with account services such as AccountService, UserService and UserCreationService. Admin user-management screens and feature-toggle pairs are normal feature layering, but these core files look like account code placed outside its domain.",
+  "suggested_fix": "Move PublicAccountResource, UserDTO and the passkey and session services into the account module, keeping only generic security utilities in core."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Usage statistics model co-changes with admin server code",
+  "explanation": "The core TypeScript model changed together with the admin Java DTO, service and repository in five commits. All shared commits add pieces of the same public usage dashboard feature, so this is a client and server pair of one feature.",
+  "suggested_fix": "Keep the current layout: the TypeScript model mirrors the admin server DTO, so changes to the dashboard should continue to update both sides together."
+ }
+}

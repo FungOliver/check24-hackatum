@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Assessment UI and services shared across exercise types change together",
+  "explanation": "Each exercise type (programming, text, modeling, file upload) has its own assessment screen and endpoint built on shared assessment and grading code. Commits like the uniform feedback assessment UI and the feedback point validation deliberately touched all of them at once. This is a cross-cutting feature applied to parallel per-type modules, not one domain leaking into another.",
+  "suggested_fix": "Keep the per-exercise-type assessment folders, and move logic repeated across them into the shared assessment module so future cross-type changes touch fewer files."
+ }
+}

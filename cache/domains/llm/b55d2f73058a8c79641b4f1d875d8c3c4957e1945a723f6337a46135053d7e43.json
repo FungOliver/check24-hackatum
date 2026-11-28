@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "User account code spread across account, core and admin folders",
+  "explanation": "68 files change together but sit in account, core and admin folders, with 30 commits touching several of them. Many shared commits are admin user-management and account-settings work, which is a plausible single feature spanning layers, but the facts do not show whether core or admin depend on account internals.",
+  "suggested_fix": "Check whether core and admin import account internals directly, and if so expose a narrow account service interface instead."
+ }
+}

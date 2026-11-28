@@ -101,6 +101,29 @@ band. The table and the unit drawer show each decision with its source and reaso
   history, so it also works while the code structure analysis is paused, and it counts any common source language
   (Rust, C/C++, Swift, ...), not just the five the structure analysis parses.
   Data: `GET /api/r/<repo>/cochange?period=week|month|year|all`; grouping and aggregation run in the browser.
+- **Domain violations** tab: where the domains the change history shows and the folder structure disagree. It is
+  built on the change-coupling graph, not on the import graph (`analyzer/src/radar/violations.py`):
+  - *Window:* the newest 10 % of the human (non-bot) commits before the selected commit, at least 200. The filters
+    are those of the change-coupling tab, with refactor-like commits skipped and at most 50 code files per commit.
+  - *Domains:* Louvain communities on the Jaccard-weighted graph (pairs with ≥ 2 shared commits), tuned per
+    repository. The activity threshold starts at 2 commits and rises until at most 1,500 files remain. The resolution
+    is the one from a fixed list whose domain count (communities of ≥ 3 files) comes closest to one domain per
+    20 active files, clamped to 4–80.
+  - *Results on the repos here:* flask 3, microservices-demo 3, turnierplaner 9, keycloak 42, shopware 56, artemis 60,
+    n8n 69 (activity ≥ 3) and rust 74 (activity ≥ 9).
+  - *Folders:* the first meaningful directory of each path, split deeper when large (`domains.cluster.module_keys`).
+  - *Candidates,* up to 8 per kind:
+    - *misplaced files* live in one folder but change almost only with files of another folder, which dominates
+      their domain;
+    - a *scattered domain* is spread over three or more folders;
+    - *entangled folders* belong to different domains but still change together in many commits.
+  - *Verdicts:* an LLM (Opus, about $0.40 per repository and commit) judges each candidate from the counted facts and
+    the subjects of the shared commits. Its answer is likely violation, unclear or intended, plus a title, an
+    explanation and a fix. Answers are cached in `cache/domains/llm`.
+  - *Detail view:* the files as a graph boxed by folder, with cross-folder links in red. It also lists the shared
+    commits, the strongest file pairs and the files.
+  - *API:* `GET /api/r/<repo>/violations?snapshot=&llm=true`. Without `llm`, only cached verdicts are used. The page
+    loads that fast version first, then asks for the missing verdicts.
 - **Code structure / Teams & authors** tabs in the header. *Teams & authors* is a placeholder (TODO in
   `web/src/radar/PeopleView.tsx`) for an analysis on the team and author level.
 - **⚙ Settings** (far right of the header) opens a popup with two tabs for the current level:

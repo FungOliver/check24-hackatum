@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Database repositories change alongside the services that use them",
+  "explanation": "The shared commits pair each repository in the database package with the service or controller that calls it, such as the execution repository with execution persistence and the user repository with the user service. This is a data layer and its business layer evolving through the same features, not code living in the wrong folder.",
+  "suggested_fix": "Keep repositories in the database package and services in the CLI package, and avoid adding domain logic to repositories that only one service uses."
+ }
+}

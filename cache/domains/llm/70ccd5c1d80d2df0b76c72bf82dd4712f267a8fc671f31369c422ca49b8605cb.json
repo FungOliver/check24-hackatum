@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Storefront theme MCP tool follows cross-cutting MCP tool conventions",
+  "explanation": "The theme config tool is a Storefront-specific MCP tool registered alongside core tools. All shared commits applied framework-wide changes (grouping, annotations, descriptions, parameter docs) to every MCP tool at once, so it changes with them by design while staying owned by Storefront.",
+  "suggested_fix": "Keep the theme config tool in Storefront since it depends on theme internals, and keep using the shared MCP attributes from the framework."
+ }
+}

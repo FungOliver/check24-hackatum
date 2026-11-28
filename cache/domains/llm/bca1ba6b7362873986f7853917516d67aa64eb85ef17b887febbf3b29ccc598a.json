@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "localci and programming files co-change in 17 commits",
+  "explanation": "The two folders hold different file groups that still share 17 commits, about 38% of localci's 45 touching commits. Shared commits are mostly broad hardening, duplication and exercise-feature work, which can span layers on purpose.",
+  "suggested_fix": "Review whether localci's trigger and feedback services reach into programming internals, or whether shared commits only reflect cross-cutting cleanup."
+ }
+}

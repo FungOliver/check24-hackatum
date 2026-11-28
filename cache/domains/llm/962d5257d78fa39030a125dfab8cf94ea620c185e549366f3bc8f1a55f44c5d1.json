@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Backend competition API and its prepare-management UI evolve together",
+  "explanation": "The shared commits are features like publishing preparation, progress overview and postponement mails, each needing a backend endpoint, enum or mail template plus the matching Vue management page. This is a server change paired with its UI, a normal full-stack feature pattern rather than one domain reaching into another.",
+  "suggested_fix": "Keep the backend resource and the prepare views separate; optionally share the CreationProgress steps via a generated API type to reduce manual syncing."
+ }
+}

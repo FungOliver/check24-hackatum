@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared codegen layer and its LLVM backend change together by design",
+  "explanation": "The SSA crate defines backend-neutral traits such as the builder, backend and write interfaces. The LLVM crate implements them. Commits like merging target_config into init or removing const_struct change a trait and its implementation together, which is normal for an interface and its main implementer.",
+  "suggested_fix": "Keep the split: generic codegen logic and traits stay in the SSA crate, and LLVM-specific details stay behind those traits in the LLVM crate."
+ }
+}

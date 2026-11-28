@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Source-to-definition mapping follows changes in core definition types",
+  "explanation": "This file maps syntax nodes to the definition IDs that live in the lower-level definitions crate, so it naturally changes when those IDs or the database change. The shared commits are broad refactors such as removing `DefDatabase`, turning `BlockLoc` into a tracked struct and changing `EnumVariantId`.",
+  "suggested_fix": "Keep the file in the semantics layer of the higher-level crate; its co-change reflects normal dependency on definition types during refactors."
+ }
+}

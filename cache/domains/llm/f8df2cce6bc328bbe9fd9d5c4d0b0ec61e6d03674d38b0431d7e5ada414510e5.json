@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Instance AI feature spans frontend, backend, shared types and agent package",
+  "explanation": "These files are the layers of one feature, the n8n Assistant (instance AI) and its cloud browser: Vue UI, backend controller and services, shared API schemas, and the agent runtime. Commits like adding cloud browser tasks or a live view tab naturally touch every layer, and the shared schema is the contract between them.",
+  "suggested_fix": "Keep the per-layer split with the shared API types package as the contract between frontend and backend."
+ }
+}

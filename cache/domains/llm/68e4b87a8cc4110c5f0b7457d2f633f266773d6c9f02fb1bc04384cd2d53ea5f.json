@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "HIR lint definitions evolve almost entirely with attribute parsing",
+  "explanation": "The lint file in rustc_hir changed in 10 commits, mostly alongside attribute-parsing code. Subjects show it carries attribute-parsing lint data and is being migrated away (\"end goal being to completely remove `AttributeLint`\"). It may sit in rustc_hir for crate-dependency reasons, which the facts cannot confirm.",
+  "suggested_fix": "Finish the planned migration to closures or `Diagnostic` in `emit_lint`, so attribute-parsing lint types no longer live in rustc_hir."
+ }
+}

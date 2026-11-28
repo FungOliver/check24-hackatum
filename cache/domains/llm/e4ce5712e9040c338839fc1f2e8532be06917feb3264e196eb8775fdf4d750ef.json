@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Engine v2 feature spans engine, its v1 adapter layer and CLI integration",
+  "explanation": "The shared commits are engine v2 features: control/data plane TLS, execution reads, sub-execution links and loop handling. These naturally touch the engine core, the compatibility adapters that bridge v1 nodes, and the CLI's dispatcher, reader and client. The files sit in separate packages because they are separate layers of one feature.",
+  "suggested_fix": "Keep the package split, and route CLI access through the engine's public index exports rather than its internal database or route modules."
+ }
+}

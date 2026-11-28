@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Core Bundle base class changed alongside Storefront in one feature and its revert",
+  "explanation": "The base Bundle class changed with many Storefront files in only two commits: the Storefront Components feature and its revert. Storefront itself is a bundle built on this base class, so a feature extending what bundles provide naturally touches both. That is not evidence that the file belongs in Storefront.",
+  "suggested_fix": "Keep Bundle.php in Core Framework as the shared base class, and recheck only if more Storefront-only changes keep touching it."
+ }
+}

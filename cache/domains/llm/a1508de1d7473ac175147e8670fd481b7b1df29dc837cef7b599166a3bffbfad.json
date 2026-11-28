@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "JPA storage implementations change alongside the server interfaces they implement",
+  "explanation": "Each pair matches a JPA implementation to its server interface: JpaUserProvider with UserProvider, JpaOrganizationProvider with OrganizationProvider, and entities with their models. Commits like the multi-IdP organization data model add a feature to both the interface and its storage, which is the normal interface-plus-implementation pattern.",
+  "suggested_fix": "Keep the interface and implementation split, with interfaces in server-spi and JPA implementations in model/jpa that depend only on those public interfaces."
+ }
+}

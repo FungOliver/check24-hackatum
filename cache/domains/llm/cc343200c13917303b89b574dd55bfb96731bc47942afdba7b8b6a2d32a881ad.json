@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Web UI's backend client modules change alongside routes and app entry",
+  "explanation": "The backend folder holds the web UI's API client code for competitions, registrations and matches. Routes and the main entry point naturally change with it when features like deleting players, publishing or execution pages are added, or when lint and translation fixes sweep the app.",
+  "suggested_fix": "Keep the API client modules in their own backend folder and continue wiring them through routes and the main entry point as feature work requires."
+ }
+}

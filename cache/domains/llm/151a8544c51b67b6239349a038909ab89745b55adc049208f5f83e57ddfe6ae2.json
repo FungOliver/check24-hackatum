@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Storage export/import and migrations move with shared model conversion code",
+  "explanation": "The storage folder's export/import, migration and user storage classes depend on the shared model-to-representation converters and permission schema in the server SPI folder. Commits are cross-cutting features (organizations, delegation, admin permissions) that must update both the model mapping and its import/export or migration. This is normal layering.",
+  "suggested_fix": "Keep the conversion utilities and permission schema in the SPI module and let storage code consume them through those public helpers rather than duplicating logic."
+ }
+}

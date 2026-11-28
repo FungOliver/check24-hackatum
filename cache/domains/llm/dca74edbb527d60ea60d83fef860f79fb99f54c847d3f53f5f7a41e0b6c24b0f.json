@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Frontend API clients change alongside the tournament-prep pages that use them",
+  "explanation": "The backend folder holds the web UI's API client modules for groups, knockout and signup. The match-assignment and team-editing pages call them. The shared commits are broad feature or UI sweeps (icon switch, competition deletion, management panel upgrade), so this co-change is normal client-plus-page layering.",
+  "suggested_fix": "Keep the API clients in the backend folder and the pages under management/prepare; no restructuring is needed."
+ }
+}

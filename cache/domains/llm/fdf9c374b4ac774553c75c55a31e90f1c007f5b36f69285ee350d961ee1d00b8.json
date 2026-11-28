@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Organizations feature spans its UI, REST, storage, cache and permission layers",
+  "explanation": "The grouped files are the layers of one feature: the admin console screens, REST resources, JPA storage, Infinispan cache and fine-grained admin permissions for organizations, groups and identity providers. The commit subjects are feature work and security fixes that naturally cut across those layers.",
+  "suggested_fix": "Keep the layered layout; consider keeping organization permission classes beside the organization admin resources if they keep changing together."
+ }
+}

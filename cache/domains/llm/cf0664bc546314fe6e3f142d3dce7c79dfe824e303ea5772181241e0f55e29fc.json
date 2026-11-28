@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Webhook service wiring file changes along with webhook classes",
+  "explanation": "The only file on the dependency-injection side is a service registration file named for webhooks, which wires up the webhook subscribers, loader and authorization classes. Commits adding or changing webhook authorization features naturally update this registry too, so the shared changes reflect normal service wiring.",
+  "suggested_fix": "Keep the webhook service definitions in the central dependency-injection folder; optionally move them next to the webhook code if the framework supports per-module configuration."
+ }
+}

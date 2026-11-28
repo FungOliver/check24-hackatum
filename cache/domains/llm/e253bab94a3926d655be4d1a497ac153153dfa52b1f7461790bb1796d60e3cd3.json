@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "AST-building helpers change alongside the builtin macros that use them",
+  "explanation": "The build helper file in the expansion crate provides the `cx.*` AST-construction helpers that builtin macros call. Commit subjects such as adding `cx.item_fn` and `cx.ty_sym` show helpers being added or reshaped and their callers in builtin macros updated together. This is a shared library and its main consumers.",
+  "suggested_fix": "Keep the helpers in the expansion crate as a shared API used by builtin macros and other expansion code; do not move them into builtin macros."
+ }
+}

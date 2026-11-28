@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Next trait solver work spans its shared type, inference and selection crates",
+  "explanation": "The new trait solver is deliberately split: shared interfaces in the type IR crate, the generic solver in its own crate, and a delegate plus inference context in the trait selection and inference crates. Commits like canonicalizer reuse and region-constraint changes naturally touch every layer of this one feature.",
+  "suggested_fix": "Keep the crate split, which lets the solver stay independent of compiler internals, and route new changes through the delegate and inference-context interfaces rather than widening them."
+ }
+}

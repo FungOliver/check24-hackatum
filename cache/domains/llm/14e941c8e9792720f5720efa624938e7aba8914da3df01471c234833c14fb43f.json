@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Version control code co-changes with programming, build agent and core folders",
+  "explanation": "Most shared commits are cross-cutting input-validation and hardening sweeps, which explains the co-change without proving misplacement. Some code, such as build agent credential validation in core config and LocalVC use of programming repository classes, could still be misplaced.",
+  "suggested_fix": "Check whether the build agent validators and VcsAccessLog repository access belong in their owning domains, and move them only if they are not shared entry points."
+ }
+}

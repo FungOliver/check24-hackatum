@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "GCC and LLVM codegen backends evolve in lockstep by design",
+  "explanation": "Both folders implement the same shared codegen backend interface, with matching files (intrinsics, builder, asm, abi, lto). The commit subjects show compiler-wide changes, such as reshaping CodegenBackend or making intrinsics generic, that every backend must follow. The backends do not depend on each other's internals.",
+  "suggested_fix": "Keep the backends as separate parallel implementations, and move duplicated intrinsic logic into the shared codegen layer where practical to reduce paired edits."
+ }
+}

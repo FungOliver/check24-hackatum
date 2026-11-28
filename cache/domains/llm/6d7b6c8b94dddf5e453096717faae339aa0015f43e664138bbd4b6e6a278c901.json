@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Sales channel MCP tool changes alongside the core MCP tools",
+  "explanation": "The sales-channel MCP tool is one of a family of MCP tools. The shared commits were framework-wide sweeps over all tools: grouping them, describing toolsets, and annotating them as read-only or destructive. A domain-specific tool living in its own domain while following the shared framework contract is normal plugin-style organisation.",
+  "suggested_fix": "Keep the Store API context tool in the sales channel area, and keep its coupling limited to the public MCP framework attributes and contracts."
+ }
+}

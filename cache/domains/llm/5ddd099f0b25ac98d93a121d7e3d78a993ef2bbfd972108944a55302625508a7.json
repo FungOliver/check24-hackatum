@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Backup feature spans backend entities, resource and settings UI",
+  "explanation": "The shared work is mainly the backup download and restore feature, which naturally touches the database entities, the backup endpoint and the settings page that triggers it. The other shared commits are app-wide sweeps (translation fixes, icon format switch), not a sign of misplaced code.",
+  "suggested_fix": "Keep the backend backup code and its settings page UI separate as they are; treat the co-change as one feature crossing server and client layers."
+ }
+}

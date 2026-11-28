@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Migration report feature spans backend, shared API types and UI by design",
+  "explanation": "The backend breaking-changes module, the shared request/response schemas, the REST client and the settings screen for the migration report change together because each feature, such as CSV export, project filters or owner notifications, needs a new endpoint, schema and UI. This is the normal layering of one full-stack feature.",
+  "suggested_fix": "Keep the split between the backend module, the shared API schema and the frontend feature folder; keep sharing contracts only through the API types package."
+ }
+}

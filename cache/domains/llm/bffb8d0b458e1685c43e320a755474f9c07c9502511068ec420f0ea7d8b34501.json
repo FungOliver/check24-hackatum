@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Admin course endpoints and screens evolve with the course domain they manage",
+  "explanation": "The admin course resource and the course-requests admin screen are the admin-facing entry points to course features. Commits like adding a grade-relevant option to course requests or requiring course dates naturally touch the course model, DTOs and services alongside the admin controller and UI, which is normal layered feature work.",
+  "suggested_fix": "Keep the admin endpoints and UI in admin, delegating to course services and DTOs rather than reaching into course repositories directly."
+ }
+}

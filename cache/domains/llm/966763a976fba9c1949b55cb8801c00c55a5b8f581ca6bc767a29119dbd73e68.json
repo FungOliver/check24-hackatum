@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Telemetry event definitions evolve with the skills and trusted-source features",
+  "explanation": "The two telemetry files describe event shapes for skills and trusted sources. Commits such as 'Add telemetry for trusted sources' and 'Report the source type and access of synced skills in telemetry' update the event definition and the backend code that sends it together. That is how a shared event catalog is normally maintained.",
+  "suggested_fix": "Keep the event definitions in the telemetry package; only move them into the cli skills module if no other package ever consumes these event types."
+ }
+}

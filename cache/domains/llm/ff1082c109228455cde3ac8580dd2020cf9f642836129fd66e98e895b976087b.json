@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Backend modules and their matching frontend screens change together",
+  "explanation": "The paired files are server-side skills, agents and migration-report modules alongside the UI views, stores and API clients that call them. Commit subjects like \"feat(core, editor)\" show full-stack features shipped in one change, which is normal for a server and its client.",
+  "suggested_fix": "Keep the backend modules and frontend features separate; consider shared typed API contracts so endpoint changes need fewer coordinated edits across both folders."
+ }
+}

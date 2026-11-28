@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Telemetry event definitions change alongside the server code that emits them",
+  "explanation": "The telemetry package holds typed event definitions such as agents, promotions and instance events. The server's relays, event maps and feature services emit those events. Commits are features that add a new tracked event, so both sides change together by design.",
+  "suggested_fix": "Keep event schemas in the telemetry package and the emitting code in the server; consider colocating feature-specific event types with their modules if churn grows."
+ }
+}

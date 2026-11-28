@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Credential feature spans interface, storage, cache and service layers",
+  "explanation": "The group holds a credential interface in the server SPI, its storage implementations, a caching adapter and the password provider. Commits like adding atomic credential updates naturally touch every layer of one interface, which is the normal way Keycloak's pluggable SPI design is organised.",
+  "suggested_fix": "Keep interfaces in server-spi and implementations in storage, cache and services modules; consider default methods to reduce cross-layer edits."
+ }
+}

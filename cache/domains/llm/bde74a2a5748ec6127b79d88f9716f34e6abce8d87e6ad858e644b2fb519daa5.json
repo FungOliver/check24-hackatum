@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Parser, AST and macro expansion evolve together by design",
+  "explanation": "The parser builds the syntax tree defined in the AST crate, and macro expansion re-parses tokens using both. Commit subjects like replacing builtin syntax with keywords or removing token stream types naturally touch all three layers, so this co-change reflects one front-end pipeline rather than misplaced code.",
+  "suggested_fix": "Keep the separate parse, expand and AST crates; their shared changes follow from the syntax tree being the contract between them."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "SPI interfaces change with their protocol implementations by design",
+  "explanation": "The flagged files are interfaces, models and config constants (login protocol factory, grant type, authorization details processor, credential scope model) that the protocol code implements or uses. OID4VCI and OIDC features naturally touch both the contract and its implementation in one commit.",
+  "suggested_fix": "Keep the interfaces and models in the private SPI module so other modules can depend on them, and keep their implementations in the protocol services."
+ }
+}

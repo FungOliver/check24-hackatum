@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "App features and their service wiring files change together",
+  "explanation": "The DependencyInjection folder holds service definition files such as app.php and webhook.php that register the App classes. Adding or changing an App service, validator or listener naturally means updating its registration, as in the manifest validation and webhook hardening commits.",
+  "suggested_fix": "Keep the service definitions in DependencyInjection; optionally group app and webhook service files clearly so their ownership by the App feature stays obvious."
+ }
+}

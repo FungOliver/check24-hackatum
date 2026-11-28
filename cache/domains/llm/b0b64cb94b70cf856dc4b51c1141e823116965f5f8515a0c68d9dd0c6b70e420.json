@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Client policy executors evolve with the OIDC endpoints they guard",
+  "explanation": "The client policy executor and condition enforce rules on PAR, authorization and userinfo requests. The commits are FAPI2 compliance and policy-bypass fixes, so it is expected that the policy and the endpoints it checks change together. The policy code stays in its own plugin folder and is invoked by the endpoints.",
+  "suggested_fix": "Keep the policy executors and conditions in clientpolicy and have endpoints call them through the client policy interfaces rather than moving them into protocol."
+ }
+}

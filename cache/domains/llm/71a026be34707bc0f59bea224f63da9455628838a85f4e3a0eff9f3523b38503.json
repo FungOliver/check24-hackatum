@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Design system components evolve alongside the editor features that use them",
+  "explanation": "The design system provides shared UI pieces (chat input, command bar, icons, data tables, approval cards) that the editor uses. Commit subjects show features and visual fixes that add or adjust a component and then wire it into the editor, which is normal for a component library and its main consumer.",
+  "suggested_fix": "Keep the split. Watch that feature-specific logic, such as agent or skills behaviour, stays in the editor and does not drift into design system components."
+ }
+}

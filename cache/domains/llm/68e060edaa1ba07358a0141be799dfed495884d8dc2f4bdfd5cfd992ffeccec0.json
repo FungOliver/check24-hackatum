@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Generic participation code is entangled with git and version-control services",
+  "explanation": "The general ParticipationService repeatedly changes with localvc's VersionControlService, GitService and BareGitRepositoryService, and exercise authorization and date services change with programming's repository-access classes. Commits like the bare-repository split and git-request authorization suggest programming and VCS logic lives in the shared exercise folder.",
+  "suggested_fix": "Move repository setup and git-access checks from ParticipationService and ParticipationAuthorizationCheckService into the programming module, exposed through a small API the exercise module calls."
+ }
+}

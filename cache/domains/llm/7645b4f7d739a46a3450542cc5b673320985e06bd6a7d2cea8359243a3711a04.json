@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Exercise, programming and localvc files change together across folders",
+  "explanation": "61 files form one co-change group spread over exercise, programming and localvc, plus some exam, quiz and modeling files. The shared commits touch participation handling, git access and bare repository work, which can be one feature crossing layers on purpose. The facts do not show whether these dependencies are intended or leak internals.",
+  "suggested_fix": "Review whether the localvc git services and programming access checks should be reached through a narrow API instead of direct calls from the exercise package."
+ }
+}

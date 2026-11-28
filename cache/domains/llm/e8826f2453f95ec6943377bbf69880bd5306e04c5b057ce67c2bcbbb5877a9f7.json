@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Clustering feature spans config, Infinispan, JPA and SPI layers by design",
+  "explanation": "The shared commits are one clustering feature: cache-stack CLI options, JGroups/jdbc-ping setup, and propagating cluster events through a new database table. Each layer sits in its own module: options in quarkus, the cluster provider in model/infinispan, storage in model/jpa, and contracts in server-spi-private.",
+  "suggested_fix": "Keep the layering, and make sure the Infinispan cluster providers reach the JPA event store only through the ClusterEventStoreProvider SPI, not JPA classes."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Programming exercise changes spread across programming, exercise and localci",
+  "explanation": "40 files form one change group across three folders, with 13 commits touching several of them at once. The shared commits mostly look like feature work on programming exercises, such as build time windows and bulk trigger handling, but the facts do not show which direction the dependencies run.",
+  "suggested_fix": "Review whether the localci services reach into programming internals, and if so route them through a narrower interface owned by the programming module."
+ }
+}

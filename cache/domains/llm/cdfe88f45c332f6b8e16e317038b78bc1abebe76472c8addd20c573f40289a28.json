@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "OAuth authorize admin page and API client change with backend OAuth code",
+  "explanation": "The two admin files are the frontend client and consent page for the OAuth authorization flow. They changed in only two feature commits that added OAuth authorization code with PKCE and MCP tokens, which naturally touch both the server and its UI.",
+  "suggested_fix": "Keep the admin OAuth authorize service and page in the Administration folder, since they are the frontend counterpart of the backend OAuth controller."
+ }
+}

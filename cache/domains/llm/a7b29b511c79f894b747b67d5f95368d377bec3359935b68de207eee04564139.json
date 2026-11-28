@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "API service wiring file changes with the API classes it registers",
+  "explanation": "The api.php file in the dependency-injection folder is the service registration for the Api classes. Whenever a new API service, OAuth grant or CORS provider is added, its wiring must be updated in the same commit, as the OAuth and CORS feature commits show. This is a normal registry pattern.",
+  "suggested_fix": "Keep api.php as the central service definition for the Api folder, alongside the other container configuration files in the dependency-injection folder."
+ }
+}

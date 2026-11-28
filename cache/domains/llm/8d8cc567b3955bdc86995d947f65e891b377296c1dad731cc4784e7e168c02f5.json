@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "C++ LLVM wrapper shims change with their Rust FFI bindings",
+  "explanation": "RustWrapper.cpp and PassWrapper.cpp are C++ shims over LLVM that the LLVM backend calls through its FFI declarations. Adding or changing a shim naturally means editing ffi.rs and the Rust caller in the same commit, as the diagnostic-handler and LTO commits show. Keeping the native build separate from the Rust backend is a normal split.",
+  "suggested_fix": "Keep the C++ wrappers in the native LLVM crate and keep updating the matching FFI declarations in the backend within the same commits."
+ }
+}

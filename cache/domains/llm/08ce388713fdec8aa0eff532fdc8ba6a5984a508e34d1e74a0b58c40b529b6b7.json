@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Result reporting UI spans reporting, results views and shared items",
+  "explanation": "These files implement one feature, viewing and reporting match results, across its natural layers: result views, a points-reporting dialog, shared display components, a frontend API client and the backend set resource. Commits such as mobile optimization for result reporting and formatting passes touched them together, which is normal for one feature.",
+  "suggested_fix": "Keep the reporting and results pages separate and keep reusable pieces like ResultCompact and HorizontalScrollerOverflow in the shared items folder."
+ }
+}

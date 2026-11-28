@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Core user model changes alongside SCIM providers that build on it",
+  "explanation": "UserModel is the core user contract that many modules depend on. SCIM features like tracking last-modified time and blocking service accounts in groups needed a small model addition plus SCIM code using it. Two shared commits form a normal feature slice, not misplaced code.",
+  "suggested_fix": "Keep UserModel in server-spi as the shared contract, and keep SCIM-specific logic in the SCIM providers rather than in the core model."
+ }
+}

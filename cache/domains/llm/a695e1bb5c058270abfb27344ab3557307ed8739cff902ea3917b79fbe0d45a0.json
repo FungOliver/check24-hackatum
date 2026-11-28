@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared token and error types change with the OIDC protocol code that uses them",
+  "explanation": "RefreshToken and OAuthErrorException are shared representation and error types in the core module, used by both server and clients. New OIDC features such as refresh-token support, resource indicators and attestation-based auth naturally add fields or error codes there while implementing the logic in the protocol code.",
+  "suggested_fix": "Keep these types in core as the shared contract, and let protocol-specific logic stay in the services protocol package."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Frontend TypeScript interfaces mirror backend Java models",
+  "explanation": "The web UI's interface files describe the same data shapes as the Java models, resources and enums they talk to, such as player and config. Features like adding a language attribute to players or loading auth config from the backend naturally change both sides together.",
+  "suggested_fix": "Keep the frontend interfaces alongside the backend models; consider generating the TypeScript types from the Java API to reduce manual paired edits."
+ }
+}

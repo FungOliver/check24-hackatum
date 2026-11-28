@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Programming exercise code spread across programming, exercise and local CI",
+  "explanation": "Most shared commits are programming-exercise features (DTO migration, build time window, bulk trigger throttling) that naturally touch the exercise versioning snapshots and local CI build triggering. Still, the exercise folder holds programming-specific snapshot DTOs and mappers, and local CI holds programming feedback creation, so ownership boundaries are blurry.",
+  "suggested_fix": "Decide whether programming-specific snapshot classes and mappers (like the programming exercise snapshot DTO) belong in the programming module, and move them there if so."
+ }
+}

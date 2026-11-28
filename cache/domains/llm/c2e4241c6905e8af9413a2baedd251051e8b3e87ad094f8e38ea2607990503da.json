@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared API types change alongside the editor UI that consumes them",
+  "explanation": "The api-types package holds request and response schemas shared between server and frontend. Commits are full-stack features such as skills, agents and custom MCP servers, so the schema and the editor screens using it naturally change together. The editor depends on the published contract, not on another domain's internals.",
+  "suggested_fix": "Keep shared schemas in api-types as the single contract between backend and editor-ui, and keep importing them through the package's public index rather than deep paths."
+ }
+}

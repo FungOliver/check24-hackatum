@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Backend APIs and their admin clients change together by feature",
+  "explanation": "The shared commits are features that span server and admin UI: presigned media uploads, OAuth authorization with PKCE, and info config used by the admin context. Each backend endpoint changes alongside the admin service that calls it, which is normal client/server layering rather than misplaced code.",
+  "suggested_fix": "Keep media upload code in the media domain, OAuth in the API framework and the admin services as thin clients; no restructuring needed."
+ }
+}

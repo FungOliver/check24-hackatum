@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "hir facade files track internal type-system refactors in hir-ty",
+  "explanation": "The hir crate is the public layer over hir-ty, so its attribute and source-lookup code follows when hir-ty's internals change. The shared commits are cross-cutting refactors, such as restructuring InternedClosure, removing TraitEnvironment and changing DbInterner, which ripple through both layers on purpose.",
+  "suggested_fix": "Keep attrs.rs and has_source.rs in hir as the public layer over hir-ty, and don't move them into hir-ty."
+ }
+}

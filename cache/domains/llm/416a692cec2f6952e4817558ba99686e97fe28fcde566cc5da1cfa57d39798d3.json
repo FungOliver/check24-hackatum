@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Promotions feature spans backend, editor UI, CLI client and shared types",
+  "explanation": "The grouped files are layers of one promotions feature: server services and controllers, the editor's promotion screens, the command-line client commands, and shared request/response types. Commit subjects like \"Use one change preview for the UI, the public API and the CLI\" show deliberate cross-layer feature work.",
+  "suggested_fix": "Keep the per-layer split and keep the shared promotion types in the common api-types package so the UI, CLI and server stay in sync."
+ }
+}

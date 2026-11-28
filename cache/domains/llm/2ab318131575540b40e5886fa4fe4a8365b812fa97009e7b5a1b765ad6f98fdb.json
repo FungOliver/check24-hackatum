@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared MCP server API schema evolves with its backend and frontend module",
+  "explanation": "The schema file defines the request and response shapes shared by the MCP servers backend and frontend. All 7 shared commits are feature work on custom MCP servers spanning core and editor, so the contract naturally changes alongside both sides. Keeping shared types in the common api-types package is the usual client/server pattern.",
+  "suggested_fix": "Keep the MCP server schema in the shared api-types package so both the backend and frontend modules import one contract."
+ }
+}

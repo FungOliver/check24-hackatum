@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout routes adopt the shared rate limiter as new limits are added",
+  "explanation": "The shared commits add or adjust rate limits for checkout features such as password recovery, promotion codes and visitor checkout. Each one touches the generic limiter and the checkout route that uses it. This is a framework service and its consumers changing together, not checkout code living in the framework.",
+  "suggested_fix": "Keep checkout-specific limit policies configured in Checkout's dependency injection files, and keep the RateLimiter itself free of checkout-specific logic."
+ }
+}

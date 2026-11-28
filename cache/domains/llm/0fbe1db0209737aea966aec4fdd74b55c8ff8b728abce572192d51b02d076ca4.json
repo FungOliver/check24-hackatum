@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Global search spans core UI, Iris and globalsearch backend",
+  "explanation": "The 35 co-changing files implement one feature, global search, across a client UI in core, a backend module globalsearch, and the Iris service that answers and ingests lecture content. The shared commits are all global search work, such as Iris answer streaming and lecture ingestion, which is how a cross-layer feature is normally built.",
+  "suggested_fix": "Keep the current layout; optionally add a short README in the global search folders pointing to the Iris and globalsearch parts."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "app and core co-change mainly through client/server constant and UI pairs",
+  "explanation": "Eleven commits changed both folders, mostly feature work spanning layers. The strongest pairing is a client constants file mirroring a server constants class, a normal client/server pair, and the rest are frontend routing and navbar changes.",
+  "suggested_fix": "Keep the client and server constants in sync and document the mirroring so future changes update both sides together."
+ }
+}

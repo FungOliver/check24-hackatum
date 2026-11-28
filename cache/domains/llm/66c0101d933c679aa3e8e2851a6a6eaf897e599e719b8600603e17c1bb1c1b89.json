@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Example apps changed together only by repo-wide lint/format commits",
+  "explanation": "The JavaScript example's views file and the tutorial app files shared just 2 commits, both titled \"use ruff linter and formatter\". That is a sweeping tooling change touching many files, not a sign that the JavaScript example belongs in the tutorial or depends on its internals.",
+  "suggested_fix": "Keep the JavaScript example's views file where it is, and ignore formatting-only commits when judging folder boundaries."
+ }
+}

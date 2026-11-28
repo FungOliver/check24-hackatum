@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "std allocator and HashMap evolve alongside their alloc counterparts",
+  "explanation": "The standard library re-exports and extends the alloc crate. Its allocator module and HashMap change with alloc's allocator, Box, Rc/Arc and BTreeMap because of cross-crate API work such as stabilising the allocator interface, adding must_use to constructors, map_try_insert changes and version placeholder updates. This is parallel API maintenance, not misplaced code.",
+  "suggested_fix": "Keep HashMap and the System/global allocator glue in std, since they depend on OS facilities, and keep the shared allocator and collection APIs in alloc."
+ }
+}

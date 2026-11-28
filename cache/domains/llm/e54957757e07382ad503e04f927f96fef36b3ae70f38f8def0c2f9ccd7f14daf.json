@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Agents feature spans server, UI, runtime and shared types by design",
+  "explanation": "These files all belong to the agents feature, split across the server module, the editor UI, the agent runtime package, shared AI helpers and shared API types. Commits like adding tool guardrails or Microsoft Foundry support naturally touch the config schema, the server, the runtime and the UI together.",
+  "suggested_fix": "Keep the layered split, with shared schemas in api-types as the contract, and avoid having the UI or server reach into runtime internals directly."
+ }
+}

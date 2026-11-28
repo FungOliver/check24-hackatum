@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared agent API types change with the agent editor UI",
+  "explanation": "The two files define agent and agent-eval request/response shapes that the frontend consumes. The commits are agent features (eval checks, test chat, builder layout) that naturally update both the shared contract and the UI using it. A shared types package is the normal home for such contracts.",
+  "suggested_fix": "Keep the agent and agent-eval schemas in the shared api-types package so backend and frontend stay on one contract."
+ }
+}

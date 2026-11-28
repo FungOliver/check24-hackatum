@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Workflow review and publishing features span backend, database and editor",
+  "explanation": "The shared commits are full-stack features such as enforcing workflow reviews, publish history and version settings. Each one touches the server services, the database repositories and the editor screens together. That is how layered features are normally built, and nothing in the facts shows one folder reaching into another's internals.",
+  "suggested_fix": "Keep the current layering of server services, database repositories and editor UI, and continue grouping each feature's changes in single commits across layers."
+ }
+}

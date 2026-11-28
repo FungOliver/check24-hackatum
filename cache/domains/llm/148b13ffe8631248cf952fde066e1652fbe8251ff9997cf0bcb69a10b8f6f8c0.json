@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Iris sync API co-changes with lecture code, as expected for an API facade",
+  "explanation": "The one iris file is an api-package facade that lecture code calls to synchronize lecture units with Pyris. It changed alongside lecture files in only two commits, both feature work on the same sync flow.",
+  "suggested_fix": "Keep the sync API in the iris api package and leave the lecture-side callers where they are."
+ }
+}

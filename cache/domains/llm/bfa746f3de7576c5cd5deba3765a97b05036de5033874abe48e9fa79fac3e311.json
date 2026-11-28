@@ -1,0 +1,9 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Identity provider features span base classes, social providers and admin UI",
+  "explanation": "Social providers like GitHub, GitLab, Google and Twitter extend the OAuth2/OIDC broker classes. Features such as storing federated tokens in the session or SAML validation settings naturally touch the base broker, its subclasses and the admin screens that configure them. This is one feature crossing layers, not misplaced code.",
+  "suggested_fix": "Keep social providers extending broker base classes and the admin UI settings pages as-is; consider shared helpers in the broker base to reduce per-provider edits."
+ }
+}

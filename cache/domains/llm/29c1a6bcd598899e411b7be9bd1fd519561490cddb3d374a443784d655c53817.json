@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Assessment and exercise folders change together in about a quarter of commits",
+  "explanation": "24 commits changed both folders, and many of their subjects are assessment features such as manual programming uploads and result visibility. The co-change looks like feature work spanning both areas, but the facts do not show whether assessment code depends on exercise internals.",
+  "suggested_fix": "Check whether assessment code reaches into exercise repositories directly; if so, route that access through an exercise-facing service."
+ }
+}

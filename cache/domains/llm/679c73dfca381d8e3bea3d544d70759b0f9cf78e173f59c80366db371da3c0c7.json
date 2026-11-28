@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Global search core and globalsearch backend co-change heavily",
+  "explanation": "11 commits changed both the core global-search frontend and the globalsearch backend, about half of globalsearch's commits. Most shared commits are named as global search feature work, which suggests one feature spanning client and server rather than a cross-domain dependency.",
+  "suggested_fix": "Keep the current split as a client/server pair, and review whether the shared DTO and resource contracts should be documented or versioned together."
+ }
+}
