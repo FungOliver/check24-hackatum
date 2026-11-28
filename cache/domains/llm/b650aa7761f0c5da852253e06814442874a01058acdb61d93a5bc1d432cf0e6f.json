@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Realm administration REST API",
+  "title": "Admin REST resources share model conversion and admin permission utilities",
+  "explanation": "The files in services/.../resources/admin (such as UsersResource.java, ClientResource.java and fgap/UserPermissions.java) import conversion helpers and permission schema from server-spi-private, such as ModelToRepresentation.java, RepresentationToModel.java and AdminPermissionsSchema.java. These helpers translate between stored models and admin API representations, and they are the layer the admin endpoints are built on, so the dependency looks like deliberate shared infrastructure rather than code from another business domain. The files that changed together are few (at most 4 commits each), which does not suggest a hidden coupling problem.",
+  "suggested_fix": "No change is needed; optionally document server-spi-private's admin utilities as a supported internal API so future admin-side changes do not drift into unrelated modules."
+ }
+}

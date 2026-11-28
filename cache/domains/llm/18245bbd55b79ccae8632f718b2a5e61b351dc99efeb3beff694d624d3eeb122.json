@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "MailTemplate simulator imports DAL field and entity classes",
+  "explanation": "A single file, MailDataSimulator.php, imports 64 DataAbstractionLayer classes such as Entity and the Field types to build simulated mail data. Nothing flows back from the DAL into MailTemplate.",
+  "suggested_fix": "No change needed; if desired, move MailDataSimulator.php into a test or tooling namespace near the DataAbstractionLayer."
+ }
+}

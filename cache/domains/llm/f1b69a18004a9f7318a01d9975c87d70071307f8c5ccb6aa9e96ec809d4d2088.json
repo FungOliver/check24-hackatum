@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Authentication and login flows",
+  "title": "Login and authentication code spread across SPI, service and model modules",
+  "explanation": "Most of this code belongs to login and authentication flows, including WebAuthn and OTP credentials. Its spread across modules mirrors the SPI-versus-implementation layering and shared realm models, so it looks deliberate.",
+  "suggested_fix": "Review whether the shared realm and credential models could move behind a clearer interface, but no urgent change is needed."
+ }
+}

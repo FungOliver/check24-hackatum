@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Admin REST code imports shared server-spi and core types, as expected",
+  "explanation": "The admin module and rest module depend on server-spi-private and core, which are the lower layers that define events, models and representations. The imports run in the expected direction, and the files are coupled through these shared framework types rather than through business logic.",
+  "suggested_fix": "No change needed; if desired, consider grouping the admin resource classes into a single module to reduce scattering."
+ }
+}

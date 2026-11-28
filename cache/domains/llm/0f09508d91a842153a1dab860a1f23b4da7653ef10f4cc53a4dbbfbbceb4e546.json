@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Mail template management",
+  "title": "MailTemplateTypes.php is used mostly by the mail template migrations",
+  "explanation": "MailTemplateTypes.php sits in the MailTemplate folder, which is where mail template types belong. Its links come almost entirely from the 55 Migration files that update default mail templates, such as Migration1570621541UpdateDefaultMailTemplates.php and Migration1660814397UpdateOrderCancelledMailTemplate.php, which is the normal way migrations reference a domain's constants. It has no meaningful coupling of its own to the MailTemplate folder, but that looks like a side effect of migrations being the main consumers rather than a sign of misplaced code.",
+  "suggested_fix": "No move is needed; keep MailTemplateTypes.php in src/Core/Content/MailTemplate and let the migrations keep importing it. If the analysis should stop flagging this, mark the Migration folder as a consumer of the mail template domain."
+ }
+}

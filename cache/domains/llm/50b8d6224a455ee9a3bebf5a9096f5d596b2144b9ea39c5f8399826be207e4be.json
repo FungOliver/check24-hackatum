@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Shared rule engine framework",
+  "title": "Core rule base classes are used heavily by checkout cart rules",
+  "explanation": "These six files form the shared base of the rule engine: the rule contract, scopes, constraints and an exception. Checkout's cart rules build on them, which is the expected direction for shared infrastructure, and they almost never change together.",
+  "suggested_fix": "No move needed; treat the rule framework as shared infrastructure in the domain analysis."
+ }
+}

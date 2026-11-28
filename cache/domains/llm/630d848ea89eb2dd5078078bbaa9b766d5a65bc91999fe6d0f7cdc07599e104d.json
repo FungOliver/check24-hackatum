@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Mail template preview data",
+  "title": "Mail data simulator imports 64 framework field classes from the data abstraction layer",
+  "explanation": "Only one file, src/Core/Content/MailTemplate/Service/MailDataSimulator.php, is flagged. It makes 64 imports of field classes such as AssociationField.php and BlobField.php from Framework/DataAbstractionLayer, and it has never changed in the same commit as any of them. Mail templates depending on the framework's data layer is the normal direction, and generating sample data for every field type is consistent with a mail-preview helper.",
+  "suggested_fix": "No move is needed for a single helper; if the framework's field types change often, consider keeping this simulator near the data abstraction layer or documenting it as an intentional framework dependency."
+ }
+}

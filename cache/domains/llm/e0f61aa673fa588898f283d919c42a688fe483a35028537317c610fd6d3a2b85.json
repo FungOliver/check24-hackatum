@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "EntitySchemaGenerator in Api depends on DataAbstractionLayer field classes",
+  "explanation": "A single file, EntitySchemaGenerator.php, imports 43 DataAbstractionLayer classes, all in one direction with no reverse imports. Api consuming the entity definitions and field types is the expected layering, so this is a placement question rather than a violation.",
+  "suggested_fix": "Consider moving EntitySchemaGenerator.php into the DataAbstractionLayer module so it sits alongside the EntityDefinition and Field classes it uses."
+ }
+}

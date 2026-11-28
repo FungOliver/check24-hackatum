@@ -210,7 +210,7 @@ export interface AuditRow {
 export interface RepoSummary {
   name: string
   url: string | null
-  status: 'cloning' | 'queued' | 'analysing' | 'paused' | 'ready' | 'error'
+  status: 'cloning' | 'queued' | 'analysing' | 'paused' | 'ready' | 'stopped' | 'error'
   message: string
   snapshots_done: number
   snapshots_total: number
@@ -219,10 +219,170 @@ export interface RepoSummary {
   latest: { sha: string; date: number } | null
 }
 
+export interface LlmModelOption {
+  id: string
+  label: string
+}
+
 export interface ReposData {
   repos: RepoSummary[]
-  llm: { model: string; calls: number; cached: number; cost_usd: number; budget_usd: number; available: boolean; errors: string[] }
+  llm: { model: string; models?: LlmModelOption[]; calls: number; cached: number; cost_usd: number; budget_usd: number; available: boolean; errors: string[] }
   structure_paused: boolean
+}
+
+// ---------------------------------------------------------------------------------------------- Teams X-Ray types
+
+export interface XrayAlignmentMetrics {
+  folder_vs_import_ari: number
+  import_vs_team_ari: number
+  folder_vs_team_ari: number
+  analyzed_commits: number
+  filtered_mega_commits: number
+  filtered_bots: number
+  window_days: number
+  ai_labeled: boolean
+  privacy_mode: string
+}
+
+export interface ImplicitTeam {
+  team_id: string
+  label: string
+  color: string
+  active_contributors_count: number
+  primary_modules: string[]
+}
+
+export interface XrayPoint {
+  x: number
+  y: number
+}
+
+export interface HotCollisionFile {
+  path: string
+  effective_teams: number
+  commits_12mo: number
+}
+
+export interface XrayNode {
+  module_id: string
+  name: string
+  kloc: number
+  fan_in: number
+  fan_out: number
+  commits_12mo: number
+  folder_group: string
+  import_cluster: string
+  dominant_team_id: string
+  effective_teams: number
+  bus_factor: number
+  is_knowledge_silo: boolean
+  is_misplaced: boolean
+  collision_score: number
+  codeowners: string[]
+  team_distribution: { team_id: string; share: number }[]
+  layouts: {
+    folders: XrayPoint
+    imports: XrayPoint
+    teams: XrayPoint
+  }
+  hot_collision_files: HotCollisionFile[]
+}
+
+export interface HiddenContractEvidence {
+  file_a: string
+  file_b: string
+  co_changes: number
+  sample_commits: { sha: string; date: string; subject: string }[]
+}
+
+export interface HiddenContract {
+  source_module: string
+  target_module: string
+  static_imports: number
+  co_change_commits: number
+  coupling_ratio: number
+  evidence_pairs: HiddenContractEvidence[]
+}
+
+export interface CollisionZone {
+  module_id: string
+  module_name: string
+  effective_teams: number
+  commits_12mo: number
+  fan_in: number
+  collision_score: number
+  dominant_team_id: string
+  team_distribution: { team_id: string; share: number }[]
+  hot_collision_files: HotCollisionFile[]
+}
+
+export interface MisplacedModule {
+  module_id: string
+  module_name: string
+  current_folder: string
+  suggested_folder: string
+  incoming_import_share: number
+  target_team_id: string
+  target_team_share: number
+}
+
+export interface KnowledgeSilo {
+  module_id: string
+  module_name: string
+  fan_in: number
+  commits_12mo: number
+  bus_factor: number
+  primary_author_share: number
+  abandoned_core: boolean
+  inactive_days: number
+  privacy_safe_summary: string
+}
+
+export interface XrayFinding {
+  id: string
+  kind: 'collision_zone' | 'hidden_contract' | 'misplaced_module' | 'knowledge_silo'
+  severity: number
+  module_id?: string
+  source_module?: string
+  target_module?: string
+  title: string
+  summary: string
+  explanation: string
+  fix: string
+}
+
+export interface XrayGroupBox {
+  id: string
+  label: string
+  kind: 'box' | 'island' | 'collision_ring'
+  x?: number
+  y?: number
+  w?: number
+  h?: number
+  cx?: number
+  cy?: number
+  r?: number
+  color?: string
+}
+
+export interface TeamsXrayData {
+  alignment_metrics: XrayAlignmentMetrics
+  implicit_teams: ImplicitTeam[]
+  nodes: XrayNode[]
+  static_edges: { source: string; target: string; weight: number }[]
+  co_change_edges: { source: string; target: string; co_change_commits: number; coupling_ratio: number; static_imports: number }[]
+  hidden_contracts: HiddenContract[]
+  collision_zones: CollisionZone[]
+  misplaced_modules: MisplacedModule[]
+  knowledge_silos: KnowledgeSilo[]
+  top_findings: XrayFinding[]
+  groups: {
+    folders: XrayGroupBox[]
+    imports: XrayGroupBox[]
+    teams: XrayGroupBox[]
+  }
+  snapshot?: Snapshot
+  scope?: string
 }
 
 // every per-repository call goes to api/r/<repo>/...
@@ -253,6 +413,9 @@ export const api = {
     get<Cochange>(`${R()}cochange?${q({ period, snapshot, max_files: maxFiles, skip_refactors: skipRefactors ? 'true' : undefined })}`),
   setStructurePaused: (paused: boolean) => send<{ paused: boolean }>('POST', 'api/structure', { paused }),
   addRepo: (url: string) => send<RepoSummary>('POST', 'api/repos', { url }),
+  stopAnalysis: (name: string) => send<RepoSummary>('POST', `api/repos/${encodeURIComponent(name)}/stop`, {}),
+  resumeAnalysis: (name: string) => send<RepoSummary>('POST', `api/repos/${encodeURIComponent(name)}/resume`, {}),
+  setLlmModel: (model: string) => send<ReposData['llm']>('POST', 'api/llm/model', { model }),
   meta: () => get<Meta>(`${R()}meta`),
   view: (view: string, scope: string, snapshot: number | undefined, mode: string) => get<ViewData>(`${R()}view?${q({ view, scope, snapshot, mode })}`),
   series: (view: string, scope: string, mode: string, start?: number, end?: number) => get<Series>(`${R()}series?${q({ view, scope, mode, start, end })}`),
@@ -267,6 +430,8 @@ export const api = {
   calibrate: (view: string, scope: string, ranking: string[], metric: string) => send<Calibration>('POST', `${R()}calibrate`, { view, scope, ranking, metric }),
   resplit: (view: string, scope: string, author: string, reason: string) => send<{ job: number }>('POST', `${R()}resplit`, { view, scope, author, reason }),
   revertConfig: (view: string, version: number, author: string, reason: string) => send<{ version: number }>('POST', `${R()}config/${view}/revert/${version}`, { author, reason }),
+  teamsXray: (view: string, scope: string, snapshot: number | undefined, mode: string, windowDays = 365) =>
+    get<TeamsXrayData>(`${R()}teams-xray?${q({ view, scope, snapshot, mode, window_days: windowDays })}`),
 }
 
 export const VIEW = 'level'

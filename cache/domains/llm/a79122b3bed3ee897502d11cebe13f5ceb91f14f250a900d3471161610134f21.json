@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Modeling Exercises",
+  "title": "Modeling exercise type builds on the generic exercise base module",
+  "explanation": "The coupling runs from modeling-specific files such as \"ModelingSubmissionService.java\", \"ModelingExerciseWithSubmissionsExportService.java\" and \"modeling-exercise-update.component.ts\" into generic exercise infrastructure such as \"ParticipationService.java\", \"ExerciseDateService.java\", \"ExerciseWithSubmissionsExportService.java\" and \"structured-grading-criterion.service.ts\". This is a specialised exercise type depending on its shared base, which is the expected direction. The strong numbers (218 cross edges, ratio 0.822) reflect inheritance and reuse, and modeling already exposes \"ModelingSubmissionApi.java\" as a facade. Co-changes are low (27 pairs, at most 4 per link).",
+  "suggested_fix": "No restructuring is needed. Check that the dependencies stay one-way (exercise should not import modeling, except through \"ModelingSubmissionApi\"), and consider an exercise-type extension interface if the export or participation links grow."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak server SPI and its private implementation",
+  "title": "server-spi-private reaches into server-spi's model and validation classes",
+  "explanation": "server-spi holds the public SPI model and validation types, such as models/UserVerifiableCredentialModel.java, models/WebAuthnPolicy.java, validate/ValidationResult.java and userprofile/AttributeMetadata.java. server-spi-private is the implementation half of that same SPI, so files like models/utils/ModelToRepresentation.java and validate/validators/EmailValidator.java importing those types is the expected direction of dependency rather than code from another business domain living in the wrong place. The 353 imports into internal files are concentrated in model and validation types that the implementation is built on, which explains why the folder split does not match the clusters.",
+  "suggested_fix": "No code change is needed; if the team wants a stricter boundary, move the model and validation classes that server-spi-private uses most into an explicit API package so the reach-in is through published surface."
+ }
+}

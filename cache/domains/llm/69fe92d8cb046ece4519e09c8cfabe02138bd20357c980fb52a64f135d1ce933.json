@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "saml-core files depend heavily on saml-core-api classes",
+  "explanation": "Eight saml-core files import 122 statements from saml-core-api, with no imports going back the other way. The facts don't show whether saml-core is meant to be the API-implementation layer, so the placement can't be judged.",
+  "suggested_fix": "Confirm which module owns the SAML DTO and constants types, then consider moving the 8 writer and parser files to match."
+ }
+}

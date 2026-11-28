@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Exercise UI on shared foundation",
+  "title": "Exercise frontend uses generic foundation pipes, services and utils",
+  "explanation": "All 325 cross edges point from 'exercise' components such as 'tutor-leaderboard.component.ts', 'example-solution.component.ts' and 'exercise-categories.component.ts' into generic 'foundation' infrastructure: 'sort.service.ts', 'event-manager.service.ts', 'markdown.service.ts', 'pageable-table.ts', 'color.utils.ts', 'truncate.pipe.ts', 'artemis-translate.pipe.ts'. There are 0 co-changes, so the two modules do not evolve together. This is ordinary use of a shared utility layer, not business logic leaking between domains. The one domain-flavoured file is 'foundation/types/exercise-filter.ts', but on its own it is minor.",
+  "suggested_fix": "Optionally expose foundation's utilities through an explicit public entry point (e.g. an index barrel) so the analysis treats them as API. Consider moving 'foundation/types/exercise-filter.ts' into the exercise module."
+ }
+}

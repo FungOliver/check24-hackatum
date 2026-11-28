@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML core API types and exceptions",
+  "title": "Shared SAML metadata type and parsing exception live in the API module, as expected",
+  "explanation": "Both files, ParsingException.java and EntitiesDescriptorType.java, are shared model types: the exception is the common error type and the descriptor is a generated SAML v2 metadata class. The linked files in saml-core, such as the metadata parser, writers and request builders, use them 79 times, which is the normal way a type-and-exception API module is consumed. The files do not reach into another business domain, and nothing in saml-core imports them only to reach an unrelated feature.",
+  "suggested_fix": "No change needed; optionally confirm that these classes belong in the saml-core-api package and are not used as internal implementation details."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Shared DAL indexing and search infrastructure",
+  "title": "Scattered cluster is framework DAL/indexing code coupled to Elasticsearch and product modules",
+  "explanation": "The cluster is dominated by Framework/DataAbstractionLayer files (EntityIndexer.php, EntityIndexingMessage.php, EntityIndexerRegistry.php, RetryableQuery.php) that are imported by domain indexers such as PaymentMethodIndexer.php and CustomerIndexingMessage.php, which is the expected pattern of a shared framework base layer. The Elasticsearch share (0.33) is made of generic Abstract* base classes and admin search indexers, which reads as deliberate integration infrastructure rather than business code leaking across domains. Co-change counts in the strongest links are low (0 to 4), so the coupling is mostly structural imports of framework contracts.",
+  "suggested_fix": "Treat Framework/DataAbstractionLayer indexing and Doctrine helpers as a shared infrastructure module and exclude them from domain clustering; if the Elasticsearch admin indexers should own their own domain, move them into a dedicated Elasticsearch module that depends only on the DAL contracts."
+ }
+}

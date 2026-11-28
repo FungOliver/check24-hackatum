@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Admin API controller depends on App framework internals",
+  "explanation": "AdminExtensionApiController imports six App framework classes (AppAction, Executor, AppCollection, AppException, QuerySigner, AppPayloadServiceHelper), none published API. The App module never imports the controller, so the dependency runs one way from the administration side.",
+  "suggested_fix": "Move AdminExtensionApiController out of Administration/Controller or route its App calls through a published App service in AdminExtensionApiController's dependencies."
+ }
+}

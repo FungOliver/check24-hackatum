@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Framework/Api imports System definitions against the main direction",
+  "explanation": "The API framework imports System entity definitions such as SalesChannelDefinitionInterface and UserDefinition, mostly for ACL and store API schema generation. Exposing these concepts is inherent to an API layer, so the reverse import is expected.",
+  "suggested_fix": "Keep the API layer's dependency on SalesChannelDefinitionInterface and UserDefinition, and route the JsonApiType and StructEncoder helpers through published interfaces where practical."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "System and Checkout modules import each other in both directions",
+  "explanation": "Storefront depending on Checkout is the expected layering. System's sales channel context classes use Checkout payment and shipping entities, while Checkout uses currency, language and tax types from System. Those System-to-Checkout imports are the part that needs review.",
+  "suggested_fix": "Consider having BaseSalesChannelContextFactory and SalesChannelContextFactory depend on narrower Checkout abstractions instead of PaymentMethodEntity and ShippingMethodEntity."
+ }
+}

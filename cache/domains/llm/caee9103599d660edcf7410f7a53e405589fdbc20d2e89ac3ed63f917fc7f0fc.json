@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User federation / user storage",
+  "title": "User storage code spread across modules is the federation SPI, not a violation",
+  "explanation": "The listed files are the Keycloak user storage (federation) machinery: LDAP, Kerberos, SSSD and Ipatuura providers in federation/, plus the storage adapters, manager and SPI interfaces in model/storage, model/storage-private, server-spi and server-spi-private (e.g. AbstractUserAdapter.java, UserStorageManager.java, LDAPConstants.java). These modules are split by layer for a pluggable SPI, so the spread reflects an intentional architecture rather than code from one business domain reaching into another. The strongest links are LDAP providers importing shared constants such as LDAPConstants.java, which is a normal shared-constants pattern.",
+  "suggested_fix": "No structural change is needed; optionally treat the user storage SPI modules as one domain in the analysis and keep shared constants like KerberosConstants.java and LDAPConstants.java in their common modules."
+ }
+}

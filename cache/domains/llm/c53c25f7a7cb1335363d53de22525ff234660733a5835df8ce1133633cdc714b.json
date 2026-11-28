@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Checkout / Sales Channel Context",
+  "title": "Checkout cart, payment and shipping code tightly coupled across Core and Storefront",
+  "explanation": "The cluster spans Checkout (cart, gateway, payment and shipping routes), System (SalesChannel context, currency, tax) and Storefront (CheckoutController, StorefrontCartFacade, BlockedPaymentMethodSwitcher), with 107 cross-module edges and weight 37.2. Storefront files such as src/Storefront/Controller/CheckoutController.php and src/Storefront/Checkout/Cart/SalesChannel/StorefrontCartFacade.php import internal Core checkout classes, and Checkout files like CheckoutDraft.php import System currency and language types, so the folders do not reflect these real business boundaries. Co-change counts in the strongest links are zero, so the coupling is structural rather than evidence of shared change history.",
+  "suggested_fix": "Route Storefront access to checkout through the published Checkout API/SPI routes and DTOs, and move shared sales-channel context types into a System-owned contract that Checkout depends on; review whether the FooterPagelet files belong to a separate storefront domain."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak core server model and SPI",
+  "title": "server-spi and server-spi-private coupled via internal model classes, expected in Keycloak",
+  "explanation": "Both modules belong to the same Keycloak server core: server-spi holds model interfaces such as UserVerifiableCredentialModel.java, WebAuthnPolicy.java and AuthenticationFlowModel.java, while server-spi-private holds their implementations and utilities such as ModelToRepresentation.java and RepresentationToModel.java. The cross-imports (353 internal imports, ratio 1.063) are the expected SPI-to-implementation dependency within one domain, and the co-change pairs are small (12 pairs, max 4). The names do not indicate a separate business domain being reached into.",
+  "suggested_fix": "No structural change needed; optionally document server-spi-private as the implementation of server-spi's model contracts, or treat both modules as one domain in the clustering config."
+ }
+}

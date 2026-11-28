@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Data abstraction layer / core system entities",
+  "title": "DAL internals reach into System entity definitions, a framework-to-domain coupling",
+  "explanation": "The DAL files (src/Core/Framework/DataAbstractionLayer/...) import internal System files such as LanguageDefinition.php, CustomFieldService.php, and SalesChannelRepository.php, with 1137 cross edges and a ratio of 0.319. However, the System files in the list are entity definitions, which the framework role metadata marks as 'entity', and the DAL is designed to load and resolve these definitions. Most links are imports, and there are no co-changes, which fits a framework-consumer relationship rather than business logic leaking across domains. The DAL reaching into System entities is the expected direction for a generic persistence layer.",
+  "suggested_fix": "No restructuring is needed; consider documenting the entity-definition contract as a published API so these imports are excluded from the domain analysis."
+ }
+}

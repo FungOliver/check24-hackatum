@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Catalog frontend UI",
+  "title": "Catalog UI files in catalog and catalog-react change together without importing each other",
+  "explanation": "Files such as CatalogTable.tsx and columns.tsx in the catalog package and EntityPresentationApi.ts, EntityDisplayName.tsx and EntityTable/columns.tsx in catalog-react all serve the same catalog UI, so the split looks like a package boundary rather than two business domains. The links are co-changes in 3 to 5 commits with no direct imports into internal files, which fits a shared library that the catalog plugin is built on. The catalog-react package is the reusable companion library for catalog, so this coupling is expected.",
+  "suggested_fix": "No structural change is needed; optionally note in the catalog-react package that these shared presentation and table files are consumed by the catalog plugin, or treat both packages as one domain in the analysis."
+ }
+}

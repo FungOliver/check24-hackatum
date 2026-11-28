@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Data abstraction layer (framework persistence) and system entities",
+  "title": "Framework data layer imports internal System entities and services",
+  "explanation": "The Framework/DataAbstractionLayer files, such as Dbal/QueryBuilder.php, Dbal/EntitySearcher.php and Dbal/CriteriaQueryBuilder.php, import internal System files like Tag/Service/FilterTagIdsService.php, Language/LanguageDefinition.php, CustomField/CustomFieldService.php and NumberRange/DataAbstractionLayer/NumberRangeField.php. That makes 1,137 imports into internal System code, but these files are never changed together (0 shared commits), so the link is structural rather than a shared feature. A generic framework depending on specific commerce entities such as sales channel repositories and tag filtering is a layering inversion.",
+  "suggested_fix": "Move the System-specific pieces (for example FilterTagIdsService and the sales channel repository) into the System module, or expose them through an interface or event that the framework defines and System implements. Keep the DAL free of direct imports of concrete System entity definitions."
+ }
+}

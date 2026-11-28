@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Authentication depends on OIDC protocol classes against the layering",
+  "explanation": "The authentication module imports 32 statements from protocol, mostly from OIDCLoginProtocol and RedirectUtils, reversing the direction where protocol uses authentication. Action token handlers and identity provider authenticators carry this OIDC coupling.",
+  "suggested_fix": "Move OIDCLoginProtocol and RedirectUtils usage in ExecuteActionsActionTokenHandler and VerifyEmailActionTokenHandler behind a protocol-neutral interface owned by authentication."
+ }
+}

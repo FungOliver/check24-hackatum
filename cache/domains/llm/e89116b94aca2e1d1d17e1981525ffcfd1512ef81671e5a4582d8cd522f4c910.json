@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Software catalog",
+  "title": "Catalog code split across backend, node, react and client packages",
+  "explanation": "The files are almost all catalog code spread over the catalog plugin packages, such as CatalogBuilder.ts and DefaultEntitiesCatalog.ts in catalog-backend, catalogService.ts in catalog-node, and EntityHeaderBlueprint.tsx in catalog-react. The main cross-package links are between catalog-client's CatalogClient.ts and catalog-node's catalogService.ts, which changed together in 8 commits, and between DefaultLocationStore.ts and the scm events files, which changed together in 3 to 4 commits. This looks like one domain split by package role rather than code from different business domains, and the contrib/catalog and cli-module-test-jest config files are example or tooling artefacts.",
+  "suggested_fix": "No restructuring is needed; optionally expose the shared scm events and catalog service contracts through the published catalog-node entry point so the cross-package imports go through a stable API."
+ }
+}

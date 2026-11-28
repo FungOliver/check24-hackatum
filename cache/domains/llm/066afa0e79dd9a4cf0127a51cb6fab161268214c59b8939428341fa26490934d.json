@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Small back-import from data layer into System concepts is inherent to the design",
+  "explanation": "The data abstraction layer imports 26 times from System, mostly for language, user, and sales channel context. These are platform concepts that translation and audit fields must know about, so the coupling is expected.",
+  "suggested_fix": "No change needed; optionally narrow SalesChannelContext imports in EntityCacheKeyGenerator and EntityLoadedEventFactory to interfaces."
+ }
+}

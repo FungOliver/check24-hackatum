@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Software Catalog",
+  "title": "Catalog split into client/node/backend/react packages by design; one test-util import",
+  "explanation": "All files belong to the single Catalog domain, deliberately layered into 'catalog-client', 'catalog-node', 'catalog-backend' and 'catalog-react' packages. Co-change links like 'CatalogClient.ts' \u2194 'catalogService.ts' (8) and 'InMemoryCatalogClient.ts' \u2194 'testUtils/types.ts' (9) are expected API-surface ripples across layers. 'DefaultLocationStore.ts' \u2194 'catalogScmEventsServiceRef.ts' (4) is a backend implementing a node-level service ref. 'jest.js' \u2194 'FileReaderProcessor.ts' (6) is a tooling artefact. The only notable smell is 'InMemoryCatalogClient.ts' importing the backend-internal 'stitcher/buildEntitySearch.ts'.",
+  "suggested_fix": "Keep the package layering; consider moving 'buildEntitySearch' logic into a shared package (e.g. catalog-client or catalog-model) so 'InMemoryCatalogClient.ts' no longer imports catalog-backend internals."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Entity schema definitions (data abstraction layer)",
+  "title": "Entity definition files span several domain folders because they share DAL field flags",
+  "explanation": "The 186 files are mostly entity definition classes such as CategoryDefinition.php, PaymentMethodDefinition.php and TaxDefinition.php, which sit in their own domain folders (Checkout, Content/Product, System). They are linked mainly by imports of shared data-layer building blocks such as Field/Flag/AllowHtml.php, Field/Flag/SearchRanking.php, Field/LongTextField.php and Field/BoolField.php, which every entity definition is expected to use. The roughly 1,339 imports reflect that common framework dependency rather than one domain reaching into another.",
+  "suggested_fix": "No structural change is needed; treat Framework/DataAbstractionLayer field and flag classes as shared infrastructure and exclude them from domain-boundary checks. Optionally review AppAdministrationSnippetDefinition.php's import of LocaleDefinition.php, which is the one link that crosses into a different business domain."
+ }
+}

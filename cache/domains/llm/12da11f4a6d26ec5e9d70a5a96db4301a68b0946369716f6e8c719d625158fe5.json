@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Business event publishing across Checkout, Customer, Content and Mail",
+  "title": "Domain events share the framework's event-data types by design",
+  "explanation": "The 73 files are mostly domain event classes such as CheckoutOrderPlacedEvent.php, CustomerLoginEvent.php and MailSentEvent.php, which import the shared event-data types in Framework/Event/EventData (EntityType.php, EventDataCollection.php, ScalarValueType.php) and BusinessEventRegistry.php. Those imports are the expected way for each domain to publish events into one framework, and most of the event classes are marked as api-surface. Two odd links, CustomerBeforeLoginEvent.php importing FlowMailVariables.php and MailEventConfigurationException.php, are worth a quick look but do not show a clear domain leak.",
+  "suggested_fix": "No structural change is needed; optionally check whether CustomerBeforeLoginEvent.php should depend on the Flow and Mail exception and variable classes, or whether those should move behind a neutral interface."
+ }
+}

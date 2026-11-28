@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Submission & Assessment Core",
+  "title": "Shared submission/result core used by all exercise-type modules",
+  "explanation": "The 213-file cluster centres on generic exercise/assessment abstractions (\"SubmissionService.java\", \"ParticipationService.java\", \"ResultRepository.java\", \"AssessmentService.java\", \"Result.java\") that exercise-type modules extend or consume, e.g. \"ProgrammingAssessmentService.java\" (5 co-changes with AssessmentService), \"ModelingSubmissionService.java\" and \"TextSubmissionService.java\" (4 each with ParticipationService). The abstract base classes (\"AbstractSubmissionResource.java\", \"AbstractQuizSubmissionService.java\", \"AbstractModelingApi.java\") suggest a deliberate plugin-style design where each exercise type specializes a shared core. The coupling is wide (510 cross-module edges) but low per link (3\u20135 co-changes), which fits a shared-kernel pattern rather than misplaced code.",
+  "suggested_fix": "Keep the structure but route exercise-type modules through explicit API facades (like \"LtiApi.java\"/\"AbstractModelingApi.java\") instead of direct repository imports, e.g. ExamService \u2192 ComplaintRepository, to limit the coupling surface."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Client policy conditions",
+  "title": "Client policy base types sit in the SPI module, used by condition implementations",
+  "explanation": "These are the shared vote type and abstract base classes that client policy condition implementations extend. Placing them in the server SPI module is a plausible extension-point design, not domain leakage.",
+  "suggested_fix": "No code change needed; optionally add a note that these types are SPI extension points for client policy conditions."
+ }
+}

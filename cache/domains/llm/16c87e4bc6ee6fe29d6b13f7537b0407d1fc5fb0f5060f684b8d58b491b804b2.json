@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "UI component library documentation",
+  "title": "Docs-site example files import the UI components they document",
+  "explanation": "Each file like \"docs-ui/src/app/components/accordion/components.tsx\" or \"alert/components.tsx\" is a documentation demo that renders the matching component from \"packages/ui/src/components/\" (\"Accordion.tsx\", \"Alert.tsx\", \"Button.tsx\"). The coupling is one-directional (69 imports to ui, 0 back) and co-change is low (6 pairs), which is the expected shape of a docs site consuming a library. The only concern is that the imports target internal component files rather than the package entry point.",
+  "suggested_fix": "Keep the files in docs-ui. Optionally import from the ui package's public entry point instead of internal component paths, so these links stop showing up as boundary violations."
+ }
+}

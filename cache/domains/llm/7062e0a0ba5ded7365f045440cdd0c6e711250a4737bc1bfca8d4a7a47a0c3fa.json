@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User profile validation",
+  "title": "User profile validators depend on shared server SPI contracts",
+  "explanation": "The user profile validators implement contracts defined in the shared server SPI module, which is the expected direction. The 108 imports reflect that implementation relationship rather than one business domain reaching into another.",
+  "suggested_fix": "No change needed; optionally expose the shared validation and attribute types through the SPI package."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User profile and attribute validation",
+  "title": "User profile validators in services import server-spi user profile types",
+  "explanation": "The services/userprofile validators such as BlankAttributeValidator.java and DuplicateEmailValidator.java import internal types from server-spi/userprofile and server-spi/validate, such as AttributeContext.java and AttributeMetadata.java, across about 108 imports. This is the usual pattern of an implementation module depending on its SPI module, and the files all belong to the same user profile domain. Co-changes between the two sides are almost nonexistent, so this looks like a layering split rather than code from one business domain reaching into another.",
+  "suggested_fix": "No change is needed for the layering itself. If the team wants the coupling visible, mark the user profile SPI types that services depends on as explicit public SPI, so the analysis stops flagging them as internal."
+ }
+}

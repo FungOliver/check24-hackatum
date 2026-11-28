@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backstage-style CLI tooling (default module wiring)",
+  "title": "cli-defaults entry point and CLI initializer change together, likely deliberate wiring",
+  "explanation": "The only link is between packages/cli-defaults/src/index.ts and packages/cli/src/wiring/CliInitializer.ts, which changed together in 3 commits with no import between them. The file names suggest cli-defaults is a package that supplies default CLI modules and CliInitializer is the wiring point that loads them, so this looks like a deliberate integration seam rather than one domain reaching into another. The evidence is thin, a single file pair, so this is a low-confidence call.",
+  "suggested_fix": "No code change is needed. If the coupling is unwanted, confirm that cli-defaults only exposes modules through its index.ts entry point and that CliInitializer consumes them through that entry point."
+ }
+}

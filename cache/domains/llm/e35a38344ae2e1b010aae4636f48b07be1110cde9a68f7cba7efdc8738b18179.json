@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout, System and Storefront coupling is expected layering",
+  "explanation": "Storefront mostly uses Checkout's payment and shipping entities, which is normal for a presentation layer. The reverse Checkout-to-System imports are small and involve platform concepts like currency, language and tax.",
+  "suggested_fix": "No change needed; optionally keep Storefront reading checkout data through CheckoutGatewayRouteResponse rather than importing entity classes directly."
+ }
+}

@@ -1,0 +1,182 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "The System module (core system concepts such as custom entities, custom fields, languages, consent, snippets and usage data) imports classes from Framework/App, so the coupling runs back from System into App, against the main direction where App depends on System (about 50 statements from System into App, 52 the other way). The main issue is that System's Language, CustomEntity, CustomField and Snippet code reach into App-specific entities, definitions and translation collections, and the App-side AppEntity, XmlElement and AppDefinition are used by System-side definitions and manifest XML parsing. Language is a framework concept, so the LanguageEntity/LanguageDefinition associations to app translation classes are the most visible case of a framework concept carrying app-specific knowledge.",
+  "expected_direction": "App depending on System is the intended layering, since apps are built on top of the core entity, field and language infrastructure. The direction to fix is System importing App classes, not the reverse.",
+  "targets": [
+   {
+    "target": "AppEntity",
+    "assessment": "needs_refactoring",
+    "reason": "ConsentAcceptedEvent and ConsentRevokedEvent use AppEntity only as an optional parameter of getWebhookPayload, so the consent events know about the app entity type.",
+    "change": "Pass the app payload in as an already-built array or a narrower interface owned by System so the consent events no longer import AppEntity."
+   },
+   {
+    "target": "XmlElement",
+    "assessment": "inherent_to_design",
+    "reason": "ConfigXmlElement and Entities extend XmlElement from the App manifest parser, so the System custom entity XML config is built on that base class.",
+    "change": "keep for now; moving XmlElement would mean relocating the manifest XML base class, which affects every manifest parser."
+   },
+   {
+    "target": "AppDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "CustomEntityDefinition and CustomFieldSetDefinition use AppDefinition::class only to declare the app_id foreign key and the app association.",
+    "change": "Reference the app table by its entity name string instead of the class, or move the app foreign key declaration into the App module so System no longer names AppDefinition."
+   },
+   {
+    "target": "XmlParserUtils",
+    "assessment": "easy_to_move",
+    "reason": "Entity.php and Field.php call static helpers (parseAttributes, parseChildren, kebabCaseToCamelCase) that are generic XML utilities, not app logic.",
+    "change": "Move XmlParserUtils into a System-side XML utility namespace and update the four importing files."
+   },
+   {
+    "target": "SourceResolver",
+    "assessment": "needs_refactoring",
+    "reason": "CustomEntityLifecycleService and StorefrontSnippetStorage inject SourceResolver to resolve where snippets and entity definitions come from, which is app-sourced logic.",
+    "change": "Define a small source-resolution interface in System and have App implement it, so System depends on the interface only."
+   },
+   {
+    "target": "ActiveAppsLoader",
+    "assessment": "needs_refactoring",
+    "reason": "SnippetFileLoader injects ActiveAppsLoader to load snippets from active apps.",
+    "change": "Replace the direct dependency with an event or a System-side provider interface that App registers."
+   },
+   {
+    "target": "ActionButtonTranslationCollection",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageEntity declares a typed property and getter for app action button translations.",
+    "change": "Remove the typed association from LanguageEntity and expose it via the generic association mechanism, so the language entity no longer names app translation collections."
+   },
+   {
+    "target": "ActionButtonTranslationDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageDefinition adds a OneToManyAssociationField pointing at the app action button translation definition with CascadeDelete.",
+    "change": "Register this association from the App module (extension of the language definition) instead of hard-coding it in LanguageDefinition."
+   },
+   {
+    "target": "AppScriptConditionTranslationCollection",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageEntity declares a typed property and getter for app script condition translations.",
+    "change": "Remove the typed field from LanguageEntity and add it through the App module's extension."
+   },
+   {
+    "target": "AppScriptConditionTranslationDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageDefinition declares a cascading one-to-many association to this app definition.",
+    "change": "Move the association registration to the App module."
+   },
+   {
+    "target": "AppTranslationCollection",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageEntity declares a typed property and getter for app translations.",
+    "change": "Same approach as the other language translation collections: move the association out of LanguageEntity."
+   },
+   {
+    "target": "AppTranslationDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageDefinition declares a cascading one-to-many association to app translations.",
+    "change": "Move the association registration to the App module."
+   },
+   {
+    "target": "AppCmsBlockTranslationCollection",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageEntity declares a typed property and getter for app CMS block translations.",
+    "change": "Move the typed association out of LanguageEntity to the App module."
+   },
+   {
+    "target": "AppCmsBlockTranslationDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageDefinition declares a cascading one-to-many association to app CMS block translations.",
+    "change": "Move the association registration to the App module."
+   },
+   {
+    "target": "AppFlowActionTranslationCollection",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageEntity declares a typed property and getter for app flow action translations.",
+    "change": "Move the typed association out of LanguageEntity to the App module."
+   },
+   {
+    "target": "AppFlowActionTranslationDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageDefinition declares a cascading one-to-many association to app flow action translations.",
+    "change": "Move the association registration to the App module."
+   },
+   {
+    "target": "AppCollection",
+    "assessment": "easy_to_move",
+    "reason": "ConfigurationService imports AppCollection but never uses it in the code shown.",
+    "change": "Remove the unused import from ConfigurationService."
+   },
+   {
+    "target": "AppActivatedEvent",
+    "assessment": "inherent_to_design",
+    "reason": "SalesChannelFileCacheInvalidator subscribes to app lifecycle events to invalidate discovery caches; these events are published API.",
+    "change": "keep; this is an intentional subscription to a published event."
+   },
+   {
+    "target": "AppDeactivatedEvent",
+    "assessment": "inherent_to_design",
+    "reason": "Same cache invalidation subscription to a published app event.",
+    "change": "keep; published event subscription."
+   },
+   {
+    "target": "AppUpdatedEvent",
+    "assessment": "inherent_to_design",
+    "reason": "Same cache invalidation subscription to a published app event.",
+    "change": "keep; published event subscription."
+   },
+   {
+    "target": "CustomFieldTypeNotFoundException",
+    "assessment": "easy_to_move",
+    "reason": "CustomFieldTypeFactory throws this exception, which is a custom field error living in the App exception namespace.",
+    "change": "Move the exception class into the System CustomField namespace."
+   },
+   {
+    "target": "AppPersistContext",
+    "assessment": "inherent_to_design",
+    "reason": "StorefrontSnippetLifecycleHandler implements the app lifecycle handler contract, so it must receive the app persist context.",
+    "change": "keep; the handler is part of the App lifecycle contract."
+   },
+   {
+    "target": "AppRemovalContext",
+    "assessment": "inherent_to_design",
+    "reason": "Same lifecycle handler contract for uninstall and delete.",
+    "change": "keep; part of the App lifecycle contract."
+   },
+   {
+    "target": "AbstractLifecycleHandler",
+    "assessment": "inherent_to_design",
+    "reason": "StorefrontSnippetLifecycleHandler extends the App lifecycle base class.",
+    "change": "keep; it is the extension point for lifecycle handlers."
+   },
+   {
+    "target": "Manifest",
+    "assessment": "inherent_to_design",
+    "reason": "ConsentHookableEventDescriber validates an app manifest, so it has to know the manifest type.",
+    "change": "keep, or move the describer into the App module if it is only used for app validation."
+   },
+   {
+    "target": "ShopId",
+    "assessment": "easy_to_move",
+    "reason": "ShopIdProvider uses ShopId::fromSystemConfig to derive the shop identifier, a value object that is generic rather than app-specific.",
+    "change": "Move ShopId into a neutral shared namespace or into System so both modules can use it without the App dependency."
+   },
+   {
+    "target": "ShopIdProvider",
+    "assessment": "easy_to_move",
+    "reason": "ShopIdProvider imports the App ShopIdProvider under an alias, which is a naming collision with the System class of the same name.",
+    "change": "Rename the aliased import or delegate to a System-side provider, removing the App dependency."
+   }
+  ],
+  "start_with": "src/Core/System/Language/LanguageEntity.php",
+  "steps": [
+   "In LanguageEntity.php, remove the typed properties and getters for the six app translation collections (ActionButtonTranslationCollection, AppScriptConditionTranslationCollection, AppTranslationCollection, AppCmsBlockTranslationCollection, AppFlowActionTranslationCollection and the matching definitions).",
+   "In LanguageDefinition.php, move the six OneToManyAssociationField registrations for app translations out of the file and register them from the App module.",
+   "Move XmlParserUtils into a System-side utility namespace and update Entity.php and Field.php imports.",
+   "Remove the unused AppCollection import from ConfigurationService.php and move CustomFieldTypeNotFoundException into the System CustomField namespace, updating CustomFieldTypeFactory.php.",
+   "Introduce a System-side interface for source resolution and active app snippet loading, implemented by the App module, and point SourceResolver and ActiveAppsLoader consumers at it."
+  ],
+  "done_when": "No System file imports a class from Shopware\\Core\\Framework\\App except the published event classes (AppActivatedEvent, AppDeactivatedEvent, AppUpdatedEvent), the lifecycle handler contracts and XmlElement, which are kept on purpose.",
+  "worth_it": "Language and custom field code can be changed or tested without loading the app module, which helps core maintainers who work on localisation and entity definitions.",
+  "caveats": "The facts show only import counts and the lines shown in CODE; they do not show runtime call paths, so the feasibility of moving the language associations depends on how the App module registers its extensions, which is not visible here. The event subscriptions, lifecycle contracts and XmlElement base class are inherent to the design and should stay."
+ }
+}

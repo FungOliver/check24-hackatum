@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "DataAbstractionLayer imports Checkout cart price and tax structs against the layering",
+  "explanation": "The framework's data layer imports 28 times from Checkout, mostly cart price and tax structs used by field serializers. Checkout imports the framework far more often, the expected direction, so this reverse dependency is the one to address.",
+  "suggested_fix": "Move CalculatedPriceFieldSerializer, CartPriceFieldSerializer and PriceDefinitionFieldSerializer into Checkout, or have them depend only on the published PriceDefinitionInterface."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Search",
+  "title": "Search plugin family split into backend, node library, engine modules and React UI",
+  "explanation": "All files belong to the single Search domain, deliberately packaged as separate plugins: 'search-backend-node' is the shared library whose 'src/index.ts' is imported by engine modules ('ElasticSearchSearchEngine.ts', 'PgSearchEngine.ts') and by 'search-backend' ('router.ts', 'AuthorizedSearchEngine.ts'). Every strongest link is an import with 0 co-changes, which is typical of consuming a stable library API. 'search-react' (0.4) and 'search-common' are the frontend and shared types of the same feature, and 'catalog-common/src/search/CatalogEntityDocument.ts' is a deliberate integration point.",
+  "suggested_fix": "No restructuring is needed. Optionally, treat the 'search-*' plugins as one domain group in the analysis configuration so this package split is not reported as scattering."
+ }
+}

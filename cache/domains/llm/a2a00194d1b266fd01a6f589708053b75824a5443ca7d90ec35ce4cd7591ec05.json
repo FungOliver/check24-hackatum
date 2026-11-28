@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backstage UI component library docs",
+  "title": "Docs-site demo files import the UI library they document",
+  "explanation": "Files like \"docs-ui/src/app/components/accordion/components.tsx\" and \"alert/components.tsx\" are documentation examples that render the real components from \"packages/ui/src/components/*\" (Accordion.tsx, Alert.tsx, Button.tsx). The coupling is one-way: 71 imports from docs-ui to ui and 0 back, with only 6 co-change pairs. This is the expected shape of a docs site consuming the library it showcases, not misplaced domain logic.",
+  "suggested_fix": "No move needed. Optionally mark docs-ui as a consumer/documentation module so its imports of packages/ui are not flagged."
+ }
+}

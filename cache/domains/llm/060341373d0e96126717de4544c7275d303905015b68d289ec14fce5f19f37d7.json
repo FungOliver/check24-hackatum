@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Newsletter subscription",
+  "title": "Newsletter recipient logic scattered across Checkout, Framework and ContactForm modules",
+  "explanation": "The cluster is 62 files, but the folder structure splits them across Content/Newsletter (weight 0.26), Checkout (0.14) and Framework/RateLimiter (0.11). Checkout files such as AccountNewsletterRecipientRoute.php and AccountNewsletterRecipientRouteResponse.php import NewsletterRecipientCollection.php and NewsletterRecipientDefinition.php from Content/Newsletter, and CustomerIndexer.php links to CustomerNewsletterSalesChannelsUpdater.php. Those strong import links show newsletter-recipient code reaching into Checkout's customer code, so the folders do not match the real domain. Some of the coupling is expected, since the RateLimiter and ContactForm/RevocationRequest files are generic infrastructure, but the Checkout-to-Newsletter links look like a misplaced domain.",
+  "suggested_fix": "Move AccountNewsletterRecipientRoute and its response/extension classes into Content/Newsletter/SalesChannel, and have CustomerIndexer call a Newsletter-owned service or event instead of the updater directly."
+ }
+}

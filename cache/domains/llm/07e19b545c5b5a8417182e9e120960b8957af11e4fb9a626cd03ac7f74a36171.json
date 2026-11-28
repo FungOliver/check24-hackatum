@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Exercise Management",
+  "title": "Exercise-type resources share generic exercise services and core security/infra",
+  "explanation": "The cluster spans 'programming' (0.29), 'core' (0.26) and 'exercise' (0.15), but the strongest links are type-specific REST resources ('TextExerciseResource.java', 'ModelingExerciseResource.java', 'FileUploadExerciseResource.java', 'ProgrammingExerciseUpdateResource.java') importing generic services in 'exercise/service' ('ExerciseDeletionService.java', 'ExerciseVersionService.java', 'ExerciseService.java'), with only 3-5 co-changes each. The core files are cross-cutting infrastructure ('AuthorizationCheckService.java', 'EnforceAtLeast*InExercise.java', 'BadRequestAlertException.java', 'HeaderUtil.java', 'FeatureToggle.java'). This is the expected shape of a shared base exercise module plus per-type modules, not one domain leaking into another. The one questionable placement is 'localci/service/AutomaticAfterDueDateService.java', which is linked to 'ProgrammingExerciseUpdateResource.java'.",
+  "suggested_fix": "Keep the structure. Optionally review whether 'localci/service/AutomaticAfterDueDateService.java' belongs in 'programming' or 'exercise' rather than the CI module."
+ }
+}

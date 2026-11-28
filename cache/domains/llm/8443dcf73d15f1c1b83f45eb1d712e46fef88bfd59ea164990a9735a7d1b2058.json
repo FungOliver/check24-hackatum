@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Authentication Flows",
+  "title": "Authentication SPI interfaces in server-spi-private implemented by services/authentication",
+  "explanation": "The coupling is SPI-to-implementation: interfaces such as \"server-spi-private/.../authentication/Authenticator.java\", \"AuthenticatorFactory.java\", \"RequiredActionProvider.java\" and \"AuthenticationFlow.java\" are imported by implementations like \"services/.../AuthenticationProcessor.java\", \"DefaultAuthenticationFlow.java\", \"FormAuthenticationFlow.java\" and \"requiredactions/UpdateTotp.java\". The 667 cross edges are almost all imports (662), and there are only 8 co-change pairs, which fits stable contracts. Both sides share the package org.keycloak.authentication, so the domain is consistent. Keycloak deliberately splits SPI contracts from their implementations across modules.",
+  "suggested_fix": "No restructuring needed. If anything, document the SPI/implementation split, or tell the analysis to treat server-spi-private as the contract layer for the authentication domain."
+ }
+}

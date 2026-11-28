@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML core API model",
+  "title": "Two SAML API DTO/exception files in saml-core-api coupled to saml-core implementation",
+  "explanation": "Only 2 files are flagged: saml-core-api/.../dom/saml/v2/metadata/EntitiesDescriptorType.java and saml-core-api/.../saml/common/exceptions/ParsingException.java. They sit in the API module named saml-core-api and are imported by saml-core (79 imports from target to files, 0 from files to target, no co-change), which matches a shared SAML model/exception types consumed by the SAML implementation. Their names (EntitiesDescriptorType, ParsingException) are generic SAML/XML-schema types rather than a separate business domain, so this looks like the API module's own model rather than misplaced code.",
+  "suggested_fix": "No restructuring needed; optionally confirm these types belong in the API module and leave them there, or exclude saml-core-api model classes from the domain clustering."
+ }
+}

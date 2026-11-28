@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "CredentialOfferState and JwtCNonceHandler import SAML utilities from saml-core",
+  "explanation": "Two files in the protocol module import RandomSecret and XmlKeyInfoKeyNameTransformer from saml-core, while saml-core never imports protocol. The facts do not show whether these are generic utilities or SAML-specific concepts.",
+  "suggested_fix": "Check whether RandomSecret and XmlKeyInfoKeyNameTransformer are generic helpers that should move to a shared utility module, outside saml-core."
+ }
+}

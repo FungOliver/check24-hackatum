@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Assessment & Submissions",
+  "title": "Assessment hub shared by exercise-type modules forms one scattered cluster",
+  "explanation": "The cluster of 187 files spans assessment (0.24), exercise (0.15), openapi (0.13), modeling (0.12) and text (0.12). It reflects the deliberate pattern of a shared assessment module (\"assessment-instructions.component.ts\", \"assessment-header.component.ts\", \"feedback.model.ts\", \"complaint.service.ts\") consumed by per-exercise-type assess views such as \"file-upload-assessment.component.ts\", \"modeling-assessment-editor.component.ts\" and \"text-submission-assessment.component.ts\". The strongest links are mostly imports with few co-changes (0\u20134). Shared base entities like \"submission.model.ts\" and \"result.model.ts\", plus foundation utilities like \"artemis-date.pipe.ts\" and \"date.utils.ts\", explain the cross-module weight of 189.26. One questionable edge is that \"assessment-header.component.ts\" imports text-specific \"text-assessment-analytics.service.ts\" and \"text-assesment-event.model.ts\", so a generic component reaches into the text module.",
+  "suggested_fix": "Keep the structure, but move the text-specific analytics service and event model behind an assessment-level abstraction or into assessment/shared, so the generic \"assessment-header\" no longer depends on the text module."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Microsoft Graph Catalog Ingestion",
+  "title": "msgraph-incremental deliberately composes msgraph and incremental-ingestion modules",
+  "explanation": "The cluster spans 'catalog-backend-module-msgraph' (0.5), 'catalog-backend-module-incremental-ingestion' (0.31) and 'catalog-backend-module-msgraph-incremental' (0.19), but there are 0 cross-module edges with no strongest links, so the coupling comes from co-change via public entry points ('index.ts', 'alpha.ts'). By its name, 'msgraph-incremental' with 'MicrosoftGraphIncrementalEntityProvider.ts' is an integration plugin that combines the Graph client ('client.ts', 'read.ts', 'org.ts') with the generic 'IncrementalIngestionEngine.ts'. That is a deliberate adapter layered on two plugins, not misplaced domain code.",
+  "suggested_fix": "No restructuring needed; keep msgraph-incremental depending only on the published entry points of the other two modules."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Protocol modules import several server-spi-private classes heavily",
+  "explanation": "Seven classes in server-spi-private are imported 72 times, almost all from protocol modules, with no imports going back. The facts do not show whether these classes belong in the SPI or should move closer to protocol code.",
+  "suggested_fix": "Review whether CredentialScopeModel and OID4VCIConstants belong in protocol or stay in server-spi-private as shared models."
+ }
+}

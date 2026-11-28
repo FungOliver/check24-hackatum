@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Developer tooling / Danger CI checks",
+  "title": ".danger.php at repo root is coupled almost entirely to the DevOps module",
+  "explanation": "The root file .danger.php has 23 imports into the DevOps cluster and none back, with weight 13.8 to DevOps versus 0.04 to its own (root) module. Its sample peers (DangerConfigChanged.php, InlineRuleInDangerConfig.php, MissingUnitTests.php and similar Danger rule classes) all name the Danger CI-review domain, which the DevOps folder appears to host. The file is a Danger entry point, so it is most likely just misplaced at the root rather than reaching into another business domain.",
+  "suggested_fix": "Accept the placement as a tooling entry point and exclude .danger.php from domain analysis, or move the Danger configuration and rules into a single dedicated tooling folder that the analysis can recognise."
+ }
+}

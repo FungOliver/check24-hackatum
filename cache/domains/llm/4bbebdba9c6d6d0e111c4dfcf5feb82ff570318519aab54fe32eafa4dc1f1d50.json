@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak admin REST API",
+  "title": "Admin REST resources scattered across modules, coupled to shared model mappers",
+  "explanation": "The 99 files are dominated by services/.../resources/admin/ resources (UsersResource, GroupResource, ClientScopesResource, etc.) and admin event types (AdminEvent, OperationType, ResourceType) in server-spi-private. These all belong to one business domain, the admin REST console API, so their co-clustering is cohesive rather than a leak into another domain. The cross-module links are generic model-to-representation mappers (ModelToRepresentation) and shared utilities (GroupUtils, StreamsUtil, ModelIllegalStateException), which are shared infrastructure, not a foreign domain reaching in.",
+  "suggested_fix": "No restructuring needed for domain boundaries; optionally move the admin event model types and generic utilities behind an explicit SPI so the admin resources depend on a single shared contract."
+ }
+}

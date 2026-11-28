@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Checkout cart rule conditions on the shared rule engine",
+  "title": "Checkout cart rules import internal files of the shared rule engine",
+  "explanation": "The flagged files are concrete cart and line-item conditions such as src/Core/Checkout/Cart/Rule/CartAmountRule.php and LineItemCustomFieldRule.php, which build on the generic rule engine in src/Core/Framework/Rule/ (for example CustomFieldRule.php, UnsupportedOperatorException.php and Container/Container.php). This matches a deliberate extension pattern in which the framework defines the rule abstractions and the checkout domain supplies its own conditions. The imports point from Checkout into the framework, not the reverse, and the rule engine is generic infrastructure rather than another business domain.",
+  "suggested_fix": "No structural change is strictly needed; consider moving the shared rule base classes and exceptions behind an explicit extension interface so the checkout conditions depend on a small stable surface rather than engine internals."
+ }
+}

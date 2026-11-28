@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Checkout events and framework event layer are tightly coupled both ways",
+  "explanation": "Checkout's event classes depend heavily on framework event abstractions, which is the expected direction. The reverse imports come only from BusinessEventRegistry and BusinessEvents, which must list concrete events, but Framework/Test has no direction data here.",
+  "suggested_fix": "Confirm BusinessEventRegistry and BusinessEvents are the only framework classes that should reference Checkout event classes, and keep the registry's list of Checkout events out of the other framework classes."
+ }
+}

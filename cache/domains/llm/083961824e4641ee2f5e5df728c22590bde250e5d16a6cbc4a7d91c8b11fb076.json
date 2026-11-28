@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Server SPI / Storage Model",
+  "title": "SPI-level value types in server-spi-private consumed by model implementations",
+  "explanation": "All 82 links go from 'model' implementations to the 7 files (imports_from_files_to_target = 0, cochanges = 0). 'ExecutionResult.java' and 'StoredClusterEvent.java' are imported by 'InfinispanClusterProvider.java', 'DatabaseAwareClusterProvider.java' and 'RemoteInfinispanClusterProvider.java', which implement the cluster SPI. Likewise 'ModelVersion.java', 'PostMigrationEvent.java', 'SessionExpiration.java' and 'LoginFailureUtils.java' look like shared helpers in the SPI layer that several storage backends (infinispan, jpa, storage-private) depend on. This is the normal SPI-plus-implementations dependency direction, not misplaced domain code.",
+  "suggested_fix": "No move needed. Optionally mark these types as part of the server-spi-private published surface (for example, an spi/ or utils package) so the analysis stops flagging them."
+ }
+}

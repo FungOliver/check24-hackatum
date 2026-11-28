@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Protocol endpoints and shared HTTP services",
+  "title": "Protocol endpoints import shared error and URL helpers from the services package",
+  "explanation": "Protocol endpoints such as DockerEndpoint.java and OID4VCIssuerEndpoint.java import generic helpers like Urls.java, ErrorResponse.java, ErrorResponseException.java and ErrorPageException.java from the services package. These are shared error and URL utilities that any protocol needs, and both packages sit in the same services module. The files were never changed together in history, so this looks like deliberate layering rather than one business domain reaching into another.",
+  "suggested_fix": "No change is strictly needed; if the boundary matters, move Urls.java and the error response classes into a small common package that protocol code can depend on explicitly."
+ }
+}

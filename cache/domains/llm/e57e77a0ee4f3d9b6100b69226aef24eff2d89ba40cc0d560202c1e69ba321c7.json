@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Mail template management",
+  "title": "Mail template type definitions are used mainly by database migrations",
+  "explanation": "The mail template type definitions belong to the mail template domain. Their coupling comes from about 54 database migrations that update default mail templates, which is the expected direction for migrations.",
+  "suggested_fix": "No move needed; keep the type definitions in the mail template domain and leave the migrations importing them."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User Profile & Validation",
+  "title": "User-profile/validation domain split across Keycloak SPI layers by design",
+  "explanation": "The cluster is a single domain (org.keycloak.userprofile and org.keycloak.validate) deliberately layered across Keycloak's module architecture. Contracts sit in server-spi (\"AttributeMetadata.java\", \"UserProfileContext.java\", \"ValidationContext.java\"), shared implementations in server-spi-private (\"DefaultAttributes.java\", \"DefaultUserProfile.java\", \"EmailValidator.java\") and providers in services (\"DeclarativeUserProfileProvider.java\", \"DuplicateEmailValidator.java\"). The package names are identical across modules. The strongest links are imports from \"DefaultAttributes.java\" into server-spi interfaces, mostly with 0 co-changes. That is the expected SPI-to-implementation pattern rather than leakage. The 185 cross-module edges reflect the plugin architecture, not misplaced code.",
+  "suggested_fix": "No restructuring needed. Optionally document the userprofile/validate layering, or exclude server-spi packages as published API surface so they are not flagged again."
+ }
+}

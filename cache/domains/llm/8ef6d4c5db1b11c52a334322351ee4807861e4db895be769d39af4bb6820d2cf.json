@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Utility classes depend on OIDC protocol classes against the layering",
+  "explanation": "The util folder imports protocol 26 times, for example DPoPUtil and MtlsHoKTokenUtil reaching into OIDC token mappers and TokenManager. Protocol importing util 119 times follows the expected direction.",
+  "suggested_fix": "Move DPoPUtil and MtlsHoKTokenUtil into the OIDC protocol package so util no longer imports OIDCLoginProtocol or TokenManager."
+ }
+}

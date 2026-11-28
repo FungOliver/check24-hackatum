@@ -36,6 +36,7 @@ from .history import git_bytes
 from .partition import active_overrides, glob_re, load_partition, slug
 from .calibrate import calibrate as run_calibration
 from .resolve import Edge
+from .teams_xray import DEFAULT_WINDOW_DAYS, compute_teams_xray, extract_db_commits, extract_git_commits
 
 WEB_DIST = Path(os.environ.get("RADAR_WEB_DIST", ROOT / "web" / "dist"))
 HISTORY_YEARS = float(os.environ.get("RADAR_HISTORY_YEARS", "0"))  # 0 = the full history
@@ -83,6 +84,10 @@ class RepoIn(BaseModel):
     url: str
 
 
+class ModelIn(BaseModel):
+    model: str
+
+
 SOURCE_EXT = re.compile(r"\.(rs|c|cc|cpp|cxx|h|hh|hpp|m|mm|swift|rb|scala|sc|kt|kts|dart|ex|exs|erl|hs|ml|fs|clj|cljs|lua|r|jl|zig|nim|"
                         r"vue|svelte|sh|bash|ps1|sql|proto|graphql|cs|go|py|java|ts|tsx|js|jsx|mjs|cjs|php)$")
 # test support code that the general test pattern does not catch (benchmarks, test utils, fixtures, e2e runners)
@@ -117,7 +122,7 @@ class CalibrateIn(BaseModel):
 
 # ---------------------------------------------------------------------------------------------- per-repo API
 
-def create_repo_app(name: str) -> FastAPI:
+def create_repo_app(name: str, llm=None) -> FastAPI:
     path = pipeline.db_path(name)
     app = FastAPI(title=f"radar:{name}")
     local = threading.local()
@@ -526,6 +531,64 @@ def create_repo_app(name: str) -> FastAPI:
         data = git_bytes(repo_path(), "cat-file", "blob", r[0])
         return data[:1_000_000].decode("utf-8", errors="replace")
 
+    @lru_cache(maxsize=12)
+    def _cached_teams_xray(sid: int, view: str, scope: str, mode: str, window_days: int, use_llm: bool) -> dict:
+        snap = snapshot_row(sid)
+        c = cfg(view)
+        part = partition_for(view, scope, sid, mode)
+        if part is None:
+            raise HTTPException(404, f"no split for {scope} at this commit")
+        files = view_scope_files(sid, view, scope, mode)
+        a = part.assign(files)
+        nonprod = {p for p, f in files.items() if f["role"] == "code" and f["kind"] in ("test", "generated")}
+        g = build_unit_graph(a, list(snapshot_edges(sid)), c.get("edges", []), 0.0, nonprod)
+        add_manual_edges(g, active_overrides(con(), view, scope), {u.uid for u in part.units})
+        scores = {r["uid"]: r for r in score_rows(sid, view, scope, mode)}
+        modules = [
+            {
+                "uid": u.uid,
+                "name": u.name,
+                "globs": u.globs,
+                "kloc": float(scores[u.uid]["kloc"]) if u.uid in scores and scores[u.uid]["kloc"] is not None else 0.0,
+            }
+            for u in part.units
+        ]
+        static_edges = [{"from": e.src, "to": e.dst, "weight": e.weight} for e in g.edges.values()]
+
+        rp = repo_path()
+        raw_commits = []
+        ref_ts = int(snap["date"])
+        if rp.exists() and (rp / ".git").exists():
+            raw_commits, ref_ts = extract_git_commits(rp, rev=snap["sha"], window_days=window_days, ref_timestamp=ref_ts)
+        if not raw_commits:
+            raw_commits = extract_db_commits(con(), ref_timestamp=ref_ts, window_days=window_days)
+
+        result = compute_teams_xray(
+            modules=modules,
+            file_to_module=a,
+            static_edges=static_edges,
+            raw_commits=raw_commits,
+            ref_timestamp=ref_ts,
+            repo=rp if rp.exists() else None,
+            window_days=window_days,
+            llm=llm if use_llm else None,
+        )
+        result["snapshot"] = snap_dict(snap)
+        result["scope"] = scope
+        return result
+
+    @app.get("/api/teams-xray")
+    def teams_xray(
+        view: str = "level",
+        scope: str = "repo",
+        snapshot: int | None = None,
+        mode: str = "reprojected",
+        window_days: int = Query(DEFAULT_WINDOW_DAYS, ge=30, le=1095),
+        use_llm: bool = True,
+    ):
+        snap = snapshot_row(snapshot)
+        return _cached_teams_xray(snap["id"], view, scope, mode, window_days, use_llm)
+
     # ------------------------------------------------------------------ write endpoints (versioned, revertible)
     def queue_rescore(reason: str) -> int:
         c = con()
@@ -642,7 +705,7 @@ class Registry:
             c = db.connect(f)
             pipeline.seed_views(c)  # also migrates older databases (fixed CTO/Service views -> recursive levels)
             c.close()
-            self.apps[f.stem] = create_repo_app(f.stem)
+            self.apps[f.stem] = create_repo_app(f.stem, llm=self.llm)
             if self.meta(f.stem, "status") == "cloning":  # interrupted by a restart: pick up where it stopped
                 resume.append(f.stem)
         for name in resume:
@@ -676,7 +739,7 @@ class Registry:
             last = c.execute("SELECT sha, date FROM snapshot WHERE status='done' ORDER BY date DESC LIMIT 1").fetchone()
             running = c.execute("SELECT kind, payload FROM job WHERE status='running' LIMIT 1").fetchone()
             status = db.get_meta(c, "status") or "ready"
-            if status not in ("cloning", "error"):
+            if status not in ("cloning", "error", "stopped"):
                 status = "analysing" if (jobs.get("queued") or jobs.get("running")) else "ready"
                 if status == "analysing" and pipeline.structure_paused() and not jobs.get("running"):
                     status = "paused"
@@ -707,7 +770,7 @@ class Registry:
         self.meta(name, "status", "cloning")
         self.meta(name, "message", f"cloning {clean} ({'full history' if not HISTORY_YEARS else f'history of the last {HISTORY_YEARS:g} years'})")
         with self.lock:
-            self.apps[name] = create_repo_app(name)
+            self.apps[name] = create_repo_app(name, llm=self.llm)
         threading.Thread(target=self._clone, args=(name, clean, dest), daemon=True).start()
         return self.summary(name)
 
@@ -735,12 +798,40 @@ class Registry:
             self.meta(name, "status", "error")
             self.meta(name, "message", f"{type(e).__name__}: {e}"[:400])
 
+    def stop_analysis(self, name: str) -> dict:
+        if self.app(name) is None:
+            raise HTTPException(404, f"unknown repository {name}")
+        c = db.connect(pipeline.db_path(name))
+        try:
+            c.execute("UPDATE job SET status='cancelled' WHERE status='queued'")
+            db.set_meta(c, "status", "stopped")
+            db.set_meta(c, "message", "analysis stopped by user")
+            db.audit(c, "analysis.stop", {"repo": name}, "dashboard", "stopped from UI")
+            c.commit()
+        finally:
+            c.close()
+        return self.summary(name)
+
+    def resume_analysis(self, name: str) -> dict:
+        if self.app(name) is None:
+            raise HTTPException(404, f"unknown repository {name}")
+        c = db.connect(pipeline.db_path(name))
+        try:
+            c.execute("UPDATE job SET status='queued' WHERE status='cancelled'")
+            db.set_meta(c, "status", "queued")
+            db.set_meta(c, "message", "analysis resumed by user")
+            db.audit(c, "analysis.resume", {"repo": name}, "dashboard", "resumed from UI")
+            c.commit()
+        finally:
+            c.close()
+        return self.summary(name)
+
     # ------------------------------------------------------------------ worker
     def work_forever(self, stop: threading.Event) -> None:
         while not stop.is_set():
             did = 0
             for name in self.names():
-                if self.meta(name, "status") in ("cloning", "error"):
+                if self.meta(name, "status") in ("cloning", "error", "stopped"):
                     continue
                 try:
                     ctx = self.ctxs.get(name)
@@ -778,6 +869,22 @@ def create_app(background_worker: bool = True):
         """Pause or resume the code structure analysis for all repositories (git mining keeps running)."""
         pipeline.set_structure_paused(s.paused)
         return {"paused": pipeline.structure_paused()}
+
+    @main.post("/api/repos/{name}/stop")
+    def stop_repo(name: str):
+        return reg.stop_analysis(name)
+
+    @main.post("/api/repos/{name}/resume")
+    def resume_repo(name: str):
+        return reg.resume_analysis(name)
+
+    @main.post("/api/llm/model")
+    def set_llm_model(body: ModelIn):
+        try:
+            llm.set_model(body.model)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        return llm.stats()
 
     @main.on_event("startup")
     def _start():

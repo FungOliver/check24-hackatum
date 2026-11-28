@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout depends on the StateMachine system module, as expected",
+  "explanation": "Checkout files import state machine classes such as StateMachineRegistry and Transition from the System module, which is the expected direction for a core framework service. Several imports are of published API classes, so this coupling is inherent to using the state machine.",
+  "suggested_fix": "No change needed; optionally, route Checkout's state-machine access through the StateMachineRegistry service only."
+ }
+}

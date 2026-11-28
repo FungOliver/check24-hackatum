@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Checkout and Content/Product import each other in both directions",
+  "explanation": "Checkout imports Product's entity and collection classes 37 times, against the larger Product-to-Checkout flow of 73 imports. Cart line items naturally need product data, but mutual dependence is still worth reviewing.",
+  "suggested_fix": "Route Checkout's use of ProductDefinition and ProductCollection through the published ProductGatewayInterface in AddressValidator and LineItemTransformer."
+ }
+}

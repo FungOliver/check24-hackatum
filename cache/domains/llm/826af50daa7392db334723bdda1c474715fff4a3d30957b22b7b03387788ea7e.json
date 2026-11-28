@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML Core",
+  "title": "saml-core implements against saml-core-api DOM types: a deliberate API/impl split",
+  "explanation": "All strongest links run from saml-core-api DOM/constant types (e.g. \"SAML11ActionType.java\", \"CommonStatusDetailType.java\", \"JBossSAMLURIConstants.java\") to saml-core parsers, writers and validators (\"SAML11AssertionWriter.java\", \"SAML11ParserUtil.java\", \"ConditionsValidator.java\"). These are 596 one-directional import edges with 0 co-changes. That is the expected pattern of an implementation module consuming an API/model module of the same SAML domain. The clusters mix both modules (e.g. 0.61/0.39, 0.51/0.39) because the split is by layer, not by business domain.",
+  "suggested_fix": "No restructuring needed. Optionally confirm that saml-core-api never imports saml-core, so the API-to-implementation dependency stays one-way."
+ }
+}

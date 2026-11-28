@@ -1,0 +1,17 @@
+[
+ {
+  "name": "backstage",
+  "sha": "3e7b88dd5439be33672b146831f49c8d5a98b3da",
+  "issues": 0
+ },
+ {
+  "name": "keycloak",
+  "sha": "94ec569eb1fb59aa79f5a2dbd5d55621c9436717",
+  "issues": 5
+ },
+ {
+  "name": "shopware",
+  "sha": "ec8b7141762457f03741e59f85cb1eeb852b062d",
+  "issues": 5
+ }
+]

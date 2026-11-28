@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Artemis Local CI / Programming Exercises",
+  "title": "CI concepts split between localci and programming with 207 cross imports",
+  "explanation": "localci and programming have 207 cross imports (ratio 0.762 of the smaller module's internal coupling). CI-specific types live in programming: \"ContinuousIntegrationException.java\" is extended by localci's \"LocalCIException.java\", \"AutomaticBuildJobCleanupService.java\" and \"BuildLogEntryService.java\" depend on localci's \"BuildJobRepository.java\" and \"BuildJob.java\", and \"BuildResultNotification.java\", \"BuildPhaseDTO.java\" and \"StaticCodeAnalysisReportDTO.java\" sit in programming/dto. Going the other way, \"AutomaticAfterDueDateService.java\" in localci co-changes and imports with \"ProgrammingExerciseCreationUpdateService.java\" and \"ProgrammingExerciseUpdateResource.java\" (3 co-changes each), which looks like exercise-lifecycle logic placed in the CI module.",
+  "suggested_fix": "Move build/CI artefacts (build-job cleanup, build logs, CI exceptions, build-result and SCA DTOs) into localci, and move \"AutomaticAfterDueDateService\" into programming. Expose a narrow localci API that programming consumes."
+ }
+}

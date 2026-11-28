@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Artemis Exercise Framework",
+  "title": "Modeling exercise type builds on the shared generic exercise base module",
+  "explanation": "The links run from modeling-specific files ('ModelingSubmissionService.java', 'ModelingExerciseWithSubmissionsExportService.java', 'modeling-exercise-update.component.ts') into generic exercise abstractions ('ParticipationService.java', 'ExerciseDateService.java', 'ExerciseWithSubmissionsExportService.java', 'structured-grading-criterion.service.ts', 'team-submission-sync.component.ts'). This is the expected dependency of a concrete exercise type on its shared base module. The coupling is strong (218 cross edges, ratio 0.822), but only 27 co-change pairs with at most 4 co-changes each, which is consistent with a deliberate specialization rather than misplaced code. A dedicated 'ModelingSubmissionApi.java' facade also exists.",
+  "suggested_fix": "No restructuring needed. Optionally route more exercise\u2192modeling calls through 'ModelingSubmissionApi' so the dependency stays one-directional (modeling depends on exercise only)."
+ }
+}

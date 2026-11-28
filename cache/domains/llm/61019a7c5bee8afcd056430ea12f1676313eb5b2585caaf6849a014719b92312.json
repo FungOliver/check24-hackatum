@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "OID4VCI credential issuance",
+  "title": "OID4VCI credential models and constants sit in the shared server SPI module",
+  "explanation": "Credential-issuance models and constants live in the shared SPI layer, while their only consumer is the OID4VCI issuance code. A few unrelated device-code and SAML helpers are mixed in too.",
+  "suggested_fix": "Move the OID4VCI models and constants into the OID4VCI module and relocate the device-code and SAML helpers to their own domains."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backend plugin framework and core services",
+  "title": "Backend entry point changes alongside core service definitions in the plugin API",
+  "explanation": "The four flagged files in packages/backend-plugin-api/src/services/definitions/ and alpha/index.ts changed together in 3 commits with packages/backend/src/index.ts, but none of them import internal files from each other. packages/backend/src/index.ts is the application entry point that wires up the core services defined in the plugin API, so updating both when a service is added or changed is expected. This looks like deliberate wiring between a framework and its app, not code from one business domain reaching into another.",
+  "suggested_fix": "No structural change is needed; the co-change reflects normal service registration. If it becomes a maintenance burden, keep the service exports in one place so the entry point only imports the public index."
+ }
+}

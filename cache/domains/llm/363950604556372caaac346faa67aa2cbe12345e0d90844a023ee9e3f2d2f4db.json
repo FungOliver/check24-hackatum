@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Server SPI",
+  "title": "server-spi-private builds on server-spi model classes by design (public/private SPI split)",
+  "explanation": "server-spi and server-spi-private are two halves of the same Keycloak SPI layer. The private module's utilities ('ModelToRepresentation.java', 'RepresentationToModel.java', 'DefaultAuthenticationFlows.java') and validators ('EmailValidator.java', 'LengthValidator.java') import model and contract types from server-spi ('UserVerifiableCredentialModel.java', 'AuthenticationFlowModel.java', 'ValidationContext.java'). These are model classes rather than marked api/ packages, which is why 353 imports count as internal. Co-change is weak (12 pairs, at most 4 co-changes per link), and the files split across clusters only because each cluster groups them with the feature modules (authentication, federation, authz) that consume them.",
+  "suggested_fix": "No restructuring needed. Treat server-spi's org.keycloak.models, validate and userprofile packages as published API for server-spi-private so this dependency is not flagged."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "SecureCibaAuthenticationRequestSigningAlgorithmExecutor in protocol depends on clientpolicy",
+  "explanation": "One file in the protocol module imports five clientpolicy classes (client register/update contexts and FapiConstant), while clientpolicy never imports protocol. The protocol file is acting as a client policy executor, so the dependency runs against the expected layering.",
+  "suggested_fix": "Move SecureCibaAuthenticationRequestSigningAlgorithmExecutor into the clientpolicy module, or into the executor package, so the dependency points the expected way."
+ }
+}

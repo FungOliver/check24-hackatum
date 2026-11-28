@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "OIDC/SAML protocol services and shared utilities",
+  "title": "Protocol code importing shared util classes (common/util, services/util) is expected",
+  "explanation": "The flagged files are protocol endpoints and token logic (e.g. services/.../protocol/oidc/TokenManager.java, endpoints/UserInfoEndpoint.java) reaching into generic helpers such as common/.../common/util/Base64Url.java, common/.../common/util/UriUtils.java and services/.../services/util/DPoPUtil.java. Names like Util, Base64Url, Time and CollectionUtil indicate shared infrastructure rather than another business domain, and the cross-edges mostly point at these utility files. Coupling is modest (cochange counts of 0 to 7), so the link is one of utilities being used rather than a domain tangle.",
+  "suggested_fix": "No restructuring is needed; optionally move genuinely generic helpers from services/util into common/util and document them as shared utilities so the analysis stops flagging them."
+ }
+}

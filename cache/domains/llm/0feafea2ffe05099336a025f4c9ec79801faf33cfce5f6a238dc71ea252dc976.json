@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Lecture Content & Video Processing",
+  "title": "Lecture video/transcription processing spread across lecture, iris and videosource",
+  "explanation": "The strongest links bind \"PyrisWebhookService.java\" (iris) to \"VideoSourceResolverService.java\" (videosource, 4 co-changes, import) and to lecture's internal \"LectureTranscription.java\" (3 co-changes). \"ProcessingStateCallbackService.java\" (lecture) is likewise tied to \"VideoSourceResolverService.java\" (3 co-changes). This suggests the lecture-processing workflow is split across three modules that change together and reach into each other's internal services and entities. Other parts of the cluster look intended: \"core\" files such as \"FileUtil.java\" and \"FilePathConverter.java\" are shared infrastructure, and the atlas DTO imports of lecture entities have 0 co-changes. The \"exam\" files (\"ExamUser.java\") appear to be incidental shared file handling.",
+  "suggested_fix": "Expose video source resolution and transcription access through lecture/videosource API facades, so iris uses published interfaces instead of internal services and entities. Alternatively, consolidate the lecture content processing pipeline into one module."
+ }
+}

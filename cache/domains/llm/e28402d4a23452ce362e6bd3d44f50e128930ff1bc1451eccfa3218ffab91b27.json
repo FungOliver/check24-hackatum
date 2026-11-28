@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backstage UI and TechDocs test/storybook tooling",
+  "title": "Storybook, test-utils and TechDocs embedded app files cluster across modules",
+  "explanation": "The cluster spans test-utils (mock APIs such as MockAnalyticsApi.ts, MockConfigApi.ts, TestApiProvider.tsx), theme (BuiThemerPage.tsx, UnifiedTheme.tsx, convertMuiToBuiTheme.ts) and techdocs-cli-embedded-app (apis.ts, Sidebar.tsx, TechDocsPage.tsx). Its only cross-module link is a weak one (.storybook/preview.tsx with docs-ui/src/snippets/code-snippets.ts, 3 co-changes, no import), and the files are mock APIs, storybook support and a demo app, which are test/config artefacts and shared tooling rather than business logic of one domain.",
+  "suggested_fix": "No structural change needed; optionally exclude .storybook and test-utils mock files from domain clustering so they are not reported as scattered."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Common Utilities",
+  "title": "Generic common/util helpers mainly consumed by the Infinispan model layer",
+  "explanation": "\"Retry.java\", \"ConcurrentMultivaluedHashMap.java\" and \"MultiSiteUtils.java\" live in common/src/main/java/org/keycloak/common/util and have only incoming imports (25 from model, 0 outgoing, 0 co-changes). They are generic helpers (a retry helper, a concurrent collection, a multi-site flag) that happen to be used mostly by model/infinispan classes such as \"InfinispanClusterProvider.java\" and \"InfinispanUserSessionProviderFactory.java\". The dependency direction (model \u2192 common) is the expected one for shared utilities.",
+  "suggested_fix": "No move needed. If MultiSiteUtils is only ever relevant to Infinispan clustering, consider relocating it to model/infinispan, but keep the generic Retry and ConcurrentMultivaluedHashMap in common."
+ }
+}

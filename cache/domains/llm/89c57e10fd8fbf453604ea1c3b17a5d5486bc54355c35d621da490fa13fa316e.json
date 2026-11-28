@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "domain_name": "Password policy",
+  "title": "PolicyError.java in server-spi is imported almost only by password-policy providers",
+  "explanation": "The single file server-spi/src/main/java/org/keycloak/policy/PolicyError.java is imported by 20 files in server-spi-private (e.g. AgePasswordPolicyProvider.java, DenylistPasswordPolicyProvider.java) and imports nothing from them, with zero co-change. It sits in the same org.keycloak.policy package as those providers, which suggests the folder split is a module boundary rather than a domain boundary, and the names do not show whether this is a deliberate SPI error type.",
+  "suggested_fix": "Confirm that PolicyError is part of the policy SPI contract; if so, leave it in server-spi and treat the coupling as intended, otherwise move it next to the password-policy providers."
+ }
+}

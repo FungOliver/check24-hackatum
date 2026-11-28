@@ -1,0 +1,56 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.029696,
+ "output": {
+  "teams": [
+   {
+    "team_id": "team_01",
+    "label": "Platform & E2E Squad"
+   },
+   {
+    "team_id": "team_02",
+    "label": "Exercise & Assessment Squad"
+   },
+   {
+    "team_id": "team_03",
+    "label": "Iris & Search Squad"
+   },
+   {
+    "team_id": "team_04",
+    "label": "Exam & Identity Squad"
+   },
+   {
+    "team_id": "team_05",
+    "label": "Code Editor & Hyperion Squad"
+   }
+  ],
+  "findings": [
+   {
+    "finding_id": "collision:webapp-core",
+    "explanation": "Nearly three effective teams are committing to webapp-core, which has a fan-in of 25, so shared UI infrastructure changes constantly collide. Without a clear owner, cross-cutting components like navigation and search become merge-conflict hotspots and review bottlenecks.",
+    "fix": "Assign webapp-core to a single platform owner team with a CODEOWNERS entry, and move feature-specific components such as global search and Iris chat UI into their owning feature modules."
+   },
+   {
+    "finding_id": "collision:webapp-course",
+    "explanation": "About three teams are colliding in webapp-course across 100 commits, with 23 dependent modules relying on it. Course views mix exercise, navigation, and feature concerns, so unrelated squads block each other on the same files.",
+    "fix": "Make the Exercise & Assessment Squad the CODEOWNER of webapp-course and extract exercise-detail and header-action components into webapp-exercise so other squads integrate through stable component APIs."
+   },
+   {
+    "finding_id": "collision:server-core",
+    "explanation": "server-core carries the highest commit volume (277) with a fan-in of 25 and is shared by multiple squads, making it a coordination chokepoint. Changes to shared files like build config and architecture tests ripple across every team's work.",
+    "fix": "Designate the Platform & E2E Squad as server-core owner, require its review for changes there, and push domain logic such as competency orchestration and OIDC handling into their respective domain modules."
+   },
+   {
+    "finding_id": "contract:server-modeling:server-text",
+    "explanation": "server-modeling and server-text change together 65% of the time across 26 commits despite having no static imports between them, indicating duplicated logic or an implicit shared contract. This hidden coupling means fixes in one module are easily forgotten in the other.",
+    "fix": "Extract the shared assessment and submission logic into an explicit common module or interface owned by the Exercise & Assessment Squad, and add contract tests covering both modules."
+   },
+   {
+    "finding_id": "silo:server-communication",
+    "explanation": "server-communication has a fan-in of 22 yet 80% of its weighted commits come from a single contributor, giving it a bus factor of 1. Any absence of that contributor stalls the many modules that depend on it.",
+    "fix": "Assign a named owning squad with at least two additional reviewers on server-communication via CODEOWNERS, and schedule paired changes and documentation of its core flows to spread knowledge."
+   }
+  ]
+ }
+}

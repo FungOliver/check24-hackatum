@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Authentication imports server SPI models and private SPI, expected layering",
+  "explanation": "The authentication module depends on server-spi and server-spi-private, which is the expected direction: it implements the SPI contracts and uses the framework's user, session and credential models. The coupling reflects how authenticators are built on the platform's entities.",
+  "suggested_fix": "No change needed; if desired, keep authenticator implementations depending only on the published interfaces like Authenticator and AuthenticatorFactory."
+ }
+}

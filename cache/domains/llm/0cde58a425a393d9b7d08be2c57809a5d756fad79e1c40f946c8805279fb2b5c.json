@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Authentication and login flows",
+  "title": "Login and credential code is spread across SPI, services and storage modules",
+  "explanation": "Most of these files are authentication code (AbstractUsernameFormAuthenticator.java, AuthenticationFlowException.java, WebAuthnCredentialProvider.java) that is split across modules by layer: model interfaces such as WebAuthnPolicy.java and OTPCredentialModel.java sit in server-spi, while implementations live in services. The storage adapters RealmAdapter.java in model/jpa and model/infinispan are expected persistence and cache implementations of the realm model, and generic helpers such as StringUtil.java and CollectionUtil.java are shared utilities. The 676 imports across module boundaries look like the usual SPI-to-implementation layering rather than one business domain reaching into another.",
+  "suggested_fix": "No structural change is needed; optionally document the authentication SPI boundary so future credential models stay in server-spi and implementations stay in services."
+ }
+}

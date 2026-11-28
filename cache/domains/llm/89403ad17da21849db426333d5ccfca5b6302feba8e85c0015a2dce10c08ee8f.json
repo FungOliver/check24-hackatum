@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "domain_name": "Business event contracts and event-driven automation",
+  "title": "Checkout and customer events depend on the Flow and MailTemplate modules",
+  "explanation": "The cluster is mostly domain event classes (CheckoutOrderPlacedEvent.php, CustomerLoginEvent.php, ContactFormEvent.php) that import the generic Framework/Event EventData types and registry, which is expected for an event layer. The one cross-domain reach is that Checkout events such as CustomerBeforeLoginEvent.php and CustomerAccountRecoverRequestEvent.php import Content/Flow/Dispatching/Action/FlowMailVariables.php, and CustomerBeforeLoginEvent.php also imports MailEventConfigurationException.php. All strongest links have 0 co-changes, so the coupling is structural, not behavioural, and the names alone do not show whether those imports are deliberate.",
+  "suggested_fix": "Check whether the Checkout event classes need FlowMailVariables and MailEventConfigurationException, or whether those dependencies can move behind the Framework/Event contracts. If the coupling is intended, document the event layer as shared infrastructure."
+ }
+}

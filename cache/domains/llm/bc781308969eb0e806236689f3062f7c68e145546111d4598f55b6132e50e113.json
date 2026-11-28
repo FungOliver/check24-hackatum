@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "JSON Web Encryption (JWE) algorithm identifiers",
+  "title": "Shared JWE constants file in core is imported by crypto providers, not a violation",
+  "explanation": "JWEConstants.java sits in core's org/keycloak/jose/jwe package and defines JWE algorithm identifiers. The 15 files that import it are JWE content-encryption and key-management providers such as Aes128GcmContentEncryptionProviderFactory.java and EcdhEsA128KwCekManagementProviderFactory.java, which share the same JWE vocabulary. The file also imports CryptoConstants.java from common, a generic crypto utility, so the dependency points at shared infrastructure rather than another business domain.",
+  "suggested_fix": "No move is needed; the file belongs with the JOSE/JWE code in core. Optionally add a short comment noting it holds the JWE specification identifiers used by the services crypto providers."
+ }
+}

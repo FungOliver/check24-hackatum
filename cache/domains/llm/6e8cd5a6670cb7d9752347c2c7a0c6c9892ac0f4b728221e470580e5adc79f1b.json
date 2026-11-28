@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Identity Brokering",
+  "title": "Identity broker SPI in server-spi-private implemented by broker/social providers in services",
+  "explanation": "The cluster is the identity-brokering domain: SPI interfaces like \"server-spi-private/.../broker/provider/IdentityProvider.java\", \"JWTAuthorizationGrantProvider.java\" and \"AbstractIdentityProvider.java\" are implemented by \"services/.../broker/oidc/OIDCIdentityProvider.java\" and social providers such as \"GitLabIdentityProvider.java\" and \"TwitterIdentityProvider.java\". The strongest links (up to 7 co-changes) all pair an SPI contract with its implementation or consumer, which is Keycloak's deliberate SPI/implementation split, not one domain leaking into another. Social providers extending the OIDC broker classes is the same split.",
+  "suggested_fix": "No restructuring needed. Treat server-spi-private/broker and services/broker+social as one brokering domain, and keep SPI changes such as \"JWTAuthorizationGrantProvider\" stable to reduce lockstep co-changes."
+ }
+}

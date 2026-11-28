@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Developer tools (DevTools frontend)",
+  "title": "devtools-react entry point changes alongside devtools pages, with no imports between them",
+  "explanation": "The devtools-react index.ts file is a package entry point and has no imports into the devtools plugin files. It is linked only because it changed together with plugins/devtools/src/alpha/plugin.tsx in 5 commits and with the DevTools page files in 3 commits each. Both packages serve the same developer-tools purpose, so this looks like a shared library and its consumer evolving together rather than code from another business domain reaching in.",
+  "suggested_fix": "No structural change is needed; optionally confirm that devtools-react only exposes its public API through index.ts and treat the two packages as one domain in the analysis."
+ }
+}

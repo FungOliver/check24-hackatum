@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Core shared utilities",
+  "title": "Generic core utilities/deserializers used only by Iris, not misplaced",
+  "explanation": "\"TimeUtil.java\", \"RawJsonStringDeserializer.java\" and \"StrictStringDeserializer.java\" are generic infrastructure (time helpers, Jackson deserializers) in core/util and core/config. All 16 links run from iris into these files (imports_from_files_to_target = 0, co-changes = 0). Iris DTOs such as \"IrisMcqContentDTO.java\" and \"PyrisJsonMessageContentDTO.java\" consume them, but the files do not depend on Iris. Iris simply happens to be the main current consumer of reusable infrastructure.",
+  "suggested_fix": "Keep them in core as shared utilities. Only move them into iris if they are confirmed to encode Iris-specific semantics."
+ }
+}

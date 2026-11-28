@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout and System import each other, mostly in the expected direction",
+  "explanation": "Checkout importing System classes like SalesChannelContext and SalesChannelDefinition is the expected layering, since checkout builds on sales-channel and framework concepts. The smaller reverse direction is System importing Checkout cart, customer and shipping classes, which is largely the same built-in sales-channel and store-API machinery needing to know those concepts.",
+  "suggested_fix": "No change needed for now; if decoupling is wanted, review System's imports of ShippingLocation and CustomerEntity in SalesChannelContext-related classes."
+ }
+}

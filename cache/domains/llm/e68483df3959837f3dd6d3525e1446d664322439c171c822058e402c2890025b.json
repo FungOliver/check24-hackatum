@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Client Policies",
+  "title": "Client policy SPI interfaces live in server-spi-private, implemented in services clientpolicy",
+  "explanation": "The six files (\"ClientPolicyConditionProvider.java\", \"ClientPolicyExecutorProvider.java\", \"ClientPolicyExecutorProviderFactory.java\", \"ClientPolicyVote.java\", the abstract condition provider and factory) are SPI contracts under server-spi-private's org/keycloak/services/clientpolicy package. All 162 imports go one way, from the services implementations (e.g. \"AcrCondition.java\", \"DefaultClientPolicyManager.java\") into these files, with 0 imports back and 0 co-changes. This is the standard Keycloak SPI split: interfaces in the SPI module and implementations in services, so being heavily imported is expected and not misplacement.",
+  "suggested_fix": "No move needed. Keep the SPI contracts in server-spi-private and, if desired, mark the module as an SPI/API layer so the analysis treats inbound implementation coupling as expected."
+ }
+}

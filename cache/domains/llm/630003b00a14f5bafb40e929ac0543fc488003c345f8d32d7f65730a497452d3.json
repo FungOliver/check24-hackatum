@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Login protocol endpoints (OIDC, SAML, Docker, OID4VC)",
+  "title": "Protocol endpoints share generic error and URL helpers from the services module",
+  "explanation": "Protocol endpoints such as token, authorization and Docker auth reuse shared HTTP error responses and URL-building helpers from the services layer. These are generic infrastructure rather than another business domain's logic.",
+  "suggested_fix": "Optionally move the shared error and URL helpers into a common utility package to make the dependency explicit."
+ }
+}

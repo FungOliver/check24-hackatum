@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak persistence SPI and model implementations",
+  "title": "model implements server-spi interfaces: expected SPI/implementation coupling",
+  "explanation": "The strongest links pair interface and implementation directly: \"JpaUserProvider.java\" with \"UserProvider.java\" (10 co-changes), \"JpaOrganizationProvider.java\" and \"InfinispanOrganizationProvider.java\" with \"OrganizationProvider.java\" (14 and 13), and \"UserCacheSession.java\" and \"UserStorageManager.java\" with \"UserProvider.java\" (9 each). server-spi holds the contracts (\"KeycloakSession.java\", \"RealmModel.java\", \"Provider.java\"), and model/jpa, model/infinispan and model/storage-private hold their implementations. The 1790 imports and a ratio of 2.652 reflect a deliberate SPI layering, not business code placed in the wrong module.",
+  "suggested_fix": "No restructuring needed. Optionally keep server-spi interfaces lean, so that changes such as adding \"WebAuthnPolicy\" fields do not ripple into every RealmAdapter and export implementation."
+ }
+}

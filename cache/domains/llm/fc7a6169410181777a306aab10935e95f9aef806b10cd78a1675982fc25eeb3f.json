@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "API schema generation",
+  "title": "API schema generator reads the data layer's field and protection definitions",
+  "explanation": "This class builds the API's entity schema from the data layer's field types and protection rules. Reading those definitions is its job, so the dependency on the data layer is expected.",
+  "suggested_fix": "No change needed; optionally note in the API docs that schemas are generated from data-layer definitions."
+ }
+}

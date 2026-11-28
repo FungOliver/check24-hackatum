@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout events and Framework/Event coupled in both directions",
+  "explanation": "Checkout event classes implement the framework's event interfaces (FlowEventAware, MailAware, CustomerAware), which is the expected direction. The reverse imports from Framework/Event back into Checkout are few and come from the business event registry, which must know the events it registers.",
+  "suggested_fix": "No change needed; optionally move the business event registry classes BusinessEventRegistry and BusinessEvents to decouple the reverse imports."
+ }
+}

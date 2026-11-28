@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Entity Deletion Dialog (shared UI)",
+  "title": "Shared delete-dialog/detail-overview UI used across account, exam, exercise",
+  "explanation": "The cluster is held together by generic shared-ui widgets: 'delete-button.directive.ts', 'delete-dialog.model.ts', 'entity-deletion.service.ts' and 'detail-overview-list.component.ts'. These are imported by unrelated features such as 'passkey-settings.component.ts', 'credential-revocation-settings.component.ts' and the various '*-exercise-detail.component.ts' files. Most account links have 0 co-changes, so they are plain consumer imports of reusable UI. The strongest real coupling, 'exercise-actions.component.ts' \u2194 'exercise-action-bar.component.ts' (4 co-changes), is a course\u2192exercise integration rather than a misplaced domain.",
+  "suggested_fix": "No restructuring needed. Optionally expose the delete-dialog directive, model and service through a shared-ui public entry point so consumers stop importing internal paths."
+ }
+}

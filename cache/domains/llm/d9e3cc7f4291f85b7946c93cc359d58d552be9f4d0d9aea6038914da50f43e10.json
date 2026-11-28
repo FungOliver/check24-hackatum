@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Schema migration versioning",
+  "title": "Migration version type lives in SPI module, used by storage migration steps",
+  "explanation": "A small version value type for the migration framework sits in the SPI module, and the storage module's upgrade steps depend on it. This reads as shared migration infrastructure rather than one business domain reaching into another.",
+  "suggested_fix": "Optionally move the version type into the shared migration package, or leave as is since it is a small shared type."
+ }
+}

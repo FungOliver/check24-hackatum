@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backend framework wiring and plugin startup",
+  "title": "Backend app runtime reaches into plugin API wiring and service type definitions",
+  "explanation": "The backend runtime implements the plugin contracts, so it imports their wiring and service type definitions, which are framework-level rather than business logic. Its startup code changed together with them in 7 commits.",
+  "suggested_fix": "Consider re-exporting these wiring and service types through the published plugin API entry point so the runtime depends only on that surface."
+ }
+}

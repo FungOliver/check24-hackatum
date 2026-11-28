@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "domain_name": "Developer tools (devtools and devtools-react)",
+  "title": "devtools-react index co-changes with devtools plugin files without imports",
+  "explanation": "The cross links are git co-change only: plugins/devtools-react/src/index.ts co-changes 5 times with plugins/devtools/src/alpha/plugin.tsx and 3 times each with DefaultDevToolsPage.tsx and DevToolsPage.tsx, while every import count is 0. Both modules are named as devtools tooling, so the names suggest one domain split across a React helper package and its plugin, which is a common and likely intended arrangement; the weak co-change signal alone does not show a violation.",
+  "suggested_fix": "Confirm whether devtools-react is meant to be a shared React library for the devtools plugin; if so, document it as an intended dependency, otherwise review the co-changing commits for an accidental coupling."
+ }
+}

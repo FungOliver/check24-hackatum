@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Entity schema definitions (data abstraction layer)",
+  "title": "Entity schema definitions spread across domains, sharing DAL field types",
+  "explanation": "Each business domain keeps its entity schema definitions in its own folder, and these all rely on the shared data abstraction layer field types and flags. This is the framework's intended design, not domain leakage.",
+  "suggested_fix": "No change needed; optionally document that shared DAL field types are the approved dependency for entity definitions."
+ }
+}

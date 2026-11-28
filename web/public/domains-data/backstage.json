@@ -1,0 +1,1112 @@
+{
+ "name": "backstage",
+ "url": "https://github.com/backstage/backstage",
+ "sha": "3e7b88dd5439be33672b146831f49c8d5a98b3da",
+ "date": 1795808285,
+ "generated": 1795885062,
+ "stats": {
+  "files": 5560,
+  "languages": {
+   "typescript": 5560
+  },
+  "commits": 5204,
+  "domains": 54,
+  "modules": 257,
+  "candidates": 9,
+  "llm": {
+   "model": "claude-haiku-5-5",
+   "calls": 9,
+   "cached": 0,
+   "cost_usd": 0.0025
+  }
+ },
+ "issues": [],
+ "domains": [
+  {
+   "id": 0,
+   "size": 395,
+   "modules": [
+    {
+     "module": "frontend-plugin-api",
+     "share": 0.256
+    },
+    {
+     "module": "core-plugin-api",
+     "share": 0.116
+    },
+    {
+     "module": "core-app-api",
+     "share": 0.106
+    },
+    {
+     "module": "frontend-test-utils",
+     "share": 0.089
+    },
+    {
+     "module": "frontend-app-api",
+     "share": 0.081
+    },
+    {
+     "module": "frontend-internal",
+     "share": 0.063
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 1,
+   "size": 317,
+   "modules": [
+    {
+     "module": "catalog",
+     "share": 0.341
+    },
+    {
+     "module": "techdocs",
+     "share": 0.221
+    },
+    {
+     "module": "search",
+     "share": 0.073
+    },
+    {
+     "module": "app-legacy",
+     "share": 0.063
+    },
+    {
+     "module": "create-app",
+     "share": 0.057
+    },
+    {
+     "module": "techdocs-module-addons-contrib",
+     "share": 0.05
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 2,
+   "size": 308,
+   "modules": [
+    {
+     "module": "ui",
+     "share": 0.834
+    },
+    {
+     "module": "docs-ui",
+     "share": 0.166
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 3,
+   "size": 240,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.017
+    },
+    {
+     "module": "app",
+     "share": 0.008
+    },
+    {
+     "module": "api-docs",
+     "share": 0.004
+    },
+    {
+     "module": "api-docs-module-protoc-gen-doc",
+     "share": 0.004
+    },
+    {
+     "module": "app-backend",
+     "share": 0.004
+    },
+    {
+     "module": "app-defaults",
+     "share": 0.004
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 4,
+   "size": 190,
+   "modules": [
+    {
+     "module": "scaffolder-backend",
+     "share": 0.437
+    },
+    {
+     "module": "scaffolder-node",
+     "share": 0.137
+    },
+    {
+     "module": "permission-node",
+     "share": 0.084
+    },
+    {
+     "module": "catalog-backend",
+     "share": 0.063
+    },
+    {
+     "module": "scaffolder-common",
+     "share": 0.058
+    },
+    {
+     "module": "backend-defaults",
+     "share": 0.037
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 5,
+   "size": 185,
+   "modules": [
+    {
+     "module": "catalog-backend",
+     "share": 0.584
+    },
+    {
+     "module": "catalog-node",
+     "share": 0.114
+    },
+    {
+     "module": "catalog-react",
+     "share": 0.103
+    },
+    {
+     "module": "catalog-client",
+     "share": 0.054
+    },
+    {
+     "module": "catalog-backend-module-openapi",
+     "share": 0.038
+    },
+    {
+     "module": "catalog-common",
+     "share": 0.027
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 6,
+   "size": 183,
+   "modules": [
+    {
+     "module": "core-components",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 7,
+   "size": 173,
+   "modules": [
+    {
+     "module": "scaffolder",
+     "share": 0.983
+    },
+    {
+     "module": "permission-react",
+     "share": 0.006
+    },
+    {
+     "module": "scaffolder-internal",
+     "share": 0.006
+    },
+    {
+     "module": "scaffolder-react",
+     "share": 0.006
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 8,
+   "size": 167,
+   "modules": [
+    {
+     "module": "backend-test-utils",
+     "share": 0.144
+    },
+    {
+     "module": "events-backend",
+     "share": 0.102
+    },
+    {
+     "module": "events-backend-module-google-pubsub",
+     "share": 0.078
+    },
+    {
+     "module": "search-backend-module-techdocs",
+     "share": 0.054
+    },
+    {
+     "module": "mcp-actions-backend",
+     "share": 0.048
+    },
+    {
+     "module": "search-backend-module-catalog",
+     "share": 0.042
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 9,
+   "size": 160,
+   "modules": [
+    {
+     "module": "cli-node",
+     "share": 0.194
+    },
+    {
+     "module": "cli-module-new",
+     "share": 0.131
+    },
+    {
+     "module": "cli-module-auth",
+     "share": 0.081
+    },
+    {
+     "module": "cli-module-actions",
+     "share": 0.075
+    },
+    {
+     "module": "cli-module-migrate",
+     "share": 0.069
+    },
+    {
+     "module": "cli-module-catalog",
+     "share": 0.062
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 10,
+   "size": 160,
+   "modules": [
+    {
+     "module": "kubernetes-react",
+     "share": 0.831
+    },
+    {
+     "module": "kubernetes-cluster",
+     "share": 0.094
+    },
+    {
+     "module": "kubernetes",
+     "share": 0.075
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 11,
+   "size": 156,
+   "modules": [
+    {
+     "module": "scaffolder-backend-module-github",
+     "share": 0.237
+    },
+    {
+     "module": "scaffolder-backend-module-gitlab",
+     "share": 0.212
+    },
+    {
+     "module": "scaffolder-backend-module-bitbucket-cloud",
+     "share": 0.09
+    },
+    {
+     "module": "scaffolder-backend-module-rails",
+     "share": 0.058
+    },
+    {
+     "module": "scaffolder-backend-module-bitbucket-server",
+     "share": 0.045
+    },
+    {
+     "module": "scaffolder-backend-module-confluence-to-markdown",
+     "share": 0.045
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 12,
+   "size": 144,
+   "modules": [
+    {
+     "module": "cli-module-build",
+     "share": 0.375
+    },
+    {
+     "module": "config-loader",
+     "share": 0.188
+    },
+    {
+     "module": "backend-dynamic-feature-service",
+     "share": 0.132
+    },
+    {
+     "module": "app-backend",
+     "share": 0.104
+    },
+    {
+     "module": "backend-defaults",
+     "share": 0.069
+    },
+    {
+     "module": "cli-module-config",
+     "share": 0.042
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 13,
+   "size": 139,
+   "modules": [
+    {
+     "module": "catalog-backend-module-github",
+     "share": 0.18
+    },
+    {
+     "module": "catalog-backend-module-azure",
+     "share": 0.115
+    },
+    {
+     "module": "catalog-backend-module-gitlab",
+     "share": 0.115
+    },
+    {
+     "module": "catalog-backend-module-bitbucket-server",
+     "share": 0.094
+    },
+    {
+     "module": "events-backend-module-kafka",
+     "share": 0.086
+    },
+    {
+     "module": "events-backend-module-github",
+     "share": 0.05
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 14,
+   "size": 134,
+   "modules": [
+    {
+     "module": "notifications",
+     "share": 0.313
+    },
+    {
+     "module": "backend-openapi-utils",
+     "share": 0.097
+    },
+    {
+     "module": "notifications-backend-module-email",
+     "share": 0.09
+    },
+    {
+     "module": "notifications-backend",
+     "share": 0.082
+    },
+    {
+     "module": "notifications-backend-module-slack",
+     "share": 0.06
+    },
+    {
+     "module": "notifications-node",
+     "share": 0.052
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 15,
+   "size": 132,
+   "modules": [
+    {
+     "module": "catalog-react",
+     "share": 0.833
+    },
+    {
+     "module": "catalog",
+     "share": 0.144
+    },
+    {
+     "module": "scaffolder",
+     "share": 0.015
+    },
+    {
+     "module": "techdocs",
+     "share": 0.008
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 16,
+   "size": 130,
+   "modules": [
+    {
+     "module": "connections",
+     "share": 0.292
+    },
+    {
+     "module": "backend-test-utils",
+     "share": 0.169
+    },
+    {
+     "module": "backend-plugin-api",
+     "share": 0.154
+    },
+    {
+     "module": "backend-defaults",
+     "share": 0.131
+    },
+    {
+     "module": "backend-app-api",
+     "share": 0.108
+    },
+    {
+     "module": "backend-internal",
+     "share": 0.031
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 17,
+   "size": 116,
+   "modules": [
+    {
+     "module": "docs-ui",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 18,
+   "size": 115,
+   "modules": [
+    {
+     "module": "backend-defaults",
+     "share": 0.452
+    },
+    {
+     "module": "catalog-backend-module-aws",
+     "share": 0.157
+    },
+    {
+     "module": "catalog-backend-module-gerrit",
+     "share": 0.061
+    },
+    {
+     "module": "catalog-backend-module-gitea",
+     "share": 0.061
+    },
+    {
+     "module": "integration-aws-node",
+     "share": 0.052
+    },
+    {
+     "module": "example-todo-list-backend",
+     "share": 0.043
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 19,
+   "size": 106,
+   "modules": [
+    {
+     "module": "auth-backend",
+     "share": 0.264
+    },
+    {
+     "module": "auth-backend-module-cloudflare-access-provider",
+     "share": 0.066
+    },
+    {
+     "module": "auth-backend-module-microsoft-provider",
+     "share": 0.066
+    },
+    {
+     "module": "auth-backend-module-aws-alb-provider",
+     "share": 0.057
+    },
+    {
+     "module": "auth-backend-module-bitbucket-server-provider",
+     "share": 0.057
+    },
+    {
+     "module": "auth-backend-module-gcp-iap-provider",
+     "share": 0.057
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 20,
+   "size": 97,
+   "modules": [
+    {
+     "module": "catalog-model",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 21,
+   "size": 92,
+   "modules": [
+    {
+     "module": "search-react",
+     "share": 0.402
+    },
+    {
+     "module": "search-backend-node",
+     "share": 0.174
+    },
+    {
+     "module": "search-backend-module-elasticsearch",
+     "share": 0.12
+    },
+    {
+     "module": "search-backend",
+     "share": 0.098
+    },
+    {
+     "module": "search-backend-module-pg",
+     "share": 0.098
+    },
+    {
+     "module": "search-backend-module-stack-overflow-collator",
+     "share": 0.054
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 22,
+   "size": 91,
+   "modules": [
+    {
+     "module": "home",
+     "share": 0.835
+    },
+    {
+     "module": "home-react",
+     "share": 0.121
+    },
+    {
+     "module": "app-legacy",
+     "share": 0.033
+    },
+    {
+     "module": "src",
+     "share": 0.011
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 23,
+   "size": 90,
+   "modules": [
+    {
+     "module": "scaffolder-react",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 24,
+   "size": 88,
+   "modules": [
+    {
+     "module": "scaffolder-react",
+     "share": 0.477
+    },
+    {
+     "module": "org",
+     "share": 0.33
+    },
+    {
+     "module": "ui",
+     "share": 0.08
+    },
+    {
+     "module": "cli-module-new",
+     "share": 0.057
+    },
+    {
+     "module": "catalog",
+     "share": 0.045
+    },
+    {
+     "module": "docs-ui",
+     "share": 0.011
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 25,
+   "size": 88,
+   "modules": [
+    {
+     "module": "backend-defaults",
+     "share": 0.705
+    },
+    {
+     "module": "backend-plugin-api",
+     "share": 0.261
+    },
+    {
+     "module": "signals-backend",
+     "share": 0.034
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 26,
+   "size": 80,
+   "modules": [
+    {
+     "module": "test-utils",
+     "share": 0.362
+    },
+    {
+     "module": "theme",
+     "share": 0.25
+    },
+    {
+     "module": "techdocs-cli-embedded-app",
+     "share": 0.15
+    },
+    {
+     "module": "mui-to-bui",
+     "share": 0.075
+    },
+    {
+     "module": "app-defaults",
+     "share": 0.05
+    },
+    {
+     "module": ".storybook",
+     "share": 0.037
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 27,
+   "size": 80,
+   "modules": [
+    {
+     "module": "core-app-api",
+     "share": 0.988
+    },
+    {
+     "module": "extensions",
+     "share": 0.013
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 28,
+   "size": 79,
+   "modules": [
+    {
+     "module": "repo-tools",
+     "share": 0.734
+    },
+    {
+     "module": "cli-common",
+     "share": 0.076
+    },
+    {
+     "module": "create-app",
+     "share": 0.063
+    },
+    {
+     "module": "cli-node",
+     "share": 0.051
+    },
+    {
+     "module": "e2e-test",
+     "share": 0.051
+    },
+    {
+     "module": "backend-plugin-api",
+     "share": 0.025
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 29,
+   "size": 71,
+   "modules": [
+    {
+     "module": "devtools",
+     "share": 0.493
+    },
+    {
+     "module": "catalog-unprocessed-entities",
+     "share": 0.197
+    },
+    {
+     "module": "devtools-backend",
+     "share": 0.099
+    },
+    {
+     "module": "catalog-unprocessed-entities-common",
+     "share": 0.07
+    },
+    {
+     "module": "catalog-backend-module-unprocessed",
+     "share": 0.056
+    },
+    {
+     "module": "devtools-common",
+     "share": 0.056
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 30,
+   "size": 70,
+   "modules": [
+    {
+     "module": "techdocs-node",
+     "share": 0.414
+    },
+    {
+     "module": "techdocs-cli",
+     "share": 0.3
+    },
+    {
+     "module": "techdocs-backend",
+     "share": 0.214
+    },
+    {
+     "module": "techdocs-zensical-internal",
+     "share": 0.043
+    },
+    {
+     "module": "techdocs-backend-module-zensical",
+     "share": 0.029
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 31,
+   "size": 68,
+   "modules": [
+    {
+     "module": "kubernetes-backend",
+     "share": 0.618
+    },
+    {
+     "module": "kubernetes-common",
+     "share": 0.206
+    },
+    {
+     "module": "kubernetes-node",
+     "share": 0.088
+    },
+    {
+     "module": "catalog-backend-module-gcp",
+     "share": 0.074
+    },
+    {
+     "module": "kubernetes-react",
+     "share": 0.015
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 32,
+   "size": 63,
+   "modules": [
+    {
+     "module": "integration",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 33,
+   "size": 47,
+   "modules": [
+    {
+     "module": "catalog-import",
+     "share": 0.915
+    },
+    {
+     "module": "integration-react",
+     "share": 0.085
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 34,
+   "size": 46,
+   "modules": [
+    {
+     "module": "catalog-graph",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 35,
+   "size": 39,
+   "modules": [
+    {
+     "module": "api-docs",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 36,
+   "size": 39,
+   "modules": [
+    {
+     "module": "techdocs",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 37,
+   "size": 34,
+   "modules": [
+    {
+     "module": "user-settings",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 38,
+   "size": 33,
+   "modules": [
+    {
+     "module": "auth-node",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 39,
+   "size": 32,
+   "modules": [
+    {
+     "module": "catalog-backend-module-msgraph",
+     "share": 0.5
+    },
+    {
+     "module": "catalog-backend-module-incremental-ingestion",
+     "share": 0.312
+    },
+    {
+     "module": "catalog-backend-module-msgraph-incremental",
+     "share": 0.188
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 40,
+   "size": 21,
+   "modules": [
+    {
+     "module": "events-node",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 41,
+   "size": 20,
+   "modules": [
+    {
+     "module": "microsite",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 42,
+   "size": 18,
+   "modules": [
+    {
+     "module": "config-schema",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 43,
+   "size": 15,
+   "modules": [
+    {
+     "module": "catalog-backend-module-bitbucket-cloud",
+     "share": 0.533
+    },
+    {
+     "module": "bitbucket-cloud-common",
+     "share": 0.467
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 44,
+   "size": 14,
+   "modules": [
+    {
+     "module": "yarn-plugin",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 45,
+   "size": 14,
+   "modules": [
+    {
+     "module": "catalog-backend-module-ldap",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 46,
+   "size": 12,
+   "modules": [
+    {
+     "module": "eslint-plugin",
+     "share": 0.917
+    },
+    {
+     "module": "(root)",
+     "share": 0.083
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 47,
+   "size": 12,
+   "modules": [
+    {
+     "module": "backend-defaults",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 48,
+   "size": 12,
+   "modules": [
+    {
+     "module": "catalog-backend-module-puppetdb",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 49,
+   "size": 10,
+   "modules": [
+    {
+     "module": "permission-common",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 50,
+   "size": 9,
+   "modules": [
+    {
+     "module": "backend-openapi-utils",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 51,
+   "size": 9,
+   "modules": [
+    {
+     "module": "errors",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 52,
+   "size": 8,
+   "modules": [
+    {
+     "module": "auth",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 53,
+   "size": 7,
+   "modules": [
+    {
+     "module": "example-todo-list",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  }
+ ]
+}

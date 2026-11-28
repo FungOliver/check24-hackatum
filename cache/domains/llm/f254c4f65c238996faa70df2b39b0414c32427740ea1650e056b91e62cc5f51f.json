@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Client Policies",
+  "title": "Client policy SPI contracts in server-spi consumed by services implementations",
+  "explanation": "\"ClientPolicyEvent.java\" and \"ClientPolicyContext.java\" sit in server-spi under org.keycloak.services.clientpolicy and are imported 115 times by implementations in services/.../clientpolicy (e.g. \"ClientAccessTypeCondition.java\", \"AdminClientRegisterContext.java\"). They import nothing back (imports_from_files_to_target 0) and co-change only once. This is the classic Keycloak SPI pattern: interfaces and enums live in server-spi so providers can depend on them without depending on services. The coupling is one-way dependency inversion, not misplaced domain code.",
+  "suggested_fix": "No move needed. Optionally document server-spi as the client-policy API layer so the analysis treats it as the contract side of the clientpolicy domain."
+ }
+}

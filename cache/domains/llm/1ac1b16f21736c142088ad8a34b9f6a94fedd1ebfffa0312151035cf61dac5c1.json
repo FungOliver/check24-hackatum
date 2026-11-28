@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "TechDocs",
+  "title": "TechDocs CLI, node library and backend co-evolve as one TechDocs feature family",
+  "explanation": "All modules belong to the single TechDocs domain: 'techdocs-node' is the shared generation/publishing library used by both 'techdocs-cli' and 'techdocs-backend'. The links are co-change only (cochanges 3, import false), for example 'techdocs-cli/src/commands/generate/generate.ts' with 'techdocs-node/src/stages/generate/types.ts' and 'mkdocsPatchers.ts', and 'lib/engines/zensical.ts' with 'techdocs-backend-module-zensical/src/index.ts'. This fits feature work, such as adding the zensical engine, rippling through deliberately layered packages. The cross-module weight is low (1.37 over 10 edges), so nothing suggests one business domain living inside another.",
+  "suggested_fix": "No restructuring needed. Optionally expose the generate options and types from 'techdocs-node' through its public entry point, so the CLI and backend depend on a stable API rather than co-changing internals."
+ }
+}

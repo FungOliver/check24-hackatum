@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout imports shared System response and state classes",
+  "explanation": "The System module's three files are generic building blocks such as SuccessResponse, NoContentResponse and InitialStateIdLoader, which Checkout uses for sales-channel routes and payment state. System never imports Checkout, so the dependency runs in the expected direction.",
+  "suggested_fix": "No change needed; optionally keep SuccessResponse and NoContentResponse as shared framework responses in System."
+ }
+}

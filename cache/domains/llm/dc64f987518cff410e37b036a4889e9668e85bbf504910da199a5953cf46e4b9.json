@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "LLM usage tracking (admin)",
+  "title": "Generic LLMServiceType enum in admin is imported by many Hyperion services",
+  "explanation": "\"LLMServiceType.java\" in admin/domain has 17 imports from Hyperion services such as \"HyperionChecklistService.java\" and \"HyperionConsistencyCheckService.java\". It has 0 co-changes and only one-way dependencies (hyperion \u2192 admin, weight 10.2 vs 1.8 to admin). The generic name suggests a cross-cutting enum that tags which LLM feature consumed tokens, likely used by admin-side usage/cost accounting. It does not look like Hyperion domain logic. Hyperion simply happens to be its heaviest consumer.",
+  "suggested_fix": "Keep it out of hyperion. If the dependency from feature modules into admin/domain is unwanted, move the enum to a shared core (e.g., core/domain or an LLM-usage package) instead."
+ }
+}

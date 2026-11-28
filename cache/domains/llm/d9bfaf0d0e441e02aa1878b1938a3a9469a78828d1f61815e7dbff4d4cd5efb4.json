@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML protocol and assertion processing library",
+  "title": "SAML impl files coupled to saml-core-api is a module split, not a domain violation",
+  "explanation": "All eight files (e.g. SAMLAssertionFactory.java, SAML11AssertionWriter.java, SignatureUtil.java) are SAML writers, factories and utilities that belong to the same SAML library. Their 122 imports go to saml-core-api exception and type classes such as ConfigurationException.java and ProcessingException.java, with zero imports back and zero co-changes. The logger in PicketLinkLogger.java is generic shared infrastructure. This reads as an intended api/implementation split within one library.",
+  "suggested_fix": "No structural change needed; optionally whitelist saml-core-api exceptions and the logger as shared API so the detector stops flagging this split."
+ }
+}

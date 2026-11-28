@@ -1,0 +1,137 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.112,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split following the existing Spring package layout (web, service, security, config, repository, domain, dto), keeping the previous unit boundaries; the top-level and async folders are folded into 'other' to stay within 12 units.",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST controllers, including open/public endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "About 1.8k LOC of cohesive controller classes"
+   },
+   {
+    "name": "service",
+    "purpose": "Core application services: distributed data, messaging, feature usage, LLM, agent, file and error analysis",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (9.6k LOC) with distinct subpackages such as distributed/hazelcast/redisson/local, messaging and featureusage"
+   },
+   {
+    "name": "security",
+    "purpose": "Authentication and authorization, JWT, websocket security and access annotations",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/security/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Has distinct annotations, jwt and websocket subpackages"
+   },
+   {
+    "name": "config",
+    "purpose": "Spring Boot configuration: cache, LLM, metrics, migrations and websocket",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/config/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (8.6k LOC) with several focused subpackages"
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories for core entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small and cohesive"
+   },
+   {
+    "name": "domain",
+    "purpose": "Core JPA domain entities",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small entity package"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects, including agent DTOs",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Simple record classes"
+   },
+   {
+    "name": "exception",
+    "purpose": "Shared exception types and error handling",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/exception/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive set of exception classes"
+   },
+   {
+    "name": "util",
+    "purpose": "Shared utility helpers",
+    "kind": "library",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/util/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat collection of helpers"
+   },
+   {
+    "name": "other",
+    "purpose": "Application bootstrap, top-level core classes, async, management and module APIs",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/*",
+     "src/main/java/de/tum/cit/aet/artemis/core/*",
+     "src/main/java/de/tum/cit/aet/artemis/core/async/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/management/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of bootstrap and glue classes"
+   },
+   {
+    "name": "tests",
+    "purpose": "Core tests and shared test infrastructure (base classes, architecture tests, utilities)",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Very large (44k LOC), mirrors the main packages and includes shared test bases"
+   }
+  ],
+  "shared_folders": []
+ }
+}

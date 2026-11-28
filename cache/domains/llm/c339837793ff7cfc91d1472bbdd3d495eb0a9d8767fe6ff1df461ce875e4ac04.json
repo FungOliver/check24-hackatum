@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Exercise Management",
+  "title": "Exercise-type REST resources share generic exercise services and core security",
+  "explanation": "The cluster is driven by type-specific resources ('TextExerciseResource.java', 'ModelingExerciseResource.java', 'FileUploadExerciseResource.java', 'ProgrammingExerciseUpdateResource.java') importing shared services in the exercise module ('ExerciseDeletionService.java', 'ExerciseVersionService.java', 'ExerciseService.java') with only 3\u20135 co-changes per link. They also use core infrastructure such as 'AuthorizationCheckService.java', 'BadRequestAlertException.java' and 'HeaderUtil.java'. This matches a deliberate base-exercise/specialisation design plus shared infrastructure, not one domain leaking into another. The one oddity is 'localci/service/AutomaticAfterDueDateService.java' being coupled to 'ProgrammingExerciseUpdateResource.java' (3 co-changes).",
+  "suggested_fix": "Keep the structure, but consider exposing ExerciseDeletionService/ExerciseVersionService through an exercise api facade. Check whether 'AutomaticAfterDueDateService' belongs in programming rather than localci."
+ }
+}

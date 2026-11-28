@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Entity Definition Framework (DAL field types and entity definitions)",
+  "title": "Entity definitions coupled to shared DAL field classes across modules",
+  "explanation": "The cluster is dominated by Framework/DataAbstractionLayer/Field classes (e.g. DateField.php, CreatedByField.php, IgnoreInOpenapiSchema.php) that every entity definition such as CustomerDefinition.php and OrderDefinition.php imports. Those field classes are generic building blocks of the data abstraction layer, so the coupling reflects shared infrastructure rather than one business domain reaching into another. The Checkout and Migration/Test entries are entity and test artefacts of the same mechanism, with weak co-change (cochanges 0 on most strongest links).",
+  "suggested_fix": "No restructuring needed; optionally exclude DataAbstractionLayer/Field and entity definition files from domain clustering so they are treated as shared framework code."
+ }
+}

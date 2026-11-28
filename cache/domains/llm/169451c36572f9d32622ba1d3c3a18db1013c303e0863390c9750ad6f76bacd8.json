@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Artemis Programming Exercises",
+  "title": "Programming UI imports shared foundation utilities, constants and services",
+  "explanation": "The 308 cross edges run from programming components such as \"programming-exercise-update.component.ts\" and \"code-editor-actions.component.ts\" into generic foundation files like \"input.constants.ts\", \"authority.constants.ts\", \"alert.service.ts\", \"translate.directive.ts\" and \"deep-clone.util.ts\". These are cross-cutting infrastructure (i18n, alerts, feature toggles, websocket, utils), and co-change is negligible (1 co-change pair, the strongest link having only 3 co-changes). This is normal consumption of a shared kernel, not domain leakage.",
+  "suggested_fix": "No restructuring needed. Optionally check that domain-flavoured constants like \"exercise-exam-constants.ts\" and \"file-extensions.constants.ts\" really belong in foundation rather than in exercise/programming."
+ }
+}

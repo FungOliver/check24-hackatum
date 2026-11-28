@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "JOSE/JWE token encryption",
+  "title": "JWEConstants in core/jose is shared constants pulled in by crypto providers",
+  "explanation": "The only file is core/src/main/java/org/keycloak/jose/jwe/JWEConstants.java, a JWE constants class in the core JOSE package. It has 15 imports from the crypto cluster (e.g. services/.../Aes128GcmContentEncryptionProviderFactory.java) but only 1 import going the other way and 0 co-changes. Its name and package point to a shared JOSE standard definition rather than code of another business domain, so the coupling looks like a deliberate shared dependency.",
+  "suggested_fix": "No move needed; keep JWEConstants in core's JOSE package as shared standard constants, or, if the crypto providers are meant to own JWE, relocate it alongside them and update the imports."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Mail templates",
+  "title": "Mail preview data simulator depends mainly on the shared data abstraction layer",
+  "explanation": "The mail template service's sample-data generator uses 64 generic data field types from the shared data abstraction layer. That is expected for building preview data from entity definitions, so it reads as framework use rather than business code crossing domains.",
+  "suggested_fix": "No change needed; optionally keep the simulator's framework dependency documented next to the mail template service."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Atlas competency management (client)",
+  "title": "Atlas UI components consuming generic foundation utilities, directives and services",
+  "explanation": "All 220 cross edges go from atlas components (e.g. \"competency-management-table.component.ts\", \"generate-competencies.component.ts\", \"import-table.component.ts\") into foundation infrastructure such as \"markdown.directive.ts\", \"websocket.service.ts\", \"pageable-table.ts\", \"base-api-http.service.ts\", \"authority.constants.ts\" and \"artemis-translate.pipe.ts\". These are cross-cutting UI and infrastructure building blocks, not competency logic, and there are 0 co-change pairs. The coupling is one-directional use of a shared foundation layer, not a domain leak.",
+  "suggested_fix": "No restructuring is needed. Optionally, expose these foundation utilities through an explicit public entry point (e.g. an index barrel) so the analysis treats them as API rather than internals."
+ }
+}

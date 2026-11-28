@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Quiz Exercises",
+  "title": "Quiz-specific data export logic lives in admin module and depends on quiz internals",
+  "explanation": "\"DataExportQuizExerciseCreationService.java\" sits in admin/service/export but imports 13 quiz classes, including \"AnswerOption\", \"DragAndDropSubmittedAnswer\", \"MultipleChoiceQuestion\", \"ShortAnswerSubmittedAnswer\" and \"QuizSubmission\". Its coupling weight to quiz is 7.89 versus 0.6 to admin. It encodes knowledge of every quiz question type, which is quiz-domain logic rather than generic export infrastructure. There is also 1 import from quiz back into this file, creating a bidirectional admin\u2194quiz dependency.",
+  "suggested_fix": "Move the quiz-specific export logic into the quiz module, for example a quiz/service/export service exposed through a quiz API. Keep only the generic data-export orchestration in admin, calling that API."
+ }
+}

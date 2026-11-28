@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML identity federation",
+  "title": "Shared SAML metadata model and parse exception live in the API module",
+  "explanation": "Both files are SAML metadata and parsing types from the same federation domain. The SAML core relies on them in 79 places, so they are shared model types rather than foreign code.",
+  "suggested_fix": "No move needed; keep these shared SAML model types in the API module and mark the parser-only coupling as expected."
+ }
+}

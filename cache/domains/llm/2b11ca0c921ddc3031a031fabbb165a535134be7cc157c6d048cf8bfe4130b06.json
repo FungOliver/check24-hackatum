@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Frontend App Framework",
+  "title": "Frontend framework layering split across api/impl/compat/test packages by design",
+  "explanation": "This is Backstage's frontend framework, deliberately split into layered packages: 'frontend-plugin-api' (contracts), 'frontend-app-api' (wiring, e.g. 'instantiateAppNodeTree.tsx'), 'core-compat-api' (legacy bridges like 'convertLegacyRouteRef.ts' linking to 'core-plugin-api/src/routing/types.ts'), and 'frontend-test-utils' (mocks). The strongest links are implementation/mock pairs such as 'I18nextTranslationApi.ts' with 'MockTranslationApi.ts' (7 and 5 co-changes) and 'RouteResolver.ts' with 'TestRouteResolver.tsx' (3). These pairs naturally co-change across packages. The 598 cross-module edges come from one framework domain that is published as separate packages on purpose, not from one business domain leaking into another.",
+  "suggested_fix": "No restructuring is needed. Optionally, add shared contract tests so implementations and their mocks (e.g. the duplicated MockTranslationApi in 'test-utils' and 'frontend-test-utils') stay in sync with less manual co-change."
+ }
+}

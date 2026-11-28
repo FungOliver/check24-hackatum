@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Admin search indexing",
+  "title": "Admin search indexers are tightly wired to the shared entity indexing framework",
+  "explanation": "Admin search indexers for products, categories and orders plug into the framework's indexing pipeline, and demo data generators touch the same entities. This is a deliberate integration pattern, with 275 imports across the modules.",
+  "suggested_fix": "No structural change needed; optionally document the admin search indexing as an explicit integration point."
+ }
+}

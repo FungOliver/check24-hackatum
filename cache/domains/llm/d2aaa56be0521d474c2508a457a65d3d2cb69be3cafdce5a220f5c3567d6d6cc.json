@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "User federation and storage modules depend on server-spi as expected",
+  "explanation": "Federation and storage modules import server-spi interfaces and components (ComponentModel, UserLookupProvider, credential SPIs) in the expected layering direction. Provider implementations depending on the SPI is how the pluggable storage design is normally structured.",
+  "suggested_fix": "No change needed; if the scattering is a concern, consider co-locating the Kerberos or LDAP federation classes with their model/storage counterparts."
+ }
+}

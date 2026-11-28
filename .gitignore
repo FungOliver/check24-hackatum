@@ -16,3 +16,6 @@ web/dist/
 
 # Code Quality Radar facts store (regenerate with `radar run`)
 radar-data/
+
+# domains: parse cache (rebuilt from git); LLM answers in cache/domains/llm/ are committed
+cache/domains/facts.sqlite

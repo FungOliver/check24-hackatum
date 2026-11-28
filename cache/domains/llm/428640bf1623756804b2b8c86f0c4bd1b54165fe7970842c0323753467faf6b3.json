@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Data migration and export/import",
+  "title": "Storage module's migrators and export code use shared model utilities in server-spi-private",
+  "explanation": "The flagged files are mostly migrators such as MigrateTo12_0_0.java and export/import code such as DefaultExportImportManager.java and ExportUtils.java in model/storage-private. They reach into server-spi-private for shared helpers like ModelVersion.java, ModelToRepresentation.java, RepresentationToModel.java, DefaultRequiredActions.java and ExportOptions.java, which are generic model utilities rather than a separate business domain. About 161 imports point into these internal files, and this reads as the expected layering where the storage module builds on the server SPI model code.",
+  "suggested_fix": "No change is needed for this layering. If the coupling becomes a concern, move the shared helpers such as ModelVersion and ModelToRepresentation into a dedicated utility module that both modules depend on."
+ }
+}

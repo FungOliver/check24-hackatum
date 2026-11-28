@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Authentication Flows",
+  "title": "Authentication SPI interfaces and their services implementations co-evolve across modules",
+  "explanation": "The cluster spans SPI contracts in server-spi-private (\"Authenticator.java\", \"AuthenticatorFactory.java\", \"RequiredActionProvider.java\", \"EmailTemplateProvider.java\") and server-spi (\"UserModel.java\", \"WebAuthnPolicy.java\") together with their implementations in services (\"AuthenticationProcessor.java\", \"FreeMarkerEmailTemplateProvider.java\", \"WebAuthnAuthenticator.java\"). The strongest links are interface\u2192implementation pairs with only 3\u20134 co-changes (e.g. \"EmailSenderProvider.java\"\u2194\"DefaultEmailSenderProvider.java\", \"WebAuthnPolicy.java\"\u2194jpa \"RealmAdapter.java\"). This is Keycloak's deliberate SPI/provider split, so the 1311 cross-module edges reflect an API/implementation layering rather than one domain leaking into another.",
+  "suggested_fix": "No restructuring needed. Optionally, group authentication-specific SPI types (e.g. WebAuthnPolicyTwoFactorDefaults, AuthenticationFlowResolver) under a clearly named authentication SPI package, so the layering is visible in the folder structure."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Artemis Assessment & Feedback",
+  "title": "Shared assessment domain consumed by per-exercise-type assessment editors",
+  "explanation": "The cluster (assessment 0.25, modeling 0.17, text 0.16, exercise 0.13, openapi 0.15) is mostly exercise-type editors such as 'modeling-assessment-editor.component.ts', 'text-submission-assessment.component.ts', 'file-upload-assessment.component.ts' and 'code-editor-tutor-assessment-container.component.ts'. They use shared assessment pieces like 'assessment-instructions.component.ts', 'feedback.model.ts', 'complaint.service.ts' and the 'exercise/structured-grading-criterion' models. This is a deliberate plugin-style integration of a cross-cutting assessment domain, and the 278 cross-module edges reflect that design. One smell runs the other way: the generic 'assessment-header.component.ts' imports text-specific 'text-assessment-analytics.service.ts' and 'text-assesment-event.model.ts', with 0 co-changes.",
+  "suggested_fix": "Keep the structure, but remove the reverse dependency from 'assessment/manage/assessment-header' into 'text/'. Inject the analytics service through an abstraction, or move the text analytics event and service into 'assessment/shared'."
+ }
+}

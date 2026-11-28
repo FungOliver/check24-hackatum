@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User federation and user storage",
+  "title": "User storage federation code spread across modules by layer, not a domain breach",
+  "explanation": "The 268 files share one domain: user storage federation, covering LDAP, Kerberos, SSSD and Ipatuura providers plus the storage manager and adapters (e.g. AbstractUserAdapter.java, UserStorageManager.java). The strongest links are shared constants such as LDAPConstants.java and KerberosConstants.java, which are imported by the federation providers and are shared infrastructure rather than cross-domain reach-ins. The spread across federation, server-spi, model/jpa and model/storage matches Keycloak's SPI and persistence layering, so the folders reflect technical layers within one domain.",
+  "suggested_fix": "No domain restructuring is needed; optionally move the LDAP-specific constants out of server-spi-private so federation providers depend on a narrower shared module."
+ }
+}

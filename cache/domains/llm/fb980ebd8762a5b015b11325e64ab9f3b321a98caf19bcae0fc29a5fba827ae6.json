@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "JSON Web Encryption (JWE) identifiers",
+  "title": "Shared JWE constants file used by the crypto encryption providers",
+  "explanation": "This is a single constants file defining JWE algorithm and header identifiers from the JOSE spec. Many encryption providers reference it, so keeping it in the core JOSE code is reasonable shared placement.",
+  "suggested_fix": "No change needed; optionally document it as the shared home for JWE identifiers."
+ }
+}

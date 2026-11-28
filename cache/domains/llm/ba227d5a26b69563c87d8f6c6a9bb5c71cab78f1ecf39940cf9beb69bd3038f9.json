@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Elasticsearch and Product code share a coupled group that follows expected layering",
+  "explanation": "Almost all imports run from Elasticsearch and Content/Product into the Framework DataAbstractionLayer, which is the normal direction. The 4 imports from Elasticsearch into Product are product-specific search indexing and fit that module's purpose.",
+  "suggested_fix": "No change needed; optionally keep product-specific indexing hooks behind ProductSearchBuilderInterface to limit direct coupling."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Local CI / Build Pipeline",
+  "title": "Build/CI code split across programming and localci; each module reaches into the other",
+  "explanation": "There are 207 import edges between localci and programming (ratio 0.762 to the smaller module's internal coupling), and they run in both directions. Build-pipeline code sits in programming: 'AutomaticBuildJobCleanupService' and 'BuildLogEntryService' import localci's 'BuildJobRepository', and 'BuildResultNotification', 'BuildPhaseDTO', 'StaticCodeAnalysisReportDTO' and 'ContinuousIntegrationException' all live in programming. In the other direction, localci holds exercise-lifecycle logic such as 'AutomaticAfterDueDateService' (co-changed 3x with 'ProgrammingExerciseCreationUpdateService') and 'ProgrammingExerciseFeedbackCreationService'. The folders do not match the clusters, which suggests the localci split was left incomplete.",
+  "suggested_fix": "Move the build-job, build-log, SCA and CI-exception types and services from programming into localci. Relocate 'AutomaticAfterDueDateService' and 'ProgrammingExerciseFeedbackCreationService' to programming, or expose them through a narrow localci API."
+ }
+}

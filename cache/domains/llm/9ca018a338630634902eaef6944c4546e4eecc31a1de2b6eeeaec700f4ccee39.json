@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Product and Category depend on CMS, the expected layering direction",
+  "explanation": "Product and Category modules import CMS element resolvers, structs and entities, which is how CMS page elements are normally built on top of the CMS core. The reverse CMS-to-Product imports are few and mostly relate to product structs used by CMS elements.",
+  "suggested_fix": "No change needed; optionally move shared product structs used by CMS elements behind published interfaces in Content/Cms."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Identity brokering (external identity provider integration)",
+  "title": "Broker implementations extend internal server-spi-private base classes by design",
+  "explanation": "The 87 files split between services/.../broker (OIDC, SAML, OAuth2, OID4VP, Kubernetes, JWT grant providers and their mappers) and server-spi-private/.../broker/provider (AbstractIdentityProvider, AbstractIdentityProviderFactory, AbstractIdentityProviderMapper, BrokeredIdentityContext). The strongest links are subclassing relationships such as AbstractIdentityProvider.java to AbstractOAuth2IdentityProvider.java (5 co-changes) and to SAMLIdentityProvider.java (4 co-changes), which is the normal plugin pattern for providers built on a shared base. Both sides share one business domain (brokering), and the cross-module coupling is only 14 co-change pairs, so the folder split reflects packaging rather than a domain leak.",
+  "suggested_fix": "No code change needed; optionally document the broker SPI base in server-spi-private as the public extension point for the broker domain, or mark these base classes as API surface so the analysis stops flagging them."
+ }
+}

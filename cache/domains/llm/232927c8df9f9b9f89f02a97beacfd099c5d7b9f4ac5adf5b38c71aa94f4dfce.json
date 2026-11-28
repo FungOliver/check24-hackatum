@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Microsoft Graph org data ingestion",
+  "title": "Microsoft Graph ingestion code spread across three plugin modules",
+  "explanation": "The files come from catalog-backend-module-msgraph (the Graph client, org reader and processors), catalog-backend-module-msgraph-incremental (MicrosoftGraphIncrementalEntityProvider.ts and its module wiring), and catalog-backend-module-incremental-ingestion (the generic IncrementalIngestionEngine.ts and its database layer). That split looks like a deliberate layering: a reusable incremental-ingestion engine, plus a Microsoft Graph provider that plugs into it, plus the base Graph module. The shown links go to internal files only, so there is no evidence of one domain reaching into another's internals.",
+  "suggested_fix": "No structural change is needed; keep the generic engine in incremental-ingestion and the Graph-specific provider in msgraph-incremental. Optionally document the dependency direction so future changes keep the engine free of Graph-specific code."
+ }
+}

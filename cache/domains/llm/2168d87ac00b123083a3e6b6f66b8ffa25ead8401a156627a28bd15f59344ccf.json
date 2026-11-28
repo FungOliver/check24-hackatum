@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak OIDC/SAML protocol layer",
+  "title": "Protocol endpoints depend on generic util packages (common/util, services/util)",
+  "explanation": "The 'util' module consists of generic helpers like \"Base64Url.java\", \"Time.java\", \"KeycloakUriBuilder.java\", \"SecretGenerator.java\" and \"CollectionUtil.java\" in common/util. These are naturally imported by protocol code such as \"TokenManager.java\", \"RedirectUtils.java\" and \"CredentialOfferState.java\", and most of those links have 0\u20133 co-changes. The tighter coupling to services/util files like \"DefaultClientSessionContext.java\" (7 co-changes with TokenManager), \"DPoPUtil.java\" and \"MtlsHoKTokenUtil.java\" hints that some token/session logic lives in a util folder. Still, the 136 cross edges mostly reflect protocol code using shared utilities, not domain leakage.",
+  "suggested_fix": "Optionally move protocol-specific helpers (\"DPoPUtil.java\", \"MtlsHoKTokenUtil.java\", \"DefaultClientSessionContext.java\", \"AuthorizationContextUtil.java\") from services/util into the protocol/oidc package. Leave common/util as shared infrastructure."
+ }
+}

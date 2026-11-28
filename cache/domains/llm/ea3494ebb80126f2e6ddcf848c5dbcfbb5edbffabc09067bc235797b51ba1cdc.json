@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Exercise Management",
+  "title": "Shared exercise base types and DTOs used across exercise-type modules",
+  "explanation": "The cluster centres on the generic exercise model (\"BaseExercise.java\", \"ExerciseType.java\", \"DifficultyLevel.java\", \"ExerciseResponseDTO.java\") plus assessment types (\"GradingCriterion.java\", \"GradingCriterionDTO.java\"). The specialised modules (programming 0.29, modeling 0.13, text, fileupload) each build their own Create/Update/Import/Response DTOs on top of these. The strongest links are imports from per-type DTOs like \"UpdateModelingExerciseDTO.java\" and \"UpdateFileUploadExerciseDTO.java\" into \"GradingCriterionDTO.java\", with low co-change counts (0\u20134). This is the expected pattern of exercise-type modules depending on a shared exercise/assessment core, not one domain's code living in another.",
+  "suggested_fix": "No restructuring needed. Optionally check whether misplaced items such as \"lecture/dto/CompetencyLinkDTO.java\" or \"exercise/dto/versioning/ProgrammingExerciseSnapshotDTO.java\" belong in the atlas/competency or programming modules."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "LLM Usage Tracking",
+  "title": "Shared LLMServiceType enum in admin is imported by many Hyperion AI services",
+  "explanation": "\"LLMServiceType.java\" sits in admin/domain and imports nothing from Hyperion. Hyperion imports it 17 times, with 0 co-changes, from services like \"HyperionChecklistService.java\" and \"HyperionConsistencyCheckService.java\" (weight 10.2 vs 1.8 to admin). Going by its generic name, it is most likely an enum that labels which LLM consumer (Hyperion, Iris, Athena, etc.) produced token usage for admin-side cost tracking. That would make it a shared classification type that Hyperion consumes, not Hyperion logic living in admin. Its admin weight of 1.8 is consistent with that cross-cutting use.",
+  "suggested_fix": "Keep the enum outside Hyperion. If more modules depend on it, consider moving it to a shared core/LLM-usage package or admin's api package so the dependency goes through a published surface."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak core model persistence, export/import and schema migration",
+  "title": "Storage module reaches into server-spi-private internals, mostly shared model utilities",
+  "explanation": "Almost all of the 161 internal imports come from model/storage-private migrators (MigrateTo*.java) and DefaultExportImportManager.java into server-spi-private helpers such as ModelVersion.java, ModelToRepresentation.java, RepresentationToModel.java, Constants.java and DefaultRequiredActions.java. These are shared model-conversion, versioning and default-config utilities that the persistence layer uses by design, and the two modules hold one product's core model rather than separate business domains. The 8 co-change pairs and the 0.905 ratio are high, but the names point to a implementation-on-private-helpers layering rather than one business domain living inside another.",
+  "suggested_fix": "Accept as intended layering, or if desired move ModelVersion, the conversion utilities and default-config classes into a dedicated shared module that both modules depend on, so the dependency direction is explicit."
+ }
+}

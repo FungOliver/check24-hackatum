@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Checkout and Content/Product import each other in both directions",
+  "explanation": "Checkout imports Content/Product 37 times, against the larger Content/Product-to-Checkout flow of 73 imports. Much of the back direction is product entities and collections, which Checkout naturally needs to build line items and prices.",
+  "suggested_fix": "Review whether ProductDefinition and ProductCollection imports from Checkout classes like AddressValidator and LineItemTransformer should go through a published product gateway interface instead."
+ }
+}

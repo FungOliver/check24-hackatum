@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Documentation site component demos",
+  "title": "docs-ui demo wrappers import from the ui component library by design",
+  "explanation": "All 19 files are per-component wrappers under docs-ui/src/app/components/<name>/components.tsx (e.g. header, accordion, alert, avatar), each importing its counterpart in packages/ui/src/components (Header.tsx, Accordion.tsx, Alert.tsx, Avatar.tsx). The flow is one-way: 69 imports go into ui and 0 come back, and the ui cluster of 308 files holds the component implementations the docs showcase. This reads as a documentation site consuming its design system, not business-domain code leaking across boundaries.",
+  "suggested_fix": "No structural change needed; optionally confirm the docs-ui files are excluded from the domain clustering so the docs site is treated as a consumer of the ui package."
+ }
+}

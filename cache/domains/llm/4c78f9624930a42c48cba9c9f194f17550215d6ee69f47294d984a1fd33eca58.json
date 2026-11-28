@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Catalog frontend (catalog and catalog-react)",
+  "title": "catalog and catalog-react co-change without imports; same catalog UI domain",
+  "explanation": "Both modules belong to the Backstage catalog frontend: catalog-react holds the shared catalog UI library and catalog is its consumer plugin. The metrics show 0 imports into internals and only co-change coupling (35 pairs, ratio 0.051), so there is no real reach into another domain's internals. The strongest links, such as components/EntityTable/columns.tsx and components/CatalogTable/columns.tsx (4 co-changes) and EntityHeaderBlueprint.tsx with alpha/pages.tsx (5), look like parallel edits during a catalog-react extraction or alpha blueprint migration.",
+  "suggested_fix": "No structural change is needed. Treat catalog and catalog-react as one domain in the clustering, or check whether the parallel edits point to duplicated column or presentation logic that should live only in catalog-react."
+ }
+}

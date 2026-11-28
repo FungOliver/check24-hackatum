@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backstage Scaffolder",
+  "title": "Scaffolder plugin imports its own internal package's public index",
+  "explanation": "All 5 cross edges are imports from plugin files (\"EditorSubPage.tsx\", \"TemplatesSubPage.tsx\", \"formFieldsApi.ts\", \"useFormDecorators.ts\", \"Router.tsx\") into \"packages/scaffolder-internal/src/index.ts\", with 0 co-changes. \"scaffolder-internal\" is evidently a deliberately split-out helper package for the scaffolder domain, consumed through its single entry point. This is a package boundary inside one domain rather than one business domain reaching into another.",
+  "suggested_fix": "No restructuring needed. Optionally treat scaffolder-internal as part of the scaffolder domain in the analysis configuration, and keep consumers importing only via its index."
+ }
+}

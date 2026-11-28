@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Shared rule engine framework",
+  "title": "Framework rule base files are used by Checkout rules, not reaching into them",
+  "explanation": "The six files in src/Core/Framework/Rule (Rule.php, RuleScope.php, RuleConfig.php, RuleConstraints.php, RuleComparison.php, Exception/UnsupportedOperatorException.php) form the generic rule base that the Checkout cart rules (e.g. CartAmountRule.php, CartPositionPriceRule.php) extend. The dependency runs one way: 448 imports go from Checkout into these files and none go back, and co-change with Checkout is 0. This is generic infrastructure consumed by many rule families, not Checkout logic living in the framework folder.",
+  "suggested_fix": "No structural change needed; optionally exclude framework base classes from domain clustering so they are not pulled into the Checkout cluster."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak persistence model / SPI",
+  "title": "Model storage implementations depend on server-spi model contracts by design",
+  "explanation": "The 'model' files (\"JpaUserProvider.java\", \"RealmAdapter.java\" in jpa and infinispan, \"UserCacheSession.java\", \"UserStorageManager.java\") are JPA, cache and storage implementations of the domain contracts declared in 'server-spi' (\"UserVerifiableCredentialModel.java\", \"WebAuthnPolicy.java\", \"ComponentModel.java\", \"ModelException.java\"). 'server-spi' is Keycloak's SPI module, so the 428 imports into its 'internals' go to the published model/SPI surface; they were not recognised as API only because the package is named 'models' rather than 'api'/'spi'. Co-change is low (41 pairs, max 4), consistent with implementations following contract changes rather than misplaced code.",
+  "suggested_fix": "No restructuring is needed. Treat server-spi's org.keycloak.models, component, provider and credential packages as published API in the analysis configuration."
+ }
+}

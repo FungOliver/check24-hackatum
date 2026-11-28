@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Shared entity definitions tie System to Checkout and Content/Product",
+  "explanation": "The System module imports Checkout definitions (25 statements) that are mostly referenced from System entity definitions like Language, Country and Currency. The DataAbstractionLayer imports into System (266 statements) are the expected framework layering.",
+  "suggested_fix": "Review whether System definitions like LanguageDefinition or CountryDefinition should reference Checkout aggregates directly, or move those relations into the Checkout module."
+ }
+}

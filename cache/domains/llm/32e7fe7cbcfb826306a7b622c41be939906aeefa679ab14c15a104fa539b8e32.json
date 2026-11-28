@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "API schema generation (Framework API)",
+  "title": "API schema generator coupled to DAL field classes, which is expected for reflection",
+  "explanation": "The only file, EntitySchemaGenerator.php in Framework/Api/ApiDefinition/Generator, has 43 imports into Framework/DataAbstractionLayer (e.g. Field/BlobField.php, Field/CartPriceField.php, EntityProtection/ReadProtection.php) and none back. Its name shows it generates API schemas from DAL entity definitions, so reading DAL field types is its job rather than a sign of misplaced business logic. The 0 co-changes are consistent with a generator that changes only when the DAL field model changes.",
+  "suggested_fix": "No move needed; optionally narrow the imports to the DAL's public field and definition interfaces so the coupling is explicit, or add the file to an allowlist for the API generator."
+ }
+}

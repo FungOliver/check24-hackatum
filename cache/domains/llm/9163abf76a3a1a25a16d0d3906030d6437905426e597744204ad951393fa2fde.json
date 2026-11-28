@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Password policy",
+  "title": "PolicyError sits in the SPI module because password policy providers depend on it",
+  "explanation": "server-spi/src/main/java/org/keycloak/policy/PolicyError.java is the only file in this cluster, and it lives in the same org.keycloak.policy package as the password policy providers in server-spi-private (for example AgePasswordPolicyProvider.java and DenylistPasswordPolicyProvider.java). Those 20 providers import it, while it imports nothing from them and has no co-change history with them. This looks like a shared exception type that belongs to the SPI contract, which is the expected direction for implementations depending on an interface module.",
+  "suggested_fix": "No change needed. Optionally, keep the error type documented as part of the policy SPI so its placement in server-spi stays deliberate."
+ }
+}

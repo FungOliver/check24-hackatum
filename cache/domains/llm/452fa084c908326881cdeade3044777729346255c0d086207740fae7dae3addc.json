@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Developer tooling (Danger PR checks)",
+  "title": "Danger PR-check config sits at repo root, coupled to DevOps Danger rules",
+  "explanation": "The root Danger configuration file is tightly bound to the DevOps rule set, with 23 imports reaching into it and none back. Its real home is the DevOps tooling, so the folder placement does not match its actual domain.",
+  "suggested_fix": "Move the Danger configuration file into the DevOps tooling folder and reference it from the root."
+ }
+}

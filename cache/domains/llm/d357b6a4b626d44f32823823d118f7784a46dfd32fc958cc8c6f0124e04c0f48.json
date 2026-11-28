@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Shared framework utilities",
+  "title": "Generic float comparator in Framework/Util is used by Checkout pricing code",
+  "explanation": "FloatComparator.php is a single generic helper under src/Core/Framework/Util, and Checkout files such as DeliveryCalculator.php, DiscountTrait.php and CartPrice.php import it in 22 places. A numeric comparison helper has no business domain of its own, so it is shared infrastructure rather than Checkout code living in the wrong folder. The grouping reflects heavy usage by Checkout, not a domain boundary violation.",
+  "suggested_fix": "No structural change is needed; keep FloatComparator.php in Framework/Util as a shared utility and optionally note in its docblock that it is intended for reuse across domains."
+ }
+}

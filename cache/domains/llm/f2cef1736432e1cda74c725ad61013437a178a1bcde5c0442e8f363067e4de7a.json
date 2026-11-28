@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak model storage and migrations",
+  "title": "Storage layer and migrations depend on shared model utilities in the core SPI module",
+  "explanation": "Storage-side migrations, export/import and the datastore call shared model utilities and representation converters in the core SPI module. This is a layered dependency on common infrastructure rather than one business domain reaching into another.",
+  "suggested_fix": "No change needed; optionally document that the storage layer depends on the shared model utilities."
+ }
+}

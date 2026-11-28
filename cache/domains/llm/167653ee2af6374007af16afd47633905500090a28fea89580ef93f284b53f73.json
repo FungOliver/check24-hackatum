@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Frontend app shell and default wiring",
+  "title": "Default icons package imports one internal file from the app plugin's icons extension",
+  "explanation": "Only two files are involved: packages/app-defaults/src/defaults/icons.tsx imports plugins/app/src/extensions/IconsApi.tsx, one cross edge with weight 0.6 and no co-change (cochange_pairs 0). Both paths sit in the same app-framework family and the names (icons, IconsApi) point to a deliberate defaults-to-extension wiring rather than code of one business domain leaking into another. The evidence is thin, so this is a low-confidence call.",
+  "suggested_fix": "No restructuring needed; if desired, expose IconsApi through the plugin's public entry point so app-defaults imports the API rather than an internal extension file."
+ }
+}

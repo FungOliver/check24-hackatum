@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML protocol library",
+  "title": "saml-core and saml-core-api split one SAML library, so cross-imports are expected",
+  "explanation": "Both modules belong to the same SAML protocol library: saml-core-api holds the generated SAML data types (e.g. SAML11ActionType.java, AssertionType.java under org/keycloak/dom/saml) and saml-core holds the writers, parsers and builders that use them (e.g. SAML11AssertionWriter.java, SAML11ResponseParser.java). The 558 imports go from processing code into these type classes, which is the normal dependency direction for a split model/processing pair. The files also never changed together in git history, which suggests the clustering is separating a model layer from a processing layer rather than two business domains.",
+  "suggested_fix": "No code change is needed; if the split keeps confusing the analysis, mark saml-core-api as the shared model of saml-core so these imports are treated as intended."
+ }
+}

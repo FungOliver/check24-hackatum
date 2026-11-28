@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backend core services and plugin API",
+  "title": "Backend app entry point changes alongside core service definitions",
+  "explanation": "The app's backend entry point and the plugin API's core service definitions are changed together in several commits. This looks like normal wiring between the app and the framework it provides.",
+  "suggested_fix": "No change needed; if desired, document the entry point as the intended integration point for core services."
+ }
+}

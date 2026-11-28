@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Checkout and sales-channel context (Shopware core)",
+  "title": "Checkout cart code reaches into System/SalesChannel context internals",
+  "explanation": "Checkout files such as AbstractCartPersister.php and CartCalculator.php import internal System/SalesChannel/Context classes (CartRestorer.php, SalesChannelContextPersister.php, SalesChannelContextService.php) with 646 cross edges and 641 internal imports, while none of these pairs co-change (cochanges 0). The coupling is strong and one-directional in intent, with System's sales-channel context logic and Checkout's cart logic being distinct business areas, so the folders likely do not reflect the real domain boundaries.",
+  "suggested_fix": "Expose the sales-channel context operations Checkout needs through an explicit facade or interface in the System API surface, and have Checkout depend only on that instead of the internal Context classes."
+ }
+}

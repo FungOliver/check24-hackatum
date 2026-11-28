@@ -42,7 +42,13 @@ function toHash(r: Route): string {
 // history is always shown with today's split applied to every past commit (re-projected)
 const MODE = 'reprojected'
 
-const STATUS_LABEL: Record<string, string> = { cloning: 'cloning', queued: 'queued', analysing: 'analysing', paused: 'structure analysis paused', ready: 'ready', error: 'error' }
+const STATUS_LABEL: Record<string, string> = { cloning: 'cloning', queued: 'queued', analysing: 'analysing', paused: 'structure analysis paused', ready: 'ready', stopped: 'stopped', error: 'error' }
+
+const DEFAULT_MODELS = [
+  { id: 'claude-haiku-5-5', label: 'Haiku' },
+  { id: 'claude-sonnet-5-5', label: 'Sonnet' },
+  { id: 'claude-opus-5-5', label: 'Opus' },
+]
 
 export default function App() {
   const [route, setRoute] = useState<Route>(parseHash())
@@ -226,6 +232,43 @@ export default function App() {
     }
   }
 
+  const [busyAction, setBusyAction] = useState(false)
+  const stopCurrentAnalysis = async () => {
+    if (!current || busyAction) return
+    setBusyAction(true)
+    try {
+      await api.stopAnalysis(current.name)
+      setRepos(await api.repos())
+    } catch (e) {
+      setErr(String(e))
+    } finally {
+      setBusyAction(false)
+    }
+  }
+  const resumeCurrentAnalysis = async () => {
+    if (!current || busyAction) return
+    setBusyAction(true)
+    try {
+      await api.resumeAnalysis(current.name)
+      setRepos(await api.repos())
+    } catch (e) {
+      setErr(String(e))
+    } finally {
+      setBusyAction(false)
+    }
+  }
+  const switchModel = async (modelId: string) => {
+    try {
+      const updated = await api.setLlmModel(modelId)
+      setRepos((prev) => (prev ? { ...prev, llm: updated } : prev))
+    } catch (e) {
+      setErr(String(e))
+    }
+  }
+  const modelOptions = repos?.llm.models ?? DEFAULT_MODELS
+  const activeModel = repos?.llm.model ?? 'claude-opus-5-5'
+  const isAnalysing = current && (current.status === 'analysing' || current.status === 'queued' || current.status === 'cloning')
+
   const customFrom = route.range.startsWith('custom:') ? route.range.split(':')[1] : ''
   const customTo = route.range.startsWith('custom:') ? route.range.split(':')[2] : ''
 
@@ -255,10 +298,27 @@ export default function App() {
             </>
           )}
         </span>
+        {isAnalysing && (
+          <button onClick={stopCurrentAnalysis} disabled={busyAction} style={{ color: 'var(--critical)', borderColor: 'var(--critical)' }} title="Stop background analysis for this repository">
+            ■ Stop analysis
+          </button>
+        )}
+        {current?.status === 'stopped' && (
+          <button onClick={resumeCurrentAnalysis} disabled={busyAction} title="Resume background analysis for this repository">
+            ▶ Resume
+          </button>
+        )}
+        <span className="seg small" title={`Active LLM model: ${activeModel}`}>
+          {modelOptions.map((m) => (
+            <button key={m.id} className={activeModel === m.id ? 'on' : ''} onClick={() => switchModel(m.id)}>
+              {m.label}
+            </button>
+          ))}
+        </span>
         </div>
         <span className="seg top-center" title="what to analyse">
           <button className={route.tab === 'structure' ? 'on' : ''} onClick={() => go({ tab: 'structure' })}>Code structure</button>
-          <button className={route.tab === 'people' ? 'on' : ''} onClick={() => go({ tab: 'people' })}>Teams &amp; authors</button>
+          <button className={route.tab === 'people' ? 'on' : ''} onClick={() => go({ tab: 'people' })}>Teams &amp; ownership</button>
           <button className={route.tab === 'cochange' ? 'on' : ''} onClick={() => go({ tab: 'cochange' })}>Change coupling</button>
         </span>
         <div className="top-right">
@@ -298,11 +358,26 @@ export default function App() {
 
       {current && current.status !== 'ready' && (
         <div className="card note" style={{ margin: '12px 16px 0' }}>
-          <b>{current.name}: {STATUS_LABEL[current.status]}</b>
-          {current.snapshots_total > 0 && <> · {current.snapshots_done} of {current.snapshots_total} snapshots analysed</>}
-          {current.running && <> · now: {current.running.kind}{current.running.kind === 'refine' ? ' (LLM split of a service)' : ''}</>}
+          <div className="row">
+            <div>
+              <b>{current.name}: {STATUS_LABEL[current.status]}</b>
+              {current.snapshots_total > 0 && <> · {current.snapshots_done} of {current.snapshots_total} snapshots analysed</>}
+              {current.running && <> · now: {current.running.kind}{current.running.kind === 'refine' ? ' (LLM split of a service)' : ''}</>}
+            </div>
+            <span className="grow" />
+            {isAnalysing && (
+              <button onClick={stopCurrentAnalysis} disabled={busyAction} style={{ color: 'var(--critical)', borderColor: 'var(--critical)' }}>
+                ■ Stop analysis
+              </button>
+            )}
+            {current.status === 'stopped' && (
+              <button className="primary" onClick={resumeCurrentAnalysis} disabled={busyAction}>
+                ▶ Resume analysis
+              </button>
+            )}
+          </div>
           {current.message && <div className="small">{current.message}</div>}
-          {current.status !== 'error' && !ready && route.tab === 'structure' && current.status !== 'paused' && <div className="small faint">The dashboard appears as soon as the current commit is analysed.</div>}
+          {current.status !== 'error' && current.status !== 'stopped' && !ready && route.tab === 'structure' && current.status !== 'paused' && <div className="small faint">The dashboard appears as soon as the current commit is analysed.</div>}
           {repos && (current.status === 'analysing' || current.status === 'paused' || repos.structure_paused) && (
             <div className="small" style={{ marginTop: 4 }}>
               {repos.structure_paused
@@ -317,7 +392,20 @@ export default function App() {
       {!route.repo && repos && repos.repos.length === 0 && (
         <div className="card" style={{ margin: 16 }}>No repositories yet. Use “+ GitHub repo” to add one.</div>
       )}
-      {route.tab === 'people' && <PeopleView repo={current} />}
+      {route.tab === 'people' && (
+        <PeopleView
+          repo={current}
+          scope={route.scope}
+          snapshot={route.snapshot}
+          mode={MODE}
+          ready={ready}
+          units={data?.units ?? []}
+          onOpenModule={(uid) => {
+            setSelected(uid)
+            go({ tab: 'structure' })
+          }}
+        />
+      )}
       {/* change coupling needs only the mined git history, not the code structure analysis */}
       {route.tab === 'cochange' && route.repo && current && current.status !== 'cloning' && current.status !== 'error' && <CochangeView repo={route.repo} snapshot={route.snapshot} />}
       {route.tab === 'structure' && leaf && !data && <LeafView scope={route.scope} snapshot={route.snapshot} onGo={(scope) => go({ scope })} />}

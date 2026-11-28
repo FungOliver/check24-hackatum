@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Product listing, search and product streams",
+  "title": "Product listing and search reuse shared search filters and product stream building",
+  "explanation": "The product listing, search and cross-selling code depends on the shared data-layer search filters and aggregations, and on the product stream builder. This reflects expected use of framework search primitives and a product-stream feature, not code of one domain reaching into another.",
+  "suggested_fix": "No restructuring needed; optionally document the product stream builder as a shared service used by listing and export."
+ }
+}

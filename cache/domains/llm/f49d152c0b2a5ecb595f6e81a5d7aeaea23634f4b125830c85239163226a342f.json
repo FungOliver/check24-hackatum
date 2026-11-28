@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User Storage Federation",
+  "title": "User-storage SPI and its LDAP/Kerberos/SSSD providers cluster across federation, model, server-spi",
+  "explanation": "The cluster (268 files: federation 0.42, model 0.32, server-spi 0.13) is Keycloak's pluggable user-storage design. The contracts live in server-spi (\"UserProvider.java\", \"StorageId.java\", \"ComponentModel.java\"), managers and adapters live in model (\"UserStorageManager.java\", \"AbstractUserAdapterFederatedStorage.java\", \"JpaUserFederatedStorageProvider.java\"), and the providers live in federation (\"LDAPStorageProvider.java\", \"KerberosFederationProvider.java\", \"SSSDFederationProvider.java\", \"IpatuuraUserStorageProvider.java\"). Tight coupling between an SPI, its manager and its plugin implementations is expected, so the folders deliberately separate contract, core and plugins. The one questionable spot is \"LDAPConstants.java\" in server-spi-private: it co-changes with \"LDAPConfig.java\" (5), \"LDAPStorageProviderFactory.java\" (4) and \"LDAPUtils.java\" (3). That is LDAP-specific knowledge held in a core module, but it is minor and probably shared with admin/services code.",
+  "suggested_fix": "Keep the SPI/provider split. Optionally move LDAP-only entries of \"LDAPConstants.java\" (and Kerberos-only entries of \"KerberosConstants.java\") into the federation/ldap and federation/kerberos modules if no core code needs them."
+ }
+}

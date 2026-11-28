@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Catalog frontend UI",
+  "title": "Catalog UI plugin and its shared React library change together",
+  "explanation": "Both sides belong to the catalog's user interface: the shared catalog React library and the catalog plugin that uses it. They are changed together in many commits, with no internal imports between them.",
+  "suggested_fix": "No structural change needed; consider treating the catalog UI library and plugin as one domain in the folder layout."
+ }
+}

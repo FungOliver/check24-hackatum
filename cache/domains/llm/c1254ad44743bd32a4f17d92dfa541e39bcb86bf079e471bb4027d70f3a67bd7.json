@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Entity definition framework (Data Abstraction Layer)",
+  "title": "Entity definitions import shared DAL field classes; scattered across modules by design",
+  "explanation": "The flagged files are entity definitions (e.g. CustomerDefinition.php, OrderDefinition.php, FlowDefinition.php) that import generic field and flag classes from Framework/DataAbstractionLayer/Field such as DateField.php, CreatedByField.php and CascadeDelete.php. Those field classes are shared infrastructure that every entity definition is expected to use, so the coupling reflects the framework pattern rather than one business domain reaching into another. The spread across Checkout, Content and Framework folders is the normal shape of a DAL-based entity layer, and the few oddities (MailDataSimulator.php, SalesChannelTrackingListener.php) are small and do not change the picture.",
+  "suggested_fix": "No structural change is needed; optionally exclude the DAL Field and Flag classes from domain clustering so entity definitions group by their business area."
+ }
+}

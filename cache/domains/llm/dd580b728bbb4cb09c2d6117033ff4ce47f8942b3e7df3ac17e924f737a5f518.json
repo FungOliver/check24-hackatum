@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Checkout Cart",
+  "title": "Checkout cart files import internal Framework/Log Package.php with no co-change",
+  "explanation": "Files under src/Core/Checkout/Cart/ (e.g. AbstractCartPersister.php, AddressValidator.php, Address/Error/*.php) all import src/Core/Framework/Log/Package.php, an internal file rather than a published API, producing 932 cross-module import edges with 0 co-changes. The cluster analysis places these files in other domains (Migration, Elasticsearch, Content), so the Checkout folder does not reflect the actual coupling, though the Log package link itself looks like a generic logging dependency.",
+  "suggested_fix": "Confirm Package.php is meant as a shared logging utility and expose it via a Framework/Log API or entry point so Checkout code does not depend on its internals; if it is only a logging marker, consider moving it to a shared utility location."
+ }
+}

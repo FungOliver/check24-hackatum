@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Cart and checkout rule conditions",
+  "title": "Checkout cart rules extend the generic Framework/Rule engine (extension pattern)",
+  "explanation": "The Checkout-side files (e.g. src/Core/Checkout/Cart/Rule/CartAmountRule.php, CartVolumeRule.php, GoodsCountRule.php) sit in the Checkout folder and depend on the generic rule engine's base classes and exceptions in src/Core/Framework/Rule (Exception/UnsupportedOperatorException.php, Container/Container.php, Container/FilterRule.php). That direction is what a rule engine with domain-specific conditions normally looks like. Co-change is almost absent (1 pair, strongest link 3 co-changes), and the 484 imports are concentrated in the rule-condition files. The one thing that looks out of place is Framework/Rule/Container/MatchAllLineItemsRule.php, which is line-item specific and sits in the generic framework.",
+  "suggested_fix": "Keep the Checkout rule conditions where they are and document them as extensions of the Framework/Rule engine. Consider moving line-item-specific helpers such as Framework/Rule/Container/MatchAllLineItemsRule.php into the Checkout domain so the framework stays generic."
+ }
+}

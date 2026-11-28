@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Password policy",
+  "title": "Policy error type in the SPI is used by password policy implementations",
+  "explanation": "The single error class defines the failure type that password policy providers throw. Those providers live in the private implementation module, which correctly depends on the public SPI contract.",
+  "suggested_fix": "No change needed; keep the policy error type in the SPI module as the shared contract."
+ }
+}

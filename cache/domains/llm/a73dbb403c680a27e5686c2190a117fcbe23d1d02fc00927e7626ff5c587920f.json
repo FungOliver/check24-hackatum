@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Core framework API and data abstraction layer",
+  "title": "Framework API layer depends on DAL internals, consistent with its role as the API over the data layer",
+  "explanation": "Both modules sit under src/Core/Framework, so this is one framework layer rather than two business domains. The Api files reach into DAL internals such as AclCriteriaValidator.php checking Criteria and Aggregation classes, AclVersionMergeValidator.php, and OpenApiDefinitionSchemaBuilder.php using IgnoreInOpenapiSchema.php, which is what an API that exposes entity definitions needs. The pattern is spread across 264 imports, which fits a deliberate integration rather than code from one business domain living in another.",
+  "suggested_fix": "No change is needed. If the coupling becomes a maintenance concern, consider routing the Api layer through a narrower DAL facade or exposing the needed Criteria and Field metadata as explicit interfaces."
+ }
+}

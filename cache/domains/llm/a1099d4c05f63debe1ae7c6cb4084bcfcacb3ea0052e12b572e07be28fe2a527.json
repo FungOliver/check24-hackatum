@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "domain_name": "Shared utilities (FloatComparator) used by Checkout pricing",
+  "title": "FloatComparator in Framework/Util is pulled mainly by Checkout cart/price code",
+  "explanation": "src/Core/Framework/Util/FloatComparator.php has 0 co-changes with the Checkout cluster and 0 imports from it, while 22 imports flow from Checkout files (e.g. Cart/Delivery/DeliveryCalculator.php, Cart/Price/Struct/CartPrice.php) into this utility, giving weight 12.7 to the target versus 0.6 to its own module. A float comparison helper being consumed by many price and cart classes looks like a generic utility rather than a business-domain leak, and the file name alone does not show whether it encodes checkout-specific logic.",
+  "suggested_fix": "Keep it in Framework/Util if it is a generic numeric helper; otherwise confirm its contents and, if checkout-specific rounding or price logic, move it under Checkout/Cart/Price."
+ }
+}

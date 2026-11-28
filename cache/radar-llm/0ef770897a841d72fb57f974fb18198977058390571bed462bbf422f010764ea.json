@@ -1,0 +1,89 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.033928,
+ "output": {
+  "level_label": "Components",
+  "style": "Feature modules: the worker is organized by functional concern (agent, critic, orchestration, verification, workspace), and the split keeps the previous boundaries because the structure is unchanged.",
+  "units": [
+   {
+    "name": "agent",
+    "purpose": "LLM agent that generates and edits Java/Gradle code within the workspace",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/agent/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive package of 9 files"
+   },
+   {
+    "name": "critic",
+    "purpose": "Reviews generated artifacts and produces critique and feedback",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/critic/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size with a single cohesive concern"
+   },
+   {
+    "name": "javagradle (top level)",
+    "purpose": "Shared toolchain types and entry classes for the Java/Gradle toolchain",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of shared classes"
+   },
+   {
+    "name": "orchestration",
+    "purpose": "Coordinates the generation pipeline across agent, critic, verification and workspace",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/orchestration/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "30 files and about 4.9k LOC covering several pipeline stages"
+   },
+   {
+    "name": "verification",
+    "purpose": "Builds, tests and verifies generated Java/Gradle projects",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/verification/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest package, with 31 files and about 6.8k LOC spanning distinct checks"
+   },
+   {
+    "name": "worker (top level)",
+    "purpose": "Worker entry classes that dispatch jobs to toolchains",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few top-level files"
+   },
+   {
+    "name": "workspace",
+    "purpose": "Manages the on-disk project workspace for generation",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/workspace/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Only 4 files"
+   }
+  ],
+  "shared_folders": []
+ }
+}

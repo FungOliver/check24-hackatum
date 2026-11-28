@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Entity definitions on the data abstraction layer",
+  "title": "Order, customer and flow entity definitions share the data abstraction layer's field types",
+  "explanation": "Entity definitions for checkout, flow, media and rules declare their columns with shared data abstraction layer field types. This is the framework's standard pattern, not business logic leaking across domains.",
+  "suggested_fix": "No change needed; consider excluding framework field types from domain grouping."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Student Exercise Details & Participation",
+  "title": "Student exercise-details UI is split between course/overview and exercise/exercise-headers",
+  "explanation": "The student exercise page lives in 'course/overview/exercise-details/' ('course-exercise-details.component.ts', 'start-practice-mode-button', 'request-feedback-button', 'exercise-split-panel'), but it is tightly coupled to internal 'exercise/exercise-headers/*' components through imports plus 3\u20135 co-changes each. 'exercise-header-actions.component.ts' is tied to the course-side buttons, so the coupling runs both ways between course and exercise. The cluster's 116 files are spread across exercise 0.41, programming 0.20 and course 0.13, with 268 cross-module edges. That suggests one exercise-participation domain whose code is stored partly under course. By contrast, the 'result.utils.ts' links from the modeling and text editors look like a normal shared exercise base.",
+  "suggested_fix": "Move 'course/overview/exercise-details/*' (the details page, action buttons and split panel) into the exercise module next to 'exercise-headers', or publish the header and action components through an exercise API. The course module should then only link to the exercise page."
+ }
+}

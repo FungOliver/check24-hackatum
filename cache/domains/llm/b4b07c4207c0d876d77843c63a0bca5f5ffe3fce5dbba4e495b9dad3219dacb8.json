@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Realm export/import and schema migrations",
+  "title": "Export/import and migrations share model conversion helpers with the core model layer",
+  "explanation": "The realm export/import and version migration code uses the core model-to-representation and representation-to-model helpers, along with shared version and option definitions. Those helpers are shared infrastructure for converting realm data, so this coupling looks deliberate.",
+  "suggested_fix": "Keep the conversion helpers as a clearly named shared layer and document them as the supported entry point for export and migration code."
+ }
+}

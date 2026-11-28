@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout rules import framework Rule classes, the expected direction",
+  "explanation": "The six Framework/Rule files are imported by about 109 Checkout files, but never the reverse, so dependencies run in the expected layering. Checkout rules extend the framework's rule base, which is how the rule engine is meant to be used.",
+  "suggested_fix": "No change needed; optionally move the Rule-related classes into the Checkout module only if they stop being framework concepts."
+ }
+}

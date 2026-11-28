@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak workflow engine",
+  "title": "Workflow files split across modules, but they form one coherent workflow feature",
+  "explanation": "The 158 files are all named for one feature (Workflow, WorkflowStep, WorkflowEvent, ConditionEvaluator, *StepProvider, *WorkflowEventProvider) and link through imports such as DefaultWorkflowProvider.java to Workflow.java (11 co-changes) and WorkflowStep.java to NotifyUserStepProvider.java. The spread across model/jpa, models and server-spi-private follows Keycloak's SPI layering (interfaces in server-spi-private, implementations in model/jpa and services) rather than separate business domains. Cross-module coupling is therefore expected for a plugin-style feature.",
+  "suggested_fix": "No restructuring needed; optionally document the workflow SPI as a single feature area so the clustering tool treats the SPI and its implementations as one domain."
+ }
+}

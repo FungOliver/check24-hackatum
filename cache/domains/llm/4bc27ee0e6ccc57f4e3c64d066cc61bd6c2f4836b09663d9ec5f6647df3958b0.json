@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Checkout and data abstraction layer",
+  "title": "Checkout reaches into the DAL framework's internal pricing and persistence classes",
+  "explanation": "Checkout's order, customer, payment and promotion entity definitions (for example OrderDefinition.php and CustomerDefinition.php) extend the framework's entity layer, which is the expected way to declare entities. The cart code uses DAL pricing value objects such as Pricing/Price.php and PriceCollection.php, which act as shared money types rather than another business domain's logic. The 1,118 imports are mostly this framework dependence, though CartPersister.php reaching into Doctrine/RetryableQuery.php and Util/StatementHelper.php is a minor leak of persistence details.",
+  "suggested_fix": "Treat the DAL as shared infrastructure and leave the entity definitions and pricing types as they are. Optionally, route CartPersister.php's retry and statement helpers through a DAL-facing service so Checkout does not depend on Doctrine internals."
+ }
+}

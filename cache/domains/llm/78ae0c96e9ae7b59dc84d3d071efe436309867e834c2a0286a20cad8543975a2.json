@@ -1,0 +1,56 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "The System module (core framework: languages, sales channels, custom fields, tags, taxes, currencies) imports 41 statements from Content/Product, the product domain, and this is the smaller direction that goes against the layering. The main direction is Content/Product importing System (176 statements, mostly SalesChannelContext with 94 imports), which is expected because product code runs in a sales channel context. The problem sits in the System side: framework entities and definitions such as LanguageEntity, LanguageDefinition, SalesChannelEntity and CustomFieldSetDefinition reference product classes directly to define their product-related associations and getters. Those references are the reverse dependency that makes the two modules import each other.",
+  "expected_direction": "Content/Product depending on System is the intended direction, since product features are built on the framework's sales channel, language and custom field concepts. The System module should not need to know the product entity classes to declare its own associations.",
+  "targets": [
+   {
+    "target": "ProductReviewCollection",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageEntity and SalesChannelEntity declare typed properties and getters for product reviews, so the framework entities know about the product review collection type.",
+    "change": "Remove the typed getters and properties from LanguageEntity and SalesChannelEntity, or move the product review association fields to the product review module so the System entities do not reference the collection."
+   },
+   {
+    "target": "ProductReviewDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageDefinition and SalesChannelDefinition build OneToManyAssociationField entries with ProductReviewDefinition::class, which hard-codes the product review entity into the framework definition.",
+    "change": "Register the productReviews association from the product review module's own definition extension (an entity extension), so LanguageDefinition and SalesChannelDefinition no longer import ProductReviewDefinition."
+   },
+   {
+    "target": "ProductDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "CustomFieldSetDefinition and TagDefinition use ProductDefinition::class to define the many-to-many 'products' association, and DeliveryTimeDefinition does the same for its one-to-many products association.",
+    "change": "Move the products associations for CustomFieldSet, Tag and DeliveryTime into the product module as definition extensions, then remove the ProductDefinition imports from these System definitions."
+   },
+   {
+    "target": "ProductCollection",
+    "assessment": "needs_refactoring",
+    "reason": "CustomFieldSetEntity and DeliveryTimeEntity declare a typed products property and getter returning ProductCollection.",
+    "change": "Remove the products property and getter from CustomFieldSetEntity and DeliveryTimeEntity and expose the products through the product module's extension instead."
+   },
+   {
+    "target": "ProductVisibilityDefinition",
+    "assessment": "inherent_to_design",
+    "reason": "SalesChannelDefinition uses ProductVisibilityDefinition for a cascade-deleting visibility association, and SalesChannelProductAssignmentRequest reads its VISIBILITY_LINK and VISIBILITY_SEARCH constants. The sales channel assignment API is about product visibility, so this coupling reflects its purpose.",
+    "change": "Keep the assignment request import, since it is a product-visibility feature. Consider moving the productVisibilities association on SalesChannelDefinition to a product visibility extension, as with the other associations."
+   },
+   {
+    "target": "ProductVisibilityCollection",
+    "assessment": "easy_to_move",
+    "reason": "SalesChannelEntity declares a productVisibilities property and getter, and SalesChannelProductAssigner imports the collection without using it in the facts shown.",
+    "change": "Remove the unused import from SalesChannelProductAssigner and move the productVisibilities property from SalesChannelEntity to the product visibility extension."
+   }
+  ],
+  "start_with": "src/Core/System/Language/LanguageDefinition.php",
+  "steps": [
+   "In LanguageDefinition.php, remove the imports and OneToManyAssociationField/OneToOneAssociationField entries for the product translation, review, keyword dictionary, search config, sorting and search keyword definitions, and register them from the product module instead.",
+   "In LanguageEntity.php, remove the typed product-related properties and getters (productReviews, productTranslations, productSearchConfig and others) and their imports.",
+   "Repeat the same association move for SalesChannelDefinition.php and SalesChannelEntity.php for productReviews, productVisibilities and their collections.",
+   "In CustomFieldSetDefinition.php, TagDefinition.php and DeliveryTimeDefinition.php, move the products associations into the product module and remove the ProductDefinition import.",
+   "Remove the unused ProductVisibilityCollection import from SalesChannelProductAssigner.php and run the test suite to confirm the associations still resolve."
+  ],
+  "done_when": "No file under src/Core/System imports a class from src/Core/Content/Product, apart from any deliberately kept import such as SalesChannelProductAssignmentRequest's visibility constants, and the product associations still load through the product module.",
+  "worth_it": "Framework entities such as Language and SalesChannel stop depending on the product domain, so the System module can be understood and tested without loading product code. Developers working on product reviews or visibility benefit most.",
+  "caveats": "The facts only show import lines and usages in the listed files, not the full product module extension mechanism, so the exact move target for each association must be checked in the codebase. The large main-direction coupling (SalesChannelContext with 94 imports) is expected and was not analysed further. The SalesChannelProductAssignmentRequest constants import may stay, as it is a product-visibility feature."
+ }
+}

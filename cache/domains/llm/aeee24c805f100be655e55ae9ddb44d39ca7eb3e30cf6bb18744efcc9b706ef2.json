@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Protocol SPI",
+  "title": "Protocol model and constant types live in server-spi-private and are used only by protocol code",
+  "explanation": "All 79 imports go from the protocol code into these files, and none go back out (imports_from_files_to_target = 0). That is the classic SPI/model-layer pattern: 'CredentialScopeModel.java', 'OAuth2DeviceCodeModel.java', 'OID4VCIConstants.java' and 'ProtocolMapperConfigException.java' are contracts defined in server-spi-private and consumed by implementations such as 'OID4VCIssuerEndpoint.java' and 'OID4VCLoginProtocolFactory.java'. The co-changes (up to 8) reflect a feature evolving across its contract and implementation, not misplaced logic. Keeping models and constants in the SPI module also lets storage and other providers depend on them without depending on services.",
+  "suggested_fix": "No move needed. Optionally, group the OID4VCI-specific SPI types (models/oid4vci, OID4VCIConstants) under one package so the feature's contract surface is explicit."
+ }
+}

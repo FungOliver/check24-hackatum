@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Local Version Control (Git hosting)",
+  "title": "VCS domain split: localvc services depend on VCS entities and repos kept in programming",
+  "explanation": "localvc and programming files form one cluster (localvc 0.35, programming 0.44) with 222 cross edges, a ratio of 1.25 to the smaller module's internal coupling. VCS-specific types sit in programming while their services sit in localvc: 'UserSshPublicKey.java' pairs with 'UserSshPublicKeyService.java', 'RepositoryVCSAccessTokenRepository.java' and 'ParticipationVCSAccessTokenRepository.java' pair with the localvc token services, and 'AuthenticationMechanism.java', 'VcsRepositoryUri.java' and 'GitException.java' also live in programming. The dependency runs both ways: 'RepositoryService.java' co-changes with localvc 'GitService.java' (4 co-changes), and 'LocalVCInternalException.java' imports programming domain classes.",
+  "suggested_fix": "Move the VCS-owned entities, repositories, exceptions and URI types (SSH keys, VCS access tokens, AuthenticationMechanism, VcsRepositoryUri, GitException) into localvc. Have programming depend on localvc only through a narrow API such as VersionControlService or GitService."
+ }
+}

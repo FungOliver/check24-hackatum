@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Workflow automation",
+  "title": "Workflow feature spans SPI, JPA and REST modules by design",
+  "explanation": "These files all belong to the workflow feature. Workflow.java and WorkflowStep.java in server-spi-private define the contract, DefaultWorkflowProvider.java and JpaWorkflowStateProvider.java in model/jpa implement it, and WorkflowResource.java and WorkflowsResource.java in services expose it through the admin API. The links are that expected SPI-to-implementation-to-endpoint wiring, not one business domain reaching into another. Generic pieces such as DurationConverter.java in common and the event listener classes are shared utilities or event plumbing.",
+  "suggested_fix": "No structural change is needed. If the boundary matters to maintainers, document the workflow SPI and its implementation as one feature area."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "System code imports App classes against the layering (50 imports)",
+  "explanation": "Core System classes such as LanguageEntity and LanguageDefinition import app translation and entity classes, so the platform depends on the App feature. Some links, like app translations attached to languages, may be inherent.",
+  "suggested_fix": "Move app translation registration out of LanguageEntity and LanguageDefinition, and have App register its translation aggregates via events or extension points."
+ }
+}

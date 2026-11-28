@@ -1,0 +1,56 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.021256,
+ "output": {
+  "level_label": "Components",
+  "style": "Feature components following the existing sub-package structure, since the service layer is organized by sub-feature packages around a large flat core.",
+  "units": [
+   {
+    "name": "service (top level)",
+    "purpose": "Core programming exercise business services (exercise management, repositories, participations, submissions, grading)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/*"
+    ],
+    "deeper": true,
+    "deeper_reason": "Around 70 flat files and roughly 10k LOC spanning many sub-concerns"
+   },
+   {
+    "name": "sharing",
+    "purpose": "Integration for sharing programming exercises with an external sharing platform",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/sharing/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive package of 8 files"
+   },
+   {
+    "name": "structureoraclegenerator",
+    "purpose": "Generates structure oracle test files from solution and template code",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/structureoraclegenerator/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive generator of 5 files"
+   },
+   {
+    "name": "tokens",
+    "purpose": "Token handling utilities for programming services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/tokens/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single file leaf"
+   }
+  ],
+  "shared_folders": []
+ }
+}

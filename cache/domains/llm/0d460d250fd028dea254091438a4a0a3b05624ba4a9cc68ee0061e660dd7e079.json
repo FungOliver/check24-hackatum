@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Shared sales-channel response and state-machine infrastructure",
+  "title": "Generic System response and state loader imported by Checkout routes",
+  "explanation": "The three files in src/Core/System are generic building blocks: NoContentResponse.php and SuccessResponse.php are plain HTTP response types, and InitialStateIdLoader.php looks up initial state IDs for the state machine. Checkout route classes such as CartDeleteRoute.php and DeleteAddressRoute.php import NoContentResponse.php (47 imports in total), which is what shared response types are for. None of the three files has ever changed together with Checkout files, so there is no sign of Checkout logic living in System.",
+  "suggested_fix": "No move is needed; optionally document these classes as shared System infrastructure, or exclude them from the domain check so they stop being reported."
+ }
+}

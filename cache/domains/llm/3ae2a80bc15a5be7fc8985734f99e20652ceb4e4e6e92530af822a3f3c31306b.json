@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backend framework wiring and connections integration",
+  "title": "Backend wiring, service mocks and connections code are spread across packages",
+  "explanation": "The backend framework's wiring, default services and test mocks import each other heavily (49 imports), and the connections feature plugs into that core. This looks like framework plumbing rather than one business domain reaching into another.",
+  "suggested_fix": "No restructuring needed; document the connections integration points as a deliberate framework extension."
+ }
+}

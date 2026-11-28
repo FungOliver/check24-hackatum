@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Submission & Assessment Core",
+  "title": "Shared submission/assessment core used by text, modeling and programming exercise types",
+  "explanation": "The cluster centres on generic base types: 'Submission.java', 'StudentParticipation.java', 'Result.java', 'SubmissionService.java', 'AssessmentService.java' and abstract classes such as 'AbstractSubmissionResource.java'. These are extended by type-specific modules, for example 'TextAssessmentService.java', 'ProgrammingAssessmentService.java' (5 co-changes with AssessmentService) and 'ModelingSubmissionService.java' (4 with ParticipationService). Cross-module access goes through explicit API facades like 'TextSubmissionApi.java', 'TextExerciseImportApi.java' and 'ExamSubmissionApi.java'. This is a deliberate core/plugin layering. The 445 cross-module edges are high, but they mostly reflect subclassing and API use rather than misplaced code.",
+  "suggested_fix": "Keep the structure. Where possible, route remaining direct service-to-service calls (e.g. 'ParticipationService' \u2192 'TextSubmissionService') through the existing '*Api' facades to reduce co-change coupling."
+ }
+}

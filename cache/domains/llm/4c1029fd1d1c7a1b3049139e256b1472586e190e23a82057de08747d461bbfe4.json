@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backstage UI design system",
+  "title": "docs-ui component demo pages import packages/ui components they document",
+  "explanation": "Each docs-ui page such as \"docs-ui/src/app/components/accordion/components.tsx\" or \"alert/components.tsx\" imports the matching packages/ui component (\"Accordion.tsx\", \"Alert.tsx\") plus primitives like \"Box.tsx\" and \"Text.tsx\" to render examples. That is the normal relationship between a documentation site and the library it showcases. Co-change is low: most strongest links show 0 co-changes, with a maximum of 3 for \"header/components.tsx\" and \"Header.tsx\". The 141 cross edges, and docs-ui making up 17% of the ui cluster, reflect a deliberate consumer-to-library dependency, not a misplaced domain.",
+  "suggested_fix": "No restructuring is needed. Optionally, have docs-ui import only through the public packages/ui entry point (e.g. \"definitions.ts\" or the index) rather than deep component paths, so the boundary stays explicit."
+ }
+}

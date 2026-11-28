@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Broker, social and SPI modules are coupled in the expected direction",
+  "explanation": "Broker and social providers import the shared server-spi-private identity-provider API, which is the normal layering. The reverse flow from broker to social is limited to one mapper, UsernameTemplateMapper, importing social factories.",
+  "suggested_fix": "Optionally move the social provider-factory references out of UsernameTemplateMapper, for example behind a registry lookup in the broker module."
+ }
+}

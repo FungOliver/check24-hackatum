@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Developer tooling, storybook and test harness",
+  "title": "Storybook, docs snippets and sample apps group together as shared dev tooling",
+  "explanation": "The grouping is driven by a single pair of files, .storybook/preview.tsx and docs-ui/src/snippets/code-snippets.ts, which changed together in 3 commits without importing each other. The rest are test mocks from packages/test-utils (MockConfigApi.ts, MockFetchApi.ts), the sample techdocs-cli-embedded-app (Sidebar.tsx, apis.ts), and theme and app-defaults setup files that are naturally consumed by storybook and demo apps. These are developer harness and test artefacts, so spanning several modules is expected rather than a domain leak.",
+  "suggested_fix": "No change needed. If the report is noisy, exclude .storybook, docs-ui snippets and test-utils mock files from domain clustering."
+ }
+}

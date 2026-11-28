@@ -189,11 +189,6 @@ export function HotspotsView({ data, onCode }: { data: DriftData; onCode: (ref: 
                       >
                         {badge}
                       </span>
-                      {(h.post_ai_commits ?? 0) > 0 && (
-                        <span className="pill" style={{ color: '#8944AB', background: '#F6EFFA' }}>
-                          {h.post_ai_commits} AI commits
-                        </span>
-                      )}
                     </div>
                     <div className="small muted" style={{ marginTop: 3 }}>
                       {h.module.split('/').slice(1).join('/')}

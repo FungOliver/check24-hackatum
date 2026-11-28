@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Communication (posts & conversations)",
+  "title": "Plagiarism post services extend communication PostingService internals; core reaches into search",
+  "explanation": "The strongest links show plagiarism/service/PlagiarismPostService.java (5 co-changes) and PlagiarismAnswerPostService.java (4) importing communication/service/PostingService.java, an internal service rather than an api/ type. This suggests plagiarism-case posting is really part of the communication posting domain. Separately, core/config/ConfigurationValidator.java imports globalsearch/config/WeaviateConfigurationProperties.java (4 co-changes), so core depends on a feature module. Much of the rest of the 318-file cluster is shared core infrastructure (exceptions, ArtemisConstants, PaginationUtil) and a deliberate globalsearch indexing integration, so the real violation is narrower than the cluster size suggests.",
+  "suggested_fix": "Expose posting behaviour through a communication api (e.g. a PostingApi), or move the plagiarism post services into communication. Let globalsearch validate its own Weaviate configuration instead of core's ConfigurationValidator."
+ }
+}

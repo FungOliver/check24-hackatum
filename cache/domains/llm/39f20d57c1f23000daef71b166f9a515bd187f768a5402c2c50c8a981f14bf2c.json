@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Identity brokering (external identity providers)",
+  "title": "Social IdP providers coupled to the broker framework across modules",
+  "explanation": "The cluster is the identity-broker stack: the social providers (social/github/GitHubIdentityProvider.java, social/gitlab/GitLabIdentityProvider.java, social/twitter/TwitterIdentityProvider.java) extend the broker base classes (broker/oidc/AbstractOAuth2IdentityProvider.java, server-spi-private broker/provider/AbstractIdentityProvider.java), with import links of 4 to 5 co-changes each. The residual shared files (common UriUtils, core JWSInput, server-spi IdentityProviderModel) are generic infrastructure. Social providers depending on the broker framework is a plugin-style extension, not one business domain reaching into another, so the split reflects packaging rather than a violation.",
+  "suggested_fix": "No structural change is needed; optionally group the social providers with the broker package or document them as broker extensions so the module layout matches the shared domain."
+ }
+}

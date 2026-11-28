@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Framework DAL depends on Checkout price structs and exceptions",
+  "explanation": "Most back imports are cart price and tax structs used by DAL field serializers, which is largely inherent to storing price fields. The exception handler importing payment and shipping exceptions is the clearer case of framework code depending on business domains.",
+  "suggested_fix": "Move payment and shipping exception handling out of TechnicalNameExceptionHandler, e.g. into Checkout via a registered handler."
+ }
+}

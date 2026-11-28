@@ -1,0 +1,110 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "The util module (services/util helpers such as DPoPUtil, UserSessionUtil, DefaultClientSessionContext, MtlsHoKTokenUtil) imports 26 statements from the protocol module, going against the main direction where protocol imports 119 statements from util. The back-direction imports are concentrated in DPoPUtil and MtlsHoKTokenUtil, which import OIDC mapper base classes and interfaces and use them to define their own protocol mappers, plus a handful of OIDC classes like OIDCLoginProtocol, TokenManager and the token context encoder used for constants and lookups. Because protocol-specific OIDC classes are referenced from generic utility code, changes in the OIDC protocol package can ripple into these helpers.",
+  "expected_direction": "The protocol module importing from util (for Time, SecretGenerator, KeycloakUriBuilder and similar helpers) is the intended layering, since protocol code is built on shared utilities. The util-to-protocol direction is the one that runs against it and is the subject of this issue.",
+  "targets": [
+   {
+    "target": "OIDCLoginProtocol",
+    "assessment": "easy_to_move",
+    "reason": "Used only for the LOGIN_PROTOCOL constant in CertificateInfoHelper and DPoPUtil. The constant is a plain protocol identifier, not business logic.",
+    "change": "Move the 'openid-connect' protocol identifier into a neutral constant (for example in the common or services util package) and reference that from the util classes, or keep the import if the constant must stay with the protocol."
+   },
+   {
+    "target": "AbstractOIDCProtocolMapper",
+    "assessment": "inherent_to_design",
+    "reason": "DPoPUtil.DpopProtocolMapper and MtlsHoKTokenUtil.MtlsHoKProtocolMapper extend this class to act as OIDC protocol mappers, so they must know the mapper base type.",
+    "change": "keep: these helper classes are themselves OIDC mappers; moving them into the oidc.mappers package would remove this import."
+   },
+   {
+    "target": "OIDCAccessTokenMapper",
+    "assessment": "inherent_to_design",
+    "reason": "Both DPoPUtil and MtlsHoKTokenUtil implement this published mapper interface to contribute claims to access tokens.",
+    "change": "keep: the classes implement a published SPI interface; the fix is relocating the classes, not the import."
+   },
+   {
+    "target": "OIDCAccessTokenResponseMapper",
+    "assessment": "inherent_to_design",
+    "reason": "Implemented by DPoPUtil and MtlsHoKTokenUtil as a published mapper interface for token responses.",
+    "change": "keep, or relocate the implementing classes together with the interface."
+   },
+   {
+    "target": "OIDCIDTokenMapper",
+    "assessment": "inherent_to_design",
+    "reason": "Implemented by DPoPUtil and MtlsHoKTokenUtil as a published mapper interface for ID tokens.",
+    "change": "keep, or relocate the implementing classes together with the interface."
+   },
+   {
+    "target": "TokenIntrospectionTokenMapper",
+    "assessment": "inherent_to_design",
+    "reason": "Implemented by DPoPUtil and MtlsHoKTokenUtil as a published mapper interface for token introspection.",
+    "change": "keep, or relocate the implementing classes together with the interface."
+   },
+   {
+    "target": "UserInfoTokenMapper",
+    "assessment": "inherent_to_design",
+    "reason": "Implemented by DPoPUtil and MtlsHoKTokenUtil as a published mapper interface for user info responses.",
+    "change": "keep, or relocate the implementing classes together with the interface."
+   },
+   {
+    "target": "TokenManager",
+    "assessment": "needs_refactoring",
+    "reason": "Used by DefaultClientSessionContext and UserSessionUtil for requested scopes, access creation and stateless token lookup, which is session logic rather than a utility concern.",
+    "change": "Move the session-related helpers that call TokenManager into the oidc package (or behind a service interface) so the util classes no longer call into TokenManager directly."
+   },
+   {
+    "target": "ProtocolMapperUtils",
+    "assessment": "easy_to_move",
+    "reason": "Used in DPoPUtil and DefaultClientSessionContext for the MULTIVALUED constant and an isEnabled check, both generic mapper helpers.",
+    "change": "Move ProtocolMapperUtils' generic helpers out of the protocol package into util, or inline the constant where it is used."
+   },
+   {
+    "target": "AuthorizationEndpointBase",
+    "assessment": "needs_refactoring",
+    "reason": "Used by AuthenticationFlowURLHelper only for the APP_INITIATED_FLOW client note key.",
+    "change": "Move the APP_INITIATED_FLOW key into a neutral constant class that AuthenticationFlowURLHelper can import without depending on the endpoint base class."
+   },
+   {
+    "target": "OIDCAdvancedConfigWrapper",
+    "assessment": "needs_refactoring",
+    "reason": "Used by DPoPUtil to read the useDPoP flag from client attributes, which is an OIDC client configuration concern.",
+    "change": "Move the DPoP flag reading into the oidc package, or pass the boolean in from the caller, so DPoPUtil no longer needs the wrapper."
+   },
+   {
+    "target": "AccessTokenContext",
+    "assessment": "needs_refactoring",
+    "reason": "Used by UserSessionUtil for the SessionType enum to choose online or offline sessions.",
+    "change": "Use a neutral session-type enum in util, or move the token-session lookup in UserSessionUtil into the oidc encode package."
+   },
+   {
+    "target": "TokenContextEncoderProvider",
+    "assessment": "needs_refactoring",
+    "reason": "Used by UserSessionUtil to fetch the token context from a token id through session.getProvider.",
+    "change": "Keep the provider lookup but move the calling code that depends on it into the oidc encode package, or define a util-level interface the provider implements."
+   },
+   {
+    "target": "OIDCAttributeMapperHelper",
+    "assessment": "easy_to_move",
+    "reason": "Used by DPoPUtil only for the INCLUDE_IN_ACCESS_TOKEN and INCLUDE_IN_ID_TOKEN attribute names when building mapper config.",
+    "change": "Copy the two attribute names into DPoPUtil or a neutral constants class, then drop the import."
+   },
+   {
+    "target": "ClientScopeAuthorizationRequestParserProviderFactory",
+    "assessment": "easy_to_move",
+    "reason": "Used by AuthorizationContextUtil only for the CLIENT_SCOPE_PARSER_ID constant.",
+    "change": "Move the parser id constant into a neutral location, or keep the import if the id should stay with the factory."
+   }
+  ],
+  "start_with": "services/src/main/java/org/keycloak/services/util/DPoPUtil.java",
+  "steps": [
+   "In DPoPUtil, move the OIDC mapper implementation (DpopProtocolMapper) into the oidc.mappers package so the mapper interfaces and base class are imported from the same package.",
+   "Replace the OIDCAttributeMapperHelper and OIDCLoginProtocol constant references with neutral constants defined in a util class.",
+   "Remove the OIDCAdvancedConfigWrapper dependency from DPoPUtil by passing the DPoP flag in from the caller or moving the check into the oidc package.",
+   "Apply the same relocation to MtlsHoKTokenUtil.MtlsHoKProtocolMapper, which uses the same mapper interfaces.",
+   "In UserSessionUtil and DefaultClientSessionContext, move the TokenManager and token-context calls into the oidc package or behind an interface."
+  ],
+  "done_when": "No file under services/src/main/java/org/keycloak/services/util imports from org.keycloak.protocol, or every remaining import is one of the published mapper interfaces that the relocated classes implement.",
+  "worth_it": "Removing these imports makes util a plain shared layer, so changes to OIDC token handling no longer risk breaking generic helpers. Developers working on the OIDC protocol get fewer cross-package dependencies to track.",
+  "caveats": "The facts show import counts and usages but not runtime behaviour, so it is unclear whether the mapper interfaces and base classes are only consumed inside Keycloak or also by external extensions. The published_api flags indicate that OIDCAccessTokenMapper, OIDCAccessTokenResponseMapper, OIDCIDTokenMapper, TokenIntrospectionTokenMapper, UserInfoTokenMapper and TokenContextEncoderProvider should stay; the util-to-protocol imports of these should remain even after the refactoring."
+ }
+}

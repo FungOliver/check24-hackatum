@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Category catalogue",
+  "title": "Category-not-found exception is used by Storefront page loaders, which is expected",
+  "explanation": "CategoryNotFoundException.php lives in the Core category exception folder, and 19 Storefront page loaders such as AccountLoginPageLoader.php and AddressListingPageLoader.php import it. It is a domain exception describing a missing category, so it belongs with the category code, and the storefront consuming it follows the normal Core-to-Storefront dependency direction. The file has never changed together with those loaders, which fits a shared error type rather than misplaced code.",
+  "suggested_fix": "No move is needed; keep CategoryNotFoundException.php in the Core category module and consider excluding this exception type from the misplacement check."
+ }
+}

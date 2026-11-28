@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User Profile",
+  "title": "User profile implementations in services depend on server-spi contract types",
+  "explanation": "The links run from 'services/.../userprofile/DeclarativeUserProfileProvider.java', its factory, and validators such as 'BlankAttributeValidator.java' and 'DuplicateEmailValidator.java' to SPI types in 'server-spi/.../userprofile/' ('AttributeContext.java', 'AttributeMetadata.java', 'UserProfileContext.java') and 'server-spi/.../validate/' ('AbstractSimpleValidator.java', 'ValidationContext.java'). This is Keycloak's standard SPI pattern: server-spi defines the provider contract and services implements it. Both sides share the 'org.keycloak.userprofile' package, and 'server-spi' is an SPI module. The 108 imports flow one way, from implementation to contract, with only 1 co-change pair, so this is a deliberate layering rather than a domain leak.",
+  "suggested_fix": "No restructuring is needed. Optionally, mark server-spi's 'userprofile' and 'validate' packages as published API so the analysis stops treating them as internals."
+ }
+}

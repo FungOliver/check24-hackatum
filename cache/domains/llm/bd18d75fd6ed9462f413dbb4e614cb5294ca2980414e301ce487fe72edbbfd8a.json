@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Shared utilities",
+  "title": "Protocol endpoints use shared token, URI and crypto helper code",
+  "explanation": "Protocol code such as token issuing, login redirects and credential offers relies on generic helpers for tokens, URIs, certificates and encoding. These helpers are shared infrastructure rather than another business domain's logic.",
+  "suggested_fix": "Optionally move the most-used helpers into a dedicated shared utilities module so protocol code imports a published surface."
+ }
+}

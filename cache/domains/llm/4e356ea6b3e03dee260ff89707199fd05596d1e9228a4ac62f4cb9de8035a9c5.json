@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "CLI default module wiring",
+  "title": "CLI defaults package and CLI initializer change together without an import",
+  "explanation": "The CLI defaults package's entry point and the CLI's initializer are changed together in 3 commits but have no direct import between them. This looks like the defaults package plugging into the CLI's wiring, which is a deliberate integration.",
+  "suggested_fix": "No structural change needed; optionally document the defaults package as the CLI's wiring extension point."
+ }
+}

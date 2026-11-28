@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "domain_name": "App default icons",
+  "title": "app-defaults icons.tsx imports an internal file from the app plugin",
+  "explanation": "packages/app-defaults/src/defaults/icons.tsx imports plugins/app/src/extensions/IconsApi.tsx, an internal file rather than a published entry point. The two files are never changed together in git history, and the names alone do not show whether this is a deliberate wiring of default icons into the app plugin or a layering leak.",
+  "suggested_fix": "Confirm whether IconsApi.tsx is meant to be consumed by app-defaults; if so, expose it through the plugin's package entry point, otherwise move the shared icon contract into a neutral package both can import."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User profile and attribute validation",
+  "title": "User profile validation code is split across several server modules",
+  "explanation": "The user profile attribute model, validators and default implementations form one feature split across the SPI, private implementation and services modules. This matches the framework's interface-and-implementation layering.",
+  "suggested_fix": "No structural change needed; optionally document the user profile module boundaries so the split is clearly deliberate."
+ }
+}

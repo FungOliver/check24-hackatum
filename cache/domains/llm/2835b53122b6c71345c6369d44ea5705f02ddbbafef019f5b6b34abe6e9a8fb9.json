@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Programming Exercises",
+  "title": "Programming exercise UI consumes shared foundation utilities, constants and services",
+  "explanation": "All 308 cross edges run from 'programming/...' components into 'foundation/' infrastructure such as 'input.constants.ts', 'authority.constants.ts', 'translate.directive.ts', 'alert.service.ts', 'websocket.service.ts' and 'deep-clone.util.ts'. These are generic cross-cutting utilities that any feature module is expected to import. Co-change is negligible: only 1 co-change pair, and the strongest link has just 3 co-changes. That points to normal dependency on shared infrastructure rather than misplaced domain code.",
+  "suggested_fix": "No restructuring needed. Optionally expose foundation constants, pipes and services via a public barrel/index so these imports are not counted as reaching into internals."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Product search and listing on the shared data search layer",
+  "title": "Product listing and search code is spread across product and data-layer folders",
+  "explanation": "Most of the 275 files are generic search machinery under Framework/DataAbstractionLayer (filters such as AndFilter.php and RangeFilter.php, aggregations such as TermsAggregation.php) that product listing and search code legitimately uses. The product-stream links, such as ProductListingLoader.php importing AbstractProductStreamBuilder.php, reflect product streams being a deliberate listing feature rather than an accidental reach into another domain. Unrelated files such as NewsletterRecipientTaskHandler.php and UnusedMediaPurger.php in the group suggest the grouping is loose, so this looks like shared infrastructure rather than misplaced domain code.",
+  "suggested_fix": "No structural change is needed; optionally confirm that product stream access goes through AbstractProductStreamBuilder.php as the intended entry point and leave the shared search classes where they are."
+ }
+}

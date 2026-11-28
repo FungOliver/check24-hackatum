@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Product and category CMS coupling is inherent to the CMS design",
+  "explanation": "Product and Category code import CMS element resolvers, entities and structs, which is how CMS elements render product and category content. The reverse Cms-to-Product imports are few and mostly target product entities and structs.",
+  "suggested_fix": "No change needed; optionally move the Cms-to-Product struct imports behind interfaces in the Cms module, such as ProductBoxStruct and BuyBoxStruct."
+ }
+}

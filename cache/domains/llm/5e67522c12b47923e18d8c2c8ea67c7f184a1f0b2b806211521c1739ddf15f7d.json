@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Several modules import the config-loader index, a published API",
+  "explanation": "All imports run from consuming modules into config-loader's public index file, which is the expected layering for a shared configuration package. The group is scattered only because the tightly coupled files span several modules.",
+  "suggested_fix": "No change needed; keep consumers importing through config-loader's published index rather than its internal files."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backend framework wiring and plugin runtime",
+  "title": "App runtime reaches into plugin API wiring internals, which looks deliberate",
+  "explanation": "backend-app-api implements the wiring that backend-plugin-api defines, so files like BackendInitializer.ts and ServiceRegistry.ts importing wiring/types.ts and services/system/types.ts reflect that contract rather than a domain leak. The four direct imports are few, and the paths (wiring, alpha, services/definitions) all sit within the same backend framework. The co-changes (up to 7 commits) fit a runtime and its type contracts being maintained together.",
+  "suggested_fix": "No structural change is needed. If the plugin API's wiring and system types are meant to be public, consider re-exporting them through the package entry point so the app runtime imports them via the API surface."
+ }
+}

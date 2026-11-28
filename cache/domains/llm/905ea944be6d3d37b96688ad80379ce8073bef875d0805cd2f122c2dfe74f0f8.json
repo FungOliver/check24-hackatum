@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Shared sales-channel and state-machine infrastructure",
+  "title": "Generic response and state loader helpers used by checkout routes",
+  "explanation": "These are generic response wrappers and a state machine loader that many sales-channel routes reuse, including cart and customer endpoints. Their use across domains is expected shared infrastructure.",
+  "suggested_fix": "No change needed; keep these generic helpers in the shared core and document them as shared."
+ }
+}

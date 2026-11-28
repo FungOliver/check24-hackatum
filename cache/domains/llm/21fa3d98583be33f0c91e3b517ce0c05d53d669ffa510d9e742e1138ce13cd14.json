@@ -1,0 +1,74 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "Only one file, SecureParContentsExecutor.java in the clientpolicy module, depends on the protocol module, with 9 imports of OIDC classes. All 9 are used for pushed authorization request (PAR) handling: reading request parameters, parsing request objects, and removing stored PAR request objects. The protocol module has no imports back into clientpolicy, so the dependency runs one way from clientpolicy to protocol.",
+  "expected_direction": "clientpolicy depending on protocol is the expected direction, since the client policy framework builds on the OIDC protocol classes. The problem is not the direction but the placement: a PAR-specific executor sits in the generic clientpolicy package while the classes it needs live under org.keycloak.protocol.oidc, including the par subpackage.",
+  "targets": [
+   {
+    "target": "PushedAuthorizationRequestContext",
+    "assessment": "inherent_to_design",
+    "reason": "The executor receives this context type in checkParAuthorizationRequest and casts the generic context to it. It is the contract the executor is written against.",
+    "change": "keep, since it is the type the executor is designed to handle; moving the executor next to it removes the cross-module import"
+   },
+   {
+    "target": "AuthorizationEndpointRequest",
+    "assessment": "inherent_to_design",
+    "reason": "The executor reads the request from the context (line 82) and creates a new one (line 124), so it works directly with the request model.",
+    "change": "keep the type; it is the data the executor checks"
+   },
+   {
+    "target": "AuthzEndpointParParser",
+    "assessment": "needs_refactoring",
+    "reason": "The executor calls its static getRequestObject and removeRequestObject methods, which read and delete stored PAR request objects. That storage logic belongs to the protocol side.",
+    "change": "move the executor into the oidc par package so these static calls become same-package calls; alternatively, expose a small PAR helper in the protocol module that the executor calls"
+   },
+   {
+    "target": "AuthorizationEndpoint",
+    "assessment": "needs_refactoring",
+    "reason": "The executor calls the static performActionOnParameters method on the endpoint class (line 138) to collect parameter names.",
+    "change": "move the parameter iteration into the PAR code or a protocol helper so the executor no longer depends on the endpoint class directly"
+   },
+   {
+    "target": "AuthzEndpointRequestObjectParser",
+    "assessment": "easy_to_move",
+    "reason": "The executor constructs this parser with the session, request object string and client, then calls parseRequest (line 130). It is used in one place.",
+    "change": "move the executor, which removes this import from clientpolicy"
+   },
+   {
+    "target": "AuthorizationEndpointRequestParserProcessor",
+    "assessment": "easy_to_move",
+    "reason": "The executor calls its static getRequestUriType once (line 91) to check whether a request URI is a PAR URI.",
+    "change": "move the executor, which removes this import from clientpolicy"
+   },
+   {
+    "target": "RequestUriType",
+    "assessment": "easy_to_move",
+    "reason": "The executor only compares the result to the PAR enum constant (line 91).",
+    "change": "move the executor, which removes this import from clientpolicy"
+   },
+   {
+    "target": "AuthzEndpointRequestParser",
+    "assessment": "easy_to_move",
+    "reason": "The executor only checks parameter names against the KNOWN_REQ_PARAMS constant (line 145).",
+    "change": "move the executor, which removes this import from clientpolicy"
+   },
+   {
+    "target": "OIDCLoginProtocol",
+    "assessment": "easy_to_move",
+    "reason": "The executor only uses the constants REQUEST_URI_PARAM and REQUEST_PARAM (lines 90 and 101).",
+    "change": "move the executor, which removes this import from clientpolicy"
+   }
+  ],
+  "start_with": "services/src/main/java/org/keycloak/services/clientpolicy/executor/SecureParContentsExecutor.java",
+  "steps": [
+   "Move SecureParContentsExecutor.java from the clientpolicy executor package into the oidc par package under org.keycloak.protocol.oidc, since every import it has is PAR-specific.",
+   "Update its package declaration and check that the imports of OIDCLoginProtocol, AuthorizationEndpointRequestParserProcessor, AuthzEndpointRequestParser, RequestUriType and AuthzEndpointParParser become same-module or same-package references and can be removed.",
+   "Keep PushedAuthorizationRequestContext and AuthorizationEndpointRequest as imports, since the executor works on these types.",
+   "Where the executor calls AuthorizationEndpoint.performActionOnParameters (line 138), move that parameter-collection logic into a PAR helper so the endpoint import can go.",
+   "Update the place where the executor is registered as a client policy executor so it finds the class in its new package, then run the client policy and PAR tests."
+  ],
+  "done_when": "No file left in the clientpolicy package imports org.keycloak.protocol.oidc, and SecureParContentsExecutor lives under the oidc par package with the client policy registration still working.",
+  "worth_it": "The clientpolicy package stays generic, and PAR changes are made in the protocol module. Developers working on client policies no longer have to read PAR protocol code to understand the framework.",
+  "caveats": "The facts cover only one file and its imports, not the executor registration or the tests, so the move's effect on those is unknown. Keep PushedAuthorizationRequestContext and AuthorizationEndpointRequest imports, because the executor is built around them. The analysis also does not show whether other client policy executors also use PAR classes."
+ }
+}

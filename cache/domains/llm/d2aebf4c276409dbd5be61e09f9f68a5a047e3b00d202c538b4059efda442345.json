@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Exercise management (cross-type exercise lifecycle)",
+  "title": "Exercise-type resources share core security and generic exercise services by design",
+  "explanation": "The cluster is mostly shared infrastructure: core security annotations (\"EnforceAtLeastTutorInExercise.java\", \"AuthorizationCheckService.java\"), exceptions (\"BadRequestAlertException.java\") and feature toggles, which every web resource imports. The strongest links are exercise-type resources (\"TextExerciseResource.java\", \"ModelingExerciseResource.java\", \"FileUploadExerciseResource.java\") calling the generic \"ExerciseDeletionService.java\" and \"ExerciseVersionService.java\" (3\u20135 co-changes). That is a deliberate shared exercise layer, not leaked domain code. The one questionable placement is \"localci/service/AutomaticAfterDueDateService.java\", which is tightly tied to programming exercise creation and update (3 co-changes each).",
+  "suggested_fix": "Keep the layout, but consider moving \"AutomaticAfterDueDateService\" from localci into the programming module or exposing it through a programming API. Also keep exercise-type modules depending only on exercise service interfaces."
+ }
+}

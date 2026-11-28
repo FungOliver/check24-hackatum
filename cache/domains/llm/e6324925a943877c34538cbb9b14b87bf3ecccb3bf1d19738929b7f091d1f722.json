@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "File Upload Exercises",
+  "title": "fileupload exercise type depends on shared exercise base module by design",
+  "explanation": "The coupling is fileupload code (e.g. \"FileUploadExerciseDTO.java\", \"FileUploadSubmissionService.java\", \"FileUploadExerciseWithSubmissionsExportService.java\") importing generic exercise abstractions such as \"DifficultyLevel.java\", \"ExerciseMode.java\", \"ExerciseDateService.java\", \"SubmissionRepository.java\" and \"ExerciseWithSubmissionsExportService.java\". This is a concrete exercise type building on a shared exercise base, the same pattern as the modeling and text exercise types. Most of the 171 cross edges are one-directional imports, and only 4 pairs co-change, each just 3 times. That looks like a specialisation depending on a common core, not misplaced domain code.",
+  "suggested_fix": "No restructuring is needed. Optionally keep the dependency one-directional, from fileupload to exercise, and route it through a narrow exercise API rather than direct repository access."
+ }
+}

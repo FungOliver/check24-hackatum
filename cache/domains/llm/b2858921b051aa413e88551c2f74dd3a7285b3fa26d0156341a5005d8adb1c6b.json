@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "API schema generation",
+  "title": "API schema generator reads DAL field definitions by design",
+  "explanation": "EntitySchemaGenerator.php lives under Framework/Api/ApiDefinition/Generator and makes 43 imports into Framework/DataAbstractionLayer, such as ReadProtection.php, BlobField.php and CartPriceField.php. Its job is to describe DAL entity definitions as an API schema, so it has to know those field and protection types. The file has no co-change history with the DAL files, which fits a deliberate integration rather than code of another domain drifting in.",
+  "suggested_fix": "No move needed; optionally note the dependency on the DAL field types in the Api module's documentation so it is clearly an intentional integration."
+ }
+}

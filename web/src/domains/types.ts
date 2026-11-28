@@ -1,0 +1,73 @@
+export interface Commit { sha: string; date: number; subject: string }
+export interface Evidence { a: string; b: string; line: number; import: boolean; cochanges: number; commits: Commit[] }
+export interface IssueFile { path: string; module: string; loc: number; tags: string[]; imported_by: number; commits: number }
+
+export interface Target { file: string; name: string; imports: number; public_api: boolean; from_files: string[] }
+export interface Site { src: string; line: number; dst: string }
+/** Import statements from one module to another (one statement = one file importing one file). */
+export interface Direction {
+  from: string
+  to: string
+  role?: 'main' | 'back'
+  imports: number
+  source_files: number
+  target_files: number
+  into_internal_files: number
+  targets: Target[]
+  sites: Site[]
+}
+
+export interface TargetAssessment {
+  target: string
+  assessment: 'easy_to_move' | 'needs_refactoring' | 'inherent_to_design'
+  reason: string
+  change: string
+}
+export interface DetailAnswer {
+  summary: string
+  expected_direction: string
+  targets: TargetAssessment[]
+  start_with: string
+  steps: string[]
+  done_when: string
+  worth_it: string
+  caveats: string
+}
+
+export interface ModuleGraph {
+  nodes: { id: string; files: number; loc: number; highlight: boolean }[]
+  edges: { from: string; to: string; imports: number; files: number; highlight: boolean }[]
+}
+export interface FileGraph {
+  nodes: { id: string; module: string; loc: number; highlight: boolean }[]
+  edges: { from: string; to: string; line: number; cross: boolean; highlight: boolean }[]
+}
+
+export interface Issue {
+  rank: number
+  id: string
+  kind: 'misplaced' | 'scattered' | 'back'
+  title: string
+  modules: string[]
+  verdict: 'likely_violation' | 'intended' | 'unclear' | null
+  judged: boolean
+  summary: string
+  explanation: string | null
+  suggested_fix: string | null
+  detail: DetailAnswer | null
+  directions: Direction[]
+  evidence: Evidence[]
+  totals: { files: number; loc: number; by_module: { module: string; files: number; loc: number }[] }
+  files: IssueFile[]
+  module_graph: ModuleGraph
+  file_graph: FileGraph
+}
+
+export interface Report {
+  name: string
+  url: string
+  sha: string
+  date: number
+  stats: { files: number; commits: number; domains: number; modules: number; llm: { model: string } }
+  issues: Issue[]
+}

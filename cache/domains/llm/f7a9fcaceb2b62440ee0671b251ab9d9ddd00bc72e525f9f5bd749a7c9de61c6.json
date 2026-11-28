@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Business event system (Framework/Event)",
+  "title": "Checkout, Mail and Newsletter event classes coupled to the framework event system",
+  "explanation": "The 73 files are event classes such as CheckoutOrderPlacedEvent.php, CustomerLoginEvent.php and MailSentEvent.php, which sit in Checkout, Content/MailTemplate and Content/Newsletter but import Framework/Event/EventData types like EventDataCollection.php and EntityType.php. Most of the strongest links are import-only with 0 co-changes, and many of the business-side files are marked api-surface, which points to a deliberate event-publishing pattern rather than domain code reaching into another domain. The Framework/Test share (0.16) and the framework_roles tags suggest shared infrastructure, though the Content/Flow and Webhook links are less clearly explained by names alone.",
+  "suggested_fix": "Treat the Framework/Event EventData and business-event contracts as a shared infrastructure module and exclude it from the domain clustering, or document it as an intended integration point. Verify the Content/Flow link (FlowMailVariables.php) separately before changing structure."
+ }
+}

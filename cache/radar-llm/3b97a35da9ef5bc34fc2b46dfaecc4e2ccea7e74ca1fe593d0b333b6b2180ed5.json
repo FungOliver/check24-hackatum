@@ -1,0 +1,137 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.121638,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split following the existing package-by-layer structure (web, service, security, config, repository, domain, dto); previous boundaries kept, with top-level bootstrap and async merged into 'other' to respect the unit limit.",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST controllers including open/public endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of controllers (~1.8k LOC)"
+   },
+   {
+    "name": "service",
+    "purpose": "Application services: distributed data abstractions, messaging, agents, feature usage, LLM, files, error analysis",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (~9.6k LOC) with distinct subpackages like distributed backends and messaging"
+   },
+   {
+    "name": "security",
+    "purpose": "Authentication, authorization annotations, JWT and websocket security",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/security/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Has separate annotations, jwt and websocket subpackages"
+   },
+   {
+    "name": "config",
+    "purpose": "Spring configuration: caching, LLM, metrics, migrations, websocket setup",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/config/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (~8.6k LOC) with several configuration subpackages"
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories for core entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive"
+   },
+   {
+    "name": "other",
+    "purpose": "Application bootstrap, top-level core classes, async, management and API packages",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/*",
+     "src/main/java/de/tum/cit/aet/artemis/core/*",
+     "src/main/java/de/tum/cit/aet/artemis/core/async/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/management/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few small bootstrap files"
+   },
+   {
+    "name": "util",
+    "purpose": "Shared utility helpers",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/util/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat collection of utilities"
+   },
+   {
+    "name": "domain",
+    "purpose": "Core JPA entities and enums",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small model package"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects including agent DTOs",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Simple record classes"
+   },
+   {
+    "name": "exception",
+    "purpose": "Core exception types and error handling",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/exception/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive exception classes"
+   },
+   {
+    "name": "tests",
+    "purpose": "Core tests, shared test base classes, architecture tests and test utilities",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Very large (~44k LOC) with distinct shared base, architecture and per-layer test suites"
+   }
+  ],
+  "shared_folders": []
+ }
+}

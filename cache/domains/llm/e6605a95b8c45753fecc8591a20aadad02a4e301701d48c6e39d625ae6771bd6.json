@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Workflows",
+  "title": "Workflow feature spans Keycloak's SPI, JPA and services layers by design",
+  "explanation": "The 158-file cluster is one feature, the 'workflow' domain, split along Keycloak's standard layering. The SPI types ('Workflow.java', 'WorkflowStep.java', 'WorkflowEvent.java') live in server-spi-private. Implementations ('DefaultWorkflowProvider.java', 'JpaWorkflowStateProvider.java', 'RunWorkflowTask.java') sit in model/jpa. Admin REST and step providers ('WorkflowsResource.java', 'NotifyUserStepProvider.java') are in services, and representations ('WorkflowStepRepresentation.java') are in core. The strongest links (e.g. 'DefaultWorkflowProvider.java' to 'Workflow.java', 11 co-changes) run from implementation to SPI, which is the expected direction, so the 174 cross-module edges reflect the intended split rather than one domain reaching into another.",
+  "suggested_fix": "No restructuring is needed. Consider moving persistence-agnostic logic out of model/jpa (e.g. 'WorkflowValidator.java', the conditions/ and events/ providers) into a dedicated workflow implementation module, so the JPA module holds only storage code."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak common utilities",
+  "title": "Model persistence layers import generic common/util helpers (Base64Url, Time, CollectionUtil)",
+  "explanation": "All 168 cross edges are imports from model/jpa and model/infinispan files (e.g. \"RootAuthenticationSessionAdapter.java\", \"JpaRealmProvider.java\", \"GroupAdapter.java\") into generic helpers under common/src/main/java/org/keycloak/common/util such as \"Base64Url.java\", \"CollectionUtil.java\", \"Time.java\", \"SecretGenerator.java\" and \"MultivaluedHashMap.java\". There are 0 co-changes, so the modules do not evolve together. This is ordinary use of shared utility infrastructure, not business logic leaking between domains.",
+  "suggested_fix": "No restructuring needed. Optionally mark common/util as a published utility API so the analysis stops counting these imports as reaches into internals."
+ }
+}

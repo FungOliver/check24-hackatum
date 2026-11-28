@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout definitions import framework DAL field classes",
+  "explanation": "Checkout entity definitions import field classes such as VersionField and CascadeDelete from the Framework DataAbstractionLayer, which is the expected layering: entities declare their fields using the framework's DAL. No reverse dependency from the framework back into Checkout appears in the facts.",
+  "suggested_fix": "No change needed; optionally keep Checkout definitions depending only on the published DAL field classes."
+ }
+}

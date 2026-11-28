@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Frontend app framework",
+  "title": "Frontend framework code spread across several framework packages",
+  "explanation": "These files implement one frontend framework: app wiring, routing, the API system, compatibility shims and test helpers. They are split across packages by packaging, not by separate business domains.",
+  "suggested_fix": "No change needed; optionally document the framework's package boundaries so the coupling reads as deliberate."
+ }
+}

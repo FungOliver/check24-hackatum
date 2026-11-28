@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "TechDocs documentation generation",
+  "title": "TechDocs build pipeline is split across CLI, shared library and backend packages",
+  "explanation": "All these files belong to the TechDocs docs-build pipeline, which is shared by the CLI, a shared library and the backend. Their links are mostly co-changes, not heavy cross-domain imports.",
+  "suggested_fix": "No domain move needed; optionally document the shared generation stages as the library's public contract."
+ }
+}

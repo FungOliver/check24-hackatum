@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "OpenID Connect token issuance and user session handling",
+  "title": "Token and session code split across protocol, managers, util and clientpolicy packages",
+  "explanation": "Files such as TokenManager.java, AuthenticationManager.java, UserSessionManager.java, DefaultClientSessionContext.java and the grant type classes form one token-and-session domain, but they sit in protocol/oidc, services/managers, services/util and clientpolicy. Around 200 imports cross those boundaries, and TokenManager.java and DefaultClientSessionContext.java change together in 7 commits. Shared pieces like core/TokenCategory.java, core/HashUtils.java and server-spi-private Constants.java look like intentional shared utilities and are not the problem.",
+  "suggested_fix": "Review whether the session-management classes (AuthenticationSessionManager, UserSessionManager, ClientSessionCode) should move beside the OIDC token classes under one package, and keep the core and server-spi-private files as the only shared dependencies."
+ }
+}

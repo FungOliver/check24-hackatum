@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Model Persistence & SPI",
+  "title": "model/ implements server-spi-private SPIs: provider-implementation layering, not a leak",
+  "explanation": "In Keycloak, server-spi-private holds the internal SPI contracts and shared model helpers (\"Workflow.java\", \"ModelToRepresentation.java\", \"RepresentationToModel.java\", \"KeycloakModelUtils.java\"), and model/ supplies their JPA and storage implementations (\"DefaultWorkflowProvider.java\", \"JpaWorkflowStateProvider.java\", \"RealmAdapter.java\", \"DefaultExportImportManager.java\"). The 469 imports into internals and 61 co-change pairs are what you expect when an implementation tracks its contract, for example \"DefaultWorkflowProvider\"\u2194\"Workflow\" with 11 co-changes. Both modules share the org.keycloak.models.workflow package by design. The only notable smell is that workflow orchestration (\"RunWorkflowTask\", \"ScheduleWorkflowTask\", \"UserCreatedWorkflowEventProvider\") sits in model/jpa rather than in a dedicated module. The names alone do not show that this is a domain violation.",
+  "suggested_fix": "Keep the layering. If the workflow feature keeps growing, move its non-persistence orchestration classes out of model/jpa into a dedicated workflow module that depends on the SPI."
+ }
+}

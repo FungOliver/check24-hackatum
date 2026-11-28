@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Storybook, demo app and test mock harness",
+  "title": "Test mocks and demo app wiring spread across several packages",
+  "explanation": "The cluster is mostly shared test mock APIs, the Storybook setup, the TechDocs demo app's sidebar and logos, and default app wiring. Its one link to the docs snippets changed together in 3 commits.",
+  "suggested_fix": "No restructuring needed; optionally document these as the shared dev and test harness so the spread is intentional."
+ }
+}

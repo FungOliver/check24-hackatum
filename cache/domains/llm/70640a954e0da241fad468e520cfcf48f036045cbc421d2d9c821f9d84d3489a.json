@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "OIDC/OAuth protocol handling and shared utilities",
+  "title": "Protocol code uses shared util helpers, expected for common utility classes",
+  "explanation": "The flagged files are protocol code such as \"services/.../protocol/oidc/TokenManager.java\" and \"UserInfoEndpoint.java\" importing helpers from \"common/.../common/util/\" (Base64Url, UriUtils, Time, CollectionUtil) and \"services/.../services/util/\" (DPoPUtil, UserSessionUtil, DefaultClientSessionContext). Generic utilities like these are expected to be used across protocols, and the flagged imports are mostly to such helpers rather than to another business domain's logic. The session-related helpers (UserSessionUtil, DefaultClientSessionContext) are the closest to a real boundary, but their names still read as support code for token issuance.",
+  "suggested_fix": "No structural change is needed for the generic helpers. If session-specific helpers such as UserSessionUtil and DefaultClientSessionContext keep growing, consider moving them into a session package that the protocol code depends on through a narrow interface."
+ }
+}

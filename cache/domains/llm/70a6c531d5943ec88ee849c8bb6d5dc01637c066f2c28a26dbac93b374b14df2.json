@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Artemis Hyperion AI authoring",
+  "title": "Generic HTTP alert exceptions in core used mostly by Hyperion services",
+  "explanation": "\"InternalServerErrorAlertException.java\" and \"ServiceUnavailableAlertException.java\" sit in core/exception and are generic HTTP-status alert exceptions with no domain-specific naming. The coupling is one-directional: 12 imports come from Hyperion services such as \"HyperionFaqRewriteService.java\" and \"HyperionQuizQuestionGenerationService.java\". There are 0 imports back and 0 co-changes, so Hyperion is simply the current main consumer of shared infrastructure.",
+  "suggested_fix": "Keep them in core/exception as shared error types. Moving them into hyperion would block reuse by other modules."
+ }
+}

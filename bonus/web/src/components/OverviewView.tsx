@@ -19,10 +19,10 @@ export function OverviewView({
   onCode,
 }: {
   data: DriftData
-  onNavigate: (tab: 'drift' | 'hotspots' | 'ai-risk' | 'timeline', storyId?: string) => void
+  onNavigate: (tab: 'drift' | 'hotspots' | 'timeline', storyId?: string) => void
   onCode: (ref: CodeRef) => void
 }) {
-  const { meta, verdict, drift_summary: ds, drift_stories, scorecard, backtest, ai_risk, hotspots } = data
+  const { meta, verdict, drift_summary: ds, drift_stories, scorecard, backtest, hotspots, timeline } = data
   const vm = VERDICT_META[verdict.verdict]
   const growthPct = Math.round(((meta.after.loc - meta.before.loc) / Math.max(1, meta.before.loc)) * 100)
 
@@ -33,7 +33,8 @@ export function OverviewView({
 
   const featured = scorecard.metrics.filter((m) => m.featured).slice(0, 4)
   const bt10 = backtest.at_10
-  const sf = ai_risk.same_file_controlled
+  const tlBefore = timeline.summary.before
+  const tlAfter = timeline.summary.after
 
   const improvedStories = drift_stories.filter((s) => s.polarity === 'healthy').slice(0, 3)
   const riskyStories = drift_stories.filter((s) => s.polarity === 'risky').slice(0, 3)
@@ -133,16 +134,24 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="kpi-tile" style={{ cursor: 'pointer' }} onClick={() => onNavigate('ai-risk')}>
-          <span className="eyebrow">AI Rework (same-file Δ)</span>
+        <div className="kpi-tile" style={{ cursor: 'pointer' }} onClick={() => onNavigate('timeline')}>
+          <span className="eyebrow">30d Bugfix Rework</span>
           <div className="kpi-number">
-            {sf.mean_delta !== null ? `${sf.mean_delta >= 0 ? '+' : ''}${(sf.mean_delta * 100).toFixed(1)} pp` : '—'}
+            {tlAfter.bugfix_rework_30d_rate !== null && tlAfter.bugfix_rework_30d_rate !== undefined
+              ? `${(tlAfter.bugfix_rework_30d_rate * 100).toFixed(1)}%`
+              : '—'}
           </div>
           <div className="kpi-foot">
             <span className="small muted">
-              n={ai_risk.ai.commits} AI · {sf.shared_files} shared files
+              from{' '}
+              {tlBefore.bugfix_rework_30d_rate !== null && tlBefore.bugfix_rework_30d_rate !== undefined
+                ? `${(tlBefore.bugfix_rework_30d_rate * 100).toFixed(1)}%`
+                : '—'}{' '}
+              pre-cutoff
             </span>
-            <span className="pill pill-muted">time-matched</span>
+            <span className="pill pill-muted">
+              {tlAfter.commits_per_month ?? '—'}/mo
+            </span>
           </div>
         </div>
       </section>

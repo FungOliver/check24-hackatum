@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backend framework wiring and plugin contract",
+  "title": "backend-app-api reads plugin-api wiring and service type files, a framework-to-contract dependency",
+  "explanation": "The flagged links run from backend-app-api runtime files (BackendInitializer.ts, ServiceRegistry.ts, validateBackendFeature.ts, withDeclaredConnections.ts) into backend-plugin-api type and definition files (wiring/types.ts, services/system/types.ts, services/definitions/coreServices.ts). This is the expected direction: the app runtime implements the plugin contract, so it needs those types. The cross-coupling is small (ratio 0.272, cross_weight 4.31 over 12 edges), and the reverse direction does not appear. The files involved are wiring and service-definition code, not business logic from another domain.",
+  "suggested_fix": "No structural change is needed; optionally mark the plugin-api wiring and system type files as a stable exported contract so the analysis stops flagging them. Keep backend-plugin-api from importing backend-app-api."
+ }
+}

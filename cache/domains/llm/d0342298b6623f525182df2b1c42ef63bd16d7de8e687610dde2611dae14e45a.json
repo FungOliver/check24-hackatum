@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backstage Backend Framework",
+  "title": "Backend framework packages split by API/impl/defaults/test-utils layering",
+  "explanation": "The cluster spans the Backstage backend system: interfaces in backend-plugin-api (\"wiring/types.ts\", \"alpha/ActionsService.ts\"), runtime wiring in backend-app-api (\"BackendInitializer.ts\", \"ServiceRegistry.ts\"), default implementations in backend-defaults (\"DefaultTracingService.ts\") and mocks in backend-test-utils (\"MockActionsRegistry.ts\", \"ServiceFactoryTester.ts\"). This is a deliberate contract/implementation/test-double split, and the strongest links (e.g. BackendInitializer.ts \u2194 wiring/types.ts, 7 co-changes) are framework wiring against plugin-API types. The connections packages (connections, connections-node, \"withDeclaredConnections.ts\") follow the same API/node split as a new core service. Only a few edges reach internals, such as mockServices.ts \u2192 config-loader's \"ObservableConfigProxy.ts\".",
+  "suggested_fix": "No restructuring needed. Optionally export ObservableConfigProxy and the plugin-api wiring/system types through public entry points, so test-utils and app-api do not import internal paths."
+ }
+}

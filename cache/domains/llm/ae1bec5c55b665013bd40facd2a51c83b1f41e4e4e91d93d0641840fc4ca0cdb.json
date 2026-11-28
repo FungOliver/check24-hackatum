@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "System module depends on Content/Product against the layering",
+  "explanation": "The System module imports Content/Product 41 times, for example LanguageEntity and SalesChannelEntity referencing product review and visibility classes. Framework concepts should not depend on product code, though some association definitions are inherent to the design.",
+  "suggested_fix": "Move product associations out of LanguageDefinition and SalesChannelDefinition into the Product module, for example as extension-based associations."
+ }
+}

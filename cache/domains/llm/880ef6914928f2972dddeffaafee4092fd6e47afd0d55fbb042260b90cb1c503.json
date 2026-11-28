@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Checkout and sales-channel context",
+  "title": "Checkout code imports sales-channel context and entity definitions, which looks deliberate",
+  "explanation": "The Checkout cart files (for example Cart/CartCalculator.php and Cart/AbstractCartPersister.php) import the sales-channel context classes in System/SalesChannel/Context, such as CartRestorer.php and SalesChannelContextService.php. The System files in the list are mostly entity, definition and collection classes (CountryEntity.php, LanguageDefinition.php, SalutationDefinition.php), which Checkout entities such as CustomerDefinition.php and OrderDefinition.php reference as normal data relations. The strongest links show no co-change history, so the coupling is a structural dependency on shared context rather than evidence that the folders hold the wrong code.",
+  "suggested_fix": "Confirm that the sales-channel context and the shared entity definitions are meant as a common kernel, and document or treat them as shared infrastructure so this cluster stops flagging them; no code move seems needed from the names alone."
+ }
+}

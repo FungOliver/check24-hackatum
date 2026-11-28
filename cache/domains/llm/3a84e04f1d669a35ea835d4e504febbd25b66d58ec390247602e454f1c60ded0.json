@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Product search, listing and filtering",
+  "title": "Product listing and export reuse generic DAL search and product-stream classes",
+  "explanation": "The cluster is mostly generic DAL search primitives (Framework/DataAbstractionLayer Search/Filter, Aggregation, AggregationResult, e.g. AndFilter.php, TermsAggregation.php) plus Product listing and cross-selling routes (ProductListingRoute.php, ProductCrossSellingRoute.php) that consume them. The strongest links are product-facing consumers importing ProductStream/Service/AbstractProductStreamBuilder.php with only 3 co-changes each, and the cross-module weight of 111.44 across 210 edges is spread over search infrastructure rather than a single misplaced feature. This reads as product listing and export depending on shared search infrastructure and a product-stream feature, not business code leaking into another domain.",
+  "suggested_fix": "No structural change is clearly needed; consider documenting the product-stream builder as a shared product-listing service, or confirm that Content/ProductExport and Content/Product depend on it only through its abstract contract."
+ }
+}

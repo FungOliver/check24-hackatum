@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Framework/Api and System import each other in both directions",
+  "explanation": "System's Api-side imports (AdminApiSource, AclRoleDefinition) are framework-level context classes, which is typical. The reverse direction is 32 statements, mostly Api classes importing System entities like SalesChannelDefinitionInterface, UserDefinition and ResponseFields, so the layering is mixed.",
+  "suggested_fix": "Review whether Framework/Api's controllers and generators should depend on System definitions, e.g. by routing via the published interfaces such as SalesChannelDefinitionInterface."
+ }
+}

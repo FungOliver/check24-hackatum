@@ -1,0 +1,68 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "The System module (language, sales channel, custom field, tag, tax, delivery time, unit) imports classes from Content/Product, so framework entities reach into the product domain: System -> Content/Product has 41 import statements across 18 files. The reverse direction, Content/Product -> System, is much larger at 176 statements and is the expected layering, since product entities use system concepts such as SalesChannelContext, SystemConfigService and LanguageEntity. The problem is the back direction, where System's definitions and entities declare associations to product classes such as ProductDefinition, ProductCollection and the ProductReview/ProductVisibility/ProductSearchConfig aggregates. Most of these are ORM association declarations (OneToManyAssociationField, ManyToManyAssociationField with ProductDefinition::class) and typed getters on entities.",
+  "expected_direction": "Content/Product depending on System is the intended direction, because product entities build on language, sales channel and config concepts; System should not need to know product classes to define itself.",
+  "targets": [
+   {
+    "target": "ProductDefinition",
+    "assessment": "inherent_to_design",
+    "reason": "CustomFieldSetDefinition and DeliveryTimeDefinition declare a many-to-many or one-to-many association to products using ProductDefinition::class; this is how the data model links these entities to products and is a relation declaration, not business logic.",
+    "change": "keep the association for now; if decoupling is wanted later, register the product association from the product side (ProductDefinition) so System definitions no longer reference it."
+   },
+   {
+    "target": "ProductCollection",
+    "assessment": "needs_refactoring",
+    "reason": "CustomFieldSetEntity and DeliveryTimeEntity hold a typed ?ProductCollection property and getter, so the System entity types depend on the product collection class.",
+    "change": "replace the typed product property with a generic entity collection type where possible, or move the products accessor to the product side; the typed getter is the part that requires refactoring."
+   },
+   {
+    "target": "ProductReviewDefinition",
+    "assessment": "inherent_to_design",
+    "reason": "LanguageDefinition and SalesChannelDefinition declare cascade-delete one-to-many associations to product reviews, which is how deleting a language or sales channel removes its reviews.",
+    "change": "keep; the cascade relation expresses a data-integrity rule that the framework needs."
+   },
+   {
+    "target": "ProductReviewCollection",
+    "assessment": "needs_refactoring",
+    "reason": "LanguageEntity and SalesChannelEntity have typed productReviews properties and getters that return ProductReviewCollection.",
+    "change": "move the typed accessors to the review side or use a generic collection type, as with ProductCollection."
+   },
+   {
+    "target": "ProductVisibilityDefinition",
+    "assessment": "easy_to_move",
+    "reason": "SalesChannelProductAssignmentRequest only uses the constants VISIBILITY_LINK and VISIBILITY_SEARCH, and SalesChannelDefinition only declares a cascade association.",
+    "change": "move the visibility constants used by the assignment request into a System-owned class or keep them with the product visibility definition in a shared location."
+   },
+   {
+    "target": "ProductVisibilityCollection",
+    "assessment": "easy_to_move",
+    "reason": "SalesChannelProductAssigner imports the collection but does not use it in the code shown, and SalesChannelEntity uses it only for a typed productVisibilities getter.",
+    "change": "remove the unused import in SalesChannelProductAssigner and reconsider the typed getter in SalesChannelEntity."
+   },
+   {
+    "target": "ProductCrossSellingTranslationDefinition",
+    "assessment": "inherent_to_design",
+    "reason": "LanguageDefinition declares a cascade-delete association to translation rows, the same pattern as other translation tables.",
+    "change": "keep; translation cascades belong to the language definition."
+   },
+   {
+    "target": "ProductSearchConfigEntity",
+    "assessment": "inherent_to_design",
+    "reason": "LanguageEntity has a one-to-one productSearchConfig association with a typed getter; search config is per language.",
+    "change": "keep; this is a one-to-one relation with a clear owner."
+   }
+  ],
+  "start_with": "src/Core/System/CustomField/Aggregate/CustomFieldSet/CustomFieldSetEntity.php",
+  "steps": [
+   "Remove the unused ProductVisibilityCollection import in src/Core/System/SalesChannel/ProductAssignment/SalesChannelProductAssigner.php.",
+   "Move the VISIBILITY_LINK and VISIBILITY_SEARCH constants used in SalesChannelProductAssignmentRequest.php out of ProductVisibilityDefinition into a System-owned location.",
+   "Replace the typed ProductCollection and ProductReviewCollection properties and getters in CustomFieldSetEntity, DeliveryTimeEntity, LanguageEntity and SalesChannelEntity with generic collection types.",
+   "Leave the association declarations in the *Definition classes in place, since they describe the data model and cascade rules.",
+   "Re-run the import count and confirm the back-direction statements dropped."
+  ],
+  "done_when": "SalesChannelProductAssigner.php no longer imports ProductVisibilityCollection, SalesChannelProductAssignmentRequest.php no longer imports ProductVisibilityDefinition, and the typed Product* getters in System entities no longer import Content/Product classes; the ORM association imports remain.",
+  "worth_it": "Entity classes in System become independent of product types, which makes the System module easier to reuse and test. Developers working on System entities will see fewer product dependencies.",
+  "caveats": "The facts do not show whether the typed collection getters are used by callers that depend on the concrete type. The ORM association imports (ProductDefinition::class and the aggregate definitions) should stay, because removing them would break the data model. The 176 product-to-system imports are the expected direction and are not part of this issue."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout entity definitions use framework DAL field classes",
+  "explanation": "Checkout's Order and Customer definitions import standard DAL field types such as VersionField and CalculatedPriceField. Declaring entities with framework field classes is the normal layering, so this coupling is expected.",
+  "suggested_fix": "No change needed; if the coupling grows, consider a published DAL field API used by OrderDefinition and CustomerDefinition."
+ }
+}

@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react'
-import { ACCENT, AI_COLOR, POLARITY_COLOR } from '../palette'
+import { ACCENT, POLARITY_COLOR } from '../palette'
 import type { DriftData, MonthBucket } from '../types'
 
-type MetricKey = 'commits' | 'ai_share' | 'bugfix_share' | 'bugfix_rework_30d_rate' | 'test_touch_rate' | 'median_churn'
+type MetricKey = 'commits' | 'bugfix_share' | 'bugfix_rework_30d_rate' | 'test_touch_rate' | 'median_churn'
 
 const METRICS: { key: MetricKey; label: string; short: string; isPct: boolean; color: string }[] = [
   { key: 'commits', label: 'Commit Velocity (per month)', short: 'Velocity', isPct: false, color: ACCENT },
-  { key: 'ai_share', label: 'AI-Marked Commit Share', short: 'AI Share', isPct: true, color: AI_COLOR },
   { key: 'bugfix_share', label: 'Bugfix Commit Share', short: 'Bugfix Rate', isPct: true, color: '#C93400' },
   { key: 'bugfix_rework_30d_rate', label: '30-Day Bugfix Rework', short: '30d Rework', isPct: true, color: POLARITY_COLOR.risky },
   { key: 'test_touch_rate', label: 'Test Co-Change Rate', short: 'Test Rate', isPct: true, color: POLARITY_COLOR.healthy },
@@ -105,7 +104,6 @@ export function TimelineChart({ data }: { data: DriftData }) {
                   {spec.short}: <b style={{ color: spec.color }}>{fmt(hovered.val)}</b>
                 </span>
                 <span>{hovered.m.commits} commits</span>
-                <span>{hovered.m.ai_commits} AI-marked</span>
                 <span>{(hovered.m.test_touch_rate * 100).toFixed(0)}% tests</span>
               </>
             ) : (

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Quiz Exercises",
+  "title": "Quiz data-export logic lives in admin but depends almost entirely on quiz internals",
+  "explanation": "\"DataExportQuizExerciseCreationService.java\" sits in admin/service/export but makes 13 imports into quiz internals such as \"quiz/domain/QuizSubmission.java\", \"DragAndDropSubmittedAnswer.java\", \"MultipleChoiceSubmittedAnswer.java\" and \"ShortAnswerQuestion.java\" (weight 6.69 to quiz vs 0.6 to admin). It also has 1 inbound import from quiz, so the two modules are coupled in both directions. Serialising quiz question types and submissions is quiz-domain knowledge, and the admin export orchestration only needs to call it.",
+  "suggested_fix": "Move the quiz-specific export logic into the quiz module (e.g. quiz/service/export) and expose it through a quiz API or SPI. The admin data-export orchestrator would then call that API instead of quiz domain classes."
+ }
+}

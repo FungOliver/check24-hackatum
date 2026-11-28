@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Checkout document generation (DocumentV2)",
+  "title": "BC-change helper files in Framework/Deprecation are wired into Checkout's DocumentV2",
+  "explanation": "Both files, src/Core/Framework/Deprecation/BCChange/ClassMoved.php and ExperimentalReplacement.php, sit in the framework deprecation module but have 69 imports into Checkout's DocumentV2 internals (e.g. DocumentBaseConfigCollection.php, DocumentCollection.php, DocumentDefinition.php) and 0 imports or co-changes going the other way. Their weight to the Checkout cluster is 13.51 against 0.6 to their own module, so the coupling points to Checkout rather than the framework. The names suggest BC-change registrations for document classes, which would naturally live with the document domain, so this looks like Checkout-specific code placed in the generic deprecation folder.",
+  "suggested_fix": "Move the document-specific BC-change entries (ClassMoved.php and ExperimentalReplacement.php, or the DocumentV2 entries they describe) into the Checkout DocumentV2 module, keeping only the generic deprecation mechanics in Framework/Deprecation."
+ }
+}

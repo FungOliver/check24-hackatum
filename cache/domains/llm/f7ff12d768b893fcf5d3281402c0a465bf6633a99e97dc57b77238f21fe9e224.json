@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Mail Templates",
+  "title": "Content/MailTemplate reaches into DAL internal field and flag classes",
+  "explanation": "The MailTemplate files (e.g. MailTemplateTranslationDefinition.php, MailHeaderFooterTranslationDefinition.php) import internal DataAbstractionLayer files such as Field/Flag/AllowHtml.php, Field/LongTextField.php and TranslationEntity.php. The metrics show 159 cross imports into internals with a ratio of 0.89 to the smaller module's internal files, but cochange_pairs is 0, so the coupling is structural rather than co-evolving. The DAL field classes are generic framework building blocks, so this is mainly a dependency-direction issue that may be acceptable if those DAL types are meant to be consumed by entity definitions.",
+  "suggested_fix": "Route the MailTemplate definitions through the DAL's public field/flag API or a published entry point instead of internal Field/Flag files, and confirm that the DAL field classes are treated as shared framework infrastructure."
+ }
+}

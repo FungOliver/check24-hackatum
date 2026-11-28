@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "MailDataSimulator imports DAL field and entity classes, which is expected",
+  "explanation": "Content/MailTemplate depends on Framework/DataAbstractionLayer through one file, MailDataSimulator.php, which imports 64 DAL classes such as Entity, EntityDefinition and field types. Nothing imports back from the framework into MailTemplate, so the direction follows the layering.",
+  "suggested_fix": "No change needed; if desired, move the simulation helper that imports the DAL classes into a dedicated test or support module."
+ }
+}

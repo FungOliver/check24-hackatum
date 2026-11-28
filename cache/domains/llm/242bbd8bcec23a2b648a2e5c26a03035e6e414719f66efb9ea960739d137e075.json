@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML 2.0 protocol support",
+  "title": "SAML protocol code is spread across its model, processing and server layers",
+  "explanation": "These files all implement the SAML 2.0 protocol: message models, request and response builders, and the server endpoints that use them. Their split across modules follows that layering.",
+  "suggested_fix": "No change needed; optionally document the SAML layering so the module split is clearly intentional."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Sales channel context and reference data",
+  "title": "Checkout cart code reads the sales channel context shared by the whole storefront",
+  "explanation": "The checkout cart logic depends on the sales channel context, its persistence and restoring, plus country, language and salutation entity definitions. These are shared request infrastructure, and the linked pairs have never changed together in history.",
+  "suggested_fix": "No restructuring needed; optionally expose a narrower context interface for the cart to depend on."
+ }
+}

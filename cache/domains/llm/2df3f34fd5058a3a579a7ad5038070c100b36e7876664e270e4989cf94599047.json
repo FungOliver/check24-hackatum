@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Product category catalogue",
+  "title": "Category-not-found exception is used by storefront page loaders",
+  "explanation": "The category domain's not-found exception is imported by about 19 storefront account and address page loaders. Storefront consuming a core domain's exception is the expected direction, so the file belongs where it is.",
+  "suggested_fix": "No move needed; keep the exception in the category domain and confirm it is treated as a public contract."
+ }
+}

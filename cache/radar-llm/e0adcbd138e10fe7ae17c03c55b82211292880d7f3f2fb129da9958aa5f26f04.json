@@ -1,0 +1,685 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.280792,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Artemis is a Spring Boot + Angular modular monolith without inner build files, so it is split into feature modules, with the server (Java) and client (Angular) side of each feature as separate units, plus shared client libraries and tooling.",
+  "units": [
+   {
+    "name": "core-server",
+    "purpose": "Server core: app bootstrap, config, security, distributed services, shared test infrastructure",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/**",
+     "src/main/java/de/tum/cit/aet/artemis/*",
+     "src/test/java/de/tum/cit/aet/artemis/core/**",
+     "src/test/java/de/tum/cit/aet/artemis/shared/**",
+     "src/test/java/de/tum/cit/aet/artemis/deimos/**",
+     "src/test/java/de/tum/cit/aet/artemis/*",
+     "src/main/resources/config/**",
+     "src/main/resources/*",
+     "src/test/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "large with config, security, service and distributed sub-packages"
+   },
+   {
+    "name": "account-server",
+    "purpose": "User accounts, authentication and passkeys on the server",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/account/**",
+     "src/test/java/de/tum/cit/aet/artemis/account/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "admin-server",
+    "purpose": "Administration features and data export on the server",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/admin/**",
+     "src/test/java/de/tum/cit/aet/artemis/admin/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "aiworker-server",
+    "purpose": "AI worker infrastructure for background AI tasks",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/aiworker/**",
+     "src/test/java/de/tum/cit/aet/artemis/aiworker/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small module"
+   },
+   {
+    "name": "assessment-server",
+    "purpose": "Results, feedback, grading and assessment logic",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/**",
+     "src/test/java/de/tum/cit/aet/artemis/assessment/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "atlas-server",
+    "purpose": "Competencies and learning paths (Atlas)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/**",
+     "src/test/java/de/tum/cit/aet/artemis/atlas/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "buildagent-server",
+    "purpose": "Build agent executing programming exercise builds",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/buildagent/**",
+     "src/test/java/de/tum/cit/aet/artemis/buildagent/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small module"
+   },
+   {
+    "name": "communication-server",
+    "purpose": "Posts, conversations, channels and messaging",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/communication/**",
+     "src/test/java/de/tum/cit/aet/artemis/communication/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "course-server",
+    "purpose": "Course management on the server",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/course/**",
+     "src/test/java/de/tum/cit/aet/artemis/course/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "exam-server",
+    "purpose": "Exam mode management and conduction",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/**",
+     "src/test/java/de/tum/cit/aet/artemis/exam/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "exercise-server",
+    "purpose": "Generic exercise, participation and submission model",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/**",
+     "src/test/java/de/tum/cit/aet/artemis/exercise/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "fileupload-server",
+    "purpose": "File upload exercises on the server",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/fileupload/**",
+     "src/test/java/de/tum/cit/aet/artemis/fileupload/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small module"
+   },
+   {
+    "name": "globalsearch-server",
+    "purpose": "Global search indexing and querying",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/globalsearch/**",
+     "src/test/java/de/tum/cit/aet/artemis/globalsearch/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "hyperion-server",
+    "purpose": "Hyperion AI exercise generation, consistency checks and toolchain workers",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "largest server module with exercisegeneration, worker toolchain, critic and verification parts"
+   },
+   {
+    "name": "iris-server",
+    "purpose": "Iris virtual tutor and Pyris integration",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/**",
+     "src/test/java/de/tum/cit/aet/artemis/iris/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "lecture-server",
+    "purpose": "Lectures, lecture units and attachments",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/**",
+     "src/test/java/de/tum/cit/aet/artemis/lecture/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "localci-server",
+    "purpose": "Integrated local continuous integration and build queue",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/**",
+     "src/test/java/de/tum/cit/aet/artemis/localci/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "localvc-server",
+    "purpose": "Integrated local Git version control",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localvc/**",
+     "src/test/java/de/tum/cit/aet/artemis/localvc/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "lti-server",
+    "purpose": "LTI integration with external learning platforms",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lti/**",
+     "src/test/java/de/tum/cit/aet/artemis/lti/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small module"
+   },
+   {
+    "name": "modeling-server",
+    "purpose": "Modeling exercises on the server",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/modeling/**",
+     "src/test/java/de/tum/cit/aet/artemis/modeling/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small module"
+   },
+   {
+    "name": "notification-server",
+    "purpose": "Notifications via push, mail and websockets",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/notification/**",
+     "src/test/java/de/tum/cit/aet/artemis/notification/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "plagiarism-server",
+    "purpose": "Plagiarism detection and cases",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/plagiarism/**",
+     "src/test/java/de/tum/cit/aet/artemis/plagiarism/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small module"
+   },
+   {
+    "name": "programming-server",
+    "purpose": "Programming exercises, repositories, build plans and exercise templates",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/**",
+     "src/test/java/de/tum/cit/aet/artemis/programming/**",
+     "src/main/resources/templates/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "large module with domain, service, web layers and language templates"
+   },
+   {
+    "name": "quiz-server",
+    "purpose": "Quiz exercises on the server",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/**",
+     "src/test/java/de/tum/cit/aet/artemis/quiz/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature module"
+   },
+   {
+    "name": "text-server",
+    "purpose": "Text exercises on the server",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/text/**",
+     "src/test/java/de/tum/cit/aet/artemis/text/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small module"
+   },
+   {
+    "name": "tutorialgroup-server",
+    "purpose": "Tutorial groups on the server",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/tutorialgroup/**",
+     "src/test/java/de/tum/cit/aet/artemis/tutorialgroup/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small module"
+   },
+   {
+    "name": "core-client",
+    "purpose": "Angular app shell, navbar, landing, global search UI, client tests and e2e tests",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/**",
+     "src/main/webapp/app/*",
+     "src/main/webapp/*",
+     "src/main/webapp/i18n/**",
+     "src/main/webapp/content/**",
+     "src/test/javascript/**",
+     "src/test/playwright/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "contains app shell, global search and the Playwright e2e suite"
+   },
+   {
+    "name": "foundation-client",
+    "purpose": "Shared client services and utilities used by all features",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/foundation/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive utility library"
+   },
+   {
+    "name": "shared-ui-client",
+    "purpose": "Shared Angular UI components",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/shared-ui/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive component library"
+   },
+   {
+    "name": "openapi-client",
+    "purpose": "Generated OpenAPI client models and services",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/openapi/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "generated code"
+   },
+   {
+    "name": "editor-client",
+    "purpose": "Monaco editor integration",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/editor/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small cohesive library"
+   },
+   {
+    "name": "account-client",
+    "purpose": "Account and user settings UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/account/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature UI"
+   },
+   {
+    "name": "admin-client",
+    "purpose": "Administration UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/admin/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature UI"
+   },
+   {
+    "name": "assessment-client",
+    "purpose": "Assessment and grading UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/assessment/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature UI"
+   },
+   {
+    "name": "atlas-client",
+    "purpose": "Competencies and learning paths UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/atlas/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature UI"
+   },
+   {
+    "name": "calendar-client",
+    "purpose": "Course calendar UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/calendar/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small"
+   },
+   {
+    "name": "communication-client",
+    "purpose": "Conversations, messaging and message editor UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "large UI with conversations, message editor and services"
+   },
+   {
+    "name": "course-client",
+    "purpose": "Course management, overview and sidebar UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/course/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "large with manage, overview, shared and sidebar parts"
+   },
+   {
+    "name": "exam-client",
+    "purpose": "Exam management and participation UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "large with manage and overview parts"
+   },
+   {
+    "name": "exercise-client",
+    "purpose": "Generic exercise, participation, results and team UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "large with many sub-features"
+   },
+   {
+    "name": "fileupload-client",
+    "purpose": "File upload exercise UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/fileupload/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small"
+   },
+   {
+    "name": "hyperion-client",
+    "purpose": "Hyperion exercise generation and problem statement UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/hyperion/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature UI"
+   },
+   {
+    "name": "iris-client",
+    "purpose": "Iris chatbot UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/iris/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature UI"
+   },
+   {
+    "name": "lecture-client",
+    "purpose": "Lecture management and viewing UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/lecture/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature UI"
+   },
+   {
+    "name": "localci-client",
+    "purpose": "Build queue and build agent UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/localci/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small"
+   },
+   {
+    "name": "modeling-client",
+    "purpose": "Modeling exercise UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/modeling/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature UI"
+   },
+   {
+    "name": "notification-client",
+    "purpose": "Notification UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/notification/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small"
+   },
+   {
+    "name": "plagiarism-client",
+    "purpose": "Plagiarism detection UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/plagiarism/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small"
+   },
+   {
+    "name": "presentation-client",
+    "purpose": "Presentation/grading presentation UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/presentation/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small"
+   },
+   {
+    "name": "programming-client",
+    "purpose": "Programming exercise management and code editor UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "largest client module with manage, code-editor, grading and shared parts"
+   },
+   {
+    "name": "quiz-client",
+    "purpose": "Quiz exercise UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/quiz/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature UI"
+   },
+   {
+    "name": "text-client",
+    "purpose": "Text exercise UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/text/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small"
+   },
+   {
+    "name": "tutorialgroup-client",
+    "purpose": "Tutorial group UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/tutorialgroup/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive feature UI"
+   },
+   {
+    "name": "tum-aet-ui",
+    "purpose": "Shared TUM AET UI component package",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/tum-aet-ui/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive component library"
+   },
+   {
+    "name": "documentation",
+    "purpose": "Documentation website",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "documentation/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "docs site"
+   },
+   {
+    "name": "build-config",
+    "purpose": "Build and lint configuration including custom ESLint rules",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small tooling"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Developer and course automation scripts",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**",
+     ".github/python-dependencies/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "loose collection of small scripts"
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/foundation",
+   "src/main/webapp/app/shared-ui",
+   "src/main/webapp/app/openapi",
+   "packages/tum-aet-ui"
+  ]
+ }
+}

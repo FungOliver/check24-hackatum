@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Account & Authentication",
+  "title": "Account/auth endpoints and user DTOs live in core, tightly coupled to account",
+  "explanation": "Core hosts account-specific code: \"core/web/open/PublicAccountResource.java\" and \"PublicUserJwtResource.java\" co-change (3 each) with \"account/service/AccountService.java\", \"UserService.java\" and \"LoginOptionsService.java\". \"core/dto/UserDTO.java\", \"ManagedUserVM.java\", \"EmailAlreadyUsedException.java\" and \"CredentialRevocationChoiceDTO.java\" also belong to account. With 425 cross edges and a ratio of 0.556 to the smaller module's internal coupling, the account/core boundary is blurred. Some links are legitimate shared infrastructure, such as \"AbstractAccountApi\"\u2192\"core/api/AbstractApi\" and \"ArtemisConfigHelper\".",
+  "suggested_fix": "Move the public account/JWT resources and the user/account DTOs and exceptions from core into the account module, keeping only generic security and config infrastructure (TokenProvider, ArtemisConfigHelper) in core."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Identity Brokering",
+  "title": "Identity brokering split across SPI base classes, broker impls and social providers",
+  "explanation": "The cluster is Keycloak's identity-brokering domain: base classes like \"AbstractIdentityProvider.java\" and \"AbstractIdentityProviderFactory.java\" live in server-spi-private/broker/provider, while concrete providers (\"OIDCIdentityProvider.java\", \"GitHubIdentityProvider.java\", \"TwitterIdentityProvider.java\") live in services/broker and services/social. The strongest links (e.g. OIDCIdentityProvider\u2192GitLabIdentityProvider, 5 co-changes; AbstractOAuth2IdentityProvider\u2192GitHubIdentityProvider, 4) are subclass-to-base-class inheritance, which is the deliberate SPI/plugin layering. Social providers are specialisations of the OIDC/OAuth2 broker, so the module split reflects the plugin architecture rather than a domain leak.",
+  "suggested_fix": "No restructuring needed. Optionally, treat server-spi-private/broker/provider as a published SPI surface so the inheritance links are not flagged."
+ }
+}

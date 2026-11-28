@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SCM provider integrations (catalog ingestion and webhook events)",
+  "title": "Per-SCM provider plugins co-change across github, azure, gitlab and bitbucket modules",
+  "explanation": "All listed modules are per-provider plugins for the same source-control integration domain, and the cluster has no direct imports (strongest links show import: false). The strongest links are co-change pairs of 3 commits, such as events-backend-module-github/src/http/createGithubSignatureValidator.ts with events-backend-module-gitlab/src/http/createGitlabTokenValidator.ts, and catalog-backend-module-bitbucket-server/src/lib/BitbucketServerClient.ts with events-backend-module-bitbucket-server/src/index.ts. That pattern fits parallel provider modules changed together for shared SCM features, not one domain leaking into another.",
+  "suggested_fix": "No structural change is needed; consider documenting the per-provider module pattern and, if the shared webhook-validation or event-bridge logic keeps changing together, extract it into a common SCM events helper package."
+ }
+}

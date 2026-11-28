@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Realm administration REST API",
+  "title": "Admin REST resources share model converters and permission helpers with server-spi-private",
+  "explanation": "The 97 files span services/.../resources/admin (e.g. UsersResource.java, GroupResource.java, IdentityProvidersResource.java) and server-spi-private (ModelToRepresentation.java, RepresentationToModel.java, StripSecretsUtils.java, StreamsUtil.java). The strongest links are generic model-to-representation converters (ModelToRepresentation.java with 3-4 co-changes per admin resource), which read as shared conversion utilities rather than another business domain's logic. The fgap links (UserModelIdentity.java into admin/fgap/UserPermissions.java and MgmtPermissions.java) have zero co-changes and look like a shared permission-schema dependency, so the coupling is plausibly deliberate.",
+  "suggested_fix": "No restructuring needed for the converter utilities; optionally confirm that the admin/fgap permission classes should depend on a published authorization SPI rather than internal UserModelIdentity.java."
+ }
+}

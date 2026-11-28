@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Admin / platform administration",
+  "title": "Admin endpoints and telemetry import core infrastructure by design",
+  "explanation": "The four files form a thin admin layer. \"AdminFeatureToggleResource.java\", \"AdminScheduleResource.java\" and \"AdminLogResource.java\" are API resources, and \"TelemetrySendingService.java\" sends telemetry. They depend on core infrastructure such as \"EnforceAdmin.java\", \"FeatureToggleService.java\", \"ProfileService.java\", \"NodeRegistryService.java\" and \"ArtemisConfigHelper.java\". All 23 imports go one way, from admin into core, with 0 reverse imports and 0 co-changes. That pattern fits an admin facade sitting on top of shared core services, not core domain logic that ended up in the admin folder.",
+  "suggested_fix": "Keep the files in admin. Optionally enforce with an architecture rule that core never imports admin, so the dependency stays one-directional."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Storefront catalogue and content (product, category, CMS, SEO, sitemap)",
+  "title": "Content modules are tightly coupled, and Breadcrumb reaches into Category and Product internals",
+  "explanation": "The 313 files form one cluster across Content/Product, Content/Seo, Content/Cms, Content/Sitemap and Content/Category, with 330 cross-module edges. The strongest links are import-only edges from src/Core/Content/Breadcrumb/BreadcrumbException.php to CategoryException.php, CategoryBreadcrumbBuilder.php and ProductNotFoundException.php, and from BreadcrumbRoute.php to CategoryRoute.php. Breadcrumb is not one of the clustered modules, and AnalyticsController.php in Storefront also imports Breadcrumb internals, so the folders do not match the real domain boundaries. Some pieces look shared (AppFeature* and generic Abstract*Route names), which keeps this from being certain.",
+  "suggested_fix": "Move the breadcrumb logic into the Category domain, or expose a narrow breadcrumb service interface that Category and Product implement. Review the AppFeature and config/services_test.php links to see whether they are intended shared infrastructure."
+ }
+}

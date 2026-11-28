@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "TechDocs documentation generation",
+  "title": "TechDocs generation code split across CLI, node and backend packages",
+  "explanation": "Files in techdocs-cli such as packages/techdocs-cli/src/commands/generate/generate.ts and packages/techdocs-cli/src/lib/engines/zensical.ts are changed together with plugins/techdocs-node/src/stages/generate/types.ts, helpers.ts and mkdocsPatchers.ts, each pair in 3 commits, yet they share no direct imports. The same pipeline also spans plugins/techdocs-backend/src/service/DefaultDocsBuildStrategy.ts and plugins/techdocs-backend-module-zensical/src/index.ts, so one feature touches several packages that do not depend on each other's code. This suggests the generation logic is one domain divided across packages, though the CLI may be intentionally reusing node stages.",
+  "suggested_fix": "Confirm whether the CLI should import the generate stage through techdocs-node's public entry point rather than duplicating or co-evolving its logic. If so, move the shared generation helpers behind that API so changes stay in one package."
+ }
+}

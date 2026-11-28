@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User Storage Federation",
+  "title": "User storage SPI spread across server-spi, model and federation modules by design",
+  "explanation": "The cluster is Keycloak's user-storage/federation domain: interfaces like \"UserProvider.java\", \"ComponentModel.java\" and \"SubjectCredentialManager.java\" live in server-spi, implementations like \"JpaUserProvider.java\" and \"UserStorageManager.java\" in model, and plugins like \"LDAPStorageProvider.java\", \"KerberosFederationProvider.java\" and \"SSSDFederationProvider.java\" in federation. The strongest links are SPI-to-implementation imports (JpaUserProvider\u2194UserProvider, 10 co-changes; UserStorageManager\u2194UserProvider, 9), which is the intended SPI/provider plugin architecture. One questionable spot is \"LDAPConstants.java\" in server-spi-private, co-changing with LDAP federation files (5, 4, 3), but this is minor.",
+  "suggested_fix": "Keep the SPI/implementation split; optionally move LDAP-specific constants like \"LDAPConstants.java\" into the federation/ldap module if no core code depends on them."
+ }
+}

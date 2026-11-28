@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Test utilities import theme index, a normal test-to-source dependency",
+  "explanation": "The scattered group spans test-utils, theme and techdocs-cli-embedded-app, but the only cross-module import is one statement from test-utils into theme's public index. Test helpers depending on a package's public entry point is the usual structure.",
+  "suggested_fix": "No change needed; optionally keep the 79 related files grouped by moving shared test wrappers closer to the app they exercise."
+ }
+}

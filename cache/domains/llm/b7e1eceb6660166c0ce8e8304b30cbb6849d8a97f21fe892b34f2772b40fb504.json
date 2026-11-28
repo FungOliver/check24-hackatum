@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backstage config & build tooling",
+  "title": "Config loading, build CLI and dynamic features co-change via shared config schema",
+  "explanation": "The strongest links have no imports at all: 4 co-changes between \"productionPack.ts\" and config-loader's \"schema/load.ts\"/\"schema/collect.ts\", and between \"EnvConfigSource.ts\" and \"config/src/reader.ts\". That points to coordinated feature changes, such as config schema handling in packaging, rather than one domain reaching into another's internals. The cluster spans cli-module-build (0.38), config-loader (0.19), backend-dynamic-feature-service (0.13) and app-backend (0.1) with only 3 cross-module edges and weight 0.91. These packages are layered infrastructure consumers of the config system, so the folder split looks deliberate.",
+  "suggested_fix": "No restructuring needed. If schema collection logic keeps changing together with productionPack.ts, consider exposing it through a public config-loader API so the coupling is explicit."
+ }
+}

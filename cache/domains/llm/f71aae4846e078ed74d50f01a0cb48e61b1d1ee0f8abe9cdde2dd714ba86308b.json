@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Schema migration framework",
+  "title": "ModelVersion sits in the SPI module because migrators implement against it",
+  "explanation": "ModelVersion.java lives in server-spi-private under org/keycloak/migration, the same package as the migration framework. The 53 MigrateTo*.java migrators in model/storage-private import it, which is the normal direction for an SPI type: the SPI defines the version type and the storage module supplies the migration implementations. Nothing in the file list suggests a separate business domain is involved.",
+  "suggested_fix": "No change needed; if the migration contract is ever moved, keep ModelVersion next to the migration SPI interfaces so implementations keep depending only on the SPI module."
+ }
+}

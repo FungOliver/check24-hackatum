@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Frontend App Framework",
+  "title": "Frontend framework core spread across plugin-api, app-api, compat and test-utils packages",
+  "explanation": "This is Backstage's frontend framework, deliberately split into layered packages: 'frontend-plugin-api' (26%), 'core-plugin-api' (12%), 'core-app-api' (11%), with adapters, compat and test utilities. The strongest links are test doubles mirroring implementations ('RouteResolver.ts' \u2194 'TestRouteResolver.tsx', 3 co-changes; 'AppHistory.ts' \u2194 'createMockAppHistory.ts', 4) and compat shims ('convertLegacyRouteRef.ts' \u2194 'core-plugin-api/src/routing/types.ts'). These are deliberate integrations, not one business domain leaking into another. The one odd link, 'backend-plugin-api/src/wiring/describeParentCallSite.ts' \u2194 'frontend-plugin-api/src/routing/describeParentCallSite.ts' with 0 co-changes, looks like a shared utility.",
+  "suggested_fix": "No restructuring needed. Optionally expose mock and test hooks through 'frontend-internal' or published test entry points, so 'frontend-test-utils' stops importing 'frontend-app-api' internals."
+ }
+}

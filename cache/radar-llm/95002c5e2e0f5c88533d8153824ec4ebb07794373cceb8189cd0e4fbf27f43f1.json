@@ -1,0 +1,157 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.102912,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the Angular core is organized by feature folders (auth, navbar, landing, legal, etc.), so the previous feature split is kept, with notification folded into 'other' to stay within 12 units.",
+  "units": [
+   {
+    "name": "app (top level)",
+    "purpose": "Root Angular bootstrap, app component, routes and top-level config files",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of root-level files"
+   },
+   {
+    "name": "auth",
+    "purpose": "Account, authentication, passkey guards/pages and user identity services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/auth/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive auth services with only two tiny subfolders"
+   },
+   {
+    "name": "config",
+    "purpose": "Application configuration, constants, date/translation/ng setup",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat cohesive config module"
+   },
+   {
+    "name": "error-reporting",
+    "purpose": "Client error capture and reporting (e.g. Sentry integration)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/error-reporting/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small leaf module"
+   },
+   {
+    "name": "home",
+    "purpose": "Home/login page including SAML2 login",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/home/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small page module"
+   },
+   {
+    "name": "interceptor",
+    "purpose": "HTTP interceptors for auth, errors, notifications and loading",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/interceptor/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of interceptors"
+   },
+   {
+    "name": "landing",
+    "purpose": "Public landing page and its sections",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/landing/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Medium-sized but cohesive single page feature"
+   },
+   {
+    "name": "layouts",
+    "purpose": "Layout shells: error page, footer, profile info services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/layouts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, under 700 LOC"
+   },
+   {
+    "name": "legal",
+    "purpose": "Privacy, imprint, legal documents and data export",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/legal/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Modest size; data-export subfolder is small"
+   },
+   {
+    "name": "navbar",
+    "purpose": "Main navigation bar including the global search with Iris answers",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/navbar/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (12k LOC) with global-search components, services, models and util"
+   },
+   {
+    "name": "other",
+    "purpose": "Small shared core features: notifications, theme, language, loading, about-us, login, pdf, alert and misc",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/*",
+     "src/main/webapp/app/core/notification/**",
+     "src/main/webapp/app/core/loading-notification/**",
+     "src/main/webapp/app/core/theme/**",
+     "src/main/webapp/app/core/about-us/**",
+     "src/main/webapp/app/core/usage-statistics/**",
+     "src/main/webapp/app/core/login/**",
+     "src/main/webapp/app/core/feature-overview/**",
+     "src/main/webapp/app/core/navigation/**",
+     "src/main/webapp/app/core/pdf/**",
+     "src/main/webapp/app/core/language/**",
+     "src/main/webapp/app/core/alert/**",
+     "src/main/webapp/app/core/shared/**",
+     "src/main/webapp/app/core/environments/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Collection of small independent leaf modules"
+   },
+   {
+    "name": "tests",
+    "purpose": "Client test setup: mocks, stubs and editor integration tests",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/javascript/spec/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly simple mock/stub helpers"
+   }
+  ],
+  "shared_folders": []
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "The authentication module imports 32 times from the protocol module, and the protocol module imports 33 times from authentication, so the two are mutually dependent. The protocol-to-authentication direction is the larger, expected layering (protocols drive the authentication flow). The authentication-to-protocol direction is the smaller one that goes against it: authenticators and action-token handlers reach into OIDC protocol classes for constants, URL builders and client configuration wrappers such as OIDCLoginProtocol, RedirectUtils and OIDCAdvancedConfigWrapper. The coupling is concentrated in a few classes, mostly OIDC-specific helpers, and it matters because the authentication code cannot be reused or changed without touching OIDC protocol code.",
+  "expected_direction": "Protocol classes depending on authentication (for example AuthenticationProcessor) is the intended layering, since the protocol endpoints run the authentication flow. Authentication depending on protocol is the reverse direction and should be kept to a minimum.",
+  "targets": [
+   {
+    "target": "OIDCLoginProtocol",
+    "assessment": "needs_refactoring",
+    "reason": "It is imported in six authentication files, mainly for constants such as LOGIN_HINT_PARAM, LOGIN_PROTOCOL and REDIRECT_URI_PARAM that are used to set auth session notes and protocol names.",
+    "change": "Move the protocol-name and note-key constants into a neutral class in the authentication package (or reference them through a shared constants holder) so DefaultAuthenticationFlow and ActionTokenContext no longer import the OIDC class."
+   },
+   {
+    "target": "RedirectUtils",
+    "assessment": "needs_refactoring",
+    "reason": "Used by three action-token handlers to verify redirect URIs against the client, which is OIDC redirect logic living under protocol/oidc/utils.",
+    "change": "Expose redirect verification through an authentication-side interface or a session-level provider that the handlers call, then remove the direct import from ExecuteActionsActionTokenHandler, InviteOrgActionTokenHandler and VerifyEmailActionTokenHandler."
+   },
+   {
+    "target": "OIDCAdvancedConfigWrapper",
+    "assessment": "needs_refactoring",
+    "reason": "Used by JWTClientValidator and X509ClientAuthenticator to read client attributes such as token endpoint signing algorithm; the data is client configuration rather than protocol behaviour.",
+    "change": "Move the lookup of these client attributes behind a small client-config accessor in the authentication package, or keep the wrapper but move it to a shared client-configuration package that both modules may import."
+   },
+   {
+    "target": "OIDCClientSecretConfigWrapper",
+    "assessment": "needs_refactoring",
+    "reason": "Used by ClientIdAndSecretAuthenticator and JWTClientSecretAuthenticator to determine allowed client-secret methods, which is client configuration needed by the authenticators themselves.",
+    "change": "Same approach as OIDCAdvancedConfigWrapper: relocate the wrapper's accessor logic to a neutral client-configuration location and import that instead."
+   },
+   {
+    "target": "TokenManager",
+    "assessment": "inherent_to_design",
+    "reason": "AuthenticationProcessor attaches the authentication session to a token and ConditionalClientScopeAuthenticator resolves requested client scopes; token issuance is the protocol's job and the authentication flow needs it to complete login.",
+    "change": "keep"
+   },
+   {
+    "target": "AuthorizationEndpointBase",
+    "assessment": "easy_to_move",
+    "reason": "VerifyEmail uses only the constant APP_INITIATED_FLOW to clear a client note.",
+    "change": "Move that constant to a shared authentication-side constants class and import it there, dropping the dependency on the protocol base endpoint."
+   },
+   {
+    "target": "RestartLoginCookie",
+    "assessment": "easy_to_move",
+    "reason": "AuthenticationProcessor calls one static method to set the restart cookie; the cookie is a login-flow concept.",
+    "change": "Move RestartLoginCookie into the authentication package, since it is only used to restart the login flow."
+   },
+   {
+    "target": "OIDCLoginProtocolService",
+    "assessment": "needs_refactoring",
+    "reason": "JWTClientValidator builds the token and introspection URLs from it, which is endpoint URL knowledge for OIDC.",
+    "change": "Provide the endpoint URLs through a generic discovery or well-known lookup rather than calling the OIDC service directly."
+   },
+   {
+    "target": "OIDCProviderConfig",
+    "assessment": "needs_refactoring",
+    "reason": "JWTClientValidator reads its config via loginProtocol.getConfig() to get settings for JWT client validation.",
+    "change": "Pass the needed settings in as values from the caller, instead of reading the OIDC provider config inside the validator."
+   },
+   {
+    "target": "OIDCWellKnownProviderFactory",
+    "assessment": "easy_to_move",
+    "reason": "AttestationBasedClientAuthenticator uses only PROVIDER_ID to look up the well-known provider from the session.",
+    "change": "Replace the constant reference with a string constant defined on the authentication side, or with the provider lookup by a configured ID."
+   },
+   {
+    "target": "CibaGrantType",
+    "assessment": "easy_to_move",
+    "reason": "JWTClientValidator calls one static method to build the CIBA authorization URL for the discovery-like values it reports.",
+    "change": "Build the URL from the realm endpoint path via the generic endpoint helper, or move the URL builder to a shared location."
+   },
+   {
+    "target": "ParEndpoint",
+    "assessment": "easy_to_move",
+    "reason": "JWTClientValidator calls one static method to build the PAR endpoint URL.",
+    "change": "Same as CibaGrantType: use a shared endpoint URL helper instead of the protocol endpoint class."
+   },
+   {
+    "target": "AcrUtils",
+    "assessment": "inherent_to_design",
+    "reason": "AcrStore computes the lowest level of assurance for acr values, a concept the OIDC protocol defines and which the protocol already shares with authentication through LoAUtil.",
+    "change": "keep"
+   },
+   {
+    "target": "SamlProtocol",
+    "assessment": "easy_to_move",
+    "reason": "AcrStore uses only the LOGIN_PROTOCOL constant to compare the client's protocol name.",
+    "change": "Compare against a protocol-name constant defined in the authentication package instead of importing SamlProtocol."
+   }
+  ],
+  "start_with": "services/src/main/java/org/keycloak/authentication/DefaultAuthenticationFlow.java",
+  "steps": [
+   "Move the OIDCLoginProtocol note-key and protocol-name constants used by DefaultAuthenticationFlow and ActionTokenContext into a neutral authentication-side constants class, and update both files.",
+   "Move RestartLoginCookie into the authentication package and update its single import in AuthenticationProcessor.",
+   "Replace the RedirectUtils calls in the three action-token handlers with an authentication-side redirect verification helper.",
+   "Relocate the client-secret and advanced-config accessors used by the client authenticators (OIDCClientSecretConfigWrapper, OIDCAdvancedConfigWrapper) to a shared client-configuration location.",
+   "Replace the remaining one-off imports (SamlProtocol, OIDCWellKnownProviderFactory, CibaGrantType, ParEndpoint, OIDCLoginProtocolService, OIDCProviderConfig) in JWTClientValidator, AcrStore and AttestationBasedClientAuthenticator with local constants or shared URL helpers."
+  ],
+  "done_when": "No file under services/src/main/java/org/keycloak/authentication imports a class from org.keycloak.protocol except TokenManager and AcrUtils, which are kept as the intended integration points.",
+  "worth_it": "Authenticators and action-token handlers can be reused and tested without loading OIDC protocol code, and changes to OIDC endpoint or config classes stop rippling into the login flow for developers working on authentication.",
+  "caveats": "The facts show only import counts and usage lines, not whether the tests or other modules rely on these classes. TokenManager and AcrUtils are kept because token issuance and acr evaluation belong to the protocol; the cycle cannot be fully removed without moving those too, and this analysis cannot show whether that is worth it."
+ }
+}

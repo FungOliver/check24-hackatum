@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML protocol support",
+  "title": "SAML DOM, core and broker code split across modules by design",
+  "explanation": "The 86 files are SAML protocol machinery: the JAXB-style DOM types in saml-core-api (e.g. NameIDType.java, AuthnRequestType.java, ArtifactResolveType.java), the builders and writers in saml-core (SAML2Response.java, SAML2AuthnRequestBuilder.java, BaseWriter.java), and the broker/protocol glue in services (SAMLEndpoint.java, SamlService.java, SAMLIdentityProvider.java). They all belong to one SAML domain, and the split follows the deliberate module layering of the library (API types, core processing, server integration) rather than separate business domains. The strongest links are import-only (cochanges 0), consistent with a shared type library being used by its consumers, not with code of one domain reaching into another.",
+  "suggested_fix": "No structural change is needed; optionally document saml-core-api, saml-core and the services SAML glue as one SAML domain so the cluster is recognised as intended layering."
+ }
+}

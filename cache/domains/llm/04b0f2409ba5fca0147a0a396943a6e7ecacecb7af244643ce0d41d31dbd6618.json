@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout depends on generic System response and state classes, which is expected",
+  "explanation": "All 32 imports run from Checkout into System, the lower core layer, and none run back. The three classes are generic framework pieces: two response types and a state machine loader.",
+  "suggested_fix": "No change needed; keep SuccessResponse, NoContentResponse and InitialStateIdLoader in System."
+ }
+}

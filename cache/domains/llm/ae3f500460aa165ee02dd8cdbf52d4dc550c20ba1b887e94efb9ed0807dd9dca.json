@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Product search and listing",
+  "title": "Product listing, export and streams share generic DAL search code",
+  "explanation": "Most of the 275 files are generic DataAbstractionLayer search primitives (Search/Filter/AndFilter.php, Search/Aggregation/Aggregation.php, AggregationResult/Bucket/TermsResult.php) that product listing and search consume, which is shared infrastructure rather than a leaked domain. The strongest links run from product listing and export into ProductStream/Service/AbstractProductStreamBuilder.php and ProductStreamBuilder.php, with 3 co-changes each, consistent with product streams being a deliberate product-filtering integration. The admin controller link to ProductVisibilityDefinition.php has 0 co-changes and is a single weak edge.",
+  "suggested_fix": "No structural change is clearly needed; optionally document ProductStream as a product-filtering facade and keep DAL search primitives in the framework layer, and review whether AdminProductStreamController's coupling to ProductVisibilityDefinition is necessary."
+ }
+}

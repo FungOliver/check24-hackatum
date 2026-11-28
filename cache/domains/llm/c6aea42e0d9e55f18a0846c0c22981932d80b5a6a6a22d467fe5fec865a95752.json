@@ -1,0 +1,116 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "The System module (the smaller, 'back' direction here) imports 152 times from the Checkout module, while Checkout imports 550 times from System in the expected direction. The reverse imports go from System's sales channel context, currency, language, country and shipping-related classes into Checkout's cart, customer, order, payment and shipping entities and definitions. This matters because System code that should stay generic about the sales channel context now depends on specific checkout entities such as CustomerEntity, ShippingMethodEntity and PaymentMethodEntity.",
+  "expected_direction": "Checkout depending on System is the intended layering: checkout entities and definitions build on framework concepts such as sales channels, languages, currencies and countries. The problem is only the reverse direction, where System code refers to Checkout classes.",
+  "targets": [
+   {
+    "target": "ShippingLocation",
+    "assessment": "needs_refactoring",
+    "reason": "BaseSalesChannelContext and BaseSalesChannelContextFactory use it as a typed field and create it from country and state data, so the sales channel context carries a checkout delivery struct.",
+    "change": "Move the sales channel context's shipping location to an abstraction owned by System, or pass the location in through an interface, so System no longer names the Checkout struct directly."
+   },
+   {
+    "target": "CustomerEntity",
+    "assessment": "needs_refactoring",
+    "reason": "SalesChannelContext stores and returns a CustomerEntity, and SalesChannelContextFactory uses it in tax and payment method logic; the customer is a checkout entity that the context only needs as a logged-in user reference.",
+    "change": "Keep the customer on the context but reference it through a System-side type or interface (for example a user/customer reference) so the context does not depend on the Checkout entity class."
+   },
+   {
+    "target": "PaymentMethodEntity",
+    "assessment": "needs_refactoring",
+    "reason": "BaseSalesChannelContext and its factory hold a PaymentMethodEntity as the active payment method, which ties the generic context to the payment domain.",
+    "change": "Introduce a System-side reference or interface for the selected payment method, and keep the concrete PaymentMethodEntity in Checkout's factory code."
+   },
+   {
+    "target": "ShippingMethodEntity",
+    "assessment": "needs_refactoring",
+    "reason": "BaseSalesChannelContext and BaseSalesChannelContextFactory store and build the active ShippingMethodEntity, the same coupling pattern as the payment method.",
+    "change": "Apply the same abstraction as for the payment method, so the context holds a neutral reference and the shipping-specific entity stays in Checkout."
+   },
+   {
+    "target": "CustomerGroupEntity",
+    "assessment": "easy_to_move",
+    "reason": "CustomerGroupEntity is a customer-side entity used in BaseSalesChannelContext and SalesChannelContext as the current customer group, and it is only passed through the context.",
+    "change": "Consider keeping the customer group reference, since a customer group is close to a context-level concept; optionally move it behind an interface if the team wants System to stay free of Checkout types."
+   },
+   {
+    "target": "CustomerCollection",
+    "assessment": "easy_to_move",
+    "reason": "It is imported by LanguageEntity and SalesChannelContextFactory, but SalesChannelContextFactory only imports it and does not use it, and LanguageEntity uses it only for a customers association getter.",
+    "change": "Remove the unused import from SalesChannelContextFactory first; the LanguageEntity association can be left or handled through the association mechanism of the entity definition."
+   },
+   {
+    "target": "CustomerGroupCollection",
+    "assessment": "easy_to_move",
+    "reason": "BaseSalesChannelContextFactory and SalesChannelContextFactory import it without any usage in the listed code.",
+    "change": "Delete the two unused imports; no behavior changes."
+   },
+   {
+    "target": "ShippingMethodCollection",
+    "assessment": "easy_to_move",
+    "reason": "BaseSalesChannelContextFactory imports it without use, and DeliveryTimeEntity uses it only for its shippingMethods association getter.",
+    "change": "Remove the unused import from BaseSalesChannelContextFactory; the DeliveryTime association can stay as it is."
+   },
+   {
+    "target": "OrderCollection",
+    "assessment": "inherent_to_design",
+    "reason": "CurrencyEntity and LanguageEntity expose orders associations, which is how the entity model reflects the relationship that an order belongs to a currency and a language; the entity is the owner of the relation.",
+    "change": "Keep the association getters; these reflect the foreign key relations defined in the schema."
+   },
+   {
+    "target": "OrderDefinition",
+    "assessment": "inherent_to_design",
+    "reason": "CurrencyDefinition and LanguageDefinition declare OneToMany associations to orders with RestrictDelete, which encodes that deleting a currency or language is blocked while orders exist.",
+    "change": "Keep these associations; removing them would drop the delete-restriction rule."
+   },
+   {
+    "target": "CustomerDefinition",
+    "assessment": "inherent_to_design",
+    "reason": "LanguageDefinition and SalesChannelDefinition declare OneToMany associations to customers, which is the relation from a language or sales channel to the customers who use it.",
+    "change": "Keep the associations; they are the schema relations between these entities."
+   },
+   {
+    "target": "CustomerAddressDefinition",
+    "assessment": "inherent_to_design",
+    "reason": "CountryDefinition and CountryStateDefinition declare customerAddresses associations with SetNullOnDelete, which encodes the address-to-country relation.",
+    "change": "Keep the associations."
+   },
+   {
+    "target": "CustomerAddressCollection",
+    "assessment": "inherent_to_design",
+    "reason": "CountryEntity and CountryStateEntity expose customerAddresses getters that mirror the association.",
+    "change": "Keep the getters."
+   },
+   {
+    "target": "OrderAddressDefinition",
+    "assessment": "inherent_to_design",
+    "reason": "CountryDefinition and CountryStateDefinition declare orderAddresses associations, the same relation pattern as customer addresses.",
+    "change": "Keep the associations."
+   },
+   {
+    "target": "OrderAddressCollection",
+    "assessment": "inherent_to_design",
+    "reason": "CountryEntity and CountryStateEntity expose orderAddresses getters that mirror the association.",
+    "change": "Keep the getters."
+   },
+   {
+    "target": "ShippingMethodDefinition",
+    "assessment": "inherent_to_design",
+    "reason": "DeliveryTimeDefinition and SalesChannelShippingMethodDefinition declare the relation from delivery times and sales channel shipping methods to shipping methods.",
+    "change": "Keep these associations; they are required by the data model."
+   }
+  ],
+  "start_with": "src/Core/System/SalesChannel/SalesChannelContext.php",
+  "steps": [
+   "Remove the unused imports of CustomerCollection in src/Core/System/SalesChannel/Context/SalesChannelContextFactory.php, CustomerGroupCollection in BaseSalesChannelContextFactory.php and SalesChannelContextFactory.php, and ShippingMethodCollection in BaseSalesChannelContextFactory.php.",
+   "In SalesChannelContext.php and BaseSalesChannelContext.php, replace the typed fields for CustomerEntity, PaymentMethodEntity and ShippingMethodEntity with a System-side reference or interface, and keep the concrete classes in Checkout.",
+   "Adapt BaseSalesChannelContextFactory.php and SalesChannelContextFactory.php to create and pass these references, so the factories remain the only place that knows the Checkout entities.",
+   "Move the ShippingLocation struct behind a System-side abstraction used by BaseSalesChannelContext and its factory.",
+   "Leave the association definitions and getters on CurrencyEntity, LanguageEntity, CountryEntity and CountryStateEntity unchanged, since they mirror the schema relations."
+  ],
+  "done_when": "SalesChannelContext.php and BaseSalesChannelContext.php no longer import any class from Shopware\\Core\\Checkout, and the unused imports in the two factory files are gone.",
+  "worth_it": "Sales channel context code becomes independent of checkout entities, which makes it easier for System-level maintainers to change the context without touching checkout types.",
+  "caveats": "The facts show only the listed import lines and usages; they do not show the full set of files that depend on SalesChannelContext, so the effect of the abstraction on other callers is unclear. The large number of association imports (OrderDefinition, CustomerDefinition and similar) are schema relations and should stay, and the facts cannot show whether the 152 reverse imports include more such relations beyond the ones listed."
+ }
+}

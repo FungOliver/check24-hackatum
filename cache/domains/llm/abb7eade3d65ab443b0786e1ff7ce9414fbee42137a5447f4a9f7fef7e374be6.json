@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Product catalog and DAL framework",
+  "title": "Content/Product reaches into Framework/DataAbstractionLayer internals (788 imports)",
+  "explanation": "Product entity definitions such as ProductCategoryDefinition.php and ProductCrossSellingDefinition.php import DAL base classes like MappingEntityDefinition.php, Price.php, EntityHydrator.php and ReverseInherited.php, which is the normal way every entity in Shopware-style code extends the framework. The Framework/DataAbstractionLayer files are generic building blocks (Criteria, Entity, FieldCollection, Filter), so the 0.536 ratio mostly reflects Content/Product being a heavy DAL consumer rather than one business domain living in another.",
+  "suggested_fix": "No restructuring needed; optionally exclude DAL base classes (entity definitions, hydrators, search filters) from the cross-module coupling metric as shared infrastructure."
+ }
+}

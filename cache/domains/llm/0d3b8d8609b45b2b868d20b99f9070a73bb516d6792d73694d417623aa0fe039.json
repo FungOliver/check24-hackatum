@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Iris AI tutor",
+  "title": "Generic core utilities (TimeUtil, JSON deserializers) currently used only by Iris",
+  "explanation": "The three files are 'core/util/TimeUtil.java', 'core/config/RawJsonStringDeserializer.java' and 'core/config/StrictStringDeserializer.java'. All 16 imports point from Iris into them (e.g. 'IrisJsonMessageContent.java', 'IrisMcqQuestionDTO.java', 'IrisUsageAlertService.java'). None point outward from them, and there are 0 co-changes. These are generic Jackson deserializers and time helpers that do not depend on Iris, so the clustering reflects who uses them today rather than domain ownership.",
+  "suggested_fix": "Keep them in core as shared infrastructure. Move them to an iris package only if they are meant to stay Iris-specific and no other module is expected to use them."
+ }
+}

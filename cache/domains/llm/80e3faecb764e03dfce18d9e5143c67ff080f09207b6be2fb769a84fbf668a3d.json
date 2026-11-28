@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "System module imports Content/Product classes against the layering",
+  "explanation": "The System module imports Content/Product 41 times, mainly Language and SalesChannel classes referencing product translation, review and visibility classes. Platform concepts should not depend on product business logic.",
+  "suggested_fix": "Move product-related associations out of LanguageEntity, LanguageDefinition, SalesChannelEntity and SalesChannelDefinition into the Content/Product module."
+ }
+}

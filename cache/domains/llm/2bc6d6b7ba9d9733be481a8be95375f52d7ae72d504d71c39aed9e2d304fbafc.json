@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "saml-core depends on saml-core-api, the expected direction",
+  "explanation": "The 79 imports run from saml-core into saml-core-api, mostly for ParsingException (76 imports) and EntitiesDescriptorType, which are shared exception and DOM types. None go the other way, so this matches the layering of an API module that the implementation depends on.",
+  "suggested_fix": "No change needed; optionally keep ParsingException and EntitiesDescriptorType in saml-core-api as the published contract."
+ }
+}

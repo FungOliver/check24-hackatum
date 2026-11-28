@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User Profile / validation framework",
+  "title": "User profile and validator code split across server-spi, server-spi-private and services",
+  "explanation": "The cluster is almost entirely user-profile and validation code: AttributeMetadata.java, AttributeContext.java, DefaultAttributes.java, DefaultUserProfile.java, and validators such as EmailValidator.java, AbstractStringValidator.java and DuplicateEmailValidator.java. Its files sit in server-spi, server-spi-private and services but share one business domain, with 185 cross-module edges and weight 111.4. The spread follows the module layering of an SPI, its private implementation and a service layer, rather than one domain reaching into another. Links are internal imports, not API calls, so this reads as a layering artefact rather than a clear violation.",
+  "suggested_fix": "Accept the split as the SPI/private/service layering, or consider moving the validator and user profile implementation files together so one domain sits in one module; no urgent change is needed."
+ }
+}

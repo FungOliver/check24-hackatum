@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Developer tools plugin",
+  "title": "DevTools page files change together with the shared DevTools React package",
+  "explanation": "The shared React package for the developer tools and the developer tools plugin's page and routing files were changed together in up to 5 commits, with no direct imports between them. This looks like a companion library for the same plugin.",
+  "suggested_fix": "No structural change needed; optionally confirm the shared package's exports are meant to be consumed by the plugin."
+ }
+}

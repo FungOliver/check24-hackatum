@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Shared framework utilities",
+  "title": "Generic float comparison helper used mainly by cart pricing",
+  "explanation": "This is a small generic float comparison helper in the framework utilities. The cart and price calculation code imports it, which fits a shared utility rather than a domain leak.",
+  "suggested_fix": "No change needed; if it grows checkout-specific logic, move that logic into the checkout domain."
+ }
+}

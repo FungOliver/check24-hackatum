@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "File Upload Exercises",
+  "title": "File-upload exercise type builds on the generic exercise base module, as designed",
+  "explanation": "The fileupload module is a concrete exercise type: \"FileUploadExercise.java\" and \"FileUploadSubmission.java\" specialise the generic exercise and submission model, and its DTOs import shared enums such as \"DifficultyLevel.java\" and \"ExerciseMode.java\". The 171 cross edges are almost all imports from fileupload into exercise base services. Examples are \"ExerciseDateService.java\", \"SubmissionRepository.java\" and \"ExerciseService.java\". Only 4 pairs co-change, so this looks like a plug-in depending on its core framework rather than misplaced domain code. The strongest links, such as \"ExerciseWithSubmissionsExportService.java\" with \"FileUploadExerciseWithSubmissionsExportService.java\", look like template or subclass patterns.",
+  "suggested_fix": "No restructuring needed. Optionally check that the dependency stays one-way (exercise must not import fileupload, e.g. via \"ExerciseDeletionService.java\"), and consider exposing exercise internals through a narrower API."
+ }
+}

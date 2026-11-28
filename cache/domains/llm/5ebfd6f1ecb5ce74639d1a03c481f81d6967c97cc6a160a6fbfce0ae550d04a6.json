@@ -1,0 +1,56 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "The single controller AdminExtensionApiController in the Administration module imports six classes from the Framework/App module (AppAction, Executor, AppCollection, AppException, QuerySigner, AppPayloadServiceHelper), while the App framework does not import anything back from Administration. The coupling therefore runs one way, from the Administration controller into the app framework. It matters because a single admin endpoint is tied to several app internals, so changes to the app layer ripple into the controller.",
+  "expected_direction": "Administration depending on the core Framework/App layer is the intended direction, since the admin is a consumer of app functionality; the framework should not need to know about the admin controller. The facts show no reverse imports, so the direction itself is not the problem.",
+  "targets": [
+   {
+    "target": "AppException",
+    "assessment": "inherent_to_design",
+    "reason": "The controller uses static factory methods (missingRequestParameter, appNotFoundByName) to report errors for missing or unknown apps, which is the normal way a controller reports app-related errors.",
+    "change": "keep: the exception is a framework error type that the controller should be able to throw."
+   },
+   {
+    "target": "AppPayloadServiceHelper",
+    "assessment": "needs_refactoring",
+    "reason": "It is injected as a constructor dependency and used to build the payload for the admin call, so the controller is wired to a payload-building detail of the app layer.",
+    "change": "Move the payload construction behind a smaller app-facing service or interface in Framework/App, and inject that instead."
+   },
+   {
+    "target": "QuerySigner",
+    "assessment": "needs_refactoring",
+    "reason": "Injected as a constructor dependency to sign the query, a security concern that could live behind a service method in the app layer.",
+    "change": "Expose a single signing method in an app-facing service, so the controller no longer depends on the HMAC class directly."
+   },
+   {
+    "target": "Executor",
+    "assessment": "needs_refactoring",
+    "reason": "Injected and used to run app action buttons; the controller only needs to trigger execution, not know the executor's internals.",
+    "change": "Depend on an app-level action service that wraps Executor, or keep the injection but move the action building out of the controller."
+   },
+   {
+    "target": "AppAction",
+    "assessment": "needs_refactoring",
+    "reason": "Instantiated directly with new AppAction(...) inside the controller at line 91, so the controller builds an app domain object itself.",
+    "change": "Move the creation of AppAction into Framework/App, for example a factory or the Executor, and have the controller pass only request data."
+   },
+   {
+    "target": "AppCollection",
+    "assessment": "easy_to_move",
+    "reason": "Imported at line 8 but never used in the controller, so the import is dead code.",
+    "change": "Remove the unused import line 8; no other change is needed."
+   }
+  ],
+  "start_with": "src/Administration/Controller/AdminExtensionApiController.php",
+  "steps": [
+   "Delete the unused import of AppCollection (line 8) in AdminExtensionApiController.php.",
+   "Move the construction of AppAction (line 91) into a factory or method in Framework/App, so the controller stops instantiating it.",
+   "Introduce an app-facing service in Framework/App that wraps Executor, QuerySigner and AppPayloadServiceHelper, and inject that single service into the controller instead of the three classes.",
+   "Replace the direct uses of AppException with the same factory calls, keeping the exception as a shared framework type.",
+   "Re-run the admin extension API tests to confirm the endpoints behave the same."
+  ],
+  "done_when": "AdminExtensionApiController.php no longer imports AppAction, Executor, QuerySigner or AppPayloadServiceHelper, and only AppException remains as an App import from Framework/App.",
+  "worth_it": "The admin controller becomes independent of the app framework's internals, so changes in Framework/App are less likely to break the admin API. Developers working on the admin extension endpoints benefit most.",
+  "caveats": "The facts show only one controller and its six imports; they do not show how many other consumers use the same app services, so the new service may not be needed if the wrapping adds little. AppException should stay, since it is a framework error type. The CODE shows only import lines and use sites, not the full controller logic, so the exact effect of moving AppAction creation is unverified."
+ }
+}

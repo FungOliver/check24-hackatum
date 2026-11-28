@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Business event publishing",
+  "title": "Domain events share the framework's event-data types across modules",
+  "explanation": "Customer, checkout, order and mail events are defined in their own business areas but describe their payloads with the framework's event-data types. This looks like the deliberate pattern for publishing business events, not code of one domain reaching into another.",
+  "suggested_fix": "No change needed; optionally document the business event contract as a shared extension point."
+ }
+}

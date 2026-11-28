@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Student Exercise Participation",
+  "title": "Student exercise-details UI lives in course/ but is built from exercise/ internals",
+  "explanation": "The 116-file cluster is 41% exercise, 20% programming and 13% course, with 268 cross-module edges. The student exercise-details flow is the clearest case. \"course/overview/exercise-details/course-exercise-details.component.ts\", \"start-practice-mode-button\", \"request-feedback-button\" and \"exercise-split-panel\" sit under course/, yet they import and co-change (3-5 times) with \"exercise/exercise-headers/*\" and \"exercise/result/result.utils.ts\". Exercise-type specific files such as \"programming-exercise-student-participation.model.ts\" in exercise/shared/entities and \"code-button.component.ts\" / \"exercise-action-button.component.ts\" in shared-ui show that the participation domain has leaked into generic modules.",
+  "suggested_fix": "Move the student-facing exercise-details and participation components (course/overview/exercise-details, submission-result-status, exercise-specific shared-ui buttons) into the exercise module, or into a dedicated participation module. Course should only link to it through a narrow entry point."
+ }
+}

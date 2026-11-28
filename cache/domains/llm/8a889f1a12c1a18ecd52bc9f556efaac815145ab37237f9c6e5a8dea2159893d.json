@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "File Upload Exercises",
+  "title": "File-upload exercise type builds on shared exercise base module",
+  "explanation": "The coupling is fileupload depending on exercise core types: \"DifficultyLevel.java\" and \"ExerciseMode.java\" are imported by \"FileUploadExerciseDTO.java\" and \"FileUploadExerciseInputDTO.java\", and \"SubmissionRepository.java\" and \"ExerciseDateService.java\" are used by \"FileUploadSubmissionService.java\". \"FileUploadExercise.java\" is a concrete exercise type, so this is a specialization of a generic base module. The volume is high (171 cross edges, ratio 1.044), but there are only 4 co-change pairs, which points to stable imports rather than tangled ownership. Pairs like \"ExerciseWithSubmissionsExportService\" / \"FileUploadExerciseWithSubmissionsExportService\" follow a deliberate base/subtype pattern.",
+  "suggested_fix": "No restructuring is needed. Make sure the dependency stays one-directional (fileupload \u2192 exercise), and consider exposing exercise internals such as repositories through an exercise API facade."
+ }
+}

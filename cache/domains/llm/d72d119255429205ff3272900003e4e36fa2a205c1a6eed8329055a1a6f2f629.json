@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Newsletter",
+  "title": "Newsletter recipient logic scattered across Checkout, Content and Framework modules",
+  "explanation": "The Newsletter files form one tightly coupled cluster (Content/Newsletter at 0.26, Checkout at 0.14, RateLimiter at 0.11) yet sit in several modules. The strongest links are Checkout/Customer files importing Newsletter internals, such as AccountNewsletterRecipientRoute.php using NewsletterRecipientCollection.php and NewsletterRecipientDefinition.php, and CustomerIndexer.php importing CustomerNewsletterSalesChannelsUpdater.php; these have 0 co-changes, so the coupling is structural rather than incidental. Generic pieces like DataValidator.php, RateLimiter and ExtendableTrait.php look like intended shared infrastructure and are weaker evidence.",
+  "suggested_fix": "Move the Newsletter-specific routes and the customer newsletter updater (AccountNewsletterRecipientRoute.php, AccountNewsletterRecipientRouteResponse.php, CustomerNewsletterSalesChannelsUpdater.php) into the Content/Newsletter module and keep only thin hooks in Checkout/Customer. Leave generic framework utilities where they are."
+ }
+}

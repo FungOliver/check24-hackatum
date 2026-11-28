@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Client policies",
+  "title": "Client policy event enum sits in the SPI module, used mainly by services code",
+  "explanation": "ClientPolicyEvent.java is an event enum in server-spi under org/keycloak/services/clientpolicy, and 50 files in the client policy code (for example the condition and context classes in services) import it. Nothing in that code is imported back from it, so it acts as a shared contract rather than code from another business domain. Its placement next to the policy executor SPI interfaces is consistent with that role.",
+  "suggested_fix": "No structural change is needed; optionally add a note that this file is the published policy-event contract. The same package is split across server-spi and services, which is worth keeping in mind but does not require a move."
+ }
+}

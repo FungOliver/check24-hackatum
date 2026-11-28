@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Exercise Submission & Assessment",
+  "title": "Exercise-type modules extend shared exercise/assessment core base services",
+  "explanation": "The cluster is the generic exercise/assessment core (\"Submission.java\", \"SubmissionService.java\", \"ParticipationService.java\", \"AssessmentService.java\", \"Result.java\") plus its type-specific specialisations (\"TextSubmissionService.java\", \"ModelingSubmissionService.java\", \"ProgrammingAssessmentService.java\", \"TextExerciseImportService.java\"). The strongest links (3\u20135 co-changes, all with imports) run from text/modeling/programming services into the exercise and assessment base services. This is the deliberate core-plus-plugin layout of Artemis rather than domain code living in the wrong module. The 314 cross-module edges reflect specialisation via inheritance and entity subtypes (\"TextSubmission\"/\"ModelingSubmission\" extend \"Submission\"), which is an expected dependency direction.",
+  "suggested_fix": "Keep the structure. Optionally route text/modeling access through the existing Api facades (e.g. \"AbstractTextApi\", \"AbstractModelingApi\") instead of internal services to reduce co-change churn."
+ }
+}

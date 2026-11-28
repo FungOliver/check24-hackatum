@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML Protocol Core",
+  "title": "saml-core imports saml-core-api DOM types by design: API/implementation split",
+  "explanation": "saml-core-api holds the SAML DOM model and constants (e.g. \"SAML11ActionType.java\", \"AssertionType.java\", \"JBossSAMLURIConstants.java\", \"ProcessingException.java\"). saml-core holds the parsers, writers and validators that consume them (\"SAML11AssertionWriter.java\", \"SAML11ResponseParser.java\", \"ConditionsValidator.java\"). The 558 import edges between the modules have 0 co-changes, and the four clusters each mix the two modules, so both modules belong to one SAML domain that is split into model and processing layers. The edges are flagged only because packages like org.keycloak.dom.saml are not marked as API, even though the module is literally named \"-api\".",
+  "suggested_fix": "Mark saml-core-api (the org.keycloak.dom.saml and saml.common packages) as the published API surface of the SAML domain so these model imports are no longer reported. No code move is needed."
+ }
+}

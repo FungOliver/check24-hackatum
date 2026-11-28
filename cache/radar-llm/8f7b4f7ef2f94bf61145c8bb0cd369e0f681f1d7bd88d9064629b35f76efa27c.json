@@ -1,0 +1,80 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.072741,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the course client is organized by feature folders (instructor management, student overview, sidebar, shared course infrastructure), so the previous feature-module split is kept unchanged.",
+  "units": [
+   {
+    "name": "manage",
+    "purpose": "Instructor course management: course detail, update, exercises, onboarding, scores, LTI configuration and management services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/course/manage/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "About 21.8k LOC split across many sub-feature folders (exercises, onboarding, update, services, scores)."
+   },
+   {
+    "name": "overview",
+    "purpose": "Student-facing course overview: course list, home, exercises, exercise details, registration, statistics, settings",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/course/overview/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "About 19.3k LOC with distinct sub-features such as exercise-details, statistics, registration and services."
+   },
+   {
+    "name": "participant-scores",
+    "purpose": "Participant score distribution visualization component",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/course/participant-scores/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single small component."
+   },
+   {
+    "name": "request",
+    "purpose": "Course request workflow UI for creating and approving course requests",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/course/request/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small and cohesive (7 files)."
+   },
+   {
+    "name": "shared",
+    "purpose": "Shared course entities, services, directives, sidebar and base container used by manage and overview",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/course/shared/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Separates into entities, services, directives and shared UI containers."
+   },
+   {
+    "name": "sidebar",
+    "purpose": "Reusable course sidebar with accordion and card variants",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/course/sidebar/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "A cohesive set of small sidebar card components."
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/course/shared"
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "protocol and resources modules import each other in both directions",
+  "explanation": "The protocol module imports 20 statements from resources, mostly RealmsResource and LoginActionsService, while resources imports 21 from protocol, mainly RedirectUtils. The facts don't show whether these endpoint-to-protocol links are inherent to Keycloak's login flow design.",
+  "suggested_fix": "Review whether RealmsResource and LoginActionsService should move out of resources, or whether protocol classes like RedirectUtils belong in a shared package."
+ }
+}

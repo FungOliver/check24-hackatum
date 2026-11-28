@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User profile and attribute validation",
+  "title": "User profile validation code is split across SPI, private and services modules",
+  "explanation": "The listed files all implement one business area: user profile attributes and their validators, such as AttributeMetadata.java, DefaultAttributes.java, EmailValidator.java and DuplicateUsernameValidator.java. They are spread across server-spi (public SPI types like AttributeContext.java and ValidationResult.java), server-spi-private (default implementations and built-in validators) and services (the declarative provider and validators that use them). That split follows a technical layering of SPI, private implementation and service wiring, so the cross-module imports point inward toward the same domain rather than into a different one.",
+  "suggested_fix": "No structural change is needed; optionally document that the user profile domain intentionally spans server-spi, server-spi-private and services so that future analysis does not flag it."
+ }
+}

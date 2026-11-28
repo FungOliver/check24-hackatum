@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Source control provider integrations (GitHub, GitLab, Azure DevOps, Bitbucket Server)",
+  "title": "Per-provider catalog and webhook code for several source control hosts is spread across modules",
+  "explanation": "Each host has its own catalog and webhook plugin, which is a deliberate per-vendor split. The only links are a few shared webhook and token handling patterns, changed together in 3 commits.",
+  "suggested_fix": "No restructuring needed; optionally move genuinely shared webhook validation helpers into a common package."
+ }
+}

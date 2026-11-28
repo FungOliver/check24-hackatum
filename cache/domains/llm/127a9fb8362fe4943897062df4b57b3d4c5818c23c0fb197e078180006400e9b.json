@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Server SPI",
+  "title": "SPI interfaces in server-spi-private implemented by model/infinispan and model/jpa",
+  "explanation": "The 17 files are mostly contracts such as \"ClusterProvider.java\", \"ClusterEvent.java\", \"ClusterListener.java\", \"MigrationProvider.java\" and \"ScheduledTask.java\", living in an SPI module. All 249 imports run from the model implementations into these files (\"InfinispanClusterProvider.java\", \"DatabaseAwareClusterProvider.java\", \"RemoteInfinispanClusterProvider.java\"), with 0 imports in the other direction and 0 co-changes. That one-way pattern is the normal SPI/implementation split, where interfaces are kept apart from their pluggable backends, not misplaced domain code.",
+  "suggested_fix": "No move is needed; keep the SPI contracts in server-spi-private. Optionally, review helper classes like \"SessionTimeoutHelper.java\" or \"LoginFailureUtils.java\", which may only be used by the model implementations."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Framework API and DAL",
+  "title": "Framework/Api reaches into DataAbstractionLayer internals across 264 imports",
+  "explanation": "The cross cluster links Framework/Api (e.g. Acl/AclCriteriaValidator.php, ApiDefinition/Generator/OpenApi/OpenApiDefinitionSchemaBuilder.php) to internal DataAbstractionLayer files such as Field/AssociationField.php, Search/Criteria.php and Field/Flag/IgnoreInOpenapiSchema.php. The 264 imports into internals and a 0.612 ratio to the smaller module's internals show a dense, non-API dependency, while only one co-change pair exists, so the folders are not reflecting one shared domain boundary. Note that the API layer legitimately consumes DAL definitions, so part of this coupling may be by design rather than a true domain leak.",
+  "suggested_fix": "Route Framework/Api's access to DAL metadata (field flags, criteria validation, aggregation types) through an explicit DAL API/SPI surface or a facade, and move the shared field/flag types to a neutral location if they are used by both sides."
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.028,
+ "output": {
+  "teams": [
+   {
+    "team_id": "team_01",
+    "label": "Platform & Exam Squad"
+   },
+   {
+    "team_id": "team_02",
+    "label": "Assessment & Exercises Squad"
+   },
+   {
+    "team_id": "team_03",
+    "label": "Iris & Search Squad"
+   },
+   {
+    "team_id": "team_04",
+    "label": "Atlas Competency Squad"
+   }
+  ],
+  "findings": [
+   {
+    "finding_id": "collision:server-core",
+    "explanation": "server-core absorbs 183 commits from about 2.1 effective teams and is depended on by 25 modules, so unrelated feature work converges on one shared surface. This raises merge contention and makes every change a cross-team coordination event.",
+    "fix": "Assign server-core to the Platform & Exam Squad as a platform owner with CODEOWNERS review, and move feature-specific services out into their domain modules (exam, iris, atlas)."
+   },
+   {
+    "finding_id": "collision:webapp-core",
+    "explanation": "webapp-core sees about 2.44 effective teams across 87 commits while 25 modules depend on it, mixing shared UI infrastructure with feature components like global search. Teams end up editing the same frontend core for unrelated goals.",
+    "fix": "Extract feature components such as global search into a dedicated webapp-search module owned by the Iris & Search Squad, leaving webapp-core as a thin shared-UI library with a named owner."
+   },
+   {
+    "finding_id": "collision:webapp-course",
+    "explanation": "webapp-course has the highest collision level, about 2.45 effective teams across 99 commits with fan-in 23, so course pages have become a dumping ground for every feature's entry point. Without clear ownership, UI changes from exams, exercises and competencies overlap.",
+    "fix": "Define per-feature extension slots in webapp-course so each squad contributes its own subcomponents, and assign a single owning squad for the course shell via CODEOWNERS."
+   },
+   {
+    "finding_id": "silo:server-core",
+    "explanation": "76% of weighted commits to server-core come from one contributor despite a fan-in of 25, giving the most depended-on backend module a bus factor of 1. Reviews and changes queue behind one person, and knowledge loss would stall many teams.",
+    "fix": "Require a second reviewer from another squad on server-core changes and rotate ownership of server-core subpackages across at least two squads, backed by architecture docs."
+   },
+   {
+    "finding_id": "silo:server-communication",
+    "explanation": "server-communication has 80% of weighted commits authored by one contributor and a fan-in of 22, so a widely used module depends on a single person's knowledge. None of the implicit squads lists it as a primary module, which leaves it without team-level ownership.",
+    "fix": "Formally assign server-communication to one squad, such as the Iris & Search Squad, and schedule paired changes and documented walkthroughs to spread knowledge to at least two more engineers."
+   }
+  ]
+ }
+}

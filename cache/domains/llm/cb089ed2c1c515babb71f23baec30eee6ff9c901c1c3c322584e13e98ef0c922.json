@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Hyperion AI authoring",
+  "title": "Generic core exceptions and map utility used mostly by Hyperion, not misplaced",
+  "explanation": "\"InternalServerErrorAlertException.java\", \"ServiceUnavailableAlertException.java\" and \"CanonicalMaps.java\" are generic infrastructure under core/exception and core/service/distributed. All coupling is inbound: 14 imports from Hyperion services such as \"HyperionFaqRewriteService.java\" and \"HyperionQuizQuestionGenerationService.java\". There are 0 imports outward and 0 co-changes. Hyperion happening to be the main current consumer does not make these files Hyperion domain code.",
+  "suggested_fix": "Keep them in core as shared infrastructure. Optionally encourage other modules to reuse these alert exceptions so the coupling is not Hyperion-only."
+ }
+}

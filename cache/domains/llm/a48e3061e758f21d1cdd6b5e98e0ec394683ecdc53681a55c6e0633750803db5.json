@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SCM Catalog Integrations",
+  "title": "Parallel SCM provider plugins co-change as a family, not a domain leak",
+  "explanation": "The cluster spans sibling plugins like 'catalog-backend-module-github', '-azure', '-gitlab', '-bitbucket-server' and their 'events-backend-module-*' counterparts. All of them follow the same pattern ('*EntityProvider.ts', '*EventRouter.ts', '*ScmEventsBridge.ts'). The strongest links are low co-change counts (3) with no imports, e.g. 'createGithubSignatureValidator.ts' \u2194 'createGitlabTokenValidator.ts' and 'BitbucketServerEntityProvider.ts' \u2194 'events-backend-module-bitbucket-server/src/index.ts'. That points to coordinated sweeping changes across a deliberately per-provider plugin layout, not one domain reaching into another's internals.",
+  "suggested_fix": "No restructuring needed. Optionally, extract the pattern that keeps getting duplicated across providers (webhook validation, SCM events bridging) into a shared helper package to reduce lockstep edits."
+ }
+}

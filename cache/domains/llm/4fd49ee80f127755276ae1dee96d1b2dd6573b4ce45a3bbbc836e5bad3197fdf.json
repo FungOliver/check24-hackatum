@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Mail templates",
+  "title": "Mail template definitions import DAL field types and base classes",
+  "explanation": "The MailTemplate entity definitions and entities (e.g. MailTemplateTranslationDefinition.php, MailHeaderFooterTranslationEntity.php) import framework field types such as AllowHtml.php, LongTextField.php, Deprecated.php and the base TranslationEntity.php and MappingEntityDefinition.php. These are the standard building blocks every entity definition uses, so the mail domain is built on the framework rather than mixing into it. The two modules also never changed together (0 shared commits), which fits a normal dependency on shared infrastructure.",
+  "suggested_fix": "No structural change is needed; optionally mark the framework field and base classes as the sanctioned extension points so this dependency is treated as intended in the domain map."
+ }
+}

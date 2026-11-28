@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Product catalog on the Data Abstraction Layer framework",
+  "title": "Product files depend on the framework's data layer, which is expected layering",
+  "explanation": "The Content/Product files (for example ProductIndexer.php, ProductCategoryDenormalizer.php and the Aggregate/*Definition.php classes) reach into Framework/DataAbstractionLayer internals such as EntityDefinition.php, MappingEntityDefinition.php, EntityHydrator.php, Criteria.php and Price.php, across 788 imports. The framework roles mark several Product files as entity definitions and API routes, which means they extend the framework's base classes rather than depending on another business domain. This is a domain-on-framework direction, not one business domain reaching into another, so the folder split is a reasonable reflection of the architecture. The 8 strongest links also show no shared change history, so there is no evidence of cross-domain feature work.",
+  "suggested_fix": "No structural change is needed; optionally document Framework/DataAbstractionLayer as the shared base layer so the dependency is recognised as intended in future analyses."
+ }
+}

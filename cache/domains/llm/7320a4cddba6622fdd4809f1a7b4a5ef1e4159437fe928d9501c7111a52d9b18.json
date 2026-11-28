@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Core data abstraction layer and system entities",
+  "title": "Core data layer and System entities reach into each other's internals",
+  "explanation": "The core data abstraction layer imports 1,137 internal System files, such as language, tag, custom field and number range code, and System code reaches back into it. Framework code thus depends on concrete business entities.",
+  "suggested_fix": "Route system-specific entity hooks through interfaces or registered extensions so the framework no longer imports business entity code directly."
+ }
+}

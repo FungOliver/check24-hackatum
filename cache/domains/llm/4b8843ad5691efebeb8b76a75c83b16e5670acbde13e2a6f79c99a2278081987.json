@@ -1,0 +1,56 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "The single file AdminExtensionApiController in the Administration/Controller module imports six classes from the Framework/App module, and nothing in Framework/App imports back into Administration/Controller. The controller is the one depending on the app framework: it uses the app action and executor classes, the app exception and collection, the query signer, and the payload service helper to serve admin extension API requests. Because the controller lives in the administration layer, this reach into the app framework runs in the less expected direction, but it is a single controller rather than a broad coupling.",
+  "expected_direction": "Administration code depending on framework code is the normal layering, since the admin is a consumer of the core framework; the reverse (framework importing administration) would be the problem, and the facts show no such imports.",
+  "targets": [
+   {
+    "target": "Executor",
+    "assessment": "needs_refactoring",
+    "reason": "The controller injects Executor as a constructor dependency and calls it to run an app action button, so the controller is orchestrating app execution itself.",
+    "change": "Move the execution call behind a Framework/App service or a small facade that the controller depends on, so the controller only passes the request through."
+   },
+   {
+    "target": "AppPayloadServiceHelper",
+    "assessment": "needs_refactoring",
+    "reason": "The controller injects this helper to build payload data for the app request, which is app-specific preparation logic sitting in the controller.",
+    "change": "Have the app-side service build the payload internally, and expose a single method the controller can call."
+   },
+   {
+    "target": "QuerySigner",
+    "assessment": "needs_refactoring",
+    "reason": "The controller signs the query itself using the app HMAC signer, which is app security logic rather than HTTP handling.",
+    "change": "Move the signing step into the same app-side service as the payload helper so the controller does not sign requests directly."
+   },
+   {
+    "target": "AppAction",
+    "assessment": "needs_refactoring",
+    "reason": "The controller instantiates AppAction directly with new, so it knows the concrete action class and its constructor arguments.",
+    "change": "Let the app-side Executor or a factory create the AppAction, and pass only identifiers from the controller."
+   },
+   {
+    "target": "AppException",
+    "assessment": "easy_to_move",
+    "reason": "The controller only calls static factory methods on AppException to throw errors for missing parameters or unknown app names, which is a plain error-reporting use.",
+    "change": "Keep the import; this is a standard exception type and a lightweight dependency. Optionally wrap these cases in a Framework/App lookup method that throws it."
+   },
+   {
+    "target": "AppCollection",
+    "assessment": "easy_to_move",
+    "reason": "The import is present but no usage appears in the used_at list, so it is likely an unused import left over from earlier code.",
+    "change": "Remove the unused import; no behavior changes."
+   }
+  ],
+  "start_with": "src/Administration/Controller/AdminExtensionApiController.php",
+  "steps": [
+   "Remove the unused AppCollection import from AdminExtensionApiController.php.",
+   "Introduce one app-side service in Framework/App that wraps Executor, AppPayloadServiceHelper and QuerySigner for admin extension requests.",
+   "Change the controller constructor to inject only that new service instead of Executor, QuerySigner and AppPayloadServiceHelper.",
+   "Move the new AppAction instantiation at line 91 into the app-side service, so the controller passes identifiers only.",
+   "Keep AppException usage in the controller or wrap it in the app service, depending on where the error decision belongs."
+  ],
+  "done_when": "AdminExtensionApiController.php no longer imports any class from Shopware\\Core\\Framework\\App except possibly AppException, and the controller's constructor no longer takes Executor, QuerySigner or AppPayloadServiceHelper.",
+  "worth_it": "The controller becomes a thin HTTP layer and app-signing and execution logic lives with the app framework, which helps whoever changes app request handling without touching the admin controller.",
+  "caveats": "The facts show only one controller file and six imports, so this is a small case; the analysis cannot show whether the admin controller is the intended entry point for these app calls. AppException is a standard error type and can reasonably stay imported; the Executor, QuerySigner and AppPayloadServiceHelper dependencies are the ones worth moving."
+ }
+}

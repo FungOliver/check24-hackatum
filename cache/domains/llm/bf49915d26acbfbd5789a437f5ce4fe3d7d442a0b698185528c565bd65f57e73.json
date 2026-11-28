@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Admin REST API",
+  "title": "Admin REST resources depend on shared model/representation utilities in server-spi-private",
+  "explanation": "The links run from admin resources such as 'UsersResource.java', 'ClientResource.java' and 'IdentityProvidersResource.java' into generic server-spi-private helpers like 'ModelToRepresentation.java', 'RepresentationToModel.java', 'AdminRoles.java' and 'events/admin/OperationType.java'. Those helpers convert between models and representations, and the low co-change counts (3\u20134) show the admin layer consuming a shared SPI layer. That is the normal dependency direction, not admin domain code misplaced. The 226 imports reflect how widely these utilities are used, not tangled ownership.",
+  "suggested_fix": "Optionally mark 'models/utils' converters and 'events/admin' types as published API of server-spi-private (or move them to an explicit api package) so the analysis treats them as a shared surface."
+ }
+}

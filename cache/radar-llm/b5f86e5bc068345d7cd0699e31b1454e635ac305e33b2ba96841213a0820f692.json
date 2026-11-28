@@ -1,0 +1,150 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.096932,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the Angular programming client is organized by feature folders (editor, grading, update, assess), so the previous feature split is kept unchanged.",
+  "units": [
+   {
+    "name": "assess",
+    "purpose": "Tutor assessment of programming submissions in the code editor and repository export",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/assess/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small feature (~3k LOC) dominated by one container"
+   },
+   {
+    "name": "build-plan-editor",
+    "purpose": "Editing build plans, build phases and build configuration",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/build-plan-editor/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive 2.5k LOC feature"
+   },
+   {
+    "name": "code-editor",
+    "purpose": "Instructor code editor containers, file browser and build output",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/code-editor/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "7.7k LOC with distinct containers, file browser and build output parts"
+   },
+   {
+    "name": "detail",
+    "purpose": "Programming exercise detail page and repository build overview",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/detail/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive page"
+   },
+   {
+    "name": "grading",
+    "purpose": "Grading configuration, test case tasks, charts and feedback analysis",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/grading/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "5.3k LOC with separate charts, tasks, configure and feedback-analysis submodules"
+   },
+   {
+    "name": "instructions-editor",
+    "purpose": "Editing problem statements with task/test analysis",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/instructions-editor/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive editor with small analysis helper"
+   },
+   {
+    "name": "other",
+    "purpose": "Smaller management views: commit details, status, access log, reset, edit-selected, consistency check",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/commit-details-view/**",
+     "src/main/webapp/app/programming/manage/status/**",
+     "src/main/webapp/app/programming/manage/vcs-repository-access-log-view/**",
+     "src/main/webapp/app/programming/manage/reset/**",
+     "src/main/webapp/app/programming/manage/edit-selected/**",
+     "src/main/webapp/app/programming/manage/*",
+     "src/main/webapp/app/programming/manage/consistency-check/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Collection of small independent leaf views"
+   },
+   {
+    "name": "overview",
+    "purpose": "Student-facing code editor container and build notifications",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/overview/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, 1.4k LOC"
+   },
+   {
+    "name": "services",
+    "purpose": "Management HTTP and state services for programming exercises",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/services/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of services"
+   },
+   {
+    "name": "shared",
+    "purpose": "Shared code editor core, entities, actions, instructions rendering, diff reports and utilities",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/shared/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "17k LOC with many distinct subcomponents (code-editor, instructions-render, git-diff, entities)"
+   },
+   {
+    "name": "update",
+    "purpose": "Create/edit programming exercise wizard and its section components",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/update/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "7k LOC with multiple section components"
+   },
+   {
+    "name": "version-history",
+    "purpose": "Viewing version history of exercise content",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/version-history/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small leaf feature"
+   }
+  ],
+  "shared_folders": []
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak protocol SPI",
+  "title": "Protocol SPI contracts in server-spi-private are used by protocol implementations",
+  "explanation": "Files like \"ProtocolMapper.java\", \"ClientInstallationProvider.java\", \"ParameterizedScopeTypeProvider.java\" and \"CredentialScopeModel.java\" are SPI interfaces and models in server-spi-private. The protocol implementations in services import them (122 imports into these files, 0 imports out to the target). This one-way dependency is the expected shape for Keycloak's SPI/implementation split. The co-changes, such as 8 with \"OID4VCIssuerEndpoint.java\", reflect features evolving together across the contract and its implementation.",
+  "suggested_fix": "Keep these files in server-spi-private as the SPI contracts. At most, consider moving clearly SAML-specific helpers like \"ArtifactBindingUtils.java\" or OID4VCI-only constants closer to their implementation if they are not part of the public SPI."
+ }
+}

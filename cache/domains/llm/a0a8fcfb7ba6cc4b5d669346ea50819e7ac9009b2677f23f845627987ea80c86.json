@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "TechDocs documentation build, serve and publish",
+  "title": "TechDocs code split across cli, node and backend packages of one product",
+  "explanation": "All 68 files are TechDocs code (techdocs-cli, techdocs-node, techdocs-backend, plus the zensical module), so the cluster spans packages of one domain rather than mixing business domains. The strongest links are co-change only (3 each, import false), and cross-module weight is 1.37 over 10 edges, which points to packaging shared by one product rather than a domain leak. Some overlap, such as cli lib/etag.ts and httpServer.ts beside backend cache files, could hint at duplication, but the names alone do not show it.",
+  "suggested_fix": "No restructuring is needed for a domain violation. Optionally check whether the cli's engines and serve helpers duplicate the techdocs-node generate stages and backend cache code, and consolidate them into techdocs-node if they do."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Exercise & Programming Exercises",
+  "title": "Generic exercise module and programming module are bidirectionally entangled via internals",
+  "explanation": "Programming depending on the generic exercise module is expected. However, 536 imports into internals (ratio 0.432) also run the other way: the exercise module holds programming-specific code such as \"exercise/dto/versioning/ProgrammingExerciseSnapshotDTO.java\", and exercise services (\"ExerciseVersionService.java\", \"ParticipationService.java\", \"SubmissionService.java\") are tied to the \"ProgrammingSubmission\" and \"ProgrammingExerciseStudentParticipation\" entities. The strongest co-change links pair \"exercise/review/exercise-review-comment.service.ts\" and \"review-comment-widget-manager.ts\" with the programming code-editor components (\"code-editor-instructor-and-editor-container.component.ts\", \"code-editor-monaco.component.ts\"; 3\u20135 co-changes). That suggests the review-comment feature is effectively programming-editor code living in the exercise folder.",
+  "suggested_fix": "Move programming-specific pieces (\"ProgrammingExerciseSnapshotDTO\", the code-editor-bound review widgets) into the programming module, or have exercise expose an extension interface that programming implements. That way dependencies flow only from programming to exercise's published API."
+ }
+}

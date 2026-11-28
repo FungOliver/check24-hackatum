@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Identity server core models and validation",
+  "title": "Private core implementation relies on the public model layer, as designed",
+  "explanation": "The private implementation module depends on the model classes in the SPI module, such as user profile, password policy and credential models. This matches a deliberate split between the core model contract and its implementation.",
+  "suggested_fix": "No change needed; if the coupling grows, consider moving shared validation helpers into the SPI module."
+ }
+}

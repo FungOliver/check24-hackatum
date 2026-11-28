@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Identity brokering (external identity provider integration)",
+  "title": "Broker provider base classes in server-spi-private are extended by services implementations",
+  "explanation": "Every file in this group belongs to identity brokering under org/keycloak/broker, split between the server-spi-private and services modules. The links are mostly implementations such as services/.../oidc/AbstractOAuth2IdentityProvider.java and saml/SAMLIdentityProvider.java extending server-spi-private/.../broker/provider/AbstractIdentityProvider.java, plus factories and mappers using their base classes (about 135 imports). This reads as the expected SPI-base-class and implementation split rather than code from another business domain.",
+  "suggested_fix": "No domain move is needed; optionally document that broker/provider base classes in server-spi-private are the supported extension points for services-side providers, or keep the abstract bases in the same module as their implementations if the split is not meant to be an SPI boundary."
+ }
+}

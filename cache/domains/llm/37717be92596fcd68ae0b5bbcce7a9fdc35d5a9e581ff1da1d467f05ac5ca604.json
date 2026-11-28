@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Exam",
+  "title": "Exam UI depends on generic foundation services, pipes and utils",
+  "explanation": "The 293 imports go from exam components (e.g. \"exam-scores.component.ts\", \"exam-management.component.ts\") into generic infrastructure such as \"sort.service.ts\", \"event-manager.service.ts\", \"locale-conversion.service.ts\", \"csv-download.util.ts\", \"artemis-translate.pipe.ts\" and \"websocket.service.ts\". These are shared cross-cutting utilities, and the co-change evidence is negligible: there is 1 co-change pair and every strongest link has 0 co-changes. The only exam-flavoured foundation file is \"exercise-exam-constants.ts\", which is minor.",
+  "suggested_fix": "No restructuring is needed. Optionally expose the foundation services and utils through a public entry point so the imports stop being counted as internal, and consider moving \"exercise-exam-constants.ts\" closer to exam or exercise."
+ }
+}

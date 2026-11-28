@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Product catalogue",
+  "title": "Product code builds on the shared data abstraction layer internals",
+  "explanation": "The product catalogue's entity definitions, search filters, pricing types and hydrators use internal parts of the shared data abstraction layer, across 789 imports. This is framework infrastructure usage, not a business-domain leak.",
+  "suggested_fix": "No structural change needed; optionally mark the commonly used base classes as stable framework API to document this."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Entity indexing and admin search infrastructure",
+  "title": "Indexers and DAL indexing infrastructure scattered across modules, mostly by design",
+  "explanation": "The cluster is mainly framework-to-domain plugin wiring: Checkout's PaymentMethodIndexer.php imports DAL's EntityIndexer.php, EntityIndexerRegistry.php and EntityIndexingMessage.php, which is the expected pattern for entity indexers. The Elasticsearch admin indexers (ProductAdminSearchIndexer.php, CategoryAdminSearchIndexer.php) and the Demodata generators are infrastructure and test/dev artefacts. The strongest real link is MySQLInvalidatorStorage.php with RetryableQuery.php and MultiInsertQueryQueue.php, at 3-4 co-changes, which is shared Doctrine infrastructure. The cross-module weight of 100.24 over 275 edges is spread across generic plumbing rather than concentrated in one domain reaching into another.",
+  "suggested_fix": "No restructuring is needed; optionally move the shared indexing contracts (EntityIndexer, EntityIndexerRegistry, EntityIndexingMessage) into an explicitly named indexing infrastructure module so the cluster is labelled as intended."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User profile and attribute validation",
+  "title": "User-profile validators in services import server-spi SPI types, an expected SPI/implementation split",
+  "explanation": "The 44 files are the user-profile validation framework split between server-spi (org/keycloak/userprofile/AttributeContext.java, AttributeMetadata.java, org/keycloak/validate/Validators.java, StringUtil.java) and services (userprofile/validator/BlankAttributeValidator.java, DuplicateEmailValidator.java, and similar). Both sides belong to the same user-profile business domain, and the services files reach into server-spi as the SPI contract they implement. The 108 internal imports, the 0.42/0.75 coupling figures and the absence of co-change (cochange_pairs 1, strongest links 0 cochanges) suggest a structural SPI dependency rather than code from one business domain living inside another.",
+  "suggested_fix": "No structural change is needed; if the boundary should be explicit, treat server-spi/org/keycloak/userprofile and org/keycloak/validate as the published SPI package and document it as such."
+ }
+}

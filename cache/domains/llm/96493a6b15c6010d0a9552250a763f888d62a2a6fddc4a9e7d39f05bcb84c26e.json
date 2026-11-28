@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Storybook and documentation UI tooling",
+  "title": "Storybook preview and docs snippet file changed together; likely config/docs coupling",
+  "explanation": "The two files are .storybook/preview.tsx, a Storybook configuration file, and docs-ui/src/snippets/code-snippets.ts, a documentation code-snippet module. Both belong to developer tooling and docs rather than a business domain, and they changed together in 3 commits without any import between them. This looks like a documentation or preview setup that is updated in step, not code from one business domain reaching into another.",
+  "suggested_fix": "No structural change is needed; if the coupling is unwanted, move shared snippet data into a neutral docs or shared location that both the Storybook config and docs-ui can import from."
+ }
+}

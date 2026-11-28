@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Checkout (cart, customer, order, payment and documents)",
+  "title": "Checkout code imports internal validation classes from the shared framework",
+  "explanation": "Checkout files such as src/Core/Checkout/Cart/LineItemFactoryRegistry.php and src/Core/Checkout/Customer/Rule/BillingStateRule.php use generic validation building blocks in src/Core/Framework/Validation (DataValidator.php, DataBag.php, Constraint/Uuid.php, ArrayOfUuid.php). Validation is shared infrastructure that any domain is expected to use, and the reverse direction is absent, since no Framework/Validation file co-changes with Checkout code. The 116 imports across 65 files reflect Checkout relying on a common framework rather than mixed business logic.",
+  "suggested_fix": "No structural change is needed. If the framework internals are meant to be stable, consider exposing the commonly used validation constraints and DataBag types through the framework's published API package."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "OpenID4VC credential issuance (OID4VCI)",
+  "title": "OID4VCI model and constants sit in the SPI module, away from their protocol code",
+  "explanation": "Seven files in server-spi-private, mainly CredentialScopeModel.java and OID4VCIConstants.java, belong to OID4VCI credential issuance, yet they are used almost only by the services protocol code such as OID4VCIssuerEndpoint.java and OID4VCLoginProtocolFactory.java. The services side has 79 imports of these files, and CredentialScopeModel.java changed together with the services classes in up to 8 commits, while the files import nothing from their own module. ArtifactBindingUtils.java (SAML) and OAuth2DeviceCodeModel.java are less clearly OID4VCI, so they may be misplaced for other reasons.",
+  "suggested_fix": "Move the OID4VCI-specific files (CredentialScopeModel.java, OID4VCIConstants.java) into the protocol/oid4vc package, keeping only the minimal SPI interfaces in server-spi-private. Move ArtifactBindingUtils.java to the SAML module and review OAuth2DeviceCodeModel.java against the device-grant domain."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "OIDC token and session handling (Keycloak protocol layer)",
+  "title": "OIDC token/session cluster spread across protocol, clientpolicy and SPI modules",
+  "explanation": "The 121 files are a single OAuth2/OIDC token and client-session cluster: TokenManager.java, AuthenticationManager.java, AbstractRefreshTokenProvider.java, and grant types like AuthorizationCodeGrantType.java all sit in the protocol/oidc area. The residual links are mostly to shared model and utility code (server-spi-private/models/Constants.java, core/TokenCategory.java, core/HashUtils.java) and to clientpolicy context classes like TokenResponseContext.java that are part of the same token pipeline. Because the coupling is internal to one protocol domain and the cross-module pieces are shared constants, utilities and client-policy hooks, this reads as intended layering rather than a domain violation.",
+  "suggested_fix": "No structural change is strongly indicated; optionally review whether the clientpolicy token-response context types belong in the protocol module, and keep shared constants in server-spi-private."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Shared delete-dialog & exercise management UI",
+  "title": "Cluster formed around shared delete-dialog/UI infrastructure, not a misplaced domain",
+  "explanation": "Most strongest links are imports of generic shared-ui pieces: account settings components ('passkey-settings.component.ts', 'credential-revocation-settings.component.ts', 'agent-access-settings.component.ts') import 'delete-button.directive.ts' and 'delete-dialog.model.ts' with 0 co-changes, and 'programming-exercise-detail.component.ts' imports 'detail-overview-list.component.ts' (4 co-changes). Foundation services ('alert.service.ts', 'event-manager.service.ts', 'markdown.service.ts') also tie the 103 files together, so the 218 cross-module edges reflect consumers of common infrastructure rather than one business domain split across folders. The only domain-flavoured coupling is 'exercise-actions.component.ts' in course importing 'exercise-action-bar.component.ts' (4 co-changes), which is a normal course\u2192exercise integration.",
+  "suggested_fix": "No restructuring needed; optionally exclude shared-ui/foundation hubs (delete-dialog, alert.service) from clustering so real domain boundaries surface, and keep exercise-row actions under course as a deliberate integration."
+ }
+}

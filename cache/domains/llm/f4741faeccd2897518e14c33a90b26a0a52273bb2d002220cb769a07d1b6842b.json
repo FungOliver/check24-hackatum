@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Cart and promotion rule conditions",
+  "title": "Cart rule conditions build on the shared rule engine's internal base classes",
+  "explanation": "Checkout's cart and promotion conditions extend the shared rule engine's base classes and exception types. That is the expected plug-in pattern for conditions, so the 484 imports reflect a deliberate integration rather than a domain leak.",
+  "suggested_fix": "Keep as is; optionally expose the rule engine's base classes through its published API to make the integration explicit."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backend Config Infrastructure",
+  "title": "backend-defaults service factories import the shared config package API",
+  "explanation": "All 28 cross edges point from files in packages/backend-defaults (e.g. \"DatabaseManager.ts\", \"readCorsOptions.ts\", \"WinstonRootAuditorService.ts\", \"HostDiscovery.ts\") to the single entry point \"packages/config/src/index.ts\", with 0 co-changes. This is one-directional consumption of a generic configuration library by default service implementations that must read configuration. That is standard shared-infrastructure usage, not one business domain leaking into another.",
+  "suggested_fix": "No restructuring needed. Optionally mark packages/config as a shared or core library in the domain analysis so that imports of its public index are not flagged as cross-domain coupling."
+ }
+}

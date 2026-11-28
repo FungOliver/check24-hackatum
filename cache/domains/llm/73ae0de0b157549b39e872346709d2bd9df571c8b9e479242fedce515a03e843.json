@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Storybook and documentation UI",
+  "title": "Storybook preview co-changes with docs-ui code snippets, not a domain violation",
+  "explanation": "The only cross link is .storybook/preview.tsx to docs-ui/src/snippets/code-snippets.ts, with 3 co-changes and no static import (import: false). Both files are tooling or documentation artefacts (a Storybook preview config and a docs code-snippet module), so the coupling plausibly reflects shared example or preview maintenance rather than one business domain reaching into another. The cluster listing with theme and test-utils files does not directly involve these two modules and carries weak evidence here.",
+  "suggested_fix": "No structural change needed; optionally keep the snippet and preview examples in sync via a shared docs or storybook helper, and ignore this low-weight co-change pair."
+ }
+}

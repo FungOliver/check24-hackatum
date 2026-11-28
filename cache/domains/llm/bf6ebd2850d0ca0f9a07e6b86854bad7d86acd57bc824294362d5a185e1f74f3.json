@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Quiz Exercises",
+  "title": "Quiz components consume shared foundation utilities, constants and services",
+  "explanation": "The links run from quiz components (e.g. \"quiz-participation.component.ts\", \"multiple-choice-question-edit.component.ts\") into generic foundation files such as \"input.constants.ts\", \"exercise-exam-constants.ts\", \"markdown.util.ts\", \"websocket.service.ts\", \"alert.service.ts\" and \"artemis-translate.pipe.ts\". This is a domain module depending on shared infrastructure. All 164 cross edges are imports with 0 co-changes, which is typical of stable utility usage, not intertwined domain logic. The only questionable name is \"exercise-exam-constants.ts\", which carries domain flavour but is a constants file shared by many exercise types.",
+  "suggested_fix": "No restructuring is needed. Consider exposing foundation's constants, utils and services through an explicit public entry point so these imports stop counting as internal reach-ins."
+ }
+}

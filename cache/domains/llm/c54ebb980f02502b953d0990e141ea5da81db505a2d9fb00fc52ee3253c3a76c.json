@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Microsoft Graph org catalog ingestion",
+  "title": "Microsoft Graph org ingestion spread across three plugin packages",
+  "explanation": "The Microsoft Graph org sync, its incremental variant and the shared incremental ingestion engine are split into separate plugin packages. This looks like a deliberate plugin layout, not code from unrelated domains.",
+  "suggested_fix": "No restructuring needed; document how the incremental Microsoft Graph plugin builds on the generic ingestion module."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "System definitions depend on Checkout and DAL entity classes, as expected",
+  "explanation": "System entity definitions import the Data Abstraction Layer field classes, which is the normal layering direction. The System-to-Checkout imports (25 statements) are references from core definitions like SalesChannelDefinition and LanguageDefinition to checkout entities, which is inherent to a shop platform where sales channels and languages link to orders and payments.",
+  "suggested_fix": "No change needed; optionally review the 25 System-to-Checkout references in SalesChannelDefinition and LanguageDefinition for unnecessary links."
+ }
+}

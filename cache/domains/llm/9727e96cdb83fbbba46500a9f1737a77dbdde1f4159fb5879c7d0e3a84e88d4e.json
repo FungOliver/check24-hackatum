@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "server-spi and util import each other in both directions",
+  "explanation": "The util module depends on server-spi's model and session interfaces (73 imports), which is the expected layering. The reverse imports from server-spi into util are small generic helpers like MultivaluedHashMap, Time and SecretGenerator, used by model classes.",
+  "suggested_fix": "No change needed; optionally move the few generic helpers used by server-spi models such as Time and SecretGenerator into a lower-level common module."
+ }
+}

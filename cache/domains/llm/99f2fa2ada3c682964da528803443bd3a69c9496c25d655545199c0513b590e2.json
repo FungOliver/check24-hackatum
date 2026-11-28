@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Newsletter subscriptions",
+  "title": "Newsletter recipient logic is spread across the customer and checkout code",
+  "explanation": "Newsletter recipient routes and indexing sit in the customer and checkout areas and import newsletter internals heavily. Generic pieces like validation and rate limiting are mixed in, so the folders do not show the real boundary.",
+  "suggested_fix": "Move the newsletter recipient account routes and indexer into the newsletter module and expose a narrow interface to customer code."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "CLI bootstrap and default module wiring",
+  "title": "cli-defaults entry point co-changes with cli wiring file; no import between them",
+  "explanation": "The only cross link is packages/cli-defaults/src/index.ts to packages/cli/src/wiring/CliInitializer.ts, with 3 co-changes and no static import (import: false, imports_into_internals: 0). The index.ts is a package entry point and CliInitializer sits in a wiring folder, which fits a defaults package feeding the CLI composition root. The cross weight of 0.2 and the 2-file total are too small to show a domain split, and the huge ratio_to_smaller_module_internal comes from a near-zero denominator.",
+  "suggested_fix": "No structural change is needed; if the co-change keeps recurring, consider making the defaults registration an explicit exported API of cli-defaults so the coupling is visible in the imports."
+ }
+}

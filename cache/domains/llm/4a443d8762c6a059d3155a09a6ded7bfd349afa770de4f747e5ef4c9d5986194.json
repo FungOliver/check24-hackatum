@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Configuration loading",
+  "title": "Config-loader used as shared library by CLI build, backend and dynamic features",
+  "explanation": "Every strongest link is an import of the public entry point \"packages/config-loader/src/index.ts\" (or \"module-federation-common/src/index.ts\") from consumers like \"createConfigSecretEnumerator.ts\", \"rootConfigServiceFactory.ts\", \"schemas.ts\" and \"bundler/types.ts\", all with 0 co-changes. This is the pattern of a shared infrastructure package consumed through its index, not domain code leaking. The cluster of 142 files spans modules only because config loading is a cross-cutting dependency (cross-module weight 12.91 over 23 edges).",
+  "suggested_fix": "No restructuring needed. Keep consumers importing only via config-loader's public index, and consider excluding widely-shared infrastructure packages from domain clustering."
+ }
+}

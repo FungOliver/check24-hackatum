@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak authentication",
+  "title": "Authentication cluster scattered across server-spi, server-spi-private and services modules",
+  "explanation": "The 379 files are mostly authentication-flow code (AbstractUsernameFormAuthenticator, AuthenticationFlow, ActionTokenHandler, WebAuthn and OTP credential classes) that naturally spans the SPI, private SPI and services modules in Keycloak's layered architecture. The strongest links are imports between authentication and credential/policy model types such as WebAuthnPolicy and RealmAdapter, and the cross-module coupling is an expected consequence of a shared authentication framework rather than one business domain reaching into another. Few links show zero co-change, which fits a tightly coupled but deliberately layered design.",
+  "suggested_fix": "No structural change needed; consider treating server-spi, server-spi-private and the authentication services as one authentication domain in the domain map, and keep model/jpa and model/infinispan as persistence adapters."
+ }
+}

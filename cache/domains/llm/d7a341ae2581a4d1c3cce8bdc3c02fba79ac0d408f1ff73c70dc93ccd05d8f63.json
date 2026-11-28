@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User workflow automation",
+  "title": "Workflow feature code split across modules by architectural layer",
+  "explanation": "These files all implement the workflow feature: its SPI, JPA storage, event triggers, conditions, steps and admin REST endpoints. Splitting them across modules follows the usual provider and layering pattern rather than mixing unrelated business domains.",
+  "suggested_fix": "No change needed; optionally group the workflow SPI and implementation files together for clarity."
+ }
+}

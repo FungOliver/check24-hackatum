@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML protocol library",
+  "title": "saml-core and saml-core-api are one SAML library split into two Maven modules",
+  "explanation": "Both modules hold the same SAML 1.1/2.0 code: saml-core-api has the JAXB DTOs (dom/saml/v1, dom/saml/v2) and constants, while saml-core has the writers, parsers and processing in saml/processing and saml/validators. The cross-links are between the same kinds of classes, e.g. SAML11ActionType.java and SAML11AssertionWriter.java, and cochange_pairs is 0, so the coupling looks like a structural split rather than separate business domains. The reported ratio of 1.326 is high, but it is expected for a DTO module and its processing module.",
+  "suggested_fix": "No domain change needed; optionally mark the DTO packages as the published API of saml-core-api so the analyzer stops counting them as internal, and keep the module split as is."
+ }
+}

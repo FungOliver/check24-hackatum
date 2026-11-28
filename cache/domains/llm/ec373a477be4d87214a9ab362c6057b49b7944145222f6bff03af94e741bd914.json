@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Category catalog exceptions",
+  "title": "CategoryNotFoundException in Core/Content/Category is used mainly by Storefront page loaders",
+  "explanation": "The single file src/Core/Content/Category/Exception/CategoryNotFoundException.php has 19 imports from Storefront modules (e.g. AccountLoginPageLoader.php, AddressDetailPageLoader.php) against 0 imports in the other direction, and its weight to Storefront (11.4) far exceeds its weight to its own module (1.2). Storefront page loaders reaching into a Core category exception with no co-change suggests the storefront cluster owns this exception's usage rather than the category domain.",
+  "suggested_fix": "Confirm whether the exception is meant as a shared catalog-level error; if so, document it as a published API, otherwise consider moving the exception-handling for storefront pages into the Storefront module or keeping it with the Category domain behind a stable interface."
+ }
+}

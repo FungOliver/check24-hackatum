@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML protocol processing",
+  "title": "SAML processing code depends on the SAML API module's exceptions and logger",
+  "explanation": "These SAML assertion writers, signature helpers and logging code depend on the SAML exception and logger types from the same library's API module. It is one SAML domain split across two modules, not code reaching into another business area.",
+  "suggested_fix": "No change needed; this is a deliberate module split of one SAML library."
+ }
+}

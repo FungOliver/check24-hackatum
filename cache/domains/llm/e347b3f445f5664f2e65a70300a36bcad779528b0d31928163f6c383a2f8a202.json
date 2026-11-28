@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Identity brokering and social login",
+  "title": "Social login providers spread across modules, following the broker SPI layering",
+  "explanation": "The files form one identity-brokering domain: the abstract base classes in server-spi-private (AbstractIdentityProvider.java, AbstractIdentityProviderFactory.java) are extended by the concrete providers under services/social (GitHubIdentityProvider.java, GitLabIdentityProvider.java, TwitterIdentityProvider.java) and by services/broker/oidc. The remaining files are shared infrastructure, such as the model types in server-spi (IdentityProviderModel.java), generic helpers like UriUtils.java and Booleans.java, and the JOSE code in core. The spread across modules looks like a deliberate SPI-versus-implementation split, not code from one business domain reaching into another.",
+  "suggested_fix": "No structural change is needed; optionally group the social provider classes with the broker package in services so the folder layout matches the domain. Keep the abstractions in server-spi-private as the public extension point."
+ }
+}

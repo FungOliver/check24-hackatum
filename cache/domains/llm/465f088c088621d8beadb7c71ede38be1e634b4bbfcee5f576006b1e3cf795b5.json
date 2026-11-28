@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML protocol support",
+  "title": "SAML processing code uses the SAML data model types from its companion module",
+  "explanation": "The SAML processing code (writers, parsers, builders) uses the SAML message and assertion data types that live in the companion module. Both halves belong to the same SAML domain, so this looks like a deliberate types-versus-processing split.",
+  "suggested_fix": "Keep the split, and consider exposing the commonly used data types through the API package so imports stop reaching internal files."
+ }
+}

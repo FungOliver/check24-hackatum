@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Design system documentation site",
+  "title": "docs-ui imports ui component internals; likely a deliberate docs-to-library relationship",
+  "explanation": "The docs-ui site (e.g. docs-ui/src/app/components/alert/components.tsx) imports internal files of packages/ui such as Alert.tsx, Button.tsx and Box.tsx, but this is the expected pattern for a documentation app that showcases each component of the ui library. The co-change count is low (0 to 3 on the strongest links), and the docs-ui files are per-component demo files that mirror the ui component names, so the coupling reflects a documented-usage relationship rather than business logic leaking across domains.",
+  "suggested_fix": "Consider exposing the ui components through the package entry point so docs-ui imports the published API instead of internal files; otherwise no restructuring is needed."
+ }
+}

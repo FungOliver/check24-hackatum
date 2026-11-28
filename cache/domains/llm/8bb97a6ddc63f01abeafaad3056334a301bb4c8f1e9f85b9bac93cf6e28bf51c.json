@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backstage backend framework (service wiring)",
+  "title": "Backend framework packages split by API/impl/test layers, not separate domains",
+  "explanation": "The cluster spans Backstage's deliberately layered backend framework: interfaces in \"backend-plugin-api\" (\"ActionsRegistryService.ts\", \"TracingService.ts\"), wiring in \"backend-app-api\" (\"BackendInitializer.ts\", \"BackstageBackend.ts\"), implementations in \"backend-defaults\" (\"DefaultTracingService.ts\", \"connectionsServiceFactory.ts\") and mocks in \"backend-test-utils\" (\"MockActionsRegistry.ts\", \"ServiceFactoryTester.ts\"). The new \"connections\" service follows the same api/node/defaults split, so the strongest links (\"DefaultConnectionsService.ts\" \u2194 \"connections/src/index.ts\", 16 co-changes; \"BackendInitializer.ts\" \u2194 \"wiring/types.ts\", 7) are API-to-implementation couplings. One thing is less clean: \"BackendInitializer.ts\" importing \"connections\" (3 co-changes, plus \"withDeclaredConnections.ts\") puts a specific service's concept into the core wiring.",
+  "suggested_fix": "Keep the package layering. Consider whether connection declaration can stay inside \"connections-node\"/\"backend-defaults\" rather than \"backend-app-api\" wiring, so the core initializer stays service-agnostic."
+ }
+}

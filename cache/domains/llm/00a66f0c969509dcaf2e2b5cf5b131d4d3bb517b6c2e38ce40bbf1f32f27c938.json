@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Workflow event/condition providers coupled to SPI types within Keycloak",
+  "explanation": "The model/jpa and models modules import workflow SPI interfaces and types from server-spi-private, which is the expected direction: implementations depend on the SPI they implement. Classes like ResourceType and WorkflowEventProvider are shared contracts, so the coupling is inherent to the design.",
+  "suggested_fix": "No change needed; optionally move shared workflow types like ResourceType into a single package to make the grouping clearer."
+ }
+}

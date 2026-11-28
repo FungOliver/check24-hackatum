@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "OIDC token issuance and user sessions",
+  "title": "OAuth token and session code is spread across modules but forms one domain",
+  "explanation": "These files implement one business area: token grants, token exchange, introspection, logout and session handling. The module split is a packaging choice, with shared constants and token utilities in common modules.",
+  "suggested_fix": "No structural change is needed; optionally group the token and session code under one module."
+ }
+}

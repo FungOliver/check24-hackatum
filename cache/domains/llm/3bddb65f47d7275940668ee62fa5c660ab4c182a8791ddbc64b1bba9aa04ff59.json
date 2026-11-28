@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak schema migration",
+  "title": "ModelVersion sits in SPI module but is used only by storage migrators",
+  "explanation": "The single file server-spi-private/.../migration/ModelVersion.java has 53 imports from migrators in model/storage-private (e.g. MigrateTo12_0_0.java, MigrateTo1_2_0.java) and none in the reverse direction, with 0 co-changes. Both sides share the same org.keycloak.migration package, so this looks like a version-value class that sits in the SPI module as a shared type for the migration framework rather than code belonging to another business domain.",
+  "suggested_fix": "No change needed for domain boundaries; optionally move ModelVersion next to the migration framework in model/storage-private, or keep it in SPI if it is part of the published migration contract."
+ }
+}

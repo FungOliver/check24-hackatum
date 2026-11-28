@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "ProductCartDataContextHashEvent in Product module depends on Checkout cart classes",
+  "explanation": "One file in the Content/Product module imports three Checkout cart classes (Cart, CartBehavior, CartDataCollection). No Checkout code imports Product, so the dependency runs one way against the expected layering.",
+  "suggested_fix": "Move ProductCartDataContextHashEvent into the Checkout module so it sits alongside the Cart classes it depends on."
+ }
+}

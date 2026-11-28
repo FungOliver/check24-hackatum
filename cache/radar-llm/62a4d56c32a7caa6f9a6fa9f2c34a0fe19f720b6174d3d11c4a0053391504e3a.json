@@ -1,0 +1,123 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.09614,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split (web/API, service, repository, domain/DTO), following the module's package-by-layer structure. Deimos analysis and tests are kept as separate units, matching the previous split.",
+  "units": [
+   {
+    "name": "api",
+    "purpose": "Public API facade exposing programming module functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small facade package"
+   },
+   {
+    "name": "web",
+    "purpose": "REST resources for programming exercises, including repository access endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/web/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "5.4k LOC across many resources plus a repository-web subpackage"
+   },
+   {
+    "name": "service",
+    "purpose": "Business logic for programming exercises: setup, grading, sharing and structure-oracle generation",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/**",
+     "src/main/java/de/tum/cit/aet/artemis/programming/*"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (12k LOC) with sharing and structureoraclegenerator subpackages"
+   },
+   {
+    "name": "deimos",
+    "purpose": "Deimos analysis of programming submissions (malicious/suspicious code detection)",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/deimos/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive feature (~2k LOC)"
+   },
+   {
+    "name": "theia",
+    "purpose": "Theia online IDE integration for programming exercises",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/theia/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small integration package"
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data JPA repositories for programming entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of repository interfaces"
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities and enums for programming exercises, including IDE settings",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive entity model"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for programming APIs and services",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat collection of simple records"
+   },
+   {
+    "name": "exception",
+    "purpose": "Programming-specific exception types",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/exception/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny package"
+   },
+   {
+    "name": "tests",
+    "purpose": "Unit and integration tests and test utilities for programming and Deimos",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/java/de/tum/cit/aet/artemis/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (44k LOC), mirroring the service, web, util and deimos structure"
+   }
+  ],
+  "shared_folders": []
+ }
+}

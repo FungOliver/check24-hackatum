@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML protocol support",
+  "title": "SAML code split across modules by layer, not by domain",
+  "explanation": "Almost all of these files handle SAML: the XML type classes in saml-core-api (such as AuthnRequestType.java and NameIDType.java), the SAML builders, writers and processing in saml-core (such as SAML2Response.java and SAML2AuthnRequestBuilder.java), and the Keycloak integration in services/protocol/saml and broker/saml (such as SamlService.java and SAMLIdentityProvider.java). The spread follows a deliberate layering of a shared XML model, a SAML library and the server integration, so it does not show code from one business domain living in another. The strongest links are plain imports of the SAML type classes with no co-change history, which is what a layered library would produce.",
+  "suggested_fix": "No structural change is needed; consider documenting the SAML layering or excluding saml-core-api and saml-core from the domain analysis so this cluster is not flagged again."
+ }
+}

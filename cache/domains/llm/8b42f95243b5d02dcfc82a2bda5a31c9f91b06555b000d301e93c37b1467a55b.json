@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Software catalog",
+  "title": "Catalog code split across its backend, node, React and client packages",
+  "explanation": "This cluster is the software catalog itself, spread over its sibling packages for backend, shared node types, React UI and client. The links mostly reflect shared catalog contracts and test helpers, which is expected for one plugin family.",
+  "suggested_fix": "No restructuring needed; optionally confirm the shared catalog types live in the node package and keep test mocks close to their owners."
+ }
+}

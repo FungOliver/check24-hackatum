@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Identity brokering (external identity provider login)",
+  "title": "Social login providers are spread across modules alongside the brokering base classes",
+  "explanation": "The social login providers extend the identity broker's shared base classes, mappers and endpoints. That split follows the provider extension design, and the coupling reflects one feature, not a domain leak.",
+  "suggested_fix": "No change needed; optionally document the identity provider SPI as the intended boundary for social providers."
+ }
+}

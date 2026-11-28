@@ -1,0 +1,56 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.030076,
+ "output": {
+  "teams": [
+   {
+    "team_id": "team_01",
+    "label": "Platform & E2E Squad"
+   },
+   {
+    "team_id": "team_02",
+    "label": "Programming Exercise Editor Squad"
+   },
+   {
+    "team_id": "team_03",
+    "label": "Iris Assistant Squad"
+   },
+   {
+    "team_id": "team_04",
+    "label": "Exam & Build Squad"
+   },
+   {
+    "team_id": "team_05",
+    "label": "Atlas Competency Squad"
+   }
+  ],
+  "findings": [
+   {
+    "finding_id": "collision:server-core",
+    "explanation": "server-core is modified by roughly 2.5 effective teams across 451 commits with a fan-in of 25, making it a shared dependency that nearly every squad must touch. This turns it into a coordination bottleneck where unrelated feature work contends for the same code and reviews.",
+    "fix": "Assign the Platform & E2E Squad as the owning team via CODEOWNERS and extract domain-specific logic (exam, Iris, Atlas) into their respective server modules behind stable interfaces."
+   },
+   {
+    "finding_id": "collision:webapp-course",
+    "explanation": "webapp-course sees nearly 3 effective teams colliding across 109 commits with a fan-in of 23, so course-level UI is a meeting point for many unrelated features. Without clear ownership, changes from different squads interleave and increase merge conflicts and regression risk.",
+    "fix": "Designate a single owning squad for webapp-course and have other squads contribute through pluggable course-page extension points rather than editing shared components directly."
+   },
+   {
+    "finding_id": "collision:webapp-core",
+    "explanation": "webapp-core is changed by about 2.8 effective teams across 197 commits with a fan-in of 25, indicating shared UI infrastructure is mixed with feature-specific code such as search and chat. This blurs boundaries and forces cross-squad coordination for routine feature work.",
+    "fix": "Move feature-specific components like global search and Iris chat out of webapp-core into owned feature modules, leaving webapp-core as a narrow shared library with a named maintaining squad."
+   },
+   {
+    "finding_id": "contract:server-fileupload:server-modeling",
+    "explanation": "server-fileupload and server-modeling change together in 59% of 26 commits despite having no static imports, revealing an implicit shared contract. Such hidden coupling means changes in one silently require changes in the other, which is easy to miss in review.",
+    "fix": "Extract the duplicated exercise-type logic into an explicit shared non-programming-exercise abstraction with a single owner, so both modules depend on it via imports."
+   },
+   {
+    "finding_id": "contract:server-fileupload:server-text",
+    "explanation": "server-fileupload and server-text co-change in 59% of 26 commits with zero static imports, suggesting parallel copy-paste implementations that must be kept in sync manually. This hidden contract raises the risk of inconsistent behavior and drift between exercise types.",
+    "fix": "Consolidate the shared submission and assessment patterns into a common module owned by one squad and add a contract test that both modules must pass."
+   }
+  ]
+ }
+}

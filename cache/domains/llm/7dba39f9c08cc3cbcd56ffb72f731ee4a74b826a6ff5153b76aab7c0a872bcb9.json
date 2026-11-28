@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "CLI Jest test tooling",
+  "title": "cli-module-test-jest config files mirror and import packages/cli/config Jest config",
+  "explanation": "Each of the 10 files under 'packages/cli-module-test-jest/config/' (e.g. 'jest.js', 'getJestEnvironment.js', 'jestSwcTransform.js') has an identically named counterpart in 'packages/cli/config/' and imports it (11 import edges, 0 co-changes). That pattern looks like a deliberate extraction of Jest tooling into a CLI module, with re-export shims kept on one side for backward compatibility. This is build/test configuration infrastructure, not business logic. The clustering with the catalog cluster is incidental to the tiny module size (ratio 2.53).",
+  "suggested_fix": "Mark one side as a deprecated re-export shim and plan its removal once consumers have migrated. Alternatively, exclude these config/tooling files from domain analysis."
+ }
+}

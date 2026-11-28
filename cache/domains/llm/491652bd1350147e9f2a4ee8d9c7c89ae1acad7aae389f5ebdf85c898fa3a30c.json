@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Programming Exercises",
+  "title": "localvc repository-view component is a programming-exercise UI living in localvc",
+  "explanation": "\"repository-view.component.ts\" in localvc has 0 weight to its own module and 6.08 to programming. It makes 9 imports into programming internals, including \"code-editor-container.component.ts\", \"programming-exercise-participation.service.ts\", the instructor/student repo-download components and \"programming-exercise-instruction.component.ts\". It is effectively a programming-exercise repository UI built on the code editor, not local VC infrastructure. The 2 reverse imports from programming suggest programming also depends on it as its own view.",
+  "suggested_fix": "Move repository-view into the programming module, e.g. programming/manage/repository-view. Alternatively, have it consume only a published programming API instead of internal components and services."
+ }
+}

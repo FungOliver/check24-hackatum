@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Backend framework modules coupled in the expected layering direction",
+  "explanation": "Most imports flow from backend-app-api and backend-defaults toward the plugin API and public index files, which matches how the framework is layered. The only unusual link is backend-plugin-api importing connections.",
+  "suggested_fix": "Consider exposing the internal types classes from backend-plugin-api through its public index instead of importing them directly from backend-app-api."
+ }
+}

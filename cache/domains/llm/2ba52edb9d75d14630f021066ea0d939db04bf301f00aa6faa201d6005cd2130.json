@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Iris AI Tutor",
+  "title": "Iris tutor-suggestion component lives in communication but depends almost wholly on iris",
+  "explanation": "\"tutor-suggestion.component.ts\" sits under communication/course-conversations but imports 8 internal iris files (e.g. \"iris-chat.service.ts\", \"iris-base-chatbot.component.ts\", \"iris-status.service.ts\", \"iris-message.model.ts\") and co-changes with them 6 times. Its coupling weight to iris is 6.2 versus 1.2 to its own module. It is effectively an Iris chatbot feature embedded in the communication folder, reaching into iris internals (overview/services, base-chatbot) rather than a published API.",
+  "suggested_fix": "Move the tutor-suggestion component into the iris module and expose it to course-conversations as an embeddable component. Alternatively, have it consume a narrow iris public API instead of internal services and chatbot components."
+ }
+}

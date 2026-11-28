@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "SAML modules share a tightly coupled DOM and protocol core",
+  "explanation": "saml-core and protocol depend on saml-core-api, the expected direction for a layered design where the API module defines the SAML types. The reverse direction is absent, and the shared types like NameIDType and ProcessingException are framework-level protocol concepts, not business logic.",
+  "suggested_fix": "No change needed; optionally consider grouping the protocol module's SAML service classes closer to saml-core if they keep changing together."
+ }
+}

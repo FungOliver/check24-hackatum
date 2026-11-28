@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Documentation site UI examples",
+  "title": "Docs site component demos import the shared UI component library",
+  "explanation": "The documentation app's per-component demo files import the design system's UI components they showcase. This is expected for a docs site that demonstrates the library, so it is not a domain violation.",
+  "suggested_fix": "No change needed; optionally keep demo files grouped under the docs app as they are now."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "domain_name": "Backend configuration, logging and build tooling",
+  "title": "Config, logging and CLI build files change together across several packages",
+  "explanation": "About 142 files spread over cli-module-build, config-loader, backend-defaults, backend-dynamic-feature-service and app-backend are grouped together. The links between them are only co-changes, with no direct imports, and the strongest pairs were changed together in just 4 commits each, for example productionPack.ts with schema/load.ts and collect.ts. The file names mix shared config sources, a logger, a plugin loader and packaging commands, which could be a single cross-cutting refactor rather than misplaced domain code.",
+  "suggested_fix": "Check whether the recent commits behind these co-changes were one cross-cutting refactor; if so, no action is needed. If the packaging files keep changing with config-loader code, consider moving the shared config-schema logic into a separate package that both can import."
+ }
+}

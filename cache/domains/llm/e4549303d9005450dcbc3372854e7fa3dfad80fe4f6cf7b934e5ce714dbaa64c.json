@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Identity brokering (external identity provider federation)",
+  "title": "Identity provider implementations extend SPI base classes by design",
+  "explanation": "The identity-brokering code in the services module extends base provider classes and mappers defined in the server SPI module, along with shared HTTP and utility helpers. This is the extension pattern the SPI is built for.",
+  "suggested_fix": "No change needed; optionally expose these shared SPI base classes as an explicit published API."
+ }
+}

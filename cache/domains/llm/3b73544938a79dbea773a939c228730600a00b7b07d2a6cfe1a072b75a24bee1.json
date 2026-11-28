@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Kubernetes plugin",
+  "title": "kubernetes-node index.ts is a public API entry point consumed by kubernetes-backend",
+  "explanation": "The only file, \"plugins/kubernetes-node/src/index.ts\", has 0 outgoing imports to kubernetes-backend and 0 co-changes; all 33 links are imports from kubernetes-backend files into it (e.g. \"auth/AksStrategy.ts\", \"auth/DispatchStrategy.ts\", \"actions/createGetKubernetesClustersAction.ts\"). This is the usual pattern of a shared \"-node\" library package that exports types and extension points for the backend plugin, so its weight_to_target of 3.83 comes from being depended on. Both packages belong to the same Kubernetes domain, and the split into node, common and backend packages looks deliberate.",
+  "suggested_fix": "No move needed; treat kubernetes-node as the Kubernetes backend's shared API package, and consider excluding inbound-only index.ts barrel files from misplacement checks."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Artemis Assessment",
+  "title": "Assessment cluster spans exercise-type modules by design of per-type assess UIs",
+  "explanation": "The cluster has 143 files across assessment (0.27), exercise, modeling, text and openapi. Its core is a shared assessment layer (\"assessment-instructions.component.ts\", \"assessment-header.component.ts\", \"feedback.model.ts\", \"complaint.service.ts\") consumed by per-exercise-type assess screens such as \"modeling-assessment-editor.component.ts\", \"text-submission-assessment.component.ts\" and \"file-upload-assessment.component.ts\". Those screens live under each type's \"manage/assess\" folder, which is a deliberate integration pattern, and co-change is weak: the strongest links have at most 3 co-changes and most have 0. A few couplings point the other way and are worth watching: \"assessment-instructions.component.ts\" imports \"file-upload-exercise.model.ts\", and \"assessment-header.component.ts\" imports text-specific analytics (\"text-assessment-analytics.service.ts\", \"text-assesment-event.model.ts\").",
+  "suggested_fix": "Keep the structure, but stop the generic assessment components (\"assessment-header\", \"assessment-instructions\") from importing text- or fileupload-specific types. Inject those through interfaces or inputs, or move the text analytics into the text module."
+ }
+}

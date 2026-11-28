@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Programming exercises",
+  "title": "Repository view and commit history UI in localvc depend entirely on programming",
+  "explanation": "\"repository-view.component.ts\" and \"commit-history.component.ts\" sit in \"app/localvc\" but have 0 weight to their own module and 10.37 to programming, with 15 imports into it (e.g. \"programming-exercise-participation.service.ts\", \"programming-exercise.service.ts\", \"code-editor-container.component.ts\", \"commits-info.component.ts\"). Programming imports them back 4 times, likely via \"programming-exercise-repository.route.ts\". This bidirectional coupling suggests they are programming-exercise repository screens, not local VCS infrastructure.",
+  "suggested_fix": "Move both components under \"app/programming\" (e.g. \"programming/shared/repository-view\" and \"programming/shared/commit-history\"), keeping only VCS-specific services in localvc."
+ }
+}

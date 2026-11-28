@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Admin REST API and admin event model",
+  "title": "Admin REST resources spread across modules, mostly shared admin API plumbing",
+  "explanation": "The files are almost all admin REST resources in services/.../resources/admin (UsersResource, GroupResource, ClientScopesResource and similar), plus their shared helpers. The links run to ModelToRepresentation, GroupUtils and the admin event types (AdminEvent, OperationType, ResourceType) in server-spi-private, and the JPA event store in model/jpa. That looks like the admin API depending on shared representation mapping and the admin event SPI, not code from another business domain reaching in. The rest/admin-v2 ClientResourceTypeProvider is the one outlier, and its name suggests it is an admin-side SCIM adapter.",
+  "suggested_fix": "No structural change is needed; consider documenting ModelToRepresentation and the admin event types as the shared contract for the admin API. If the SCIM provider in rest/admin-v2 is meant to stay independent, check whether it can depend on the admin API's published types instead of internal classes."
+ }
+}

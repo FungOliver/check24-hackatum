@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "domain_name": "Configuration loading and module build tooling",
+  "title": "Config and build-tooling code is spread across several modules and changes together",
+  "explanation": "Config schema collection, config sources, logging, and plugin loading sit in different packages but are linked by only a few imports and changed together in 4 commits. The names alone do not show whether this is deliberate shared config infrastructure or misplaced code.",
+  "suggested_fix": "Confirm whether the CLI packaging deliberately reuses config-loader's schema code, and if so document it as an intended dependency."
+ }
+}

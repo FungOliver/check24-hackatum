@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Product content event depends on Checkout cart classes",
+  "explanation": "One file in the Content/Product module imports three Checkout cart classes (Cart, CartBehavior, CartDataCollection), while Checkout never imports Content/Product. The event listener is placed on the wrong side of the dependency.",
+  "suggested_fix": "Move ProductCartDataContextHashEvent.php out of Content/Product into the Checkout module, or have it depend only on a neutral interface."
+ }
+}

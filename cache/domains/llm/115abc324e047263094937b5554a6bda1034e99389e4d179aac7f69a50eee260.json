@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak OIDC/OID4VC protocol",
+  "title": "Shared token representations in core used by protocol implementations",
+  "explanation": "\"IDToken.java\" and \"DPoP.java\" live in core/representations, and \"VCFormat.java\" sits at the core root. All 65 links are imports from protocol code into these files (imports_from_files_to_target 0, cochanges 0). core is Keycloak's shared client/server representation library, so wire-format types like IDToken and DPoP belong there for adapters and clients. Being consumed only by the protocol module is the expected dependency direction, not a leak.",
+  "suggested_fix": "No move is needed. If \"VCFormat.java\" is used only by services/protocol/oid4vc, consider moving it into an oid4vc representations package in core for clearer grouping."
+ }
+}

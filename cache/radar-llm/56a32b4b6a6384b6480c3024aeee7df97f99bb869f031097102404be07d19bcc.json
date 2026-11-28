@@ -1,0 +1,89 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.037915,
+ "output": {
+  "level_label": "Components",
+  "style": "Feature modules: the worker is organized by functional components (agent, critic, orchestration, verification, workspace) under the javagradle toolchain, so the previous component split is kept unchanged.",
+  "units": [
+   {
+    "name": "orchestration",
+    "purpose": "Coordinates the generation pipeline, driving the agent, critic, verification and workspace components",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/orchestration/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "30 files and ~4.9k LOC with distinct pipeline stages"
+   },
+   {
+    "name": "verification",
+    "purpose": "Compiles, builds and verifies generated Java/Gradle code and reports results",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/verification/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (31 files, ~6.8k LOC) with several verification concerns"
+   },
+   {
+    "name": "critic",
+    "purpose": "Reviews generated artifacts and produces critique feedback for refinement",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/critic/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mid-sized (14 files) and cohesive around critique logic"
+   },
+   {
+    "name": "agent",
+    "purpose": "LLM agent that generates and edits code in the workspace",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/agent/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive component of 9 files"
+   },
+   {
+    "name": "workspace",
+    "purpose": "Manages the on-disk Java/Gradle workspace files for generation runs",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/workspace/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Only 4 files, a leaf"
+   },
+   {
+    "name": "javagradle (top level)",
+    "purpose": "Shared Java/Gradle toolchain types, configuration and entry classes",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/toolchain/javagradle/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of shared classes"
+   },
+   {
+    "name": "worker (top level)",
+    "purpose": "Worker-level entry classes and shared abstractions used by toolchains",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Very few small top-level files"
+   }
+  ],
+  "shared_folders": []
+ }
+}

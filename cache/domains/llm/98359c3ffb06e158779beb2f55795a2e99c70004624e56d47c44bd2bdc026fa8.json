@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Frontend app shell and default icons",
+  "title": "Default icon set wires into the app plugin's icons extension",
+  "explanation": "The app defaults package supplies the standard icon set, which hooks into the app plugin's icons extension. Both sit in the shared frontend app infrastructure, so this looks like a deliberate integration point.",
+  "suggested_fix": "If the reach-in is unwanted, expose the icons extension through the app plugin's public entry point instead."
+ }
+}

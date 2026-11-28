@@ -1,0 +1,133 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.043984,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the service package is organized by technical/functional subpackages, so the previous per-subpackage split is kept unchanged.",
+  "units": [
+   {
+    "name": "agent",
+    "purpose": "AI agent-related core services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/agent/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive package (~940 LOC)"
+   },
+   {
+    "name": "cache",
+    "purpose": "Cache services built on distributed data abstractions",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/cache/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single file"
+   },
+   {
+    "name": "connectors",
+    "purpose": "Connector services for external systems (Redisson-backed)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/connectors/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few small files"
+   },
+   {
+    "name": "distributed",
+    "purpose": "Distributed data structure abstractions (map, queue, set, lock) with Hazelcast, Redisson and local implementations",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/distributed/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with clear ports/adapters structure: api plus hazelcast, redisson, local backends"
+   },
+   {
+    "name": "erroranalysis",
+    "purpose": "Error analysis services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/erroranalysis/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Three files, cohesive"
+   },
+   {
+    "name": "feature",
+    "purpose": "Feature toggle services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/feature/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive package"
+   },
+   {
+    "name": "featureusage",
+    "purpose": "Feature usage tracking and reporting",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/featureusage/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, single concern"
+   },
+   {
+    "name": "file",
+    "purpose": "File handling services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/file/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Three files"
+   },
+   {
+    "name": "llm",
+    "purpose": "LLM integration services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/llm/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Three files"
+   },
+   {
+    "name": "messaging",
+    "purpose": "Instance and cluster messaging services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/messaging/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive package"
+   },
+   {
+    "name": "service (top level)",
+    "purpose": "Top-level core services directly in the service package",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat collection of files without subfolders; no internal directory structure to split"
+   }
+  ],
+  "shared_folders": []
+ }
+}

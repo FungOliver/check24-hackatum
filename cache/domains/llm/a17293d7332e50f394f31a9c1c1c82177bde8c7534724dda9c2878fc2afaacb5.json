@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Managers import protocol classes, the smaller back-direction coupling",
+  "explanation": "The managers module imports 18 statements from protocol, against the main direction of 61. Most are built-in OIDC and SAML wiring, such as RealmManager registering OIDCLoginProtocolFactory, which an identity server inherently needs.",
+  "suggested_fix": "Optionally hide protocol factory registration in RealmManager and ClientManager behind a provider interface; otherwise no change is needed."
+ }
+}

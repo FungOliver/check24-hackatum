@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backstage backend core wiring and services",
+  "title": "Backend core split across packages is layered by design, not a domain violation",
+  "explanation": "The cluster is dominated by backend framework code: backend-app-api wiring (BackendInitializer.ts, ServiceRegistry.ts, validateBackendFeature.ts) importing backend-plugin-api contracts (wiring/types.ts, services/system/types.ts), plus backend-defaults implementations and backend-test-utils mocks such as ActionsRegistryServiceMock.ts and MetricsServiceMock.ts. Those edges follow the API-to-implementation-to-mock layering the names suggest. The connections files (connections/src/api/Connection.ts, DefaultConnectionsService.ts, withDeclaredConnections.ts) reach core wiring through explicit integration points, which reads as a deliberate hook-up rather than business logic leaking across domains. The co-change counts are low (0 to 7), so the coupling is mostly import-driven.",
+  "suggested_fix": "No restructuring needed. Optionally treat backend-app-api, backend-plugin-api, backend-defaults and backend-test-utils as one shared core domain in the domain map, and keep connections as its own domain connected through its published api/ surface."
+ }
+}

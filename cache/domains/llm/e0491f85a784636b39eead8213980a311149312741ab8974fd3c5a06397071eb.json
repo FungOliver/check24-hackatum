@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Programming Exercise Management",
+  "title": "Programming-exercise logic placed in localci and core instead of programming",
+  "explanation": "Most of this 140-file cluster is CI adapter wiring that looks intended: 'JenkinsBuildPlanService.java' and 'LocalCIService.java' sit behind 'ContinuousIntegrationService.java', and core feature toggles are generic. Two cases look misplaced. 'localci/service/AutomaticAfterDueDateService.java' and its 'localci/web/AutomaticAfterDueDateResource.java' are imported by, and co-change (3x each) with, 'ProgrammingExerciseCreationUpdateService.java' and 'ProgrammingExerciseUpdateResource.java', so this exercise-deadline behaviour lives in a CI-backend module. Similarly, 'core/config/AgentProgrammingTimelinePatchDeserializer.java' imports 'programming/dto/ProgrammingExerciseTimelineUpdateDTO.java', which makes core depend on the programming domain.",
+  "suggested_fix": "Move AutomaticAfterDueDateService/Resource and AgentProgrammingTimelinePatchDeserializer into the programming module. Keep localci and jenkins limited to implementations of the ContinuousIntegrationService interface."
+ }
+}

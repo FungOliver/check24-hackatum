@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backend service wiring and connections",
+  "title": "Backend wiring, service mocks and connections code are coupled across several packages",
+  "explanation": "The files split into three layers: core wiring in backend-app-api (BackendInitializer.ts, ServiceRegistry.ts, DependencyGraph.ts), alpha service contracts in backend-plugin-api (ActionsService.ts, TracingService.ts), and their implementations and mocks in backend-defaults and backend-test-utils (DefaultTracingService.ts, MockActionsRegistry.ts, ServiceFactoryTester.ts). That interface, default implementation and mock split is the usual layout for framework services. The connections files (connections/src/api/Connection.ts, connections-node/src/DefaultConnectionsService.ts) are being wired into that same framework, which explains the coupling. Some reaches into backend-app-api internals, such as validateBackendFeature.ts, are worth a look but do not clearly indicate a misplaced domain.",
+  "suggested_fix": "No restructuring is needed for the layering itself. If the connections code should not depend on backend-app-api internals, expose the required wiring hooks through backend-plugin-api instead of importing ServiceRegistry.ts or DependencyGraph.ts directly."
+ }
+}

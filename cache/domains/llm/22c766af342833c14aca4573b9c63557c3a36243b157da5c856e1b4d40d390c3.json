@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Local CI / Build Pipeline",
+  "title": "CI build artefacts split between localci and programming modules",
+  "explanation": "207 import edges (ratio 0.762 to the smaller module's internal coupling) tie localci to programming. Many CI-specific types still live in programming: \"BuildResultNotification.java\", \"BuildPhaseDTO.java\", \"StaticCodeAnalysisReportDTO.java\", \"ContinuousIntegrationException.java\", \"BuildLogEntryService.java\" and \"AutomaticBuildJobCleanupService.java\". These are imported by localci's \"BuildJobInterface.java\", \"LocalCIException.java\" and \"BuildJobRepository.java\". In the other direction, \"localci/service/AutomaticAfterDueDateService.java\" co-changes with programming's \"ProgrammingExerciseCreationUpdateService.java\" and \"ProgrammingExerciseUpdateResource.java\", which is exercise lifecycle logic sitting in localci.",
+  "suggested_fix": "Move the build and CI DTOs, services and exceptions (build logs, build job cleanup, SCA reports, build phases) into localci. Move \"AutomaticAfterDueDateService\" to programming, or expose a narrow localci API that programming calls."
+ }
+}

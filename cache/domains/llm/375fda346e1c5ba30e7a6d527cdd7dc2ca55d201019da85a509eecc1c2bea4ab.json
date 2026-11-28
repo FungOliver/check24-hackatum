@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Mail template migrations",
+  "title": "MailTemplateTypes.php sits in Content/MailTemplate but is coupled to Migration",
+  "explanation": "The single file src/Core/Content/MailTemplate/MailTemplateTypes.php is imported by 54 files in the Migration cluster (imports_from_target_to_files 54, weight 32.4) and by none of its own module. Its Migration neighbours are mail template update migrations (e.g. Migration1570621541UpdateDefaultMailTemplates.php, Migration1660814397UpdateOrderCancelledMailTemplate.php), which are expected to reference the mail template type constants. This looks like a shared constants file used by migrations, placed in the module that owns the entity, rather than a domain leak.",
+  "suggested_fix": "Keep the file in Content/MailTemplate, since it defines the mail template type vocabulary; optionally exclude it from the domain analysis or treat it as a shared constants file to silence this finding."
+ }
+}

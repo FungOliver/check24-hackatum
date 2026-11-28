@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Design system documentation site",
+  "title": "Docs site imports internal UI library components to render live examples",
+  "explanation": "The documentation site's component pages use the UI library's internal component code, about 111 imports, to show live examples and props. This is the docs consuming the design system, not a domain leak.",
+  "suggested_fix": "Expose the needed components through the UI library's public entry point and have the docs import only from there."
+ }
+}

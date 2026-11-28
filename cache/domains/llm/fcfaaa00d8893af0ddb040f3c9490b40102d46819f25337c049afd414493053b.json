@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Checkout and sales-channel commerce core",
+  "title": "Checkout cluster spans Checkout, System and Storefront via shared context and store-api routes",
+  "explanation": "The cluster is mostly Checkout code (CheckoutDraft.php, AbstractCheckoutGatewayRoute.php, ShippingMethodRoute.php, PaymentMethodRoute.php) importing System sales-channel context types (BaseSalesChannelContext.php, SalesChannelContextFactory.php, CurrencyEntity.php) and shared DAL base types (EntityCollection.php, EntityIdTrait.php, EntityCustomFieldsTrait.php). Storefront reaches Checkout through the gateway and cart facade (StorefrontCartFacade.php, CheckoutController.php, Blocked*Switcher.php), which reads as a deliberate integration. The strongest links have 0 co-changes and are import-only, which fits normal layering rather than hidden coupling; the only weak point is the Content/Flow entities (FlowEntity.php, FlowSequenceEntity.php) that sit at 0.04 coupling.",
+  "suggested_fix": "No structural change is needed; document Storefront's use of the Checkout store-api routes and the System sales-channel context as the intended boundaries, and consider moving the shared entity base types into a framework-level module so they stop counting as cross-domain coupling."
+ }
+}

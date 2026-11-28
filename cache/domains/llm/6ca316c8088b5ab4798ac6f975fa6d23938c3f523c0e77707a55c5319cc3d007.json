@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "AI Worker / Hyperion exercise generation",
+  "title": "aiworker api types consumed by hyperion worker; dependency direction is correct",
+  "explanation": "\"InteractiveSandbox.java\" and \"LLMResponseCost.java\" live in \"aiworker/api\", an explicit API package. All 17 imports go from hyperion into these files and none go back, with 0 co-changes, e.g. \"SandboxAgentTools.java\" and \"GenerationOrchestrator.java\". That is the expected pattern for a published interface that a consumer module (hyperion) depends on, not misplaced code. They cluster with hyperion only because hyperion is currently the main consumer of the aiworker abstraction.",
+  "suggested_fix": "Keep the files in aiworker/api as the module's public contract. Only consider moving them into hyperion if aiworker is never meant to serve other consumers."
+ }
+}

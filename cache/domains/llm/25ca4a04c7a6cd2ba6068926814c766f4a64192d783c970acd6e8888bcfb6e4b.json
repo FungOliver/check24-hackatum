@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "CI code review tooling (Danger)",
+  "title": "Root .danger.php depends on DevOps Danger rules, which is the expected setup",
+  "explanation": "The root file .danger.php is a Danger CI entry point, and its 23 imports go to the DevOps rule classes such as DangerConfigChanged.php, MissingUnitTests.php and PhpstanBaselineGrowth.php. Those rules are the CI review checks the config is meant to load, and nothing in DevOps reaches back into the root file. The files are a single tooling concern split across the root and DevOps folders, not business code from one domain living in another.",
+  "suggested_fix": "No code change is needed; optionally add a note or a comment in .danger.php explaining that the rules live under DevOps so the folder split is understood. If the analysis should stop flagging it, exclude root-level CI config like .danger.php from domain clustering."
+ }
+}

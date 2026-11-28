@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Client policy",
+  "title": "ClientPolicyEvent lives in server-spi but is coupled to services clientpolicy code",
+  "explanation": "ClientPolicyEvent.java sits under server-spi/.../services/clientpolicy/ yet has 50 imports into the clientpolicy cluster (e.g. condition/ClientAccessTypeCondition.java, context/AdminClientRegisterContext.java) and only 0.09 weight to its own module, with 0 imports going the other way. The file's real domain is client policy, which the server-spi placement obscures. Its single co-change pair is also with the clientpolicy cluster (weight 30.2 to target).",
+  "suggested_fix": "Move ClientPolicyEvent.java into the services clientpolicy module next to the code that uses it, or confirm it is intentionally exposed as SPI and keep only its published contract in server-spi."
+ }
+}

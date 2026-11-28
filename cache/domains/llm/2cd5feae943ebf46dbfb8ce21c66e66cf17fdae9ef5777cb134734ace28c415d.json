@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Shared entity definitions and DAL field infrastructure",
+  "title": "Entity definitions cluster spans modules via shared DAL field flags and base classes",
+  "explanation": "The cluster is almost entirely *Definition.php entity classes (e.g. CategoryDefinition.php, ProductDefinition.php, PaymentMethodDefinition.php, CurrencyDefinition.php) plus Framework/DataAbstractionLayer field and flag classes (BoolField.php, FkField.php, Flag/AllowHtml.php, Flag/SearchRanking.php). Every file in framework_roles is marked as an entity, and the strongest links are imports of generic field flags and field types, which the DAL expects every module to use. The coupling is structural rather than a sign that one business domain is reaching into another, and the co-change count of 0 on the strongest links shows the coupling is import-driven.",
+  "suggested_fix": "No restructuring is needed; consider excluding the Framework/DataAbstractionLayer field and flag classes from domain clustering so the entity definitions group by their owning module."
+ }
+}

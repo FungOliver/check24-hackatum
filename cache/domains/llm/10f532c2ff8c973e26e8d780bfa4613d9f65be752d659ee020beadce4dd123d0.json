@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "OAuth/OIDC Protocol",
+  "title": "Protocol SPI contracts in server-spi-private implemented by services protocol code",
+  "explanation": "Files like \"OAuth2GrantType.java\", \"OAuth2GrantTypeFactory.java\", \"ProtocolMapper.java\" and \"ParameterizedScopeTypeProvider.java\" are SPI interfaces that implementations such as \"PreAuthorizedCodeGrantType.java\", \"TokenExchangeGrantType.java\" and \"DelegationScopeType.java\" in services depend on. The dependency is one-directional (160 imports from target to these files, 0 back), which is the expected shape for a deliberate SPI/plugin contract module. Co-change (17 pairs) reflects normal interface-plus-implementation evolution, not misplaced logic.",
+  "suggested_fix": "Keep these contracts in server-spi-private. Optionally review the few non-SPI items like \"OID4VCIConstants.java\" and \"ArtifactBindingUtils.java\" to confirm they truly need to be shared rather than live in services."
+ }
+}

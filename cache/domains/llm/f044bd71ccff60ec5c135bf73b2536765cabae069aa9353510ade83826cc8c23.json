@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Authentication & Security",
+  "title": "Account token/passkey endpoints use core JWT security infrastructure",
+  "explanation": "\"TokenResource.java\" and \"PasskeyAuthenticationService.java\" sit in account and make 16 imports into core/security/jwt (\"JWTFilter.java\", \"TokenProvider.java\", \"JWTCookieService.java\", \"JwtWithSource.java\"), with 0 co-changes. They have no coupling to their own module (weight 0 vs 6.8). Issuing tokens and authenticating users is account-domain business logic. It reasonably consumes the shared JWT/security infrastructure in core, so this looks like a normal dependency on platform security rather than misplaced code.",
+  "suggested_fix": "Keep the files in account. Optionally expose a narrow core security API (e.g., a token-issuing facade) so account does not import internal classes like \"JWTFilter\" directly."
+ }
+}

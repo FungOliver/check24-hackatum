@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "techdocs-cli and techdocs-backend import techdocs-node's public index",
+  "explanation": "Both consumer modules depend on techdocs-node through its published index.ts entry point, which is the expected layering for a shared library. The 16 imports all go through this single public API, so the coupling is by design.",
+  "suggested_fix": "No change needed; if the group should be colocated, consider moving shared helpers used by techdocs-cli and techdocs-backend into techdocs-node."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Checkout and pricing",
+  "title": "Checkout reaches into data-layer internals for price and persistence code",
+  "explanation": "The cart, delivery and pricing-facade code imports price value objects and DB helpers from the data-access layer, about 1,118 imports in total. Price types sit in the wrong folder, so checkout depends on framework internals.",
+  "suggested_fix": "Move the shared price types into a neutral pricing module and expose the DB helpers through a published API."
+ }
+}

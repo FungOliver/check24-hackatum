@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Exercise management (Artemis)",
+  "title": "Programming builds on the generic exercise base module, so strong coupling is expected",
+  "explanation": "'exercise' is the generic base for all exercise types (ParticipationService.java, SubmissionService.java, SubmissionRepository.java, ExerciseDateService.java), and 'programming' specialises it through ProgrammingSubmission.java and ProgrammingExerciseStudentParticipation.java. Most of the 665 cross edges are imports (618), and the strongest links run from programming UI such as code-editor-monaco.component.ts and code-editor-instructor-and-editor-container.component.ts to shared exercise services like exercise-review-comment.service.ts. That is a specialised module depending on its shared base. One spot to watch is 'exercise/dto/versioning/ProgrammingExerciseSnapshotDTO.java', a programming-specific type inside the generic module.",
+  "suggested_fix": "Accept this dependency direction, but move programming-specific types such as ProgrammingExerciseSnapshotDTO.java into the programming module. Make sure exercise depends on programming only through abstractions."
+ }
+}

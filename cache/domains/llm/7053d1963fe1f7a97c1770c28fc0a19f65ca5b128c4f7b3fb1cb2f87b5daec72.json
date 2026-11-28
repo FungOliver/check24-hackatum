@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Exercise management UI",
+  "title": "Shared delete-dialog and detail-overview UI pulls feature modules into one cluster",
+  "explanation": "The cluster is held together by generic shared components: \"shared-ui/delete-dialog/delete-button.directive.ts\", \"delete-dialog.model.ts\", \"detail-overview-list.component.ts\", \"detail.model.ts\" and \"foundation/service/alert.service.ts\". Account files such as \"credential-revocation-settings.component.ts\" and \"passkey-settings.component.ts\" import these with 0 co-changes, which is ordinary reuse of shared UI. The strongest co-change links (4\u20135) run from exercise-type detail components like \"programming-exercise-detail.component.ts\" to the shared detail-overview model, which is consistent with a common detail-page framework rather than misplaced domain code.",
+  "suggested_fix": "No restructuring is needed. Optionally, exclude shared-ui/foundation hubs from clustering so that real cross-domain coupling between the exercise-detail components across programming, text, modeling and quiz stands out."
+ }
+}

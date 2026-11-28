@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SCM provider integrations (GitHub, GitLab, Azure DevOps, Bitbucket Server)",
+  "title": "Per-provider SCM plugins changing together, with no direct imports between them",
+  "explanation": "These files are the catalog and events plugins for separate source-control providers, which are published as separate modules by design. The strongest links are only changed together in 3 commits, with no imports, such as createGithubSignatureValidator.ts and createGitlabTokenValidator.ts, which look like parallel webhook-auth code. The shared pieces (packages/config and packages/filter-predicates) are common infrastructure, so this reads as a repeated per-provider pattern rather than one domain leaking into another.",
+  "suggested_fix": "No structural change is needed; if the duplicated webhook validation or event bridge logic keeps changing in step, consider extracting it into a shared helper package that all provider events modules depend on."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Design system documentation",
+  "title": "Docs site imports internal UI components, which is expected for a docs app",
+  "explanation": "The docs-ui files (for example docs-ui/src/app/components/accordion/components.tsx and alert/components.tsx) are the documentation showcase for the packages/ui component library, such as packages/ui/src/components/Accordion/Accordion.tsx and Alert/Alert.tsx. Their 111 imports into UI internals are the documentation app rendering the components it documents, and only 3 changes were shared with the UI package, so this looks like a deliberate docs-to-library relationship rather than a domain leak.",
+  "suggested_fix": "No structural change is needed; optionally treat docs-ui as a consumer of packages/ui in the domain map so this pairing is not flagged again."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Protocol mappers import utility classes in the utils module",
+  "explanation": "Seven import statements from protocol files reach RoleResolveUtil and QRCodeUtils in the utils folder, and none go the other way. Whether these utilities belong in utils or protocol depends on whether they are generic helpers or protocol-specific logic, which the facts do not show.",
+  "suggested_fix": "Review RoleResolveUtil and QRCodeUtils; if they are role or protocol logic, move them into the protocol module."
+ }
+}

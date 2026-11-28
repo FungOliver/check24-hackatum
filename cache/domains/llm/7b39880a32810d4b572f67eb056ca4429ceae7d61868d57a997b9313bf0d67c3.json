@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Framework API layer on the data abstraction layer",
+  "title": "API layer reads data-layer internals for schema, ACL and sync",
+  "explanation": "The REST API layer depends heavily on the data layer's entity definitions, fields and search criteria, such as its ACL checks and OpenAPI generation. This is expected for a framework API built on that data layer.",
+  "suggested_fix": "No change needed; optionally expose a narrower internal interface for the API to consume the data layer through."
+ }
+}

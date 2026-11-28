@@ -1,0 +1,153 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.097174,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the Angular programming client is organized by feature folders (editor, grading, update, assess, etc.), so the previous feature-based split is kept unchanged.",
+  "units": [
+   {
+    "name": "assess",
+    "purpose": "Tutor assessment code editor, inline feedback and repository export",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/assess/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of cohesive assessment components"
+   },
+   {
+    "name": "build-plan-editor",
+    "purpose": "Editing build plans, build phases and build configuration",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/build-plan-editor/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, single cohesive feature"
+   },
+   {
+    "name": "code-editor",
+    "purpose": "Instructor code editor containers, file browser and build output",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/code-editor/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with distinct file-browser, container and build-output parts"
+   },
+   {
+    "name": "detail",
+    "purpose": "Programming exercise detail page and repository build overview",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/detail/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few files, cohesive page"
+   },
+   {
+    "name": "grading",
+    "purpose": "Grading configuration, test case tasks, charts and feedback analysis",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/grading/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Contains separate charts, tasks, configure and feedback-analysis subfeatures"
+   },
+   {
+    "name": "instructions-editor",
+    "purpose": "Problem statement editor with task/test analysis",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/instructions-editor/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive editor feature"
+   },
+   {
+    "name": "other",
+    "purpose": "Small management features: commit details, status, access logs, reset, edit-selected, consistency check",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/commit-details-view/**",
+     "src/main/webapp/app/programming/manage/status/**",
+     "src/main/webapp/app/programming/manage/vcs-repository-access-log-view/**",
+     "src/main/webapp/app/programming/manage/reset/**",
+     "src/main/webapp/app/programming/manage/edit-selected/**",
+     "src/main/webapp/app/programming/manage/*",
+     "src/main/webapp/app/programming/manage/consistency-check/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Collection of small leaf features"
+   },
+   {
+    "name": "overview",
+    "purpose": "Student-facing code editor container and build notifications",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/overview/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, few components"
+   },
+   {
+    "name": "services",
+    "purpose": "HTTP and state services for programming exercise management",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/services/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat collection of services"
+   },
+   {
+    "name": "shared",
+    "purpose": "Shared entities, services, code-editor core, instructions rendering, diff reports and actions",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/shared/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with distinct sub-areas like code-editor, instructions-render, git-diff-report, entities"
+   },
+   {
+    "name": "update",
+    "purpose": "Create/update programming exercise wizard and its section components",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/update/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with multiple update section components"
+   },
+   {
+    "name": "version-history",
+    "purpose": "Exercise version history view",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/version-history/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small leaf feature"
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/programming/shared/entities",
+   "src/main/webapp/app/programming/manage/services"
+  ]
+ }
+}

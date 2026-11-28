@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Checkout / Framework Validation",
+  "title": "Checkout reaches into Framework/Validation internals, consistent with framework usage",
+  "explanation": "The Checkout files (e.g. src/Core/Checkout/Customer/SalesChannel/RegisterRoute.php, Cart/LineItemFactoryRegistry.php) import internal Validation files such as DataValidator.php, DataValidationDefinition.php and Constraint/Uuid.php. Validation is generic framework infrastructure (Constraint/, DataBag/, Exception/), and the cross-links are with zero co-changes (cochange_pairs 0), which suggests usage of shared utilities rather than shared business logic. The 116 imports are high in count, though, so this is worth a glance at whether Checkout should use a published Validation facade.",
+  "suggested_fix": "Expose the commonly used validation types (DataValidator, DataValidationDefinition, DataBag, Uuid constraint) through a documented API/facade in Framework/Validation and have Checkout import only from that surface."
+ }
+}

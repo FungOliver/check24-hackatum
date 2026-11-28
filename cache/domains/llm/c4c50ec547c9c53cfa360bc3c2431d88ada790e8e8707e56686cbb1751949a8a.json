@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "domain_name": "Content catalogue and storefront rendering (product, category, CMS, SEO)",
+  "title": "Product, category, CMS and SEO files form one cluster across five Content modules",
+  "explanation": "The 313 files split across Content/Product, Content/Seo, Content/Cms, Content/Sitemap and Content/Category with 330 cross-module edges, but the coupling per module is low (0.10 to 0.17). The strongest links are imports such as BreadcrumbException.php to CategoryException.php and CategoryBreadcrumbBuilder.php, and BreadcrumbRoute.php to CategoryRoute.php, all with 0 co-changes. The sample also mixes in App feature files (AppFeatureStorage.php, AppSeoUrlClaims.php) and config/services_test.php, so the names alone do not show a single business domain being violated or a deliberate facade.",
+  "suggested_fix": "Check whether BreadcrumbException.php and BreadcrumbRoute.php belong in a separate Breadcrumb module or in Category, and whether the App SEO URL files should sit behind a published interface. Leave the Product, Category, CMS and SEO files in place unless co-change history confirms a real split."
+ }
+}

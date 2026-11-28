@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Course Communication / Conversations",
+  "title": "Conversation sidebar code lives in course/ but belongs to communication",
+  "explanation": "\"conversation-options.component.ts\" sits under course/sidebar, yet it imports only communication internals: \"conversation.service.ts\", \"conversation-detail-dialog.component.ts\" and \"conversation.util.ts\". \"course-sidebar.service.ts\" is linked mostly to communication components such as \"course-conversations.component.ts\", \"saved-posts.component.ts\", \"conversation-header.component.ts\" and \"posting-reactions-bar.component.ts\", likely as their dependency (5 imports from communication into these files). Overall coupling to communication is 7.8 versus 1.28 to course, and the shared cluster is 60% communication.",
+  "suggested_fix": "Move \"conversation-options.component.ts\" into communication (e.g. communication/course-conversations-components/sidebar). Either relocate \"course-sidebar.service.ts\" to communication/shared or expose it as a published course API that communication consumes."
+ }
+}

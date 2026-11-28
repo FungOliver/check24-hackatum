@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "ClientPolicyVote in server-spi-private is imported 13 times by clientpolicy",
+  "explanation": "The misplaced file ClientPolicyVote sits in server-spi-private but is imported 13 times, all by clientpolicy condition classes, while no imports run the other way. Whether it belongs in clientpolicy cannot be confirmed from these counts alone.",
+  "suggested_fix": "Consider moving ClientPolicyVote into the clientpolicy module, after checking whether other modules import it."
+ }
+}

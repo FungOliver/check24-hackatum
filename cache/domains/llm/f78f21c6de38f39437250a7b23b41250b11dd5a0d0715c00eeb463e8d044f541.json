@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "SecureParContentsExecutor in clientpolicy imports nine OIDC protocol classes",
+  "explanation": "One file in the clientpolicy module, SecureParContentsExecutor, imports nine classes from the protocol module, most of them OIDC authorization endpoint and request-parsing types. Nothing flows back from protocol to clientpolicy, so the dependency runs one way, but the executor is tied closely to protocol internals.",
+  "suggested_fix": "Move SecureParContentsExecutor into the protocol/oidc package, or have it depend on a narrower interface defined in clientpolicy."
+ }
+}

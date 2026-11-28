@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Mail template service",
+  "title": "MailDataSimulator sits in MailTemplate but imports DAL field classes",
+  "explanation": "MailDataSimulator.php in Content/MailTemplate/Service is the only file in this misplaced cluster, with 64 imports into Framework/DataAbstractionLayer/Field classes such as AssociationField.php and BlobField.php and 0 imports back. Its coupling weight to the DAL (27.07) far outweighs its weight to its own module (1.2), and it has no co-change pairs with the target. This looks like a service that builds mail data from DAL field definitions, which is a normal dependency on shared framework infrastructure rather than a business-domain leak.",
+  "suggested_fix": "No restructuring is needed; optionally document that MailDataSimulator depends on DAL field definitions or exclude it from misplacement checks as a framework consumer."
+ }
+}

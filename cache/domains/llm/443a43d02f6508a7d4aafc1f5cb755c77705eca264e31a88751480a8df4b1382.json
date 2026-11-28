@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Client policy engine",
+  "title": "Client policy SPI files in server-spi-private are coupled to clientpolicy implementation",
+  "explanation": "Three files (ClientPolicyVote.java, AbstractClientPolicyConditionProvider.java, AbstractClientPolicyConditionProviderFactory.java) sit in server-spi-private under services/clientpolicy, but 39 imports go from them into the clientpolicy condition implementations (AcrCondition.java, AnyClientCondition.java, ClientRolesCondition.java and others) while none go the other way. Their weight to the clientpolicy cluster is 23.4 against 0.6 to their own module, and they have zero co-changes with the target, so the folder placement does not match where they are used.",
+  "suggested_fix": "Move ClientPolicyVote.java and the two abstract condition base classes into the clientpolicy module next to the condition implementations, keeping only the public SPI interfaces in server-spi-private."
+ }
+}

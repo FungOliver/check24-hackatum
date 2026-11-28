@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backatstage catalog",
+  "title": "Catalog code split across catalog-backend, catalog-node, catalog-react and catalog-client",
+  "explanation": "All involved modules belong to the same catalog product (catalog-backend, catalog-node, catalog-react, catalog-client, catalog-backend-module-openapi), and the cluster is dominated by catalog-backend at 0.58. Files such as CatalogBuilder.ts, DefaultLocationStore.ts and catalogScmEventsServiceRef.ts sit in one business domain, and the cross-module links (e.g. DefaultCatalogScmEventsService.ts vs DefaultLocationStore.ts, 3 co-changes) reflect a deliberate plugin-to-node-library integration rather than a foreign domain leaking in. Test utilities and the jest config link to production files, which is a test artefact pattern.",
+  "suggested_fix": "No restructuring needed; treat catalog-backend, catalog-node, catalog-react and catalog-client as one catalog domain in the domain map and keep the scmEvents ref as the intended facade."
+ }
+}

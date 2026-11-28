@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Client policy conditions",
+  "title": "Client policy SPI base types sit in server-spi-private next to their conditions",
+  "explanation": "The three files (ClientPolicyVote.java and the AbstractClientPolicyCondition* base classes) are all named for client policies and are used by the concrete condition classes in services/.../clientpolicy/condition, which make 39 imports into them. They are never changed together with the classes that import them, and the link goes from the implementations toward the SPI layer, which is the normal direction for a plugin contract. Keeping them in the server-spi-private module alongside ClientPolicyConditionProvider looks like a deliberate SPI placement rather than code from another business domain.",
+  "suggested_fix": "No move is needed; if the module split is a concern, document that these base types are part of the client policy SPI contract. Otherwise, leave the file layout as is."
+ }
+}

@@ -1,0 +1,147 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.084896,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the exam client is organized by feature folders (manage sub-features, student overview, shared), so the previous feature split is kept unchanged.",
+  "units": [
+   {
+    "name": "exam-management",
+    "purpose": "Exam management landing page and navigation sidebar",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/manage/exam-management/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive module (~1k LOC)"
+   },
+   {
+    "name": "exam-scores",
+    "purpose": "Exam score statistics and average score graphs",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/manage/exam-scores/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few files, essentially one feature"
+   },
+   {
+    "name": "exams",
+    "purpose": "Exam detail, create/update, import, checklist and mode picker",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/manage/exams/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "6.4k LOC with distinct subfeatures (checklist, import, update)"
+   },
+   {
+    "name": "exercise-groups",
+    "purpose": "Managing exercise groups and exercise tables within exams",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/manage/exercise-groups/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive ~2k LOC feature with small subcomponents"
+   },
+   {
+    "name": "manage (top level)",
+    "purpose": "Top-level manage routes and module wiring",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/manage/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Only a few root files"
+   },
+   {
+    "name": "other",
+    "purpose": "Test runs and exam status components",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/manage/test-runs/**",
+     "src/main/webapp/app/exam/manage/exam-status/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small miscellaneous features"
+   },
+   {
+    "name": "overview",
+    "purpose": "Student-facing exam participation, exercises, summary and timers",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/overview/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "15k LOC with participation, exercises, summary and services subareas"
+   },
+   {
+    "name": "services",
+    "purpose": "HTTP and state services for exam management",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/manage/services/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive service layer"
+   },
+   {
+    "name": "shared",
+    "purpose": "Exam entities, delete dialog, events and shared widgets",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/shared/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small shared model and helper components"
+   },
+   {
+    "name": "student-exams",
+    "purpose": "Instructor views of student exams: details, summary, timeline",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/manage/student-exams/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, single feature area"
+   },
+   {
+    "name": "students",
+    "purpose": "Exam registrations, room distribution, exports, attendance checks",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/manage/students/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "4k LOC with several distinct subfeatures like room distribution"
+   },
+   {
+    "name": "suspicious-behavior",
+    "purpose": "Suspicious session and plagiarism case overviews",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/manage/suspicious-behavior/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive feature"
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/exam/shared/entities"
+  ]
+ }
+}

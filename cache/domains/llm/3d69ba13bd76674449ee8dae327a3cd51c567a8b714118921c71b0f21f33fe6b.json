@@ -1,0 +1,139 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "The saml-core module (parsers and writers for SAML assertions and logging helpers) imports 122 statements from saml-core-api, which holds the SAML DOM types and common constants, exceptions and logger interfaces. The coupling runs from saml-core into saml-core-api across 8 files, and the reverse direction has no imports at all. saml-core depends on saml-core-api's data types, which is how it is meant to be layered, so the concern is only the sheer number of references concentrated in a few writer and parser files.",
+  "expected_direction": "saml-core-api is the base module that defines the SAML document model and shared constants and exceptions, so saml-core depending on it is the intended layering; the reverse direction is absent and should stay absent.",
+  "targets": [
+   {
+    "target": "JBossSAMLConstants",
+    "assessment": "inherent_to_design",
+    "reason": "Used for element and attribute name constants (ASSERTION, SUBJECT, ISSUE_INSTANCE) when parsing and writing SAML XML, which is exactly the job of the protocol module.",
+    "change": "keep"
+   },
+   {
+    "target": "ProcessingException",
+    "assessment": "inherent_to_design",
+    "reason": "Used as the error type returned by the logger interfaces and thrown by writers; it is the shared exception contract of the common package.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11ActionType",
+    "assessment": "inherent_to_design",
+    "reason": "A SAML 1.1 DOM type that the parser constructs and the writer iterates over; it is the data model being serialized.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11AttributeType",
+    "assessment": "inherent_to_design",
+    "reason": "A SAML 1.1 DOM type created by the parser and written by the assertion writer, so the parser and writer must know it.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11SubjectType",
+    "assessment": "inherent_to_design",
+    "reason": "Core SAML 1.1 subject model used both to parse and to write assertions.",
+    "change": "keep"
+   },
+   {
+    "target": "StatementAbstractType",
+    "assessment": "inherent_to_design",
+    "reason": "The SAML 2 statement base type appears in the SAML 1.1 writer only as a placeholder for an unsupported case and in the SAML 2 assertion factory; it reflects the shared model rather than a business dependency.",
+    "change": "keep"
+   },
+   {
+    "target": "GeneralConstants",
+    "assessment": "easy_to_move",
+    "reason": "Only supplies charset and a few generic values (SAML_CHARSET, AUDIT_SECURITY_DOMAIN) that are used in a few places; it is a published API class, so changing it affects external users.",
+    "change": "keep, unless a narrower constant is wanted; no change needed"
+   },
+   {
+    "target": "JBossSAMLURIConstants",
+    "assessment": "inherent_to_design",
+    "reason": "Supplies XML namespace URIs (XSI, XMLSCHEMA) that the writer and parser must emit and read.",
+    "change": "keep"
+   },
+   {
+    "target": "ParsingException",
+    "assessment": "inherent_to_design",
+    "reason": "The parser's error type and the logger's factory method for parse errors; it belongs to the shared exception package.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11AttributeStatementType",
+    "assessment": "inherent_to_design",
+    "reason": "Concrete SAML 1.1 statement type that both the parser and writer dispatch on.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11AudienceRestrictionCondition",
+    "assessment": "inherent_to_design",
+    "reason": "SAML 1.1 condition type parsed and written as part of the assertion model.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11AuthenticationStatementType",
+    "assessment": "inherent_to_design",
+    "reason": "SAML 1.1 statement type parsed and written as part of the assertion model.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11AuthorityBindingType",
+    "assessment": "inherent_to_design",
+    "reason": "SAML 1.1 authority binding type used when building authentication statements.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11AuthorizationDecisionStatementType",
+    "assessment": "inherent_to_design",
+    "reason": "SAML 1.1 statement type dispatched on by the writer and created by the parser.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11ConditionsType",
+    "assessment": "inherent_to_design",
+    "reason": "SAML 1.1 conditions element parsed and written as part of the assertion.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11EvidenceType",
+    "assessment": "inherent_to_design",
+    "reason": "SAML 1.1 evidence type referenced by the request and assertion writers.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11SubjectConfirmationType",
+    "assessment": "inherent_to_design",
+    "reason": "SAML 1.1 subject confirmation type parsed and written.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11SubjectLocalityType",
+    "assessment": "inherent_to_design",
+    "reason": "SAML 1.1 subject locality type parsed and written.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11SubjectStatementType",
+    "assessment": "inherent_to_design",
+    "reason": "SAML 1.1 subject statement type dispatched on by the writer and created by the parser.",
+    "change": "keep"
+   },
+   {
+    "target": "SAML11AttributeQueryType",
+    "assessment": "inherent_to_design",
+    "reason": "SAML 1.1 protocol query type parsed by the parser util and written by the request writer.",
+    "change": "keep"
+   }
+  ],
+  "start_with": "saml-core/src/main/java/org/keycloak/saml/processing/core/saml/v1/writers/SAML11AssertionWriter.java",
+  "steps": [
+   "Review the imports in SAML11AssertionWriter.java, which account for most of the cross-module references, and confirm that each one is needed to serialize the SAML 1.1 model.",
+   "Leave the SAML 1.1 DOM types and constants where they are, because they are the data model that saml-core must serialize and parse.",
+   "If a reduction is wanted, consider moving only the logger interfaces (PicketLinkLogger, DefaultPicketLinkLogger) out of saml-core if they are not needed there, since they are the only non-model imports.",
+   "Re-run the import count after any change and confirm that the total number of statements from saml-core to saml-core-api has dropped."
+  ],
+  "done_when": "The import count from saml-core to saml-core-api is measured again and any change is visible in that count; no class in saml-core-api imports from saml-core, which already holds.",
+  "worth_it": "A small reduction would only clarify which logger types belong to the protocol layer. Most of the 122 imports reflect the SAML model itself, so the effort would mainly benefit maintainers who want a smaller surface.",
+  "caveats": "The facts show only import counts and usage lines, not whether the logger interfaces are used outside saml-core. The number of files involved is small (8), and the imports reflect model classes that must be shared, so the reverse direction being empty is the healthy state. Classes like GeneralConstants are published API and should not be moved without a compatibility plan."
+ }
+}

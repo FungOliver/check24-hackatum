@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Checkout cart and pricing",
+  "title": "Checkout cart code reaches into DAL internal pricing and persistence classes",
+  "explanation": "Checkout cart files such as src/Core/Checkout/Cart/Delivery/DeliveryCalculator.php and Cart/Facade/PriceFacade.php import src/Core/Framework/DataAbstractionLayer/Pricing/Price.php and PriceCollection.php, and CartPersister.php imports Doctrine/RetryableQuery.php and Util/StatementHelper.php. The 1118 imports into internals (ratio 0.342) with zero co-changes on the strongest links suggest the coupling is structural rather than shared change. The entity *Definition.php files in Checkout are framework-role entities and are expected, so the concern is limited to the pricing value objects and DAL persistence helpers.",
+  "suggested_fix": "Move the price value objects (Price, PriceCollection, and related pricing types) into a neutral pricing or shared-kernel module that both Checkout and DAL depend on, and expose the Doctrine/statement helpers through a DAL API class instead of internal files."
+ }
+}

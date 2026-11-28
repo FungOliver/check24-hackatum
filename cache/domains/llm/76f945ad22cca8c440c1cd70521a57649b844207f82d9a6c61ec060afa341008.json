@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Software catalog",
+  "title": "Catalog code split across backend, node, react and client packages",
+  "explanation": "These files all belong to the software catalog. The catalog is deliberately split into backend, shared node, React UI and client packages, so their tight coupling across packages is expected.",
+  "suggested_fix": "No structural change needed; optionally document the catalog's package boundaries so the split is clearly intentional."
+ }
+}

@@ -1,0 +1,134 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "The Framework/DataAbstractionLayer module imports 28 classes from the Checkout module, against the main direction in which Checkout imports the data abstraction layer 1112 times. The backward imports are concentrated in the field serializers and the cart price structs (CartPrice, CalculatedPrice, TaxRule and the tax collections), which the DAL uses to encode and decode price fields. This means the framework layer must know about checkout-specific price and tax types, so changes in checkout cart pricing can break framework code.",
+  "expected_direction": "Checkout depending on the DataAbstractionLayer is the intended direction, since business modules define their entities on top of the framework layer. The reverse import is the one going against the layering and is what this issue is about.",
+  "targets": [
+   {
+    "target": "CartPrice",
+    "assessment": "needs_refactoring",
+    "reason": "PriceFieldAccessorBuilder uses it only for the TAX_STATE_GROSS constant, and EntityGenerator uses it to generate type names, while CartPriceFieldSerializer constructs it from decoded data. The constant and type name are framework-relevant knowledge that could live in the framework.",
+    "change": "Move the tax-state constant and the type identifier used by the DAL into a framework-owned place (or pass them in via the field definition), so the accessor and generator no longer import the checkout struct."
+   },
+   {
+    "target": "TaxRule",
+    "assessment": "needs_refactoring",
+    "reason": "The calculated-price and cart-price serializers construct TaxRule instances from decoded JSON, so the serializers are responsible for rebuilding checkout tax data.",
+    "change": "Have the serializers store the raw decoded tax data and let the checkout side build TaxRule objects, or move the serializers that touch checkout structs into the Checkout module."
+   },
+   {
+    "target": "CalculatedPrice",
+    "assessment": "needs_refactoring",
+    "reason": "CalculatedPriceFieldSerializer returns and constructs CalculatedPrice, and EntityGenerator references it for code generation.",
+    "change": "Move CalculatedPriceFieldSerializer (and the matching generator entry) into the Checkout module so the checkout struct is only used where it is defined."
+   },
+   {
+    "target": "QuantityPriceDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "PriceDefinitionFieldSerializer switches on its TYPE constant and calls its getConstraints(); EntityGenerator uses it for type generation.",
+    "change": "Move price-definition serialization out of the DAL (for example into a checkout-side serializer registered with the DAL), so the switch on definition types lives next to the definitions."
+   },
+   {
+    "target": "CalculatedTax",
+    "assessment": "needs_refactoring",
+    "reason": "Both price serializers construct CalculatedTax from decoded tax entries.",
+    "change": "Move the construction of CalculatedTax and CalculatedTaxCollection into the same checkout-side serializers as CalculatedPrice and CartPrice."
+   },
+   {
+    "target": "CalculatedTaxCollection",
+    "assessment": "needs_refactoring",
+    "reason": "Both price serializers wrap decoded taxes in this collection.",
+    "change": "Handle together with CalculatedTax as described above."
+   },
+   {
+    "target": "TaxRuleCollection",
+    "assessment": "needs_refactoring",
+    "reason": "Both price serializers wrap decoded tax rules in this collection.",
+    "change": "Handle together with TaxRule as described above."
+   },
+   {
+    "target": "CartException",
+    "assessment": "easy_to_move",
+    "reason": "InvalidPriceFieldTypeException imports it but never uses it in the code shown.",
+    "change": "Remove the unused import; no other change is needed."
+   },
+   {
+    "target": "AbsolutePriceDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "PriceDefinitionFieldSerializer switches on its TYPE and calls getConstraints().",
+    "change": "Move with the price-definition serialization as for QuantityPriceDefinition."
+   },
+   {
+    "target": "CurrencyPriceDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "PriceDefinitionFieldSerializer switches on its TYPE and calls getConstraints().",
+    "change": "Move with the price-definition serialization as for QuantityPriceDefinition."
+   },
+   {
+    "target": "ListPrice",
+    "assessment": "needs_refactoring",
+    "reason": "CalculatedPriceFieldSerializer calls its factory method when decoding.",
+    "change": "Move with the calculated-price serialization."
+   },
+   {
+    "target": "PercentagePriceDefinition",
+    "assessment": "needs_refactoring",
+    "reason": "PriceDefinitionFieldSerializer switches on its TYPE and calls getConstraints().",
+    "change": "Move with the price-definition serialization."
+   },
+   {
+    "target": "PriceDefinitionInterface",
+    "assessment": "inherent_to_design",
+    "reason": "It is marked as published API and is used only as a return type for decode in PriceDefinitionFieldSerializer.",
+    "change": "Keep; it is a public contract and can stay imported by the serializer."
+   },
+   {
+    "target": "ReferencePrice",
+    "assessment": "needs_refactoring",
+    "reason": "CalculatedPriceFieldSerializer constructs it while decoding.",
+    "change": "Move with the calculated-price serialization."
+   },
+   {
+    "target": "RegulationPrice",
+    "assessment": "needs_refactoring",
+    "reason": "CalculatedPriceFieldSerializer calls its factory method while decoding.",
+    "change": "Move with the calculated-price serialization."
+   },
+   {
+    "target": "TaxRuleFingerprint",
+    "assessment": "easy_to_move",
+    "reason": "EntityCacheKeyGenerator calls TaxRuleFingerprint::build once to build a cache key component.",
+    "change": "Either move the fingerprint builder into the cache layer or accept a precomputed fingerprint from the checkout side; this is a single call."
+   },
+   {
+    "target": "EmailIdnConverter",
+    "assessment": "easy_to_move",
+    "reason": "EmailFieldSerializer calls a static encode method for IDN email conversion. This is a generic email utility rather than checkout business logic.",
+    "change": "Move EmailIdnConverter out of the Checkout/Customer service into a framework or shared utility namespace, which removes the import without changing behaviour."
+   },
+   {
+    "target": "PaymentException",
+    "assessment": "inherent_to_design",
+    "reason": "TechnicalNameExceptionHandler maps a duplicate technical name error to the payment-specific exception, so the framework's error handling knows about payment entities.",
+    "change": "Keep for now, or register the handler per module so the payment module supplies its own mapping."
+   },
+   {
+    "target": "ShippingException",
+    "assessment": "inherent_to_design",
+    "reason": "Same as PaymentException: the shared handler maps duplicate technical names for shipping methods.",
+    "change": "Keep for now, or move the mapping to a per-module handler together with PaymentException."
+   }
+  ],
+  "start_with": "src/Core/Framework/DataAbstractionLayer/FieldSerializer/CalculatedPriceFieldSerializer.php",
+  "steps": [
+   "Remove the unused CartException import from InvalidPriceFieldTypeException.php.",
+   "Move EmailIdnConverter out of the Checkout/Customer service namespace into a shared utility and update the EmailFieldSerializer import.",
+   "Move CalculatedPriceFieldSerializer into the Checkout module, along with the CalculatedPrice, ListPrice, ReferencePrice, RegulationPrice, CalculatedTax and TaxRule construction it does.",
+   "Move the price-definition handling in PriceDefinitionFieldSerializer (QuantityPriceDefinition, AbsolutePriceDefinition, CurrencyPriceDefinition, PercentagePriceDefinition) into a checkout-side serializer registered with the DAL.",
+   "Replace the CartPrice constant and type name used by PriceFieldAccessorBuilder and EntityGenerator with framework-owned values, and move the TaxRuleFingerprint call in EntityCacheKeyGenerator behind an interface."
+  ],
+  "done_when": "No file under src/Core/Framework/DataAbstractionLayer imports classes from src/Core/Checkout except PriceDefinitionInterface and, if kept, the PaymentException and ShippingException handler imports.",
+  "worth_it": "Framework code would no longer change when checkout pricing or tax structs change, which helps framework maintainers and checkout developers who currently must coordinate across modules.",
+  "caveats": "The facts show import counts and the import lines, but not whether the serializers are registered in a way that would allow moving them without changing behaviour. PriceDefinitionInterface is published API and should stay. The payment and shipping exception imports are likely intended for now."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Mail templates",
+  "title": "Mail template entities use shared data-layer field definitions",
+  "explanation": "The mail template entity definitions and translation classes use the framework's standard field types, flags and translation base classes. This is the normal way entities are declared, not code from another business domain.",
+  "suggested_fix": "No change needed; optionally exclude framework field and flag classes from this domain check."
+ }
+}

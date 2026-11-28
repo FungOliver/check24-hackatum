@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Admin REST API",
+  "title": "Admin REST resources coupled to shared SPI model/event utilities across modules",
+  "explanation": "The cluster centres on admin resources in services/.../resources/admin (\"UsersResource.java\", \"GroupResource.java\", \"IdentityProvidersResource.java\") importing the shared converter \"ModelToRepresentation.java\" (3\u20134 co-changes each) and admin event types (\"AdminEvent.java\", \"OperationType.java\", \"ResourceType.java\") from server-spi-private. Those are deliberately layered SPI/model types that the JPA store (\"JpaAdminEventQuery.java\", 0 co-changes) and the REST layer both consume. The 227 cross-module edges reflect the normal layering of SPI, persistence and REST rather than a misplaced domain.",
+  "suggested_fix": "No restructuring needed. Optionally split the large \"ModelToRepresentation.java\" by entity type to reduce co-change churn with the admin resources."
+ }
+}

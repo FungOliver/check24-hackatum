@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Text Exercises",
+  "title": "Text exercise module builds on the generic exercise core, as designed",
+  "explanation": "The 'text' module is one concrete exercise type and specializes shared 'exercise' services: 'TextExerciseImportService.java' extends 'ExerciseImportService.java', 'TextExerciseWithSubmissionsExportService.java' extends 'ExerciseWithSubmissionsExportService.java', and 'TextSubmissionService.java' uses 'ParticipationService.java' and 'ExerciseDateService.java'. Co-change counts are low (3\u20135 per pair, 27 pairs in total), which fits a base/specialization relationship rather than misplaced code. The one reverse dependency, 'ParticipationTeamWebsocketService.java' importing 'TextSubmissionApi.java', goes through a dedicated api facade, which indicates deliberate integration.",
+  "suggested_fix": "No restructuring is needed. Optionally, check whether 'ParticipationTeamWebsocketService' could depend on a generic submission abstraction instead of the text-specific 'TextSubmissionApi'."
+ }
+}

@@ -6,6 +6,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   base: './',
+  // two pages: index.html (radar dashboard) and domains.html (domain violations, data in public/domains-data/)
+  build: { rollupOptions: { input: { index: 'index.html', domains: 'domains.html' } } },
   server: {
     proxy: { '/api': 'http://127.0.0.1:8080' },
   },

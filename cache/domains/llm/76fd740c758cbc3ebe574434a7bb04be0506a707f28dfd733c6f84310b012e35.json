@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Authorization Services",
+  "title": "Authorization domain spread across SPI, providers, storage and representations by design",
+  "explanation": "The cluster is the authorization domain: SPI interfaces in server-spi-private (\"PolicyStore.java\", \"PolicyProvider.java\", \"StoreFactory.java\"), implementations in authz/policy/common (\"GroupPolicyProvider.java\", \"RolePolicyProvider.java\"), and persistence/cache in model (\"JPAPolicyStore.java\", \"StoreFactoryCacheSession.java\"). DTOs live in core (\"PolicyRepresentation.java\"). The strongest links are implementation\u2192SPI imports with only 3 co-changes each, which is Keycloak's deliberate SPI/provider layering rather than leaked code. The 767 cross-module edges reflect one vertical domain cut horizontally into API, implementation, storage and representation modules.",
+  "suggested_fix": "No restructuring needed. Optionally document the authorization SPI boundary, and watch for services/fgap classes like \"MgmtPermissions.java\" coupling directly to authz internals instead of the SPI."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Client policies",
+  "title": "Client policy event type lives in the shared SPI module",
+  "explanation": "The client policy event enum is a public type that policy executors and contexts across the codebase use. Keeping it in the SPI module is a deliberate way to expose it to extensions.",
+  "suggested_fix": "No change needed; optionally add a note that this SPI type is intentionally shared."
+ }
+}

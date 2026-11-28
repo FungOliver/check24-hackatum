@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "DataAbstractionLayer and System import each other, mostly one way",
+  "explanation": "System depends heavily on the DataAbstractionLayer framework (1157 imports), which is the expected layering. The reverse direction is small (26 imports), mainly for language, sales channel context, currency-related and user concepts that the framework must know about.",
+  "suggested_fix": "No change needed; optionally move the few LanguageDefinition and SalesChannelContext imports behind the published LanguageLoaderInterface or event classes."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Artemis client app shell and shared infrastructure",
+  "title": "App shell, navigation and storage/layout services form one infrastructure hub",
+  "explanation": "The cluster of 164 files is the client's bootstrap and navigation layer: \"app.component.ts\", \"app.config.ts\", \"navbar.component.ts\", interceptors, \"account.service.ts\" and sidebars. It is tied together by generic infrastructure in foundation, such as \"local-storage.service.ts\", \"session-storage.service.ts\", \"breakpoints.service.ts\", \"layout.service.ts\" and \"websocket.service.ts\". All of the strongest links are plain imports into these foundation services with 0 co-changes, which is normal consumption of shared utilities rather than one domain reaching into another. The pull toward course (0.30) comes from the shell rendering course navigation through \"course-overview.component.ts\" and \"course/sidebar/sidebar.component.ts\".",
+  "suggested_fix": "No restructuring is needed. Consider whether the generic \"course/sidebar/*\" components and domain-flavoured foundation types (\"foundation/types/exercise-filter.ts\", \"foundation/service/lti.service.ts\") should move to a neutral shared-ui folder or into their owning domains."
+ }
+}

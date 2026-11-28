@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Rule engine framework (generic rule and condition base classes)",
+  "title": "Framework rule base classes are pulled toward Checkout by its rule implementations",
+  "explanation": "The six files under src/Core/Framework/Rule/ (Rule.php, RuleScope.php, RuleConfig.php, RuleConstraints.php, RuleComparison.php and Exception/UnsupportedOperatorException.php) are the generic rule abstractions. Checkout's cart rules such as CartAmountRule.php and CartPositionPriceRule.php import them 448 times, while these files import nothing from Checkout and have never changed together with it. This is the expected direction for a framework that domain code plugs into, so it reflects shared infrastructure rather than misplaced code.",
+  "suggested_fix": "No move is needed; keep the rule framework in its current folder and treat it as shared infrastructure. If the report is noisy, exclude src/Core/Framework/Rule/ from misplacement checks."
+ }
+}

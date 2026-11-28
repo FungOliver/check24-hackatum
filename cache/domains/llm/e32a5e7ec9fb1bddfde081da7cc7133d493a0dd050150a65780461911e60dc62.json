@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Communication / Posts",
+  "title": "Plagiarism post services extend communication's PostingService across module boundary",
+  "explanation": "Most of the 318-file cluster is ordinary hub coupling through core ('AbstractApi.java', 'AggregateRoot.java', 'ConfigurationValidator.java') and globalsearch indexing ('SearchableEntityWeaviateService.java'), which looks like shared infrastructure. The concrete tension is in plagiarism: 'PlagiarismPostService.java' and 'PlagiarismAnswerPostService.java' import and co-change with communication's 'PostingService.java' (5 and 4 co-changes). 'ReactionService.java' in turn reaches back into 'PlagiarismPostApi.java' (3 co-changes), so posting logic is split across both modules in a bidirectional dependency. 'PlagiarismPostResource.java' also manages Post/AnswerPost entities that live in communication.",
+  "suggested_fix": "Move the plagiarism-case posting services and resource into the communication module, or expose a narrow communication posting API that plagiarism consumes. This removes the inheritance coupling to PostingService and the back-reference from ReactionService."
+ }
+}

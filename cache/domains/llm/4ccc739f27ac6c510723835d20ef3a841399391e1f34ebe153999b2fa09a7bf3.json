@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Checkout and cart",
+  "title": "Checkout code spread across modules is a deliberate storefront integration",
+  "explanation": "The storefront checkout pages and payment and shipping switchers call the core cart and checkout gateway, which is expected for a storefront. The remaining files are generic entity and collection base classes shared across modules.",
+  "suggested_fix": "No change needed; optionally document the checkout gateway as the storefront's supported integration point."
+ }
+}

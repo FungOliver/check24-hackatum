@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Software Catalog",
+  "title": "Catalog plugin family split by layer (backend/node/react/client), plus jest config noise",
+  "explanation": "The cluster is the Backstage catalog domain deliberately split by layer: 'catalog-backend' (58%, e.g. 'DefaultStitcher.ts', 'CatalogBuilder.ts'), 'catalog-node' extension points ('catalogService.ts'), 'catalog-react' UI blueprints ('EntityContentBlueprint.ts') and the 'catalog-client' API package. Cross-package links are mostly expected API/test-util imports, such as 'InMemoryCatalogClient.ts' -> 'buildEntitySearch.ts' and 'frontend-test-utils/src/index.ts' -> 'catalogApiMock.ts'. The remaining links are tooling artefacts: 'cli-module-test-jest/config/*.js' mirrors 'packages/cli/config/*.js', and the 6 co-changes between 'jest.js' and 'FileReaderProcessor.ts' are incidental.",
+  "suggested_fix": "No restructuring needed. Optionally, have 'InMemoryCatalogClient.ts' depend on a shared search helper (e.g. in catalog-common or filter-predicates) instead of reaching into catalog-backend's stitcher internals."
+ }
+}

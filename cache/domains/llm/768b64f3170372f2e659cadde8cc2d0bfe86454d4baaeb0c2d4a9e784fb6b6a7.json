@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Sales channel responses (shared system infrastructure)",
+  "title": "Generic SalesChannel response classes in System are used almost only by Checkout routes",
+  "explanation": "Three files in src/Core/System (SuccessResponse.php, NoContentResponse.php, InitialStateIdLoader.php) are imported 47 times by Checkout route classes such as CartDeleteRoute.php and DeleteAddressRoute.php, while files going the other way import them zero times and co-change zero times. The weight to Checkout is 28.2 versus 0.8 to their own module, so the clustering places them in System even though their real users are Checkout. NoContentResponse.php is a generic HTTP response, so the coupling may be intended shared infrastructure rather than a true domain leak.",
+  "suggested_fix": "Confirm whether these response classes are meant as shared core infrastructure; if so, document them as shared or move them to a common response/shared package, otherwise move InitialStateIdLoader.php and the response classes into the Checkout domain."
+ }
+}

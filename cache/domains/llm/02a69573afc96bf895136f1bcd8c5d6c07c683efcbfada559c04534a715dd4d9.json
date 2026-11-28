@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Protocol endpoints (OIDC, SAML, Docker, OID4VC)",
+  "title": "Protocol endpoints import shared error and URL helpers from services package",
+  "explanation": "The 62 files sit under services/src/main/java/org/keycloak/protocol/ and import internal helpers from services/src/main/java/org/keycloak/services/, such as ErrorResponseException.java, ErrorResponse.java, ErrorPageException.java, CorsErrorResponseException.java and Urls.java. These are generic HTTP error and URL utilities rather than another business domain's logic, and the cochange count is 0, so the coupling looks like shared infrastructure rather than code of one domain living in another.",
+  "suggested_fix": "No restructuring needed; optionally move the shared error and URL helpers (ErrorResponseException, ErrorResponse, ErrorPageException, CorsErrorResponseException, Urls) into a dedicated shared web/http package so the protocol-to-services dependency is explicit."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML 2.0 Protocol Support",
+  "title": "SAML DOM model, core processing and SAML endpoints form one deliberate layered stack",
+  "explanation": "The cluster spans 'saml-core-api' (0.48, SAML DOM types like 'NameIDType.java', 'AuthnRequestType.java'), 'saml-core' (0.3, builders/writers like 'SAML2AuthnRequestBuilder.java', 'BaseWriter.java') and 'services' protocol/broker SAML classes ('SamlService.java', 'SAMLEndpoint.java'). All strongest links are one-way imports with 0 co-changes, from consumers into the 'saml-core-api' model types and the 'SAML2Response.java' API surface. This is a layered SAML library: a model module, a processing module and integration endpoints, all within the single SAML domain, so the modules are coupled by design.",
+  "suggested_fix": "No restructuring needed. Optionally, route 'services' SAML classes through 'saml-core' builders rather than referencing internal 'saml-core-api' DOM types like 'BaseIDAbstractType.java' directly."
+ }
+}

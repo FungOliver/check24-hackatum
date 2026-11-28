@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "JWE Cryptography",
+  "title": "Shared JWE constants in core consumed by crypto provider factories",
+  "explanation": "\"JWEConstants.java\" in core/org/keycloak/jose/jwe is a constants holder imported by 15 crypto provider files (e.g. \"Aes128GcmContentEncryptionProviderFactory.java\", \"EcdhEsA128KwCekManagementProviderFactory.java\") and has 0 co-changes with them. Its only outgoing import is to \"CryptoConstants.java\" in common. A widely consumed constants file in a low-level shared module, alongside the JOSE implementation, is a deliberate shared vocabulary rather than misplaced crypto-domain logic.",
+  "suggested_fix": "No move is needed. Optionally, treat core's org.keycloak.jose.jwe constants as a published API surface so these provider imports are not flagged."
+ }
+}

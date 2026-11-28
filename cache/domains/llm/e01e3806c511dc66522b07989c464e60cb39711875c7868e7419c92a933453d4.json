@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Storefront catalog content (products, categories, CMS pages, SEO URLs)",
+  "title": "Product, category, CMS and SEO code form one tangled cluster across five modules",
+  "explanation": "Files under Content/Product, Content/Category, Content/Cms, Content/Seo and Content/Sitemap import each other heavily, with about 330 imports between them, and they look like one catalog-and-storefront domain split into separate folders. The strongest links are mostly plain imports with no shared commits, for example BreadcrumbException.php in src/Core/Content/Breadcrumb being used by CategoryBreadcrumbBuilder.php, ProductNotFoundException.php and AnalyticsController.php. Some sampled files, such as AppFeatureStorage.php and AppSeoUrlClaims.php, look like app-system plumbing rather than catalog logic, so the boundary between these modules is not reflected in the folder layout.",
+  "suggested_fix": "Decide whether Product, Category, CMS and SEO are separate domains; if so, route cross-module needs through explicit service interfaces and move shared pieces such as the breadcrumb exception into a common location. If they are one domain, consolidate the folders so the structure matches the real boundaries."
+ }
+}

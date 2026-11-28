@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "util and core import each other; util depends on core against the layering",
+  "explanation": "The util module imports 32 statements from core, mostly token, JWK and OAuth2 constants that are published API, while core imports util's Base64Url and MultivaluedHashMap. The facts cannot show whether util is meant to sit above core.",
+  "suggested_fix": "Move DPoPUtil and UserSessionUtil into core, or keep only the published token types in util, to break the cycle."
+ }
+}

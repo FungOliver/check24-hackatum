@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "A single event class in the Content/Product module, ProductCartDataContextHashEvent.php, imports three classes from the Checkout module (Cart, CartBehavior, CartDataCollection). The event carries the original cart, its behavior and cart data as typed constructor parameters and exposes them through getters, so the product module is coupled to the cart's types. The reverse direction has no imports at all, so the coupling runs one way only. It matters because a product-domain event is now tied to checkout types, which makes the product module harder to reason about or reuse without checkout.",
+  "expected_direction": "Checkout depending on Content/Product would be the normal layering for a cart that prices products, but the facts show no such imports either way from Checkout. The problematic direction is Content/Product importing Checkout types, since the event lives in the product module and is the only file doing so.",
+  "targets": [
+   {
+    "target": "Cart",
+    "assessment": "needs_refactoring",
+    "reason": "Cart is used as a constructor parameter and return type of getOriginalCart(), so the event's public API exposes the checkout aggregate directly. Consumers of the event receive a full Cart object.",
+    "change": "Keep the Cart type where listeners genuinely need the full cart, or pass a narrower product-side value object or interface defined in the product module, if the listeners only read a few fields."
+   },
+   {
+    "target": "CartBehavior",
+    "assessment": "needs_refactoring",
+    "reason": "CartBehavior is a constructor parameter and the return type of getBehavior(), so it is part of the event's public contract. It describes how the cart was built, which is checkout-internal state.",
+    "change": "Decide whether the behavior flags are needed by product listeners; if so, expose them via a product-side type or as plain values instead of the checkout class."
+   },
+   {
+    "target": "CartDataCollection",
+    "assessment": "needs_refactoring",
+    "reason": "CartDataCollection is the type of the $data constructor parameter and of getData(). It is a checkout collection passed into a product event.",
+    "change": "Replace with a generic collection or the specific data the product context hash needs, or move the event to the Checkout module if it is really a checkout event."
+   }
+  ],
+  "start_with": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+  "steps": [
+   "Check who constructs ProductCartDataContextHashEvent and who calls getOriginalCart(), getBehavior() and getData(), to see which of the three types are actually needed by listeners.",
+   "Decide whether the event belongs to the product or the checkout domain; if checkout, move the file into the Checkout module, which removes all three imports from Content/Product.",
+   "If it stays in the product module, define product-side types or plain values for the data listeners need and change the constructor and getters in ProductCartDataContextHashEvent.php to use them.",
+   "Update the three getters (getOriginalCart, getBehavior, getData) and the constructor parameters to match, and adapt the call sites that pass Cart, CartBehavior and CartDataCollection into the event.",
+   "Remove the three use statements at lines 5, 6 and 7 once no type from the Checkout namespace remains in the file."
+  ],
+  "done_when": "ProductCartDataContextHashEvent.php contains no use statements for Shopware\\Core\\Checkout\\Cart\\Cart, CartBehavior or CartDataCollection, and the Content/Product module has zero imports from Checkout.",
+  "worth_it": "The product module no longer depends on checkout types, so product developers can work on the event without loading cart internals. Checkout developers also gain freedom to change cart classes without touching product code.",
+  "caveats": "The facts cover only import counts and this one file; they do not show how many listeners consume the event or whether other product code calls it. Because the event is public-facing (getters are used by listeners), changing its types may be a breaking change, so the cost depends on external consumers that the facts cannot show. Cart itself is a core checkout concept, so if the event is meant to carry the cart, the move to the Checkout module may be the better fix than abstraction."
+ }
+}

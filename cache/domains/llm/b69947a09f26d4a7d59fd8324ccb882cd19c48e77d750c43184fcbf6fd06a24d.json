@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML core processing",
+  "title": "SAML core implementation imports its own API module, which is expected",
+  "explanation": "The eight saml-core files, such as SAMLAssertionFactory.java, SignatureUtil.java and DefaultPicketLinkLogger.java, mostly import exception and interface types from saml-core-api, with 122 imports in that direction. Nothing in saml-core-api imports back, and the files were never changed together in git history. This is the normal shape of an implementation module depending on its API module, not code from one business domain living in another.",
+  "suggested_fix": "No code change is needed. If the cluster is still unwanted, consider moving the shared logger and exception types into a common module rather than the SAML-specific folders."
+ }
+}

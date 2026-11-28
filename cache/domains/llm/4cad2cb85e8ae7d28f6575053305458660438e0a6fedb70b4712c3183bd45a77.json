@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Webhook module depends on Api's ACL identity classes",
+  "explanation": "Files in Framework/Webhook import IdentityType and ApiCaller from Framework/Api/Acl, nine imports in total, while Api never imports Webhook. The facts do not show whether the Acl classes are meant to be shared framework infrastructure.",
+  "suggested_fix": "Confirm whether IdentityType and ApiCaller are shared framework concepts; if so, consider moving them out of Api/Acl into a common module."
+ }
+}

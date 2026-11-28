@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Product and export code use DAL search filters, the expected direction",
+  "explanation": "Product and export code import DataAbstractionLayer search filters, aggregations and iterators, which is the expected direction of depending on the framework layer.",
+  "suggested_fix": "No change needed; ProductListingLoader and ProductSearchBuilder using EqualsAnyFilter and MultiFilter is normal framework usage."
+ }
+}

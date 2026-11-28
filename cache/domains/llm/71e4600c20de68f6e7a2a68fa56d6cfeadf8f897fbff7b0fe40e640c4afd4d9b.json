@@ -1,0 +1,50 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "The CIBA client policy executor in the protocol module imports five classes from the clientpolicy module: four client register/update context types and the FapiConstant helper. All five imports come from a single file, SecureCibaAuthenticationRequestSigningAlgorithmExecutor.java, which is the only file involved. The clientpolicy module does not import anything from protocol, so the dependency runs one way, from protocol into clientpolicy. The file is a policy executor that reacts to clientpolicy events, which is why it depends on those types.",
+  "expected_direction": "Protocol code depending on the clientpolicy framework is the intended direction: the executor implements a clientpolicy executor interface and is meant to react to clientpolicy contexts. The reverse direction is absent, so the imports do not run against the layering.",
+  "targets": [
+   {
+    "target": "AdminClientRegisterContext",
+    "assessment": "inherent_to_design",
+    "reason": "The executor must recognise admin client registration events to check the signing algorithm, as seen in the instanceof check and the cast at lines 98-99.",
+    "change": "keep, since the executor's job is to handle this clientpolicy event type"
+   },
+   {
+    "target": "AdminClientUpdateContext",
+    "assessment": "inherent_to_design",
+    "reason": "The executor handles admin client updates by type-checking and casting the context at lines 107-108.",
+    "change": "keep, since the executor's job is to handle this clientpolicy event type"
+   },
+   {
+    "target": "DynamicClientRegisterContext",
+    "assessment": "inherent_to_design",
+    "reason": "Dynamic client registration is handled by an instanceof branch and cast at lines 100-101 to validate the proposed representation.",
+    "change": "keep, since the executor's job is to handle this clientpolicy event type"
+   },
+   {
+    "target": "DynamicClientUpdateContext",
+    "assessment": "inherent_to_design",
+    "reason": "Dynamic client updates are handled by an instanceof branch and cast at lines 109-110 to validate the proposed representation.",
+    "change": "keep, since the executor's job is to handle this clientpolicy event type"
+   },
+   {
+    "target": "FapiConstant",
+    "assessment": "easy_to_move",
+    "reason": "FapiConstant.ALLOWED_ALGORITHMS is used once, at line 146, to check the signing algorithm. It is a constant lookup, not an event type.",
+    "change": "Consider moving the allowed-algorithms list next to the CIBA executor, or referencing a protocol-side constant, so the executor does not reach into the clientpolicy executor package. This is optional and only worth doing if that constant is not shared by other clientpolicy code."
+   }
+  ],
+  "start_with": "services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/clientpolicy/executor/SecureCibaAuthenticationRequestSigningAlgorithmExecutor.java",
+  "steps": [
+   "Open SecureCibaAuthenticationRequestSigningAlgorithmExecutor.java and confirm that the four context imports (lines 32-35) are needed for the event dispatch in the execute method.",
+   "Decide whether FapiConstant is used only by this executor; if it is, move ALLOWED_ALGORITHMS into the CIBA executor package and update the single usage at line 146.",
+   "If FapiConstant is shared, leave the import in place and treat it as an acceptable dependency on the clientpolicy module.",
+   "Leave the four context imports unchanged, because the executor is a clientpolicy executor and must handle those event types.",
+   "Re-run the import analysis to confirm the protocol-to-clientpolicy count matches the expected five imports or fewer."
+  ],
+  "done_when": "The protocol module has no import of FapiConstant from org.keycloak.services.clientpolicy.executor, if that constant was moved; the four context imports remain as the only intended dependency from protocol into clientpolicy.",
+  "worth_it": "Removing the FapiConstant import would make the CIBA package self-contained for the algorithm list. It mainly helps developers who maintain the CIBA code and want fewer cross-package references. The four context imports are part of the executor's purpose and do not need to change.",
+  "caveats": "The facts show only one file and do not show whether FapiConstant is used elsewhere in clientpolicy, so moving it could affect other code. The analysis cannot tell whether the four context classes have other users. Only the FapiConstant import is a candidate for removal; the context imports should stay."
+ }
+}

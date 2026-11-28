@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Entity definition framework (Shopware DAL field types and entity definitions)",
+  "title": "Entity definitions coupled to shared DAL field classes across modules",
+  "explanation": "The cluster is dominated by DAL field classes (e.g. Framework/DataAbstractionLayer/Field/DateField.php, IntField.php, CalculatedPriceField.php) that entity definitions such as CustomerDefinition.php and OrderDefinition.php import by design to declare their schemas. Links go from Checkout entity definitions to generic framework field and flag classes, which is the expected way to define entities rather than business logic leaking across domains. The only oddity is the weak Content/MailTemplate/Service/MailDataSimulator.php and ProductExport tracking link, with 0.03 coupling, which is too small to call a violation on its own.",
+  "suggested_fix": "Treat the DAL field and flag classes as shared framework infrastructure and exclude them from domain clustering; optionally review SalesChannelTrackingListener.php and MailDataSimulator.php for stray dependencies."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Workflows",
+  "title": "Workflow feature spans SPI, JPA implementation, services and representations by design",
+  "explanation": "The cluster is one feature, workflows, split across Keycloak's layered modules. SPI interfaces sit in server-spi-private/models/workflow, for example 'WorkflowProvider.java', 'WorkflowStateProvider.java' and 'WorkflowConditionProviderFactory.java'. Their implementations live in model/jpa, for example 'DefaultWorkflowProvider.java' (6 co-changes) and 'JpaWorkflowStateProvider.java' (8 co-changes). REST resources are in services ('WorkflowsResource.java') and DTOs in core ('WorkflowRepresentation.java'). These strongest links are the SPI-to-implementation edges that Keycloak's provider/factory architecture deliberately separates. The shared Java package org.keycloak.models.workflow also shows the split is intentional.",
+  "suggested_fix": "No restructuring is needed. Optionally keep generic helpers like 'DurationConverter.java' and 'MultivaluedHashMap.java' in common, and keep workflow event listeners in services, so that model/jpa holds only persistence-specific code."
+ }
+}

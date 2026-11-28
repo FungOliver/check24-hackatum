@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Authentication",
+  "title": "Authentication cluster spans SPI, SPI-private, model and services by plugin design",
+  "explanation": "The 379-file cluster is the authentication/credential feature (e.g. \"AuthenticationProcessor.java\", \"WebAuthnCredentialProvider.java\", \"AbstractUsernameFormAuthenticator.java\"). It is spread across server-spi (\"AuthenticationFlowModel.java\", \"WebAuthnPolicy.java\"), server-spi-private (\"AuthenticationFlowError.java\") and implementations in services and model/jpa and model/infinispan (\"RealmAdapter.java\"). This matches Keycloak's deliberate SPI/implementation layering, where model contracts live in SPI modules and persistence adapters implement them. The strongest links have only 3 co-changes, and several are import-only links to common enums like \"SslRequired.java\" (0 co-changes), so this reflects normal feature-wide coupling rather than misplaced code.",
+  "suggested_fix": "No restructuring is needed. Optionally, check whether internal helpers such as \"AuthenticationFlowResolver.java\" in server-spi-private, which is linked to services' \"AcrStore.java\", belong in the published SPI or in services."
+ }
+}

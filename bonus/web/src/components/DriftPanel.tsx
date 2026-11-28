@@ -172,8 +172,7 @@ export function DriftPanel({
 
           <div style={{ paddingTop: 16 }}>
             <div className="eyebrow">
-              Post-Cutoff Commits ({st.total_attributing_commits}
-              {st.ai_attributing_commits > 0 ? ` · ${st.ai_attributing_commits} AI` : ''})
+              Post-Cutoff Commits ({st.total_attributing_commits})
             </div>
             {st.commits.length === 0 ? (
               <p className="small muted">No matching post-cutoff commits on these lines.</p>
@@ -187,11 +186,6 @@ export function DriftPanel({
                       </a>
                       <span className="tiny muted">{c.date}</span>
                       <span className="tiny muted">{c.author}</span>
-                      {c.ai && (
-                        <span className="pill" style={{ color: '#8944AB', background: '#F6EFFA', padding: '1px 7px', fontSize: 11 }}>
-                          {c.ai_tool ?? 'AI'}
-                        </span>
-                      )}
                     </div>
                     <div className="small" style={{ marginTop: 2 }}>
                       {c.subject}

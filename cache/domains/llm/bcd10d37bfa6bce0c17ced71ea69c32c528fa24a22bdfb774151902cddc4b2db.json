@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Client Policies",
+  "title": "Client policy SPI interfaces in server-spi-private are deliberate extension points",
+  "explanation": "The six files (\"ClientPolicyConditionProvider.java\", \"ClientPolicyExecutorProvider.java\", \"ClientPolicyExecutorProviderFactory.java\", \"ClientPolicyVote.java\", and the abstract condition provider bases) are SPI contracts. They are only imported by implementations in services/.../clientpolicy (162 imports from target, 0 outgoing, 0 co-changes), e.g. \"AcrCondition.java\" and \"DefaultClientPolicyManager.java\". Keycloak deliberately places SPI interfaces in server-spi-private so that implementations and custom providers can depend on them. The one-way dependency is the intended SPI/implementation split, not misplaced domain code.",
+  "suggested_fix": "No move is needed. Optionally mark server-spi-private/.../clientpolicy as the client-policy SPI layer so the analysis treats it as an API boundary."
+ }
+}

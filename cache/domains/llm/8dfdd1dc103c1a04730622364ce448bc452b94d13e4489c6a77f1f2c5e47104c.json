@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Userprofile and server-spi validation classes are tightly coupled by design",
+  "explanation": "The userprofile module depends on server-spi's validation API (ValidatorConfig, ValidationContext, SimpleValidator), which is the expected layering: concrete validators build on the shared SPI interfaces. The same holds for server-spi-private depending on server-spi and core.",
+  "suggested_fix": "No structural change is needed; optionally move shared validation types like ValidationResult out of the userprofile-facing code if coupling grows."
+ }
+}

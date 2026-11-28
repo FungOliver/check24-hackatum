@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Assessment & Grading",
+  "title": "Shared assessment UI reaches into text/fileupload internals; grading criteria live in exercise",
+  "explanation": "Most of the 143-file cluster is an expected integration: each exercise type's assess screen (e.g. 'text-submission-assessment.component.ts', 'modeling-assessment-editor.component.ts', 'file-upload-assessment.component.ts') consumes shared assessment components. The links point the other way, though. The generic 'assessment-header.component.ts' imports 'text-assessment-analytics.service.ts' and 'text-assesment-event.model.ts', and 'assessment-instructions.component.ts' imports 'file-upload-exercise.model.ts'. Assessment logic such as 'structured-grading-criterion.service.ts', 'grading-instruction-selection.service.ts' and 'unreferenced-feedback.component.ts' also sits under exercise/. Together this spreads the assessment domain across five modules (331 cross-module edges), though co-change counts are low (max 3).",
+  "suggested_fix": "Move the structured-grading-criterion and unreferenced-feedback code into assessment/. Invert the dependencies so shared assessment components take type-specific behaviour (text analytics, file-upload exercise data) through inputs or an injected interface instead of importing text/fileupload internals."
+ }
+}

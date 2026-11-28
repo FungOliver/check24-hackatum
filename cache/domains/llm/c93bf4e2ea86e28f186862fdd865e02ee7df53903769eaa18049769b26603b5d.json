@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Admin REST API and admin event auditing",
+  "title": "Admin API resources spread across modules, reflecting one admin API domain",
+  "explanation": "The admin console REST endpoints, their representation mapping, and admin audit event types form one API domain. Shared event and mapping code sits in the SPI modules, and the JPA event store implements those types, which is expected layering.",
+  "suggested_fix": "No change needed; optionally move the admin event types and representation mapping into a clearly named admin API module."
+ }
+}

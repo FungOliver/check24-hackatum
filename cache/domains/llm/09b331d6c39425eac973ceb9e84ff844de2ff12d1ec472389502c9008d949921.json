@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Exercise Import/Export",
+  "title": "Exercise-type modules extend shared exercise base services for import/export",
+  "explanation": "The strongest links are subclass-style pairs: \"ExerciseWithSubmissionsExportService.java\" with its \"FileUploadExerciseWithSubmissionsExportService\", \"ModelingExerciseWithSubmissionsExportService\" and \"TextExerciseWithSubmissionsExportService\", and \"ExerciseImportService.java\" with \"TextExerciseImportService.java\". Each pair has 3 co-changes and an import. This is the deliberate pattern of an abstract exercise domain (\"Exercise.java\", \"AbstractModelingApi.java\", \"AbstractFileModuleApi.java\") specialised per exercise type. Core links to \"FileService.java\" and \"ZipFileService.java\" are shared infrastructure, so the 271 cross-module edges reflect intended inheritance and utility use rather than misplaced code.",
+  "suggested_fix": "Keep the per-type modules. Consider narrowing the base export/import contracts, for example through module APIs like \"TextExerciseImportApi\", so that base-class changes ripple less into the modeling, text and fileupload modules."
+ }
+}

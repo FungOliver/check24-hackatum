@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Microsoft Graph org ingestion",
+  "title": "Microsoft Graph plugins split across three modules, one tightly coupled cluster",
+  "explanation": "The 29 files all relate to Microsoft Graph org-data ingestion: catalog-backend-module-msgraph (0.5), catalog-backend-module-msgraph-incremental (0.19) and catalog-backend-module-incremental-ingestion (0.31) share names like MicrosoftGraphIncrementalEntityProvider.ts and catalogModuleMicrosoftGraphIncrementalEntityProvider.ts. The incremental-ingestion files (IncrementalIngestionEngine.ts, IncrementalIngestionDatabaseManager.ts) are generic ingestion infrastructure, and the msgraph-incremental module is a thin wrapper over them, which looks like a deliberate plugin layering. Cross-module edges are zero, so no internal reach-ins are shown.",
+  "suggested_fix": "No domain restructuring is needed; keep the module split as a deliberate plugin layering and confirm the msgraph-incremental wrapper depends only on the public exports of the other two modules."
+ }
+}

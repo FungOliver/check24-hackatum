@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Checkout (cart, payment and shipping gateway)",
+  "title": "Checkout files spread across Core and Storefront, mostly via shared entity and route types",
+  "explanation": "The flagged files are mainly checkout routes and gateways such as CheckoutDraftRoute.php, ShippingMethodRoute.php and CheckoutGatewayRouteResponse.php, plus Storefront consumers like CheckoutController.php and BlockedPaymentMethodSwitcher.php. The links are imports of shared entity and collection types (CurrencyEntity.php, TaxEntity.php, EntityCollection.php, EntityIdTrait.php) and of the sales channel context, and the strongest pairs were never changed together in any commit. That pattern fits the Storefront consuming Checkout's public routes and generic framework base classes, not code from one business domain living in another.",
+  "suggested_fix": "No structural change is needed; optionally document Storefront's checkout integration points and keep the checkout route and gateway contracts stable. Re-check only if Storefront starts importing checkout internals that are not exposed through these routes."
+ }
+}

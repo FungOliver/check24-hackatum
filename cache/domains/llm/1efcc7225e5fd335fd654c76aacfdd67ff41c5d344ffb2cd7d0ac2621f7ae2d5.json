@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Password Policy SPI",
+  "title": "PolicyError in server-spi is a public SPI type consumed by private policy providers",
+  "explanation": "\"PolicyError.java\" sits in server-spi's org.keycloak.policy package and is imported by 20 implementations in server-spi-private (e.g. \"AgePasswordPolicyProvider.java\", \"DenylistPasswordPolicyProvider.java\", \"HistoryPasswordPolicyProvider.java\"), with zero outgoing imports and zero co-changes. Every link points inward to it, which is the expected shape for a shared contract type used as the return or error value of the password policy SPI. That is a published API pattern, not misplaced domain logic.",
+  "suggested_fix": "No move needed. Optionally mark server-spi's org.keycloak.policy package as a published SPI surface so the analysis excludes such inbound imports."
+ }
+}

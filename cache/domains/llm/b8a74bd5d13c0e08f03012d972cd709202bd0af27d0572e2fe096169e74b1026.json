@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML Protocol Core",
+  "title": "saml-core implementation coupled to saml-core-api DOM model by design",
+  "explanation": "saml-core-api holds the SAML DOM types and constants (e.g. \"SAML11ActionType.java\", \"AssertionType.java\", \"JBossSAMLURIConstants.java\"), and saml-core holds the parsers and writers that consume them (\"SAML11AssertionWriter.java\", \"SAML11ParserUtil.java\", \"SAMLMetadataWriter.java\"). The 596 import edges with 0 co-changes are the expected one-way dependency of an implementation on its API/model module. The clusters split along SAML protocol versus metadata topics, not along the module boundary, and both modules belong to the same SAML domain.",
+  "suggested_fix": "No restructuring is needed; this is a deliberate API/implementation split. Optionally enforce that saml-core-api never imports from saml-core."
+ }
+}

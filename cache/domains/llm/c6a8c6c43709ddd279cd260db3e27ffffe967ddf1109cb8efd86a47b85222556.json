@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Storybook preview setup and docs UI code snippets",
+  "title": "Storybook preview setup shares code snippets with the docs UI",
+  "explanation": "The Storybook preview configuration and the documentation site's code snippet module changed together in three commits. This looks like tooling and config glue, not one business domain reaching into another.",
+  "suggested_fix": "No change needed; if the coupling grows, move the shared snippets into a common package."
+ }
+}

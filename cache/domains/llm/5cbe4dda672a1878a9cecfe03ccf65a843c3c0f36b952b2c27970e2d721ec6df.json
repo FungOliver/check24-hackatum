@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backstage frontend app framework (core app and plugin APIs)",
+  "title": "Frontend app framework code spread across core-app-api, core-plugin-api and frontend-plugin-api",
+  "explanation": "The cluster is the Backstage frontend system: routing (AppHistory.ts, RouteResolver.ts, TestRouteResolver.tsx), API wiring (ApiRegistry.ts, ApiResolver.ts, useApi.tsx) and extension blueprints all belong to one framework. The modules are packages of one framework that are meant to interlock, with core-compat-api bridging legacy plugins and frontend-test-utils providing test doubles for frontend-app-api. Cross-links such as AppHistory.ts to createMockAppHistory.ts (4 co-changes) look like a deliberate test-utils mock of an internal, not a business-domain leak.",
+  "suggested_fix": "No restructuring needed; if desired, expose the shared routing and wiring types through a single internal entry point so the framework packages are not coupled through deep internal files."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Admin management API",
+  "title": "Admin REST endpoints share model conversion and permission helpers with core",
+  "explanation": "The admin REST endpoints for users, clients, groups and identity providers use shared model-to-representation converters and fine-grained admin permission classes. This is the expected layering for an admin API.",
+  "suggested_fix": "No change needed; optionally move the shared conversion helpers behind a clearly named internal facade."
+ }
+}

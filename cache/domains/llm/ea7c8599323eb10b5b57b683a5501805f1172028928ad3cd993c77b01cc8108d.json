@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Documentation site component demos",
+  "title": "docs-ui showcase files import the ui library components they demonstrate",
+  "explanation": "The 19 files under docs-ui/src/app/components/ (for example header/components.tsx, accordion/components.tsx, alert/components.tsx) are documentation-site wrappers that import the matching packages/ui components such as Header.tsx, Accordion.tsx and Alert.tsx. This is the expected relationship for a docs app showcasing a UI library, and the docs side never gets imported back by the ui package.",
+  "suggested_fix": "No restructuring needed; optionally exclude docs-ui/src/app/components from domain analysis so the showcase pages are not reported as misplaced."
+ }
+}

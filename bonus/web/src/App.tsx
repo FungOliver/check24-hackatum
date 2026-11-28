@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AiRiskView } from './components/AiRiskView'
 import { CodeDrawer } from './components/CodeDrawer'
 import { DriftMap, type EdgeScope, type MapMode } from './components/DriftMap'
 import { DriftPanel } from './components/DriftPanel'
@@ -9,7 +8,7 @@ import { TimelineChart } from './components/TimelineChart'
 import { loadDrift, loadIndex } from './data'
 import type { CodeRef, DriftData, Polarity, RepoIndexEntry } from './types'
 
-type PageTab = 'overview' | 'drift' | 'hotspots' | 'ai-risk' | 'timeline'
+type PageTab = 'overview' | 'drift' | 'hotspots' | 'timeline'
 
 interface Route {
   dir?: string
@@ -22,7 +21,7 @@ function parseHash(): Route {
   const dir = parts[0] || undefined
   const tabRaw = parts[1] as PageTab | undefined
   const tab: PageTab =
-    tabRaw === 'drift' || tabRaw === 'hotspots' || tabRaw === 'ai-risk' || tabRaw === 'timeline'
+    tabRaw === 'drift' || tabRaw === 'hotspots' || tabRaw === 'timeline'
       ? tabRaw
       : 'overview'
   const storyId = parts[2] || undefined
@@ -136,7 +135,6 @@ export default function App() {
               ['overview', 'Overview'],
               ['drift', 'Drift'],
               ['hotspots', 'Hotspots'],
-              ['ai-risk', 'AI Risk'],
               ['timeline', 'Timeline'],
             ] as [PageTab, string][]
           ).map(([id, label]) => (
@@ -193,7 +191,6 @@ export default function App() {
       )}
 
       {route.tab === 'hotspots' && <HotspotsView data={data} onCode={setCode} />}
-      {route.tab === 'ai-risk' && <AiRiskView data={data} />}
       {route.tab === 'timeline' && <TimelineChart data={data} />}
 
       {code && <CodeDrawer dir={dir} meta={data.meta} code={code} onClose={() => setCode(null)} />}

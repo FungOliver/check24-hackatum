@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "EntitySchemaGenerator in Api depends on DataAbstractionLayer classes",
+  "explanation": "One file in Framework/Api imports 43 DataAbstractionLayer classes, all in the expected direction. No DataAbstractionLayer code imports Api, so the coupling itself is consistent with layering.",
+  "suggested_fix": "Consider moving the EntitySchemaGenerator class into the DataAbstractionLayer module, since it works almost entirely on entity definitions and fields."
+ }
+}

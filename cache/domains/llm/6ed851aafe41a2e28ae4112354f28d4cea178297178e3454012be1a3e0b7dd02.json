@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Scaffolder",
+  "title": "scaffolder-internal index is a deliberate internal API package consumed by scaffolder plugin",
+  "explanation": "The single file \"packages/scaffolder-internal/src/index.ts\" is the entry point of a separate internal package, and it is imported by 5 scaffolder plugin files (\"EditorSubPage.tsx\", \"TemplatesSubPage.tsx\", \"formFieldsApi.ts\", \"useFormDecorators.ts\", \"Router.tsx\") with 0 co-changes and 0 outgoing imports. This one-directional dependency on a package explicitly named \"-internal\" fits a deliberate pattern of sharing private APIs between the scaffolder packages, rather than misplaced domain code. It belongs to the same Scaffolder domain, only packaged separately.",
+  "suggested_fix": "No move needed; keep \"scaffolder-internal\" as a shared internal package, and optionally mark it as part of the Scaffolder domain in the analysis configuration."
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Persistence SPI",
+  "title": "model implements server-spi-private SPIs; coupling is SPI/implementation by design",
+  "explanation": "The strongest links are implementation-to-interface pairs: \"JPAPolicyStore.java\" and \"StoreFactoryCacheSession.java\" in model import \"PolicyStore.java\" in server-spi-private, and the \"*WorkflowConditionFactory.java\" classes in model/jpa implement \"WorkflowConditionProviderFactory.java\". server-spi-private defines provider contracts (\"ClusterProvider\", \"TimerProvider\", \"DatastoreProvider\", \"MigrationProvider\"), and model supplies their JPA/Infinispan implementations. The 969 cross edges against only 61 co-change pairs, with a ratio of 0.888, reflect Keycloak's deliberate SPI/provider layering rather than one domain leaking into another.",
+  "suggested_fix": "No restructuring is needed. Optionally, move the workflow SPI (\"models/workflow/*\") into its own module if its co-change with \"model/jpa\" keeps growing."
+ }
+}

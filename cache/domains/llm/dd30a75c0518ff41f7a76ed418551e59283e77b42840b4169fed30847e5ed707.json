@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "System and Framework/App import each other in both directions",
+  "explanation": "The App framework extends core System entities such as SalesChannelContext and LanguageEntity, while System code like AppEntity and XmlElement depends on App classes. This two-way coupling is typical for a built-in app system and reflects the platform's own design.",
+  "suggested_fix": "No change needed; if desired, move shared base types like XmlElement into a neutral module to reduce the reverse dependency on AppEntity."
+ }
+}

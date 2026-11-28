@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Keycloak Server SPI",
+  "title": "server-spi-private depends on public server-spi model/provider contracts by design",
+  "explanation": "server-spi holds the core public contracts ('KeycloakSession.java', 'RealmModel.java', 'UserModel.java', 'Provider.java', 'Spi.java'), and server-spi-private holds internal implementations and utilities built on them ('ModelToRepresentation.java', 'RepresentationToModel.java', 'EmptyCredentialManager.java', validators). The 1,597 imports run from private to public, which is the intended layering, and co-change is low (12 pairs, at most 4 per link). Both modules are spread across all four clusters (e.g. 0.12/0.18 in authentication), which marks them as shared infrastructure rather than one misplaced business domain.",
+  "suggested_fix": "No restructuring is needed. Optionally, split the large mapping utilities 'ModelToRepresentation.java' and 'RepresentationToModel.java' per domain to reduce fan-out."
+ }
+}

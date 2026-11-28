@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "OIDC Token Issuance & Sessions",
+  "title": "OIDC token/session cluster spans protocol, managers, clientpolicy and shared core types",
+  "explanation": "The cluster centres on \"TokenManager.java\" and the OIDC grant/endpoint classes in services/protocol/oidc (47%). Its cross-module links mostly go to shared foundations: \"TokenCategory.java\", \"HashUtils.java\" and \"TokenUtil.java\" in core, and \"Constants.java\" and \"EventBuilder.java\" in server-spi-private, plus session helpers like \"DefaultClientSessionContext.java\" (7 co-changes). The clientpolicy files such as \"TokenResponseContext.java\" are deliberate hook contexts for the token flow. Most of the strongest links are imports with 0 co-changes, which fits shared infrastructure and layered SPI/implementation coupling rather than misplaced domain code.",
+  "suggested_fix": "No restructuring needed. Optionally, move session helpers such as \"UserSessionUtil.java\" and \"DefaultClientSessionContext.java\" closer to the session managers to reduce scattering inside services."
+ }
+}

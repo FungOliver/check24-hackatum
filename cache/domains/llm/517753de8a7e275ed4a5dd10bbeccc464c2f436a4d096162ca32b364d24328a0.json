@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Backstage backend core and plugin API",
+  "title": "backend-plugin-api and backend entry points co-change without importing each other",
+  "explanation": "The cross-link is only co-change (cochanges 3 on each pair, import false, imports_into_internals 0), so no code of one domain reaches into the other's internals. packages/backend/src/index.ts is an entry point and packages/backend-plugin-api/src/services/definitions/index.ts and alpha/index.ts are API/entry-point files, which is the expected shape of a core framework wiring to its plugin API. The modules are in the same Backstage backend framework, so the git coupling most likely reflects coordinated releases of the service definitions.",
+  "suggested_fix": "No structural change needed; optionally keep service definition changes and backend index wiring in the same release notes to make the coupling explicit."
+ }
+}

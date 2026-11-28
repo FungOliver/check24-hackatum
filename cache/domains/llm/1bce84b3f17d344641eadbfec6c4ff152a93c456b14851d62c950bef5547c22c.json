@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Course management UI",
+  "title": "Course UI consuming generic shared-ui components (timeline, table-view, panels)",
+  "explanation": "The links run from course pages such as 'exercise-group-edit-modal.component.ts', 'course-group.component.ts' and 'exercise-split-panel.component.ts' into generic widgets in shared-ui like 'timeline.component.ts', 'table-view.ts', 'resizable-panels.component.ts' and 'copy-to-clipboard-button.component.ts'. This is a feature module using a shared UI library, so the 100 imports are expected. Co-change is low (4 pairs, at most 3 co-changes each). A few shared-ui files carry domain flavour ('athena-logo.component.ts', 'exercise-action-button.component.ts', 'chart-data.model.ts'), but they are thin presentational pieces.",
+  "suggested_fix": "Optionally expose shared-ui widgets through a public index/barrel so they count as API. Consider moving domain-flavoured items like 'exercise-action-button' closer to the exercise/course modules."
+ }
+}

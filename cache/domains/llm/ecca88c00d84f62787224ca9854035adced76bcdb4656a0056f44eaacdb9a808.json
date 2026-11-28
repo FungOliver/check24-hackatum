@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "OID4VCI (OpenID for Verifiable Credential Issuance)",
+  "title": "OID4VCI model and constants misplaced in server-spi-private, coupled to protocol module",
+  "explanation": "Seven OID4VCI files (e.g. models/oid4vci/CredentialScopeModel.java, constants/OID4VCIConstants.java, models/OAuth2DeviceCodeModel.java, saml/util/ArtifactBindingUtils.java) live in server-spi-private, yet they have 0 imports into server-spi-private from the rest of that module's clusters' perspective and 79 imports from the protocol module's OID4VC code (services/.../protocol/oid4vc/...), with weight 48.66 to the target versus 6.08 to their own module. Names like OID4VCIConstants and CredentialScopeModel clearly belong to the oid4vc protocol domain, not to the generic SPI layer. The OAuth2 device-code models and ArtifactBindingUtils also look like protocol code placed in SPI, but their names are less conclusive.",
+  "suggested_fix": "Move the OID4VCI-specific files (CredentialScopeModel, OID4VCIConstants, and related models) into the oid4vc protocol module next to their consumers, keeping only true SPI contracts in server-spi-private; review whether the device-code and SAML artifact utilities belong with the device-grant and SAML protocol code instead."
+ }
+}

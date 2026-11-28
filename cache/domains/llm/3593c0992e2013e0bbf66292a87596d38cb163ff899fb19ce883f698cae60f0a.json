@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Search indexing and data abstraction infrastructure",
+  "title": "Indexers and Elasticsearch search spread across modules, mostly by design",
+  "explanation": "Most of the 275 imports follow the framework pattern: Framework/DataAbstractionLayer defines the indexing base types (EntityIndexer, EntityIndexingMessage, EntityIndexerRegistry), and domain indexers such as ProductIndexer.php, CategoryIndexer.php and PaymentMethodIndexer.php implement them. The Elasticsearch admin indexers and searchers (AdminElasticsearchEntitySearcher.php, ProductAdminSearchIndexer.php) are a deliberate integration layer. One link looks out of place: the Checkout/Customer file ProductReviewCountService.php imports the demo data generator ProductReviewGenerator.php, so production code depends on demodata.",
+  "suggested_fix": "Keep the indexer integration as is. Check whether ProductReviewCountService.php really needs ProductReviewGenerator.php, and if so move the shared logic out of Framework/Demodata into a neutral location."
+ }
+}

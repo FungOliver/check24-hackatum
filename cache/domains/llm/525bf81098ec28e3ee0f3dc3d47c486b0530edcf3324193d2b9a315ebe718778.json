@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "User federation and user storage",
+  "title": "User federation code is split across modules by technical layer, not by domain",
+  "explanation": "These files all implement one domain: user storage and federation, covering LDAP, Kerberos and SSSD providers, the user model and the storage SPI. Their imports follow the SPI-to-implementation layering.",
+  "suggested_fix": "Keep the layering, and consider grouping the federation providers and their shared user-storage contracts under one documented package boundary."
+ }
+}

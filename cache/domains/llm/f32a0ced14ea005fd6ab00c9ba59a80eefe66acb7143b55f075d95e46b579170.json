@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Incremental Microsoft Graph module imports public APIs of sibling modules",
+  "explanation": "The msgraph-incremental module imports only the published index entry points of catalog-backend-module-msgraph and catalog-backend-module-incremental-ingestion, three import statements in total. This is the normal way a plugin module consumes other plugins, so the scattering reflects a deliberate split rather than a layering problem.",
+  "suggested_fix": "No change needed; optionally review whether msgraph-incremental and msgraph should be merged if they keep changing together."
+ }
+}

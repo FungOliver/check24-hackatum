@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "docs-ui imports UI components; no reverse dependency found",
+  "explanation": "The 19 files in docs-ui import 69 statements from the ui package, all in the expected direction, while ui imports nothing from docs-ui. The docs site consuming a component library is the normal layering.",
+  "suggested_fix": "No change needed; optionally, keep docs-ui importing only from ui's published component entry points."
+ }
+}

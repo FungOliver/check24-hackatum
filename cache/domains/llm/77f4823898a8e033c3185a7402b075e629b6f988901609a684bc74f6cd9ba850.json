@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Plugin API modules are tightly coupled by design",
+  "explanation": "Most imports flow from core-plugin-api into frontend-plugin-api's public index, which is the expected layering. The few reverse imports, such as frontend-plugin-api using Tracker from core-plugin-api, are small and look inherent to shared analytics types.",
+  "suggested_fix": "No change is clearly needed; if desired, route the single Tracker import from frontend-plugin-api through a shared type in ExtensionBoundary's dependencies."
+ }
+}

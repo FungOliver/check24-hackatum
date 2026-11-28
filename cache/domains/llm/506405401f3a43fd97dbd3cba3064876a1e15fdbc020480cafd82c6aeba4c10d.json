@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "util and server-spi-private import each other in the back direction",
+  "explanation": "The util module imports 26 times from server-spi-private, against the main direction where server-spi-private uses util 39 times. Many imports are common utility types, so the facts do not show clear misplaced domain logic.",
+  "suggested_fix": "Review whether the util classes importing Constants, KeycloakModelUtils and SignatureProvider should move into server-spi-private, or keep the shared helpers in util."
+ }
+}

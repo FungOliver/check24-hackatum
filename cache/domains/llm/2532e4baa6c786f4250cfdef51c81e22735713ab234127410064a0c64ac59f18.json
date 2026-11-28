@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Frontend app framework (plugin system, routing and APIs)",
+  "title": "Frontend framework packages are tightly coupled by design, not a domain violation",
+  "explanation": "The files span core-app-api, core-plugin-api, frontend-plugin-api, frontend-app-api, frontend-test-utils, frontend-internal and core-compat-api, but they all implement one frontend app framework: for example, frontend-app-api/src/routing/RouteResolver.ts is paired with frontend-test-utils/src/internal/TestRouteResolver.tsx, and createMockAppHistory.ts mirrors frontend-app-api/src/routing/AppHistory.ts. The rest are the framework's adapters and legacy bridge, such as core-compat-api/src/convertLegacyPlugin.ts and the frontend-adapter-react-router-v6, -v7 and tanstack-router packages. Their roughly 360 imports between each other and frequent joint changes reflect a layered design where the plugin API is implemented by the app layer and mocked by test utilities.",
+  "suggested_fix": "No code change is needed; consider grouping these packages under one documented frontend framework area, or excluding the test-utils and compat-api packages from domain checks so the layering is not flagged again."
+ }
+}

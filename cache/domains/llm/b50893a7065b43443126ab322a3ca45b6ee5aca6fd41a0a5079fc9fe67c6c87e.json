@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "domain_name": "Storefront catalogue and content pages",
+  "title": "Catalogue, CMS, SEO and sitemap code is tangled across several Content modules",
+  "explanation": "Product, category, CMS page and SEO URL code reach into each other heavily across five Content areas. Some links are shared app-feature and breadcrumb plumbing, so the names alone don't show whether this is a true domain split.",
+  "suggested_fix": "Confirm whether these modules are meant to form one catalogue domain; if so, document the shared surface, otherwise move app and breadcrumb plumbing behind an interface."
+ }
+}

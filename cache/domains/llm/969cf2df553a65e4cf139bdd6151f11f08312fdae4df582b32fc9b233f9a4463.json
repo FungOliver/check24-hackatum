@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "domain_name": "Newsletter subscriptions and customer consent",
+  "title": "Newsletter recipient code is spread across Checkout, Framework and Storefront folders",
+  "explanation": "Files such as src/Core/Checkout/Customer/SalesChannel/AccountNewsletterRecipientRoute.php and src/Core/Checkout/Customer/DataAbstractionLayer/CustomerIndexer.php handle newsletter recipients yet sit under Checkout/Customer, and they import Newsletter internals such as NewsletterRecipientCollection.php and CustomerNewsletterSalesChannelsUpdater.php. About 57 import links connect these files across Checkout, Content/Newsletter, Framework/RateLimiter and Storefront, while CmsFormSlotConfigResolver.php ties the contact-form and revocation routes into the same group. Several changes are shared-looking infrastructure (DataValidator.php, RateLimiter), which makes the picture less clear-cut.",
+  "suggested_fix": "Move the newsletter recipient account route, its response, and the customer-to-newsletter indexer logic into Content/Newsletter, leaving only a narrow customer-facing hook or event in Checkout/Customer. Review whether the contact-form and revocation routes should depend on a shared CMS form abstraction instead of reaching into each other."
+ }
+}

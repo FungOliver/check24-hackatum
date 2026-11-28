@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Frontend Test & Theme Infrastructure",
+  "title": "Shared frontend scaffolding (test mocks, theme, embedded app) clustered together",
+  "explanation": "The cluster mixes generic infrastructure: mock API implementations in \"packages/test-utils\" (\"MockConfigApi.ts\", \"MockFetchApi.ts\", \"TestApiProvider.tsx\"), theme files (\"UnifiedThemeProvider.tsx\", \"baseTheme.ts\"), app defaults (\"packages/app-defaults/src/defaults/apis.ts\") and a small host app (\"techdocs-cli-embedded-app\") that wires these together. The only cross-module link is a weak co-change (3, no import) between \".storybook/preview.tsx\" and \"docs-ui/src/snippets/code-snippets.ts\", and the cross-module weight is just 0.2. This looks like shared tooling and config being touched together, not one business domain leaking into another.",
+  "suggested_fix": "No restructuring needed; optionally exclude .storybook and docs-ui snippet files from domain clustering to reduce noise."
+ }
+}

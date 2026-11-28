@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Authz code depends on SPI and core representations as expected",
+  "explanation": "The scattered group imports server-spi-private and core from authz, which is the expected layering: authz implements SPI contracts and uses shared representation classes like Policy, PolicyProvider and PolicyRepresentation. No import runs against the layering direction.",
+  "suggested_fix": "No change needed; optionally keep shared policy contracts like Policy and PolicyProvider stable and documented as published API."
+ }
+}

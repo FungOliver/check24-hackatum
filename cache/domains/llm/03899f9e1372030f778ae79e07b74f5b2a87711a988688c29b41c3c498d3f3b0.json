@@ -1,0 +1,10 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "Checkout and customer accounts",
+  "title": "Checkout code uses the shared validation framework's building blocks",
+  "explanation": "Customer account routes, cart rules and order code use generic validation classes such as data bags, constraints and validators. This is ordinary use of shared infrastructure, not one business domain taking over another.",
+  "suggested_fix": "No change needed; optionally expose the commonly used validation building blocks through the framework's public API."
+ }
+}

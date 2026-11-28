@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "verdict": "intended",
+  "domain_name": "SAML core processing",
+  "title": "saml-core implementation depends on its own saml-core-api types, as designed",
+  "explanation": "The 8 files in saml-core (\"SAMLAssertionWriter.java\", \"SAML11AssertionWriter.java\", \"SAMLAssertionFactory.java\", \"DefaultPicketLinkLogger.java\", \"SignatureUtil.java\") import 122 times into saml-core-api, which holds the SAML model types and exceptions (\"ConfigurationException\", \"AssertionExpiredException\", etc.). There are 0 imports back and 0 co-changes. That is the normal pattern of an implementation module consuming its companion API module. Writers, parsers, factories and the logger implementation belong in the processing module, so this is the same SAML domain split into api and impl, not a misplaced domain.",
+  "suggested_fix": "No move needed. Optionally, mark saml-core-api's model and exception packages as published API surface so the analysis stops flagging saml-core's use of them."
+ }
+}

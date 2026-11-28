@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "summary": "A single file in the Content/Product module, ProductCartDataContextHashEvent.php, imports three Checkout cart classes (Cart, CartBehavior, CartDataCollection) and uses them as constructor properties and return types of its getters. The imports run only from Content/Product to Checkout; the reverse direction has no imports at all. Because the event carries cart objects, product code is tied to the checkout's cart model, so changes to the cart types can ripple into product code.",
+  "expected_direction": "Checkout depending on Content/Product would be the normal layering, but the facts show no such imports, so the expected direction is not contradicted. The observed Content/Product to Checkout import is the one that runs against the layering the rule describes, which makes it a candidate for review.",
+  "targets": [
+   {
+    "target": "Cart",
+    "assessment": "needs_refactoring",
+    "reason": "Cart is used as the type of a constructor property (line 29) and as the return type of getOriginalCart() (line 59), so the event exposes the full cart object to product code.",
+    "change": "Pass a narrower value to the event, such as cart data the product code actually reads, or move the event into the Checkout module if it is really a checkout event."
+   },
+   {
+    "target": "CartBehavior",
+    "assessment": "needs_refactoring",
+    "reason": "CartBehavior is a constructor property (line 31) and the return type of getBehavior() (line 64), so the event depends on the checkout's behavior flags directly.",
+    "change": "Replace the CartBehavior property with a plain value or a product-side type that holds only the flags the hash calculation needs."
+   },
+   {
+    "target": "CartDataCollection",
+    "assessment": "needs_refactoring",
+    "reason": "CartDataCollection is used as a constructor property (line 28) and the return type of getData() (line 54), so consumers of the event receive checkout data collections.",
+    "change": "Expose the data as a product-side collection or as a generic array/collection type, and convert from CartDataCollection where the event is created."
+   }
+  ],
+  "start_with": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+  "steps": [
+   "Open ProductCartDataContextHashEvent.php and list every consumer of getOriginalCart(), getBehavior() and getData() across the codebase before changing any signature.",
+   "Decide, for each of Cart, CartBehavior and CartDataCollection, whether the event really needs it; if not, replace the constructor property and getter return type with a product-side value.",
+   "Update the place where the event is constructed so it converts the checkout objects into those product-side values before dispatching.",
+   "Update the three getters to return the new types, and remove the use lines for Cart, CartBehavior and CartDataCollection from the event file.",
+   "Run the test suite for the product and checkout modules to confirm the hash context still behaves the same."
+  ],
+  "done_when": "ProductCartDataContextHashEvent.php contains no 'use Shopware\\Core\\Checkout' import lines, and the Content/Product module no longer imports any class from Checkout.",
+  "worth_it": "Product code would no longer break when cart internals change, which helps the developers who maintain the product and checkout modules separately. The benefit is limited, since the change affects only one file and three classes.",
+  "caveats": "The facts show only this one file and three imports, so they do not show whether other product code depends on the event's cart types through subscribers. Whether the event belongs in the product module at all cannot be judged from these facts. Some coupling to cart data may be intended if the event exists specifically to describe cart context; in that case, keep the imports and document the dependency instead."
+ }
+}
