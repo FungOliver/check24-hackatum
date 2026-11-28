@@ -57,11 +57,14 @@ band. The table and the unit drawer show each decision with its source and reaso
   switch, on the right the commit picker (latest, a date, or search by sha, message or author), the time range (last
   month, last year, full history, custom) and ⚙ settings. History is always shown with today's split applied to
   every past commit, so the lines stay comparable.
-- **Dependency graph:** size = KLOC, colour = score, edge style = type (import/build solid, API dashed, messaging and
-  database dotted), red edges are inside a cycle and *cut* marks the cheapest edge to remove. Double-click a unit
-  that is split further to open its level. Low-confidence (heuristic) edges can be hidden.
-- **System-level problems:** cycles, forbidden directions, layer violations, hubs, unstable foundations, high coupling,
-  change coupling and duplication across units, each with the edges or files involved and links into the code.
+- **Problems | Graph** (main card, Problems first). *Problems* groups the problems between the units of the level by
+  category (cycles, layer/rule violations, coupling, duplication, change coupling), shows which one dominates (a
+  share bar of penalty points, one row per category with its kinds) and expands a category into its problems, with
+  the edges or files involved and links into the code. *Graph* shows the dependency graph (size = KLOC, colour =
+  score, edge style = type, red = inside a cycle, *cut* = cheapest edge to remove) next to the list of dependency
+  problems (cycles, too many relationships, rule and layer violations): by default every affected unit is ringed in
+  red; picking one problem highlights only its units and dependencies, optionally hiding all other edges.
+  Double-click a unit that is split further to open its level.
 - **Problems over time** (relative or absolute, rank position or problem points; the highest rank = most problems, on top;
   every unit labelled, highlighted ones in colour, the worst highlighted by default; hover shows the commit, clicking
   the background jumps to that commit, clicking a line or label opens that unit; the legend's "other units" menu adds a highlight,

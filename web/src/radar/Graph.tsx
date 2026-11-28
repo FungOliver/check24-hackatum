@@ -32,8 +32,11 @@ export function Graph(props: {
   selected: string | null
   onSelect: (uid: string | null) => void
   onOpen?: (uid: string) => void
+  // highlight affected units (and the dependencies involved); everything else is faded
+  focus?: { units: Set<string>; edges?: Set<string> } | null
+  onlyFocusEdges?: boolean
 }) {
-  const { units, edges, problems, selected, onSelect, onOpen } = props
+  const { units, edges, problems, selected, onSelect, onOpen, focus, onlyFocusEdges } = props
   const ref = useRef<HTMLDivElement>(null)
   const cyRef = useRef<cytoscape.Core | null>(null)
   const types = useMemo(() => [...new Set(edges.flatMap((e) => Object.keys(e.types)))].sort(), [edges])
@@ -69,8 +72,10 @@ export function Graph(props: {
     const maxV = Math.max(1e-9, ...shown.map((u) => u[metric]))
     const maxK = Math.max(1e-9, ...shown.map((u) => u.kloc))
     const ids = new Set(shown.map((u) => u.uid))
+    const inFocus = (e: UnitEdge) => !focus || (focus.edges ? focus.edges.has(`${e.from}>${e.to}`) : focus.units.has(e.from) && focus.units.has(e.to))
     const visEdges = edges.filter(
-      (e) => ids.has(e.from) && ids.has(e.to) && e.confidence >= minConf && e.weight >= minW && Object.keys(e.types).some((t) => !hidden.has(t)),
+      (e) => ids.has(e.from) && ids.has(e.to) && e.confidence >= minConf && (e.weight >= minW || (focus && inFocus(e))) &&
+        Object.keys(e.types).some((t) => !hidden.has(t)) && (!onlyFocusEdges || inFocus(e)),
     )
     const maxW = Math.max(1, ...visEdges.map((e) => e.weight))
     const ink = css('--ink')
@@ -131,6 +136,8 @@ export function Graph(props: {
           },
         },
         { selector: '.faded', style: { opacity: 0.15 } },
+        { selector: '.muted-el', style: { opacity: 0.12 } },
+        { selector: 'node.affected', style: { 'border-width': 4, 'border-color': critical } },
       ],
       // small graphs: force layout; large ones: concentric rings by connectivity (no overlaps, labels stay readable)
       layout: (shown.length <= 8
@@ -148,6 +155,13 @@ export function Graph(props: {
       cy.nodes().forEach((n) => { n.data('size', n.data('size') * Math.sqrt(f)) })
       cy.style().selector('node').style('font-size', Math.min(30, 11 * f)).style('text-margin-y', 4 * f).update()
       cy.style().selector('edge').style('arrow-scale', Math.min(2.2, 0.9 * Math.sqrt(f))).update()
+    }
+    if (focus) {
+      cy.nodes().forEach((n) => { if (focus.units.has(n.id())) n.addClass('affected'); else n.addClass('muted-el') })
+      cy.edges().forEach((ed) => {
+        const e = edges.find((x) => `${x.from}>${x.to}` === ed.id())
+        if (e && !inFocus(e)) ed.addClass('muted-el')
+      })
     }
     cy.on('tap', 'node', (ev) => onSelect(ev.target.id()))
     cy.on('dbltap', 'node', (ev) => onOpen?.(ev.target.id()))
@@ -176,7 +190,7 @@ export function Graph(props: {
     })
     cyRef.current = cy
     return () => cy.destroy()
-  }, [units, edges, hidden, minConf, minW, metric, cycleEdges, cutEdges, onSelect, onOpen])
+  }, [units, edges, hidden, minConf, minW, metric, cycleEdges, cutEdges, onSelect, onOpen, focus, onlyFocusEdges])
 
   useEffect(() => {
     const cy = cyRef.current
@@ -224,6 +238,7 @@ export function Graph(props: {
         <span><span className="sw" style={{ borderTopStyle: 'dotted' }} />messaging / DB</span>
         <span><span className="sw" style={{ borderTopColor: 'var(--critical)' }} />in a cycle (<span className="cut">cut</span> = cheapest edge to remove)</span>
         <span>● service ◆ frontend ▢ library</span>
+        {focus && <span><span className="dot" style={{ border: '3px solid var(--critical)', width: 12, height: 12 }} />affected by the selected problem</span>}
       </div>
     </div>
   )

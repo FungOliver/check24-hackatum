@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, fmtDate, setRepo, VIEW, type Meta, type ReposData, type RepoSummary, type Series, type ViewData } from './api'
 import { RankingChart, SLOTS } from './Chart'
-import { Graph } from './Graph'
-import { Problems, SplitPanel, UnitDrawer, WeightsPanel } from './Panels'
+import { SplitPanel, UnitDrawer, WeightsPanel } from './Panels'
+import { GraphOverview, ProblemsOverview } from './Overview'
 import { PeopleView } from './PeopleView'
 import { CommitPicker } from './CommitPicker'
 import { LeafView } from './LeafView'
@@ -58,6 +58,7 @@ export default function App() {
   const [file, setFile] = useState<{ path: string; lines?: [number, number] } | null>(null)
   const [tab, setTab] = useState<'split' | 'weights'>('split')
   const [settings, setSettings] = useState(false)
+  const [main, setMain] = useState<'problems' | 'graph'>('problems')
   const [leaf, setLeaf] = useState(false)
   useEffect(() => {
     if (!settings) return
@@ -316,18 +317,19 @@ export default function App() {
             </div>
           </div>
 
-          <div className="card">
-            <h2>Dependency graph</h2>
-            <Graph units={data.units} edges={data.edges} problems={data.problems} selected={selected} onSelect={setSelected}
-              onOpen={openChild} />
-          </div>
-          <div className="card">
-            <h2>System-level problems <span className="faint small">({data.problems.length})</span></h2>
-            <div className="faint small" style={{ marginBottom: 6 }}>Problems of relationships, not of one unit; they also add penalty points to the units involved.</div>
-            <Problems data={data} onUnit={setSelected} onFile={onFile} />
-          </div>
-
           <div className="card span2">
+            <div className="row" style={{ marginBottom: 10 }}>
+              <span className="seg">
+                <button className={main === 'problems' ? 'on' : ''} onClick={() => setMain('problems')}>Problems</button>
+                <button className={main === 'graph' ? 'on' : ''} onClick={() => setMain('graph')}>Graph</button>
+              </span>
+              <span className="faint small">{main === 'problems' ? 'which kinds of problems dominate this level' : 'dependencies between the units; dependency problems highlighted'}</span>
+            </div>
+            {main === 'problems'
+              ? <ProblemsOverview data={data} onUnit={setSelected} onFile={onFile} />
+              : <GraphOverview data={data} selected={selected} onSelect={setSelected} onOpen={openChild} onUnit={setSelected} onFile={onFile} />}
+          </div>
+<div className="card span2">
             <div className="row" style={{ marginBottom: 6 }}>
               <h2 style={{ margin: 0 }}>Problems over time</h2>
               <span className="faint small">{series ? `${series.snapshots.length} analysed commits in range` : ''}</span>

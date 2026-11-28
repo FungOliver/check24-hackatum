@@ -6,7 +6,7 @@ const unitName = (units: Unit[], uid: string) => units.find((u) => u.uid === uid
 
 // ---------------------------------------------------------------------------------------------- problems
 
-function problemSummary(p: Problem, units: Unit[]): string {
+export function problemSummary(p: Problem, units: Unit[]): string {
   const d = p.detail as Record<string, unknown>
   const n = (uid: string) => unitName(units, uid)
   switch (p.kind) {
@@ -30,13 +30,14 @@ function problemSummary(p: Problem, units: Unit[]): string {
   }
 }
 
-export function Problems(props: { data: ViewData; onUnit: (uid: string) => void; onFile: (path: string, lines?: [number, number]) => void }) {
+export function Problems(props: { data: ViewData; items?: Problem[]; onUnit: (uid: string) => void; onFile: (path: string, lines?: [number, number]) => void }) {
   const { data, onUnit, onFile } = props
+  const list = props.items ?? data.problems
   const [open, setOpen] = useState<number | null>(null)
-  if (!data.problems.length) return <div className="muted small">No system-level problems in this view at this commit.</div>
+  if (!list.length) return <div className="muted small">No system-level problems in this view at this commit.</div>
   return (
     <div className="problems">
-      {data.problems.map((p) => {
+      {list.map((p) => {
         const d = p.detail as Record<string, unknown>
         return (
           <div key={`${p.kind}-${p.id}`} className="problem">
