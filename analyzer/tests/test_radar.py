@@ -247,3 +247,9 @@ def test_folder_split_expands_a_dominant_folder():
     split = deterministic_parts(files_of(src), "src", (3, 12))
     names = {u.name for u in split.units}
     assert {"m0", "m5"} <= names  # the dominant de/acme/app chain was expanded into its modules
+
+
+def test_hidden_paths_are_out_of_scope():
+    for p in (".claude/agents/x.ts", ".agents/skills/run.py", "packages/a/.storybook/main.ts", ".github/scripts/a.mjs", ".eslintrc.js"):
+        assert classify_path(p) is None, p
+    assert classify_path("src/app/main.ts") is not None

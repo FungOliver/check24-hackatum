@@ -51,6 +51,9 @@ CONFIG_EXTS = {".yaml", ".yml", ".env", ".properties", ".toml", ".ini", ".conf",
 
 VENDORED = re.compile(r"(^|/)(node_modules|vendor|third_party|third-party|bower_components|\.yarn|dist|build|target|out|\.git|\.venv|venv|__pycache__|site-packages|Pods)/")
 IGNORED = re.compile(r"(^|/)(docs?|documentation|fixtures?|__fixtures__|examples?|samples?|\.github|\.idea|\.vscode)/")
+# anything hidden (a folder or file starting with a dot: .github, .claude, .agents, .storybook, .eslintrc.js ...) is
+# tooling or editor/agent configuration, not product code
+HIDDEN = re.compile(r"(^|/)\.[^/]+(/|$)")
 MINIFIED = re.compile(r"\.min\.(js|css)$|\.bundle\.js$|-bundle\.js$")
 GENERATED_PATH = re.compile(
     r"(\.pb\.go|_pb2(_grpc)?\.py|_pb2\.pyi|\.pb\.(h|cc)|_grpc\.pb\.go|\.g\.dart|\.generated\.\w+|\.gen\.\w+|_generated\.\w+|"
@@ -69,7 +72,7 @@ def classify_path(path: str) -> tuple[str, str] | None:
     role: code | manifest | deploy | config | contract. Test and generated are decided per snapshot
     (see kind_of), because they depend on the path *and* on a content flag.
     """
-    if VENDORED.search(path) or MINIFIED.search(path):
+    if HIDDEN.search(path) or VENDORED.search(path) or MINIFIED.search(path):
         return None
     p = PurePosixPath(path)
     name = p.name

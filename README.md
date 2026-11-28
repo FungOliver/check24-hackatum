@@ -16,13 +16,24 @@ scripts/radar-server.sh start     # http://localhost:8080  (stop | restart | sta
 ```
 
 Open the dashboard, pick a repository in the header or add one with **+ GitHub repo** (any public
-`https://github.com/owner/repo`). Adding clones the last two years of history and analyses the current commit first,
+`https://github.com/owner/repo`). Adding clones the full history and analyses the current commit first,
 then about one commit per month across the whole range, then the rest (daily for the last 3 months, weekly before),
 so the charts fill in progressively. Artemis is preloaded.
 
 CLI (same engine, from `analyzer/`): `uv run radar add <github-url>`, `radar run <name> --path <clone>`,
-`radar work <name>`, `radar rescore <name>`, `radar serve`. Settings: `RADAR_HISTORY_YEARS` (default 2),
+`radar work <name>`, `radar rescore <name>`, `radar serve`. Settings: `RADAR_HISTORY_YEARS` (default 0 = full history),
 `RADAR_LLM_BUDGET` (USD per server run, default 30), `RADAR_MODEL` (default `claude-opus-5-5`), `RADAR_PORT`.
+
+**Pausing the code structure analysis** (snapshots, splits, LLM, rescores) for all repositories:
+`uv run radar structure pause|resume`, `POST /api/structure {"paused": true}`, or the link in a repository's status
+banner. Git history is still mined while paused, so the change coupling view works; queued jobs continue on resume.
+
+**More history for an existing clone:** `uv run radar deepen <repo>` fetches the full history of a shallow clone
+(or `--since YYYY-MM-DD`) and queues re-mining; no extra code structure snapshots are planned.
+
+**Scope:** hidden folders and files (anything starting with a dot: `.github`, `.claude`, `.agents`, `.storybook`,
+`.eslintrc.js` ...), vendored code and minified bundles are never analysed. After a scope rule changes,
+`uv run radar prune <repo>` removes the files that are now out of scope from the stored snapshots and queues a rescore.
 
 CI hook: `POST /api/r/<repo>/hooks/merge {"sha": "..."}` queues a merge commit ahead of any backfill work.
 
@@ -71,6 +82,25 @@ band. The table and the unit drawer show each decision with its source and reaso
   every unit labelled, highlighted ones in colour, the worst highlighted by default; hover shows the commit, clicking
   the background jumps to that commit, clicking a line or label opens that unit; the legend's "other units" menu adds a highlight,
   clicking a coloured name removes it).
+- **Change coupling** tab: a weighted graph between all code files for the last week, month or year before the
+  selected commit, or all time (the whole history). Every commit adds 1 between each pair of files it touches. Left out: bot commits, commits with more
+  than N code files (selectable 5–200, default 50) and, optionally, commits whose message starts like a refactoring
+  (refactor, rename, move, migrate, clean up, bump, upgrade, reformat, lint ...); the info line lists what was left out.
+  Test code is always ignored here (tests, test utilities, fixtures, mocks, benchmarks, test runner configs, e2e) as
+  are generated code, tool configuration (`eslint.config.mjs`, `vite.config.ts`, lint rules ...) and hidden folders; in n8n tests are about half of all code files. File pairs are weighted by Jaccard similarity (shared commits / commits that touch
+  either file; pairs need at least 2 shared commits to group), so a file that changes with everything is close to
+  nothing in particular. Grouping is selectable: *average linkage* (merge the two groups whose file pairs are on
+  average most similar, as long as that average reaches the threshold, so one strong pair cannot chain two large
+  groups together; computed in the browser) or *Louvain* communities (dense inside, sparse outside; resolution slider,
+  fixed seed; computed on the server: `GET /api/r/<repo>/cochange/louvain`);
+  edges between nodes show the max, average or sum (switch) of the pair similarities across them, as width.
+  The *activity* slider hides nodes changed in fewer commits than set (distinct commits touching any of the node's
+  files, so a commit that changes several files of one group counts once). Clicking a node lists its files and the
+  nodes it changes together with.
+  All nodes are shown (fcose layout; names of single files appear when zooming in). It needs only the mined git
+  history, so it also works while the code structure analysis is paused, and it counts any common source language
+  (Rust, C/C++, Swift, ...), not just the five the structure analysis parses.
+  Data: `GET /api/r/<repo>/cochange?period=week|month|year|all`; grouping and aggregation run in the browser.
 - **Code structure / Teams & authors** tabs in the header. *Teams & authors* is a placeholder (TODO in
   `web/src/radar/PeopleView.tsx`) for an analysis on the team and author level.
 - **⚙ Settings** (far right of the header) opens a popup with two tabs for the current level:

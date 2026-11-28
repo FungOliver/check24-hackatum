@@ -40,6 +40,23 @@ from .scoring import score_units
 VIEWS_DIR = Path(__file__).parent / "views"
 
 
+# Pausing the code structure analysis (snapshots, splits, LLM, rescores) leaves only git mining running, which is all
+# the change coupling view needs. Queued jobs stay queued and continue on resume.
+PAUSE_FILE = DATA_DIR / "structure.paused"
+
+
+def structure_paused() -> bool:
+    return PAUSE_FILE.exists()
+
+
+def set_structure_paused(paused: bool) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if paused:
+        PAUSE_FILE.write_text("paused\n")
+    elif PAUSE_FILE.exists():
+        PAUSE_FILE.unlink()
+
+
 def db_path(name: str) -> Path:
     return DATA_DIR / f"{name}.sqlite"
 
@@ -198,7 +215,8 @@ def add_merge(ctx: Ctx, sha: str) -> int:
 def work(ctx: Ctx, max_jobs: int | None = None) -> int:
     done = 0
     while max_jobs is None or done < max_jobs:
-        job = ctx.con.execute("SELECT * FROM job WHERE status='queued' ORDER BY priority DESC, id LIMIT 1").fetchone()
+        only_mining = " AND kind='mine'" if structure_paused() else ""
+        job = ctx.con.execute(f"SELECT * FROM job WHERE status='queued'{only_mining} ORDER BY priority DESC, id LIMIT 1").fetchone()
         if not job:
             break
         ctx.con.execute("UPDATE job SET status='running', started=? WHERE id=?", (db.now(), job["id"]))
@@ -608,6 +626,29 @@ def refine(ctx: Ctx, view: str, scope: str) -> None:
     if before is None or p.id != before.id:
         if not ctx.con.execute("SELECT 1 FROM job WHERE kind='rescore' AND status='queued'").fetchone():
             enqueue(ctx.con, "rescore", {"reason": f"LLM split for {scope}"}, priority=P_EARLY_RESCORE)
+
+
+def prune_out_of_scope(con: sqlite3.Connection) -> dict:
+    """After the scope rules changed (e.g. hidden folders are now ignored): drop files that are out of scope from the
+    stored snapshots, with their edges and file-level findings, and queue a rescore. Much cheaper than re-processing,
+    and safe: re-processing would remove exactly the same rows."""
+    paths = [r[0] for r in con.execute("SELECT DISTINCT path FROM snapshot_file")]
+    gone = sorted(p for p in paths if classify_path(p) is None)
+    if not gone:
+        return {"files": 0}
+    con.execute("CREATE TEMP TABLE IF NOT EXISTS gone (path TEXT PRIMARY KEY)")
+    con.execute("DELETE FROM gone")
+    con.executemany("INSERT INTO gone VALUES (?)", [(p,) for p in gone])
+    n_files = con.execute("DELETE FROM snapshot_file WHERE path IN (SELECT path FROM gone)").rowcount
+    n_edges = con.execute("DELETE FROM file_edge WHERE src IN (SELECT path FROM gone) OR dst IN (SELECT path FROM gone)").rowcount
+    goneset = set(gone)
+    ids = [r[0] for r in con.execute("SELECT id, files FROM finding WHERE view IS NULL") if goneset & set(json.loads(r[1]))]
+    con.executemany("DELETE FROM finding WHERE id=?", [(i,) for i in ids])
+    if not con.execute("SELECT 1 FROM job WHERE kind='rescore' AND status='queued'").fetchone():
+        enqueue(con, "rescore", {"reason": "out-of-scope files pruned"}, priority=P_USER_RESCORE)
+    db.audit(con, "prune", {"paths": len(gone), "rows": n_files, "edges": n_edges, "findings": len(ids)}, "pipeline", "scope rules changed")
+    con.commit()
+    return {"paths": len(gone), "snapshot_files": n_files, "edges": n_edges, "findings": len(ids)}
 
 
 def reprocess(con: sqlite3.Connection) -> int:

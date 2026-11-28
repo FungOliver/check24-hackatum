@@ -38,7 +38,7 @@ from .calibrate import calibrate as run_calibration
 from .resolve import Edge
 
 WEB_DIST = Path(os.environ.get("RADAR_WEB_DIST", ROOT / "web" / "dist"))
-HISTORY_YEARS = float(os.environ.get("RADAR_HISTORY_YEARS", "2"))
+HISTORY_YEARS = float(os.environ.get("RADAR_HISTORY_YEARS", "0"))  # 0 = the full history
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,80}$")
 GITHUB_RE = re.compile(r"^(?:https?://)?(?:www\.)?github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?(?:[#?].*)?$")
 SHORT_RE = re.compile(r"^([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$")
@@ -75,10 +75,35 @@ class ResplitIn(BaseModel):
     reason: str
 
 
+class StructureIn(BaseModel):
+    paused: bool
+
+
 class RepoIn(BaseModel):
     url: str
 
 
+SOURCE_EXT = re.compile(r"\.(rs|c|cc|cpp|cxx|h|hh|hpp|m|mm|swift|rb|scala|sc|kt|kts|dart|ex|exs|erl|hs|ml|fs|clj|cljs|lua|r|jl|zig|nim|"
+                        r"vue|svelte|sh|bash|ps1|sql|proto|graphql|cs|go|py|java|ts|tsx|js|jsx|mjs|cjs|php)$")
+# test support code that the general test pattern does not catch (benchmarks, test utils, fixtures, e2e runners)
+TEST_SUPPORT = re.compile(r"(^|/)([\w-]*test[-_]?utils?|[\w-]*-testing|testing|fixtures?|mock-data|mocks?|micro)?benchmarks?/|"
+                          r"(^|/)([\w-]*test[-_]?utils?|[\w-]*-testing|fixtures?|mock-data|__mocks__|cypress|playwright|vitest-config)/|"
+                          r"\.(cy|e2e|bench)\.[a-z]+$|\.(test|spec)\.(mjs|cjs|mts|cts)$|\.(test|spec)[.-][\w.-]+\.[a-z]+$|"
+                          r"(^|/)[\w.-]*(vitest|jest|karma|stryker)[\w.-]*\.(ts|js|mjs|cjs|mts|cts)$|"
+                          r"(^|/)(playwright|cypress)[\w.-]*\.config[\w.-]*\.[a-z]+$|"
+                          r"(^|/)\.[^/]+(/|$)", re.I)  # hidden folders and files: tooling (.github, .claude, .agents, .eslintrc.js ...)
+
+# tool configuration that changes with everything (lint rule updates, build tweaks) and links unrelated files
+TOOL_CONFIG = re.compile(r"(^|/)(eslint|prettier|stylelint|babel|webpack|rollup|vite|vitest|tsup|esbuild|tailwind|postcss|commitlint|"
+                         r"lint-staged|biome|turbo|nx|karma|jest|svelte|next|nuxt|astro|remix|metro|tsconfig)[\w.-]*\.(js|cjs|mjs|ts|cts|mts|json)$|"
+                         r"\.config\.(js|cjs|mjs|ts|cts|mts)$|(^|/)(eslint|eslint-rules|eslint-plugin[\w-]*|lint-rules)/")
+
+# commit messages of mass changes that say nothing about how the code belongs together
+REFACTOR = re.compile(
+    # the subject starts (after an optional "Area:" prefix) with what the commit does: a refactoring or mass change
+    r"^\s*(?:[\w .&/()-]{1,40}:\s*)?(?:\[[^\]]*\]\s*)?"
+    r"(refactor\w*|renam\w*|mov(e|es|ed|ing)\b|reformat\w*|format (the )?code|apply (prettier|spotless|formatting|linter)|"
+    r"lint\w*|migrat\w*|clean[- ]?up|bump\w*|upgrad\w*|update (the )?(license|copyright)|codemod|sort imports)", re.I)
 OVERRIDE_KINDS = {"rename", "move", "add_unit", "merge", "set_kind", "set_layer", "set_purpose", "edge", "stop", "deeper"}
 
 
@@ -379,6 +404,119 @@ def create_repo_app(name: str) -> FastAPI:
     def jobs(limit: int = 30):
         return [dict(r) for r in con().execute("SELECT id, kind, payload, status, priority, created, started, finished, error FROM job ORDER BY id DESC LIMIT ?", (limit,))]
 
+    def cochange_end(snapshot: int | None) -> int:
+        if snapshot is not None:
+            return snapshot_row(snapshot)["date"]
+        c = con()
+        r = c.execute("SELECT MAX(date) FROM snapshot WHERE status='done'").fetchone()
+        return r[0] or c.execute("SELECT MAX(date) FROM git_commit").fetchone()[0] or 0
+
+    @lru_cache(maxsize=12)
+    def cochange_data(period: str, end: int, max_files: int, skip_refactors: bool) -> dict:
+        """Co-change counts for one period (cached: the slider-driven Louvain calls reuse them)."""
+        days = {"week": 7, "month": 30, "year": 365, "all": None}[period]
+        start = 0 if days is None else end - days * 86400  # all: every commit in the clone
+        from .extract import GENERATED_PATH, TEST_PATH, VENDORED, classify_path
+        from .history import BOT
+
+        by_commit: dict[str, set[int]] = defaultdict(set)
+        info: dict[str, tuple[str, str]] = {}
+        latest_path: dict[int, tuple[int, str]] = {}
+        for sha, date, path, fid, author, message in con().execute(
+                "SELECT ch.sha, ch.date, ch.path, ch.fid, cm.author, cm.message FROM git_change ch JOIN git_commit cm ON cm.sha=ch.sha "
+                "WHERE ch.date>? AND ch.date<=? ORDER BY ch.date", (start, end)):
+            info[sha] = (author or "", message or "")
+            # tests, test support, generated code and tool configuration would dominate and say nothing about structure
+            if TEST_PATH.search(path) or TEST_SUPPORT.search(path) or GENERATED_PATH.search(path) or TOOL_CONFIG.search(path):
+                continue
+            cls = classify_path(path)
+            # any common source language counts here, not just the five the structure analysis parses
+            if not (cls is not None and cls[1] == "code") and not (SOURCE_EXT.search(path) and not VENDORED.search(path)):
+                continue
+            by_commit[sha].add(fid)
+            if fid not in latest_path or date >= latest_path[fid][0]:
+                latest_path[fid] = (date, path)
+        pairs: dict[tuple[int, int], int] = defaultdict(int)
+        commits_per_file: dict[int, int] = defaultdict(int)
+        kept: list[list[int]] = []
+        skipped = {"bots": 0, "large": 0, "refactor": 0}
+        dropped = []
+        for sha, fids in by_commit.items():
+            author, message = info[sha]
+            reason = ("bots" if BOT.search(author) else "large" if len(fids) > max_files
+                      else "refactor" if skip_refactors and REFACTOR.search(message) else None)
+            if reason:
+                skipped[reason] += 1
+                dropped.append({"sha": sha, "files": len(fids), "reason": reason, "message": message[:140]})
+                continue
+            fl = sorted(fids)
+            kept.append(fl)
+            for f in fl:
+                commits_per_file[f] += 1
+            for a in range(len(fl)):
+                for b in range(a + 1, len(fl)):
+                    pairs[(fl[a], fl[b])] += 1
+        index = {fid: k for k, fid in enumerate(sorted(commits_per_file, key=lambda f: latest_path[f][1]))}
+        files = [{"path": latest_path[f][1], "commits": commits_per_file[f]} for f in sorted(index, key=index.get)]
+        dropped.sort(key=lambda x: (-x["files"], x["sha"]))
+        return {
+            "period": period, "start": start, "end": end, "commits": len(kept),
+            "skipped": skipped, "skipped_large": sum(skipped.values()), "largest_skipped": dropped[:12],
+            "files": files,
+            "pairs": [[index[a], index[b], w] for (a, b), w in pairs.items()],
+            # the files of every counted commit, so the browser can count distinct commits per (grouped) node
+            "commit_files": [[index[f] for f in fl] for fl in kept],
+            "max_files": max_files, "skip_refactors": skip_refactors,
+        }
+
+    def check_cochange_args(period: str, max_files: int):
+        if period not in ("week", "month", "year", "all"):
+            raise HTTPException(400, "period must be week, month, year or all")
+        if not 1 <= max_files <= 200:  # above that, single commits create hundreds of thousands of pairs
+            raise HTTPException(400, "max_files must be between 1 and 200")
+
+    @app.get("/api/cochange")
+    def cochange(period: str = "month", snapshot: int | None = None, max_files: int = 50, skip_refactors: bool = False):
+        """Co-change graph between files: for every commit in the period, +1 between every pair of files it touches.
+
+        The period ends at the selected commit (or the newest analysed one). Left out: bot commits, commits touching
+        more than `max_files` code files and, with `skip_refactors`, commits whose message reads like a refactoring;
+        test code, generated code and tool configuration. Normalising (Jaccard) and grouping happen in the browser;
+        Louvain communities come from /api/cochange/louvain.
+        """
+        check_cochange_args(period, max_files)
+        return cochange_data(period, cochange_end(snapshot), max_files, skip_refactors)
+
+    @app.get("/api/cochange/louvain")
+    def cochange_louvain(period: str = "month", snapshot: int | None = None, max_files: int = 50, skip_refactors: bool = False,
+                         resolution: float = 1.0, min_shared: int = 2):
+        """Louvain communities on the Jaccard-weighted co-change graph (pairs with >= min_shared shared commits).
+        Returns one community id per file (in the order of /api/cochange's files); -1 = no community (alone)."""
+        check_cochange_args(period, max_files)
+        if not 0.05 <= resolution <= 20:
+            raise HTTPException(400, "resolution must be between 0.05 and 20")
+        return louvain(period, cochange_end(snapshot), max_files, skip_refactors, round(resolution, 3), min_shared)
+
+    @lru_cache(maxsize=32)
+    def louvain(period: str, end: int, max_files: int, skip_refactors: bool, resolution: float, min_shared: int) -> dict:
+        import networkx as nx
+
+        d = cochange_data(period, end, max_files, skip_refactors)
+        c = [f["commits"] for f in d["files"]]
+        g = nx.Graph()
+        for a, b, w in d["pairs"]:
+            if w >= min_shared:
+                g.add_edge(a, b, weight=w / (c[a] + c[b] - w))  # Jaccard
+        comm = [-1] * len(c)
+        if g.number_of_edges():
+            parts = sorted((sorted(x) for x in nx.community.louvain_communities(g, weight="weight", resolution=resolution, seed=1)),
+                           key=lambda x: (-len(x), x[0]))
+            for k, members in enumerate(parts):
+                if len(members) > 1:
+                    for f in members:
+                        comm[f] = k
+        return {"resolution": resolution, "community": comm}
+
     @app.get("/api/source", response_class=PlainTextResponse)
     def source(path: str, snapshot: int | None = None):
         snap = snapshot_row(snapshot)
@@ -498,12 +636,18 @@ class Registry:
         self.llm = llm
         self.ctxs: dict[str, pipeline.Ctx] = {}
         DATA_DIR.mkdir(parents=True, exist_ok=True)
+        resume = []
         for f in sorted(DATA_DIR.glob("*.sqlite")):
             pipeline.requeue_interrupted(f.stem)
             c = db.connect(f)
             pipeline.seed_views(c)  # also migrates older databases (fixed CTO/Service views -> recursive levels)
             c.close()
             self.apps[f.stem] = create_repo_app(f.stem)
+            if self.meta(f.stem, "status") == "cloning":  # interrupted by a restart: pick up where it stopped
+                resume.append(f.stem)
+        for name in resume:
+            url = self.meta(name, "url") or ""
+            threading.Thread(target=self._clone, args=(name, url, WORK_DIR / name), daemon=True).start()
 
     def names(self) -> list[str]:
         with self.lock:
@@ -534,6 +678,8 @@ class Registry:
             status = db.get_meta(c, "status") or "ready"
             if status not in ("cloning", "error"):
                 status = "analysing" if (jobs.get("queued") or jobs.get("running")) else "ready"
+                if status == "analysing" and pipeline.structure_paused() and not jobs.get("running"):
+                    status = "paused"
             return {"name": name, "url": db.get_meta(c, "url"), "status": status, "message": db.get_meta(c, "message") or "",
                     "snapshots_done": snaps.get("done", 0), "snapshots_total": sum(snaps.values()),
                     "jobs_queued": jobs.get("queued", 0), "running": dict(running) if running else None,
@@ -559,7 +705,7 @@ class Registry:
         pipeline.init_repo(name, dest).con.close()
         self.meta(name, "url", clean)
         self.meta(name, "status", "cloning")
-        self.meta(name, "message", f"cloning {clean} (history of the last {HISTORY_YEARS:g} years)")
+        self.meta(name, "message", f"cloning {clean} ({'full history' if not HISTORY_YEARS else f'history of the last {HISTORY_YEARS:g} years'})")
         with self.lock:
             self.apps[name] = create_repo_app(name)
         threading.Thread(target=self._clone, args=(name, clean, dest), daemon=True).start()
@@ -567,11 +713,15 @@ class Registry:
 
     def _clone(self, name: str, url: str, dest: Path) -> None:
         try:
+            if (dest / ".git").exists() and subprocess.run(["git", "-C", str(dest), "rev-parse", "--verify", "HEAD"],
+                                                           capture_output=True).returncode != 0:
+                raise RuntimeError(f"the clone in {dest} is incomplete; remove that folder and add the repository again")
             if not (dest / ".git").exists():
                 WORK_DIR.mkdir(parents=True, exist_ok=True)
-                since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - HISTORY_YEARS * 365 * 86400))
-                res = subprocess.run(["git", "clone", "--quiet", f"--shallow-since={since}", url, str(dest)],
-                                     capture_output=True, text=True, timeout=3600)
+                args = ["git", "clone", "--quiet"]
+                if HISTORY_YEARS:
+                    args.append("--shallow-since=" + time.strftime("%Y-%m-%d", time.gmtime(time.time() - HISTORY_YEARS * 365 * 86400)))
+                res = subprocess.run([*args, url, str(dest)], capture_output=True, text=True, timeout=4 * 3600)
                 if res.returncode != 0:
                     raise RuntimeError(res.stderr.strip()[-400:] or "git clone failed")
             self.meta(name, "message", "mining git history and planning snapshots")
@@ -617,11 +767,17 @@ def create_app(background_worker: bool = True):
 
     @main.get("/api/repos")
     def repos():
-        return {"repos": [reg.summary(n) for n in reg.names()], "llm": llm.stats()}
+        return {"repos": [reg.summary(n) for n in reg.names()], "llm": llm.stats(), "structure_paused": pipeline.structure_paused()}
 
     @main.post("/api/repos")
     def add_repo(r: RepoIn):
         return reg.add(r.url)
+
+    @main.post("/api/structure")
+    def structure(s: StructureIn):
+        """Pause or resume the code structure analysis for all repositories (git mining keeps running)."""
+        pipeline.set_structure_paused(s.paused)
+        return {"paused": pipeline.structure_paused()}
 
     @main.on_event("startup")
     def _start():

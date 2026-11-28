@@ -183,6 +183,21 @@ export interface Calibration {
   note: string
 }
 
+export interface Cochange {
+  period: string
+  start: number
+  end: number
+  commits: number
+  skipped_large: number
+  skipped: { bots: number; large: number; refactor: number }
+  largest_skipped: { sha: string; files: number; reason: string; message: string }[]
+  skip_refactors: boolean
+  max_files: number
+  files: { path: string; commits: number }[]
+  pairs: [number, number, number][] // [file index, file index, commits that changed both]
+  commit_files: number[][] // file indexes of every counted commit
+}
+
 export interface AuditRow {
   id: number
   ts: number
@@ -195,7 +210,7 @@ export interface AuditRow {
 export interface RepoSummary {
   name: string
   url: string | null
-  status: 'cloning' | 'queued' | 'analysing' | 'ready' | 'error'
+  status: 'cloning' | 'queued' | 'analysing' | 'paused' | 'ready' | 'error'
   message: string
   snapshots_done: number
   snapshots_total: number
@@ -207,6 +222,7 @@ export interface RepoSummary {
 export interface ReposData {
   repos: RepoSummary[]
   llm: { model: string; calls: number; cached: number; cost_usd: number; budget_usd: number; available: boolean; errors: string[] }
+  structure_paused: boolean
 }
 
 // every per-repository call goes to api/r/<repo>/...
@@ -231,6 +247,11 @@ const q = (o: Record<string, string | number | undefined | null>) =>
 
 export const api = {
   repos: () => get<ReposData>('api/repos'),
+  cochangeLouvain: (period: string, snapshot: number | undefined, maxFiles: number, skipRefactors: boolean, resolution: number) =>
+    get<{ resolution: number; community: number[] }>(`${R()}cochange/louvain?${q({ period, snapshot, max_files: maxFiles, skip_refactors: skipRefactors ? 'true' : undefined, resolution })}`),
+  cochange: (period: string, snapshot: number | undefined, maxFiles: number, skipRefactors: boolean) =>
+    get<Cochange>(`${R()}cochange?${q({ period, snapshot, max_files: maxFiles, skip_refactors: skipRefactors ? 'true' : undefined })}`),
+  setStructurePaused: (paused: boolean) => send<{ paused: boolean }>('POST', 'api/structure', { paused }),
   addRepo: (url: string) => send<RepoSummary>('POST', 'api/repos', { url }),
   meta: () => get<Meta>(`${R()}meta`),
   view: (view: string, scope: string, snapshot: number | undefined, mode: string) => get<ViewData>(`${R()}view?${q({ view, scope, snapshot, mode })}`),

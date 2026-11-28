@@ -6,13 +6,14 @@ import { GraphOverview, ProblemsOverview } from './Overview'
 import { PeopleView } from './PeopleView'
 import { CommitPicker } from './CommitPicker'
 import { LeafView } from './LeafView'
+import { CochangeView } from './CochangeView'
 
 interface Route {
   repo: string
   scope: string // level path: repo, repo/<unit>, repo/<unit>/<part>, ...
   snapshot?: number
   range: string // month | year | full | custom:<from>:<to>
-  tab: 'structure' | 'people' // code structure levels, or teams & authors
+  tab: 'structure' | 'people' | 'cochange' // code structure levels, teams & authors, change coupling
 }
 
 function parseHash(): Route {
@@ -25,7 +26,7 @@ function parseHash(): Route {
     scope: scope.startsWith('repo') ? scope : 'repo',
     snapshot: p.get('snapshot') ? Number(p.get('snapshot')) : undefined,
     range: p.get('range') ?? 'full',
-    tab: p.get('tab') === 'people' ? 'people' : 'structure',
+    tab: p.get('tab') === 'people' ? 'people' : p.get('tab') === 'cochange' ? 'cochange' : 'structure',
   }
 }
 
@@ -41,7 +42,7 @@ function toHash(r: Route): string {
 // history is always shown with today's split applied to every past commit (re-projected)
 const MODE = 'reprojected'
 
-const STATUS_LABEL: Record<string, string> = { cloning: 'cloning', queued: 'queued', analysing: 'analysing', ready: 'ready', error: 'error' }
+const STATUS_LABEL: Record<string, string> = { cloning: 'cloning', queued: 'queued', analysing: 'analysing', paused: 'structure analysis paused', ready: 'ready', error: 'error' }
 
 export default function App() {
   const [route, setRoute] = useState<Route>(parseHash())
@@ -258,15 +259,16 @@ export default function App() {
         <span className="seg top-center" title="what to analyse">
           <button className={route.tab === 'structure' ? 'on' : ''} onClick={() => go({ tab: 'structure' })}>Code structure</button>
           <button className={route.tab === 'people' ? 'on' : ''} onClick={() => go({ tab: 'people' })}>Teams &amp; authors</button>
+          <button className={route.tab === 'cochange' ? 'on' : ''} onClick={() => go({ tab: 'cochange' })}>Change coupling</button>
         </span>
         <div className="top-right">
         <CommitPicker snapshots={done} value={route.snapshot} onChange={(sid) => go({ snapshot: sid })} />
-        <span className="seg small">
+        {route.tab !== 'cochange' && <span className="seg small">
           {(['month', 'year', 'full'] as const).map((r) => (
             <button key={r} className={route.range === r ? 'on' : ''} onClick={() => go({ range: r })}>{r === 'month' ? 'Last month' : r === 'year' ? 'Last year' : 'Full history'}</button>
           ))}
           <button className={route.range.startsWith('custom') ? 'on' : ''} onClick={() => go({ range: `custom:${customFrom}:${customTo}` })}>Custom</button>
-        </span>
+        </span>}
         {route.range.startsWith('custom') && (
           <span className="row small">
             <input type="date" value={customFrom} onChange={(e) => go({ range: `custom:${e.target.value}:${customTo}` })} />–
@@ -287,7 +289,7 @@ export default function App() {
             <button onClick={() => setAdding(false)}>Cancel</button>
           </div>
           <div className="faint small" style={{ marginTop: 6 }}>
-            Clones the last two years of history, analyses the current commit first, then about one commit per month, then the rest
+            Clones the full history, analyses the current commit first, then about one commit per month, then the rest
             (daily for 3 months, weekly before). Large repositories take several minutes before the first view appears.
           </div>
           {addErr && <div className="err">{addErr}</div>}
@@ -300,7 +302,14 @@ export default function App() {
           {current.snapshots_total > 0 && <> · {current.snapshots_done} of {current.snapshots_total} snapshots analysed</>}
           {current.running && <> · now: {current.running.kind}{current.running.kind === 'refine' ? ' (LLM split of a service)' : ''}</>}
           {current.message && <div className="small">{current.message}</div>}
-          {current.status !== 'error' && !ready && <div className="small faint">The dashboard appears as soon as the current commit is analysed.</div>}
+          {current.status !== 'error' && !ready && route.tab === 'structure' && current.status !== 'paused' && <div className="small faint">The dashboard appears as soon as the current commit is analysed.</div>}
+          {repos && (current.status === 'analysing' || current.status === 'paused' || repos.structure_paused) && (
+            <div className="small" style={{ marginTop: 4 }}>
+              {repos.structure_paused
+                ? <>Code structure analysis is paused for all repositories (git history is still mined, so change coupling works). <a onClick={async () => { await api.setStructurePaused(false); setRepos(await api.repos()) }}>Resume</a></>
+                : <a onClick={async () => { await api.setStructurePaused(true); setRepos(await api.repos()) }}>Pause the code structure analysis</a>}
+            </div>
+          )}
         </div>
       )}
 
@@ -309,6 +318,8 @@ export default function App() {
         <div className="card" style={{ margin: 16 }}>No repositories yet. Use “+ GitHub repo” to add one.</div>
       )}
       {route.tab === 'people' && <PeopleView repo={current} />}
+      {/* change coupling needs only the mined git history, not the code structure analysis */}
+      {route.tab === 'cochange' && route.repo && current && current.status !== 'cloning' && current.status !== 'error' && <CochangeView repo={route.repo} snapshot={route.snapshot} />}
       {route.tab === 'structure' && leaf && !data && <LeafView scope={route.scope} snapshot={route.snapshot} onGo={(scope) => go({ scope })} />}
       {route.tab === 'structure' && data && (
         <div className="page">
