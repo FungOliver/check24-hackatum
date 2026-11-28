@@ -150,3 +150,11 @@ button:disabled { opacity: 0.5; cursor: default; }
 .picker-msg { color: var(--ink-2); }
 
 .icon-btn { font-size: 16px; line-height: 1; padding: 4px 9px; }
+
+.legend-more { position: relative; }
+.legend-more summary { cursor: pointer; list-style: none; }
+.legend-more summary::-webkit-details-marker { display: none; }
+.legend-pop { position: absolute; z-index: 15; top: calc(100% + 4px); left: 0; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15); padding: 6px; display: flex; flex-direction: column; gap: 3px;
+  max-height: 260px; overflow: auto; min-width: 200px; }
+.legend-pop button { text-align: left; font-size: 12px; }

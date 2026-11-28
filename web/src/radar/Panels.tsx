@@ -136,7 +136,6 @@ export function RankingTable(props: {
         <thead>
           <tr>
             <th />
-            {th('rank', 'Rank', true)}
             {th('name', 'Unit')}
             {th('absolute', 'Absolute', true)}
             {th('relative', 'Relative', true)}
@@ -157,7 +156,6 @@ export function RankingTable(props: {
                 <td onClick={(e) => { e.stopPropagation(); onToggle(u.uid) }} title="highlight in the chart">
                   <span className="swatch" style={{ background: u.uid in highlight ? slotColor(highlight[u.uid]) : 'transparent', border: '1px solid var(--axis)' }} />
                 </td>
-                <td className="num">{(metric === 'absolute' ? u.rank_abs : u.rank_rel) ?? '–'}</td>
                 <td>
                   <b>{u.name}</b> <span className="faint small">{u.kind}</span>
                   {u.purpose && <div className="faint small" style={{ maxWidth: 260 }}>{u.purpose}</div>}
@@ -179,7 +177,7 @@ export function RankingTable(props: {
         </tbody>
       </table>
       <div className="faint small" style={{ marginTop: 6 }}>
-        Rank N of N = most structural debt (needs the most attention), rank 1 = least. Absolute = penalty points; relative = points per 1,000 (language-normalised) lines + k. Δ = change over the selected time range (▲ = more debt).
+        Sorted with the units that need the most attention first. Absolute = penalty points; relative = points per 1,000 (language-normalised) lines + k. Δ = change over the selected time range (▲ = more debt).
       </div>
     </div>
   )

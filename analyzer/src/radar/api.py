@@ -233,8 +233,10 @@ def create_repo_app(name: str) -> FastAPI:
         sid = snap["id"]
         c = cfg(view)
         part = partition_for(view, scope, sid, mode)
-        if part is None:
-            raise HTTPException(404, f"no split for {scope} at this commit (it is not split further here)")
+        scored = con().execute("SELECT 1 FROM unit_score WHERE snapshot=? AND view=? AND scope=? AND mode=? LIMIT 1", (sid, view, scope, mode)).fetchone()
+        if part is None or (scope.count("/") and scored is None):
+            # an old split may still exist for a unit that is no longer split further: never show a stale level
+            raise HTTPException(404, f"{scope} is not split further at this commit")
         files = view_scope_files(sid, view, scope, mode)
         a = part.assign(files)
         nonprod = {p for p, f in files.items() if f["role"] == "code" and f["kind"] in ("test", "generated")}

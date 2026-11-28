@@ -63,8 +63,10 @@ band. The table and the unit drawer show each decision with its source and reaso
 - **System-level problems:** cycles, forbidden directions, layer violations, hubs, unstable foundations, high coupling,
   change coupling and duplication across units, each with the edges or files involved and links into the code.
 - **Problems over time** (relative or absolute, rank position or problem points; the highest rank = most problems, on top;
-  every unit labelled, highlighted ones in colour; hover shows the commit, click jumps to it) and
-  the **ranking table** (change over the range, top problem categories, test and generated sub-scores).
+  every unit labelled, highlighted ones in colour, the worst highlighted by default; hover shows the commit, clicking
+  the background jumps to that commit, clicking a line or label opens that unit; the legend's "other units" menu adds a highlight,
+  clicking a coloured name removes it). A unit that is not split further opens a placeholder **unit overview**
+  (TODO in `web/src/radar/LeafView.tsx`).
 - **Code structure / Teams & authors** tabs in the header. *Teams & authors* is a placeholder (TODO in
   `web/src/radar/PeopleView.tsx`) for an analysis on the team and author level.
 - **⚙ Settings** (far right of the header) opens a popup with two tabs for the current level:

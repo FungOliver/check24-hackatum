@@ -15,10 +15,11 @@ export function RankingChart(props: {
   as: 'score' | 'rank'
   highlight: Record<string, number> // uid -> slot
   onToggle: (uid: string) => void
+  onOpen: (uid: string) => void // clicking a line or its label opens that unit
   selectedSnapshot: number | null
   onPickSnapshot: (sid: number) => void
 }) {
-  const { series, metric, as, highlight, onToggle, selectedSnapshot, onPickSnapshot } = props
+  const { series, metric, as, highlight, onToggle, onOpen, selectedSnapshot, onPickSnapshot } = props
   const wrap = useRef<HTMLDivElement>(null)
   const [W, setW] = useState(800)
   const [hoverIdx, setHoverIdx] = useState<number | null>(null)
@@ -100,8 +101,15 @@ export function RankingChart(props: {
             {l.name}
           </span>
         ))}
-        <span><span className="sw" style={{ borderTopColor: 'var(--context-line)' }} />other units ({ctx.length})</span>
-        <span className="faint">click a line or a table row to highlight (max {SLOTS})</span>
+        <details className="legend-more">
+          <summary><span className="sw" style={{ borderTopColor: 'var(--context-line)' }} />other units ({ctx.length}) ▾</summary>
+          <div className="legend-pop">
+            {[...ctx].sort((a, b) => a.name.localeCompare(b.name)).map((l) => (
+              <button key={l.uid} onClick={() => onToggle(l.uid)} disabled={Object.keys(highlight).length >= SLOTS}>+ {l.name}</button>
+            ))}
+          </div>
+        </details>
+        <span className="faint">click a line to open the unit · click a coloured name to remove it, “other units” to add one (max {SLOTS})</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${metric} ${as} per unit over time`}>
         {ticks.map((t) => (
@@ -124,7 +132,7 @@ export function RankingChart(props: {
         ))}
         {labels.map(({ l, y: ly, x: lx, on }) => (
           <text key={l.uid} x={lx + 6} y={ly + 4} fontSize={on ? 11 : 10} fill={on ? 'var(--ink)' : 'var(--muted)'} fontWeight={on ? 600 : 400}
-            style={{ cursor: 'pointer' }} onClick={() => onToggle(l.uid)}>{l.name}</text>
+            style={{ cursor: 'pointer' }} onClick={() => onOpen(l.uid)}>{l.name}<title>{l.name}: click to open</title></text>
         ))}
         <text transform={`translate(14, ${M.top + ih / 2}) rotate(-90)`} textAnchor="middle" fontSize={11} fill="var(--ink-2)">
           {as === 'rank' ? 'Rank' : 'Problems'}
@@ -139,11 +147,11 @@ export function RankingChart(props: {
         )}
         <rect x={M.left} y={M.top} width={iw} height={ih} fill="transparent" onMouseMove={onMove} onMouseLeave={() => setHoverIdx(null)}
           onClick={() => hoverIdx !== null && onPickSnapshot(snaps[hoverIdx].id)} style={{ cursor: 'crosshair' }} />
-        {/* wide invisible hit targets for context lines, above the crosshair rect */}
-        {ctx.map((l) => (
+        {/* wide invisible hit targets for every line, above the crosshair rect: click opens the unit */}
+        {[...ctx, ...hi].map((l) => (
           <path key={`hit-${l.uid}`} d={path(l.pts)} fill="none" stroke="transparent" strokeWidth={9}
-            onMouseEnter={() => setHoverUnit(l.uid)} onMouseLeave={() => setHoverUnit(null)} onClick={() => onToggle(l.uid)} style={{ cursor: 'pointer' }}>
-            <title>{l.name} (click to highlight)</title>
+            onMouseEnter={() => setHoverUnit(l.uid)} onMouseLeave={() => setHoverUnit(null)} onClick={() => onOpen(l.uid)} style={{ cursor: 'pointer' }}>
+            <title>{l.name}: click to open</title>
           </path>
         ))}
       </svg>

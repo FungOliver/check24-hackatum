@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, fmtDate, setRepo, VIEW, type Meta, type ReposData, type RepoSummary, type Series, type ViewData } from './api'
 import { RankingChart, SLOTS } from './Chart'
 import { Graph } from './Graph'
-import { Problems, RankingTable, SplitPanel, UnitDrawer, WeightsPanel } from './Panels'
+import { Problems, SplitPanel, UnitDrawer, WeightsPanel } from './Panels'
 import { PeopleView } from './PeopleView'
 import { CommitPicker } from './CommitPicker'
+import { LeafView } from './LeafView'
 
 interface Route {
   repo: string
@@ -57,6 +58,7 @@ export default function App() {
   const [file, setFile] = useState<{ path: string; lines?: [number, number] } | null>(null)
   const [tab, setTab] = useState<'split' | 'weights'>('split')
   const [settings, setSettings] = useState(false)
+  const [leaf, setLeaf] = useState(false)
   useEffect(() => {
     if (!settings) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSettings(false) }
@@ -150,7 +152,13 @@ export default function App() {
     setRepo(route.repo)
     api.view(VIEW, route.scope, route.snapshot, MODE)
       .then((d) => { if (alive) setData(d) })
-      .catch((e) => { if (alive) { setData(null); setErr(String(e)) } })
+      .catch((e) => {
+        if (!alive) return
+        setData(null)
+        // a unit that is not split further has no level of its own: show its unit overview instead
+        if (String(e).includes('404') && route.scope.includes('/')) setLeaf(true)
+        else setErr(String(e))
+      })
     return () => { alive = false }
   }, [route.repo, route.scope, route.snapshot, reload, ready])
   useEffect(() => {
@@ -166,11 +174,12 @@ export default function App() {
   useEffect(() => {
     setSelected(null)
     setFile(null)
+    setLeaf(false)
   }, [route.repo, route.scope])
   useEffect(() => {
     const key = data ? `${route.repo}/${data.view.name}/${data.scope}` : ''
     if (!data || key === highlightKey) return
-    const top = [...data.units].filter((u) => u.rank_abs !== null).sort((a, b) => (b.rank_abs ?? 0) - (a.rank_abs ?? 0)).slice(0, 5) // the five that need the most attention
+    const top = [...data.units].filter((u) => u.rank_rel !== null).sort((a, b) => (b.rank_rel ?? 0) - (a.rank_rel ?? 0)).slice(0, 5) // the five that need the most attention (relative, the default)
     setHighlight(Object.fromEntries(top.map((u, i) => [u.uid, i])))
     setHighlightKey(key)
   }, [data, highlightKey, route.repo])
@@ -294,6 +303,7 @@ export default function App() {
         <div className="card" style={{ margin: 16 }}>No repositories yet. Use “+ GitHub repo” to add one.</div>
       )}
       {route.tab === 'people' && <PeopleView repo={current} />}
+      {route.tab === 'structure' && leaf && !data && <LeafView scope={route.scope} onGo={(scope) => go({ scope })} />}
       {route.tab === 'structure' && data && (
         <div className="page">
           <div className="span2 row">
@@ -331,14 +341,10 @@ export default function App() {
                 <button className={as === 'rank' ? 'on' : ''} onClick={() => setAs('rank')}>Rank position</button>
               </span>
             </div>
-            {series && <RankingChart series={series} metric={metric} as={as} highlight={highlight} onToggle={toggle}
+            {series && <RankingChart series={series} metric={metric} as={as} highlight={highlight} onToggle={toggle} onOpen={(uid) => go({ scope: `${data.scope}/${uid}` })}
               selectedSnapshot={data.snapshot.id} onPickSnapshot={(sid) => go({ snapshot: sid })} />}
           </div>
 
-          <div className="card span2">
-            <h2>Ranking <span className="faint small">{metric}, at {fmtDate(data.snapshot.date)}</span></h2>
-            <RankingTable data={data} series={series} metric={metric} highlight={highlight} selected={selected} onSelect={setSelected} onToggle={toggle} onOpen={openChild} />
-          </div>
 
         </div>
       )}
