@@ -1,0 +1,83 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.058368,
+ "output": {
+  "style": "Layered split (API/web, application services, persistence, domain), because the exam module follows the classic Spring layering of web, service, repository, domain and dto packages; tests are kept as one unit as in the previous split.",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST controllers for exam management, conduction and admin endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/web/**"
+    ]
+   },
+   {
+    "name": "api",
+    "purpose": "Module API facades exposing exam functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/api/**"
+    ]
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for exam, conduction, room and submission payloads",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/dto/**"
+    ]
+   },
+   {
+    "name": "service",
+    "purpose": "Application services implementing exam lifecycle, conduction, rooms and grading logic",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/service/**"
+    ]
+   },
+   {
+    "name": "module-config",
+    "purpose": "Top-level exam module configuration and shared constants",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/*"
+    ]
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data JPA repositories for exam entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/repository/**"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA domain model for exams, student exams, events and rooms",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/domain/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration and unit tests, test repositories and utilities for the exam module",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

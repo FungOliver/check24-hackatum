@@ -1,0 +1,75 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.064847,
+ "output": {
+  "style": "Layered split (API/web, application services, DTOs, persistence, domain) because the quiz module is organized in classic Spring layer packages; tests kept as their own unit.",
+  "units": [
+   {
+    "name": "quiz-web",
+    "purpose": "REST controllers exposing quiz endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/web/**"
+    ]
+   },
+   {
+    "name": "quiz-api",
+    "purpose": "Module-facing API facades used by other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/api/**"
+    ]
+   },
+   {
+    "name": "quiz-service",
+    "purpose": "Application services for quiz lifecycle, submissions, scoring and reevaluation, plus module config",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/service/**",
+     "src/main/java/de/tum/cit/aet/artemis/quiz/*"
+    ]
+   },
+   {
+    "name": "quiz-dto",
+    "purpose": "Data transfer objects for exercises, questions, participations and submissions",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/dto/**"
+    ]
+   },
+   {
+    "name": "quiz-repository",
+    "purpose": "Spring Data repositories for quiz persistence",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/repository/**"
+    ]
+   },
+   {
+    "name": "quiz-domain",
+    "purpose": "Quiz entities and scoring strategies",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/domain/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration, unit and architecture tests with test utilities for the quiz module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

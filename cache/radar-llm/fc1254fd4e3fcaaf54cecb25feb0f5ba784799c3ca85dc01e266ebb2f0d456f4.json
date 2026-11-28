@@ -1,0 +1,104 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.033084,
+ "output": {
+  "style": "Services split: each deployable microservice with its own Dockerfile becomes a unit, keeping the previous split's names, dropping the emailservice and loadgenerator units whose folders no longer exist, and keeping pb as a shared protos library.",
+  "units": [
+   {
+    "name": "cartservice",
+    "purpose": "C# gRPC service storing shopping cart contents",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/cartservice/**",
+     "tests/cartservice/**"
+    ]
+   },
+   {
+    "name": "checkoutservice",
+    "purpose": "Go service orchestrating order checkout",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/checkoutservice/**"
+    ]
+   },
+   {
+    "name": "currencyservice",
+    "purpose": "Node.js service converting currencies",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/currencyservice/**"
+    ]
+   },
+   {
+    "name": "frontend",
+    "purpose": "Go web frontend serving the shop UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/frontend/**"
+    ]
+   },
+   {
+    "name": "paymentservice",
+    "purpose": "Node.js service charging payments",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/paymentservice/**"
+    ]
+   },
+   {
+    "name": "productcatalogservice",
+    "purpose": "Go service providing the product catalog",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/productcatalogservice/**"
+    ]
+   },
+   {
+    "name": "protos",
+    "purpose": "Shared protobuf service definitions",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "pb/**"
+    ]
+   },
+   {
+    "name": "recommendationservice",
+    "purpose": "Python service recommending products",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/recommendationservice/**"
+    ]
+   },
+   {
+    "name": "shippingservice",
+    "purpose": "Go service computing shipping quotes and shipping orders",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/shippingservice/**"
+    ]
+   },
+   {
+    "name": "test-cli",
+    "purpose": "Go CLI for smoke-testing the gRPC services",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test-cli/**"
+    ]
+   }
+  ],
+  "shared_folders": [
+   "pb"
+  ]
+ }
+}

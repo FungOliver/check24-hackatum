@@ -1,0 +1,125 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.0339,
+ "output": {
+  "style": "Feature modules (one unit per tooling area), keeping the previous split since the folder structure is unchanged.",
+  "units": [
+   {
+    "name": "badges",
+    "purpose": "Scripts generating repository badges",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/badges/**"
+    ]
+   },
+   {
+    "name": "chunk-eager-loading",
+    "purpose": "Analysis tooling for client chunk eager loading",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/chunk-eager-loading/**"
+    ]
+   },
+   {
+    "name": "ci",
+    "purpose": "CI helpers including E2E test tooling and translation file checker",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/ci/**"
+    ]
+   },
+   {
+    "name": "client",
+    "purpose": "Client-side helper scripts such as style comparison",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/client/**"
+    ]
+   },
+   {
+    "name": "code-coverage",
+    "purpose": "Code coverage reporting, badges and per-module coverage tables",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/code-coverage/**"
+    ]
+   },
+   {
+    "name": "course-scripts",
+    "purpose": "Course setup, quick course setup templates and exam automation",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/course-scripts/**"
+    ]
+   },
+   {
+    "name": "exercise_images",
+    "purpose": "Shared Python library for exercise image handling",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/exercise_images/**"
+    ]
+   },
+   {
+    "name": "hyperion",
+    "purpose": "Hyperion consistency-check benchmark scripts",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/hyperion/**"
+    ]
+   },
+   {
+    "name": "liquibase",
+    "purpose": "Liquibase changelog helper scripts",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/liquibase/**"
+    ]
+   },
+   {
+    "name": "other",
+    "purpose": "Small standalone scripts: lighthouse, DTO coverage, lecture transcription, DB approval check, security",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/lighthouse/**",
+     "supporting_scripts/dto_coverage/**",
+     "supporting_scripts/lecture-transcription/**",
+     "supporting_scripts/database_approval_check/**",
+     "supporting_scripts/security/**"
+    ]
+   },
+   {
+    "name": "supporting_scripts (top level)",
+    "purpose": "Top-level standalone scripts directly in supporting_scripts",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/*"
+    ]
+   },
+   {
+    "name": "tests",
+    "purpose": "Tests for supporting scripts and exercise image library",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/tests/**"
+    ]
+   }
+  ],
+  "shared_folders": [
+   "supporting_scripts/exercise_images"
+  ]
+ }
+}

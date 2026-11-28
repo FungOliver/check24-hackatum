@@ -1,0 +1,107 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.086315,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split (web API, services, persistence, domain/DTOs) because the module follows Spring's package-by-layer layout; tests and test support kept as separate tooling units, matching the previous split.",
+  "units": [
+   {
+    "name": "web-api",
+    "purpose": "REST controllers for programming exercises, including repository access endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderately sized set of controllers; the only sub-package (repository) is small"
+   },
+   {
+    "name": "services",
+    "purpose": "Core business logic for programming exercises (creation, import, grading, VCS/CI integration, structure oracle generation) plus module-level root classes",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/*",
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/*",
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/structureoraclegenerator/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "About 12k LOC across many services with distinct concerns worth separating"
+   },
+   {
+    "name": "sharing",
+    "purpose": "Integration with the external exercise-sharing platform for importing and exporting exercises",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/sharing/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive feature package"
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data JPA repositories for programming entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive set of repository interfaces"
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities and enums for programming exercises, submissions, build plans and IDE settings",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive entity model"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects used by the API and services",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat collection of simple record types"
+   },
+   {
+    "name": "tests",
+    "purpose": "Integration and unit tests for programming exercises",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/java/de/tum/cit/aet/artemis/programming/*",
+     "src/test/java/de/tum/cit/aet/artemis/programming/domain/**",
+     "src/test/java/de/tum/cit/aet/artemis/programming/repository/**",
+     "src/test/java/de/tum/cit/aet/artemis/programming/service/**",
+     "src/test/java/de/tum/cit/aet/artemis/programming/web/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (~36k LOC) test suite organized by layer"
+   },
+   {
+    "name": "test-support",
+    "purpose": "Test utilities, factories and test-only repositories",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/java/de/tum/cit/aet/artemis/programming/util/**",
+     "src/test/java/de/tum/cit/aet/artemis/programming/test_repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of helper classes"
+   }
+  ],
+  "shared_folders": []
+ }
+}

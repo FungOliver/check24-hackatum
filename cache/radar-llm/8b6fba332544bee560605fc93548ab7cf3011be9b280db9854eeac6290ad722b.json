@@ -1,0 +1,48 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.021816,
+ "output": {
+  "style": "Library-centric split: the Flask package is the core library and its tests are folded into it; the example apps found from build manifests become their own small units.",
+  "units": [
+   {
+    "name": "src-flask",
+    "purpose": "Flask web framework core library (app, blueprints, JSON, sans-IO layer) and its test suite",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/flask/**",
+     "tests/**"
+    ]
+   },
+   {
+    "name": "examples-celery",
+    "purpose": "Example Flask application integrating Celery background tasks",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "examples/celery/**"
+    ]
+   },
+   {
+    "name": "examples-javascript",
+    "purpose": "Example Flask application demonstrating JavaScript/AJAX requests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "examples/javascript/**"
+    ]
+   },
+   {
+    "name": "examples-tutorial",
+    "purpose": "Flaskr tutorial example blog application",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "examples/tutorial/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

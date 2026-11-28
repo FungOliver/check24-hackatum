@@ -1,0 +1,106 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.130381,
+ "output": {
+  "style": "Layered split with feature modules inside the large service layer (exercise generation, Java/Gradle worker, variants, code generation). Tests are grouped with the main code they cover. This replaces the coarse main/test split because the package structure clearly separates API, application, runtime, protocol, domain and persistence concerns.",
+  "units": [
+   {
+    "name": "web-api",
+    "purpose": "REST resources exposing Hyperion features to clients",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/web/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/web/**"
+    ]
+   },
+   {
+    "name": "core-services",
+    "purpose": "Core Hyperion application services plus code generation",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/*",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/codegeneration/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/*",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/codegeneration/**"
+    ]
+   },
+   {
+    "name": "variants",
+    "purpose": "Exercise variant generation services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/variants/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/variants/**"
+    ]
+   },
+   {
+    "name": "exercise-generation",
+    "purpose": "Exercise generation orchestration, history, persistence, profiles, variants and worker dispatch",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/exercisegeneration/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/exercisegeneration/**"
+    ]
+   },
+   {
+    "name": "javagradle-worker",
+    "purpose": "Java/Gradle toolchain worker: agent, critic, orchestration, verification and workspace handling",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/worker/**"
+    ]
+   },
+   {
+    "name": "agent-runtime",
+    "purpose": "Agent execution and verification runtime infrastructure",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/runtime/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/runtime/**"
+    ]
+   },
+   {
+    "name": "protocol",
+    "purpose": "Worker/agent communication protocol types",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/protocol/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/protocol/**"
+    ]
+   },
+   {
+    "name": "persistence-config",
+    "purpose": "Repositories, module configuration and top-level module classes",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/repository/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/config/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/*",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/config/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/*"
+    ]
+   },
+   {
+    "name": "domain-model",
+    "purpose": "Domain entities and DTOs",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/domain/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/dto/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

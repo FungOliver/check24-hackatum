@@ -1,0 +1,83 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.158435,
+ "output": {
+  "level_label": "Services",
+  "style": "Services split: the repo is one Spring Boot server and one Angular webapp, plus template, e2e and tooling units; the previous split is kept because the structure is unchanged.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot backend modular monolith (Java) with its tests and resources",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large modular monolith with clear feature modules (programming, exam, quiz, atlas, iris, etc.)"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular TypeScript frontend client with Jest specs",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Over 400k LOC organized into feature folders mirroring server modules"
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Lint configuration and custom rules",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**",
+     "rules/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small configuration leaf"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates per language and build system",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small static template collection, not separately judged"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "Playwright end-to-end test suite with page objects",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive test suite"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for course setup, coverage, and benchmarks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of independent scripts"
+   }
+  ],
+  "shared_folders": []
+ }
+}

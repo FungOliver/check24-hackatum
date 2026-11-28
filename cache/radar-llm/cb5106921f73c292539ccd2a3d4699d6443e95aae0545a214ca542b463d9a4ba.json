@@ -1,0 +1,96 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.09416,
+ "output": {
+  "style": "Layered split (web/API, application services, persistence, domain/DTO) because the atlas module is organized by technical layers with feature sub-packages under service; previous names and boundaries are kept.",
+  "units": [
+   {
+    "name": "web-api",
+    "purpose": "REST resources, admin endpoints and the module-facing API facades",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/web/**",
+     "src/main/java/de/tum/cit/aet/artemis/atlas/api/**"
+    ]
+   },
+   {
+    "name": "config",
+    "purpose": "Module configuration, feature toggles and root-level atlas classes",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/config/**",
+     "src/main/java/de/tum/cit/aet/artemis/atlas/*"
+    ]
+   },
+   {
+    "name": "core-services",
+    "purpose": "Core application services including the Atlas agent, science, profile and utilities",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/*",
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/util/**",
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/profile/**"
+    ]
+   },
+   {
+    "name": "competency-services",
+    "purpose": "Competency management, relations, progress and standardized competency services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/competency/**"
+    ]
+   },
+   {
+    "name": "learningpath-services",
+    "purpose": "Learning path generation, navigation and recommendation services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/learningpath/**"
+    ]
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data JPA repositories for competencies, learning paths, profiles and science data",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/repository/**"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities for competencies, learner profiles and science events",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/domain/**"
+    ]
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects including agent and standardized competency DTOs",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/dto/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Unit, integration and architecture tests with test utilities and repositories",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

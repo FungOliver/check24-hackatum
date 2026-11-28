@@ -1,0 +1,130 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.041508,
+ "output": {
+  "style": "Service split: each deployable microservice with its own Dockerfile and build manifest is a unit, with shared proto definitions as a library; cartservice tests are folded into cartservice and the deployment-only helm chart is dropped.",
+  "units": [
+   {
+    "name": "adservice",
+    "purpose": "Java gRPC service serving contextual ads",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/adservice/**"
+    ]
+   },
+   {
+    "name": "cartservice",
+    "purpose": "C# gRPC service storing shopping carts, including its tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/cartservice/**"
+    ]
+   },
+   {
+    "name": "checkoutservice",
+    "purpose": "Go service orchestrating order checkout across services",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/checkoutservice/**"
+    ]
+   },
+   {
+    "name": "currencyservice",
+    "purpose": "Node.js service converting currencies",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/currencyservice/**"
+    ]
+   },
+   {
+    "name": "emailservice",
+    "purpose": "Python service sending order confirmation emails",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/emailservice/**"
+    ]
+   },
+   {
+    "name": "frontend",
+    "purpose": "Go web frontend serving the online shop UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/frontend/**"
+    ]
+   },
+   {
+    "name": "loadgenerator",
+    "purpose": "Python load generator simulating user traffic",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/loadgenerator/**"
+    ]
+   },
+   {
+    "name": "paymentservice",
+    "purpose": "Node.js service charging credit cards",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/paymentservice/**"
+    ]
+   },
+   {
+    "name": "productcatalogservice",
+    "purpose": "Go service providing the product catalog",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/productcatalogservice/**"
+    ]
+   },
+   {
+    "name": "protos",
+    "purpose": "Shared protobuf API definitions",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "protos/**"
+    ]
+   },
+   {
+    "name": "recommendationservice",
+    "purpose": "Python service recommending products",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/recommendationservice/**"
+    ]
+   },
+   {
+    "name": "shippingservice",
+    "purpose": "Go service quoting and shipping orders",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/shippingservice/**"
+    ]
+   },
+   {
+    "name": "shoppingassistantservice",
+    "purpose": "Python AI shopping assistant service",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/shoppingassistantservice/**"
+    ]
+   }
+  ],
+  "shared_folders": [
+   "protos"
+  ]
+ }
+}

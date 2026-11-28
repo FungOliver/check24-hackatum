@@ -1,0 +1,134 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.068042,
+ "output": {
+  "level_label": "Layers and service sub-packages",
+  "style": "Layered split (api/web entry, services, repository, dto, domain), keeping the previous package-based units; the large service package is kept split into its feature sub-packages (competency, learningpath, profile, util).",
+  "units": [
+   {
+    "name": "api",
+    "purpose": "Module-facing API facades exposing Atlas functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of thin facade classes"
+   },
+   {
+    "name": "web",
+    "purpose": "REST resources for competencies, learning paths, profiles and admin endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive set of ~15 REST controllers"
+   },
+   {
+    "name": "service (top level)",
+    "purpose": "Core Atlas services including competency progress, relations, AI agent and science features",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/*"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (~6k LOC, 37 files) mixing several feature areas"
+   },
+   {
+    "name": "competency",
+    "purpose": "Competency, prerequisite and standardized competency services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/competency/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive feature package of 11 files"
+   },
+   {
+    "name": "learningpath",
+    "purpose": "Learning path generation, navigation and recommendation services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/learningpath/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Only 4 files"
+   },
+   {
+    "name": "profile",
+    "purpose": "Learner profile and course learner profile services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/profile/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny package of 2 files"
+   },
+   {
+    "name": "util",
+    "purpose": "Helper utilities for Atlas services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/util/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Two small utility classes"
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories for competencies, learning paths, profiles and science events",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of repository interfaces"
+   },
+   {
+    "name": "config",
+    "purpose": "Atlas module configuration, feature toggles/conditions and module-level root classes",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/config/**",
+     "src/main/java/de/tum/cit/aet/artemis/atlas/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small configuration package"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects including atlas agent and standardized competency DTOs",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Many small record classes without behavior"
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities for competencies, learner profiles and science events",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size entity model, cohesive"
+   }
+  ],
+  "shared_folders": []
+ }
+}

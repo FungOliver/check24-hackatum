@@ -1,0 +1,47 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.078162,
+ "output": {
+  "level_label": "Feature areas",
+  "style": "Feature modules: the programming module is organised by audience/purpose (instructor management, student overview, shared building blocks), and the previous split along these folders is kept unchanged.",
+  "units": [
+   {
+    "name": "manage",
+    "purpose": "Instructor-facing programming exercise management: create/update, detail, code editor, build plan editor, grading, assessment, instructions editor and the manage services.",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "35k LOC with many distinct feature subfolders (update, code-editor, grading, assess, build-plan-editor, services)."
+   },
+   {
+    "name": "overview",
+    "purpose": "Student-facing views: student code editor container and build notifications.",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/overview/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Only 6 files and ~1.4k LOC; small and cohesive."
+   },
+   {
+    "name": "shared",
+    "purpose": "Shared building blocks: entities, services, shared code-editor (monaco, treeview), instructions rendering, git diff report, build actions and utils.",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/shared/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "17k LOC with clearly separable sublibraries (entities, services, code-editor, instructions-render, git-diff-report, actions)."
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/programming/shared"
+  ]
+ }
+}

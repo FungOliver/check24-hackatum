@@ -1,0 +1,75 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.054569,
+ "output": {
+  "style": "Layered split, because the lecture module is organised into api/web (entry), service (application), repository (persistence) and domain/dto packages with clear downward dependencies; tests are kept as one separate unit.",
+  "units": [
+   {
+    "name": "lecture-api",
+    "purpose": "Module-facing API facades exposing lecture functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/api/**"
+    ]
+   },
+   {
+    "name": "lecture-web",
+    "purpose": "REST controllers for lectures, lecture units and attachments",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/web/**"
+    ]
+   },
+   {
+    "name": "lecture-service",
+    "purpose": "Application services implementing lecture business logic",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/service/**"
+    ]
+   },
+   {
+    "name": "lecture-dto",
+    "purpose": "Data transfer objects used by the web, api and repository layers",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/dto/**"
+    ]
+   },
+   {
+    "name": "lecture-repository",
+    "purpose": "Spring Data repositories for lecture persistence",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/repository/**"
+    ]
+   },
+   {
+    "name": "lecture-domain",
+    "purpose": "JPA entities, enums and module-level config classes for lectures",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/domain/**",
+     "src/main/java/de/tum/cit/aet/artemis/lecture/*"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration, service and architecture tests plus test utilities and test repositories",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

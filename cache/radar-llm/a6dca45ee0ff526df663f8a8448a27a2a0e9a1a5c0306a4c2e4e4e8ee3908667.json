@@ -1,0 +1,111 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.04246,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split (web/api entry, service application, repository persistence, domain model, DTOs) following the existing Spring package structure and the previous split.",
+  "units": [
+   {
+    "name": "api",
+    "purpose": "Module-facing API facades exposing exam functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of thin facade classes"
+   },
+   {
+    "name": "web",
+    "purpose": "REST resources for exam, student exam, exam session and admin endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few controller files; admin subfolder is tiny"
+   },
+   {
+    "name": "service",
+    "purpose": "Exam business logic: setup, registration, student exam generation, submission, sessions, rooms",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/service/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat package of service classes without subpackages"
+   },
+   {
+    "name": "config",
+    "purpose": "Exam module configuration and feature toggles",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny config package"
+   },
+   {
+    "name": "exception",
+    "purpose": "Exam-specific exception types",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/exception/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few exception classes"
+   },
+   {
+    "name": "util",
+    "purpose": "Exam helper utilities",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/util/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small utility package"
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data JPA repositories for exams, student exams, sessions and rooms",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat cohesive set of repositories"
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities for exams, student exams, sessions, exam events and rooms",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size entity model, cohesive"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for exam endpoints, conduction, rooms, events, submissions and summaries",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/dto/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Many files grouped into subpackages (conduction, room, submit, examevent, detail, summary)"
+   }
+  ],
+  "shared_folders": []
+ }
+}

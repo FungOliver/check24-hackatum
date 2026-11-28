@@ -1,0 +1,122 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.038711,
+ "output": {
+  "style": "Kept the previous per-service split based on Dockerfile candidates: dropped the removed adservice and added the new test-cli tool.",
+  "units": [
+   {
+    "name": "cartservice",
+    "purpose": "C# shopping cart gRPC service with its cart store, health probe and tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/cartservice/**",
+     "tests/cartservice/**"
+    ]
+   },
+   {
+    "name": "checkoutservice",
+    "purpose": "Go service orchestrating order checkout across other services",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/checkoutservice/**"
+    ]
+   },
+   {
+    "name": "currencyservice",
+    "purpose": "Node.js currency conversion gRPC service",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/currencyservice/**"
+    ]
+   },
+   {
+    "name": "emailservice",
+    "purpose": "Python service sending order confirmation emails",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/emailservice/**"
+    ]
+   },
+   {
+    "name": "frontend",
+    "purpose": "Go web frontend serving the shop UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/frontend/**"
+    ]
+   },
+   {
+    "name": "loadgenerator",
+    "purpose": "Python load generator simulating user traffic",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/loadgenerator/**"
+    ]
+   },
+   {
+    "name": "paymentservice",
+    "purpose": "Node.js payment processing gRPC service",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/paymentservice/**"
+    ]
+   },
+   {
+    "name": "productcatalogservice",
+    "purpose": "Go service providing the product catalog",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/productcatalogservice/**"
+    ]
+   },
+   {
+    "name": "recommendationservice",
+    "purpose": "Python service recommending products",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/recommendationservice/**"
+    ]
+   },
+   {
+    "name": "shippingservice",
+    "purpose": "Go service for shipping quotes and orders",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/shippingservice/**"
+    ]
+   },
+   {
+    "name": "test-cli",
+    "purpose": "Go CLI that smoke-tests the gRPC services",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test-cli/**"
+    ]
+   },
+   {
+    "name": "protos",
+    "purpose": "Shared protobuf API definitions",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "pb/**"
+    ]
+   }
+  ],
+  "shared_folders": [
+   "pb"
+  ]
+ }
+}

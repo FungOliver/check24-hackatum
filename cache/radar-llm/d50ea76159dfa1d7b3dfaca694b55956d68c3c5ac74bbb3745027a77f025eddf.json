@@ -1,0 +1,39 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.022192,
+ "output": {
+  "style": "Single Python library (Flask) split into its main sub-packages: core package, the JSON provider package and the sans-IO base package; tests are attached to the core library.",
+  "units": [
+   {
+    "name": "src-flask",
+    "purpose": "Flask core: app, blueprints, request context, routing helpers, CLI, testing utilities, plus the test suite",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/flask/*",
+     "tests/**"
+    ]
+   },
+   {
+    "name": "flask-json",
+    "purpose": "JSON serialization providers and tagged JSON support for sessions",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/flask/json/**"
+    ]
+   },
+   {
+    "name": "flask-sansio",
+    "purpose": "Sans-IO base classes for App, Blueprint and scaffolding shared by Flask and async variants",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/flask/sansio/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

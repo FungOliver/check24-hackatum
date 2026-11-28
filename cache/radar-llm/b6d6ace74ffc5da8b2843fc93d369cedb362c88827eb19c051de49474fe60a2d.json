@@ -1,0 +1,66 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.070092,
+ "output": {
+  "style": "Layered split (web API, application services, persistence, domain/DTOs) because the main code follows a classic Spring layering by package; tests are kept as one unit as in the previous split.",
+  "units": [
+   {
+    "name": "web-api",
+    "purpose": "REST controllers and repository-access web resources exposing programming exercise endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/web/**"
+    ]
+   },
+   {
+    "name": "application-services",
+    "purpose": "Business logic for programming exercises incl. sharing, structure oracle generation and module-level config classes",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/**",
+     "src/main/java/de/tum/cit/aet/artemis/programming/*"
+    ]
+   },
+   {
+    "name": "persistence",
+    "purpose": "Spring Data repositories for programming domain entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/repository/**"
+    ]
+   },
+   {
+    "name": "domain-model",
+    "purpose": "JPA entities and domain types for programming exercises, including IDE settings",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/domain/**"
+    ]
+   },
+   {
+    "name": "dtos",
+    "purpose": "Data transfer objects used across API, services and repository projections",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/dto/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Unit and integration tests, test repositories and test utilities for the programming module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

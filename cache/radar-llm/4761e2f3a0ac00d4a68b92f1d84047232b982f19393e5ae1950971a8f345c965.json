@@ -1,0 +1,95 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.17032,
+ "output": {
+  "level_label": "Services, frontends and libraries",
+  "style": "Services split: the repo is one Spring Boot server plus an Angular webapp, with shared UI package, exercise templates and tooling as separate units; the previous top-level boundaries are kept.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot Artemis backend (modular monolith) with its Java tests, test resources and server resources",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large modular monolith with ~30 feature modules (core, programming, exam, hyperion, iris, ...)"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular single-page client for Artemis, including its JS test specs",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "566k LOC client split into feature folders (exam, programming, course, communication, ...)"
+   },
+   {
+    "name": "tum-aet-ui",
+    "purpose": "Shared TypeScript UI component library used by the webapp",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/tum-aet-ui/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive component library of moderate size"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates (exercise/solution/test) for many languages and build systems",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small template collection; per-language folders are trivial leaves"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "Playwright end-to-end test suite with page objects and mock Iris stack",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single test suite; not worth splitting further"
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Custom ESLint rules and frontend build configuration",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive config/rules folder"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Python/JS helper scripts for coverage, course setup, exam automation and benchmarks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Collection of small independent scripts"
+   }
+  ],
+  "shared_folders": [
+   "packages/tum-aet-ui"
+  ]
+ }
+}

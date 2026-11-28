@@ -1,0 +1,94 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.16324,
+ "output": {
+  "level_label": "Deployable units and libraries",
+  "style": "Services split: kept the previous split of the Spring Boot server, Angular webapp, exercise templates, tooling and the UI package, updating the UI package to its new location packages/tum-ui.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot modular-monolith backend of Artemis with feature modules (programming, exam, quiz, iris, atlas, etc.) and its tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~380k LOC with clear feature-module packages worth splitting"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular client application of Artemis with feature modules and Jest specs",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~430k LOC organized in many feature folders (programming, exam, course, quiz, ...)"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates (exercise/solution/test projects) for many languages and build tools",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of template projects, judged as a whole"
+   },
+   {
+    "name": "tum-ui",
+    "purpose": "Shared TUM UI component library used by the webapp",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/tum-ui/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive component library (~10k LOC)"
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Custom lint rules and configuration",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**",
+     "rules/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tooling folder"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "Playwright end-to-end test suite with page objects and support mocks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Test tooling, cohesive"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for course setup, coverage, DB checks and benchmarks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small independent scripts"
+   }
+  ],
+  "shared_folders": []
+ }
+}

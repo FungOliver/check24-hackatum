@@ -1,0 +1,75 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.066207,
+ "output": {
+  "style": "Layered split, because the exam module follows a classic Spring layering of web/api entry points, services, repositories, DTOs and domain entities; the existing test unit is kept as one unit.",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST controllers, including admin endpoints, for exam management and conduction",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/web/**"
+    ]
+   },
+   {
+    "name": "module-api",
+    "purpose": "Public API facades exposing exam functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/api/**"
+    ]
+   },
+   {
+    "name": "service",
+    "purpose": "Exam business logic: creation, registration, conduction, rooms, submission and grading workflows",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/service/**"
+    ]
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories for exam persistence",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/repository/**"
+    ]
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for exam, conduction, room and submission payloads",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/dto/**"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "Exam JPA entities, exam events, room model and module-level config/constants",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/domain/**",
+     "src/main/java/de/tum/cit/aet/artemis/exam/*"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration and service tests, test repositories and test utilities for the exam module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

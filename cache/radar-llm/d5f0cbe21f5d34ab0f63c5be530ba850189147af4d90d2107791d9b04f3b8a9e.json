@@ -1,0 +1,160 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.163144,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the server is a Spring modular monolith organized by domain package (core, exercise, programming, hyperion, iris, ...), each with its own internal domain/repository/service/web layers, so the split follows those packages; account was folded into core and lecture into other to fit the 12-unit limit.",
+  "units": [
+   {
+    "name": "core",
+    "purpose": "Cross-cutting foundation: config, security, shared services, distributed infrastructure, utilities, plus user account management",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/**",
+     "src/main/java/de/tum/cit/aet/artemis/account/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with distinct config, security, service, distributed and account subpackages"
+   },
+   {
+    "name": "assessment",
+    "purpose": "Results, feedback, grading and assessment workflows",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Clear domain/dto/repository/service/web layers"
+   },
+   {
+    "name": "atlas",
+    "purpose": "Competencies and adaptive learning paths",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Sizeable service layer with domain and web layers"
+   },
+   {
+    "name": "exam",
+    "purpose": "Exam mode: exams, student exams, monitoring",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Layered package with many DTOs and services"
+   },
+   {
+    "name": "exercise",
+    "purpose": "Generic exercise model, participations and submissions",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large layered package"
+   },
+   {
+    "name": "hyperion",
+    "purpose": "AI-driven exercise creation, generation workers and agent runtime",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest module with exercisegeneration, worker toolchain, variants and runtime parts"
+   },
+   {
+    "name": "iris",
+    "purpose": "Iris AI tutor integration with Pyris and chat sessions",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Distinct pyris, session and service subpackages"
+   },
+   {
+    "name": "programming",
+    "purpose": "Programming exercises, repositories, build plans and test cases",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large layered package with heavy service and web layers"
+   },
+   {
+    "name": "quiz",
+    "purpose": "Quiz exercises, questions and live quiz handling",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly domain and DTO classes around a small service layer"
+   },
+   {
+    "name": "other",
+    "purpose": "Remaining feature modules (lecture, communication, admin, course, localvc/localci/buildagent, search, notifications, etc.), resources and root classes",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/**",
+     "src/main/java/de/tum/cit/aet/artemis/communication/**",
+     "src/main/java/de/tum/cit/aet/artemis/admin/**",
+     "src/main/java/de/tum/cit/aet/artemis/course/**",
+     "src/main/java/de/tum/cit/aet/artemis/localvc/**",
+     "src/main/java/de/tum/cit/aet/artemis/localci/**",
+     "src/main/java/de/tum/cit/aet/artemis/globalsearch/**",
+     "src/main/java/de/tum/cit/aet/artemis/notification/**",
+     "src/main/java/de/tum/cit/aet/artemis/buildagent/**",
+     "src/main/java/de/tum/cit/aet/artemis/tutorialgroup/**",
+     "src/main/java/de/tum/cit/aet/artemis/text/**",
+     "src/main/java/de/tum/cit/aet/artemis/plagiarism/**",
+     "src/main/java/de/tum/cit/aet/artemis/modeling/**",
+     "src/main/java/de/tum/cit/aet/artemis/lti/**",
+     "src/main/java/de/tum/cit/aet/artemis/aiworker/**",
+     "src/main/java/de/tum/cit/aet/artemis/fileupload/**",
+     "src/main/java/de/tum/cit/aet/artemis/deimos/**",
+     "src/main/java/de/tum/cit/aet/artemis/videosource/**",
+     "src/main/java/de/tum/cit/aet/artemis/athena/**",
+     "src/main/java/de/tum/cit/aet/artemis/jenkins/**",
+     "src/main/java/de/tum/cit/aet/artemis/calendar/**",
+     "src/main/java/de/tum/cit/aet/artemis/*",
+     "src/main/resources/**",
+     "src/main/java/de/tum/cit/aet/artemis/demo/**",
+     "src/main/java/uk/**",
+     "src/main/java/de/tum/cit/aet/artemis/config/**",
+     "src/main/java/org/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Collection of many independent feature modules"
+   },
+   {
+    "name": "tests",
+    "purpose": "Server unit, integration and architecture tests mirroring the main modules",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Very large and structured per feature module"
+   }
+  ],
+  "shared_folders": []
+ }
+}

@@ -11,7 +11,8 @@ node_modules/
 # Cloned target repos for analysis
 work/
 
-# Build output and generated analysis (regenerate with `codejudge analyze`; cache/llm/ IS committed so
-# LLM judgments reproduce without spending budget)
+# Dashboard build output (npm run build / build:compat)
 web/dist/
-out/
+
+# Code Quality Radar facts store (regenerate with `radar run`)
+radar-data/

@@ -1,0 +1,47 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.077832,
+ "output": {
+  "level_label": "Sub-modules",
+  "style": "Feature modules: the programming module is organized by audience into instructor management, student overview and shared building blocks, so the previous three-part split is kept.",
+  "units": [
+   {
+    "name": "manage",
+    "purpose": "Instructor-facing programming exercise management: create/update, detail, code editor, build plan editor, grading, assessment, instructions editor and related services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (35k LOC) with many distinct feature folders such as update, grading, code-editor and services"
+   },
+   {
+    "name": "overview",
+    "purpose": "Student-facing views: build notifications and the student code editor container",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/overview/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small with only two components"
+   },
+   {
+    "name": "shared",
+    "purpose": "Shared building blocks: entities, services, code editor core (monaco, treeview), instructions rendering, actions, git diff report and utilities",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/shared/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "17k LOC with separable parts like code-editor, instructions-render, entities and services"
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/programming/shared"
+  ]
+ }
+}

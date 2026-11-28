@@ -1,0 +1,105 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.116103,
+ "output": {
+  "style": "Layered split (API, application, infrastructure, domain) following the package structure of the core module, with distributed-infrastructure and security as separate units and tests kept as one unit.",
+  "units": [
+   {
+    "name": "web-api",
+    "purpose": "REST controllers and open (unauthenticated) endpoints of the core module",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/web/**"
+    ]
+   },
+   {
+    "name": "security",
+    "purpose": "Authentication, JWT, websocket security, authorization annotations and allowed scopes",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/security/**"
+    ]
+   },
+   {
+    "name": "application-services",
+    "purpose": "Core application services: agents, feature toggles and usage, error analysis, files, LLM, messaging, connectors",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/*",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/agent/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/connectors/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/erroranalysis/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/feature/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/featureusage/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/file/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/llm/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/messaging/**"
+    ]
+   },
+   {
+    "name": "distributed-data",
+    "purpose": "Distributed data abstraction API with Hazelcast, Redisson and local implementations",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/distributed/**"
+    ]
+   },
+   {
+    "name": "config",
+    "purpose": "Spring configuration: caching, LLM, metrics, migrations, websocket and application constants",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/config/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/*"
+    ]
+   },
+   {
+    "name": "persistence",
+    "purpose": "Spring Data repositories and repository base classes",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/repository/**"
+    ]
+   },
+   {
+    "name": "domain-model",
+    "purpose": "Domain entities, DTOs/view models and exception types",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/domain/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/dto/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/exception/**"
+    ]
+   },
+   {
+    "name": "util",
+    "purpose": "Shared utility helpers used across the core module",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/util/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Unit and integration tests plus test utilities for the core module",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": [
+   "src/main/java/de/tum/cit/aet/artemis/core/util"
+  ]
+ }
+}

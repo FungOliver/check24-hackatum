@@ -1,0 +1,94 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.163548,
+ "output": {
+  "level_label": "Services",
+  "style": "Kept the previous services split: Artemis is a modular monolith with one Spring Boot server, one Angular webapp, and surrounding libraries and tooling, with no structural change since the last split.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot backend of Artemis (Java modules for courses, exercises, exams, programming, Iris, Atlas, etc.) with its tests and resources",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~190k LOC modular monolith with clear feature packages (programming, exam, quiz, atlas, iris, core...)"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular TypeScript client of Artemis with Jest specs",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~420k LOC client organized into feature folders (programming, exercise, exam, course, quiz, foundation, shared-ui)"
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Lint configuration and custom rules for the repository",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**",
+     "rules/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small configuration leaf"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates (exercise/solution/test projects) for many languages and build tools",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small (~4k LOC) collection of template projects with no shared internal structure worth judging separately"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "End-to-end Playwright test suite with page objects and Iris mock support stack",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive test tooling of moderate size"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for course setup, exam automation, coverage tables and benchmarks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of independent scripts"
+   },
+   {
+    "name": "tum-ui",
+    "purpose": "Shared TUM UI component package",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/tum-ui/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive component library"
+   }
+  ],
+  "shared_folders": []
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.077845,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the AI-learning area is organized as three independent product modules (Atlas, Hyperion, Iris) with few cross-dependencies, so the previous three-module split is kept.",
+  "units": [
+   {
+    "name": "atlas",
+    "purpose": "Competency management, learning paths and standardized competencies (manage, overview, shared)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/atlas/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "155 files, ~19k LOC with manage/overview/shared substructure"
+   },
+   {
+    "name": "hyperion",
+    "purpose": "AI-assisted exercise generation, problem statement checks, quiz generation and editor AI actions",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/hyperion/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "113 files, ~22k LOC with distinct sub-features like exercise-generation, quiz and variants"
+   },
+   {
+    "name": "iris",
+    "purpose": "Iris chatbot UI, chat services, entities and Iris settings management",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/iris/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "87 files, ~16k LOC split into overview, manage settings and shared entities"
+   }
+  ],
+  "shared_folders": []
+ }
+}

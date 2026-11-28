@@ -1,0 +1,84 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.09662,
+ "output": {
+  "style": "Layered split (web API, services, repositories, DTOs, domain), because the exercise module follows a classic Spring layering with sub-features nested inside each layer; tests are kept separate from test-support utilities.",
+  "units": [
+   {
+    "name": "web-api",
+    "purpose": "REST resources exposing exercise, participation, team and review endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/web/**"
+    ]
+   },
+   {
+    "name": "services",
+    "purpose": "Application services for exercises, participations, teams and review workflows including validation",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/service/**"
+    ]
+   },
+   {
+    "name": "dtos",
+    "purpose": "Data transfer objects for API, review and versioning payloads",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/dto/**"
+    ]
+   },
+   {
+    "name": "repositories",
+    "purpose": "Spring Data repositories for exercises, participations and reviews",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/repository/**"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities for exercises, participations and reviews, module-level classes and exercise exceptions",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/domain/**",
+     "src/main/java/de/tum/cit/aet/artemis/exercise/exception/**",
+     "src/main/java/de/tum/cit/aet/artemis/exercise/*"
+    ]
+   },
+   {
+    "name": "tests",
+    "purpose": "Integration and unit tests for exercise services, participations, teams, reviews and domain",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/java/de/tum/cit/aet/artemis/exercise/*",
+     "src/test/java/de/tum/cit/aet/artemis/exercise/domain/**",
+     "src/test/java/de/tum/cit/aet/artemis/exercise/participation/*",
+     "src/test/java/de/tum/cit/aet/artemis/exercise/programming/**",
+     "src/test/java/de/tum/cit/aet/artemis/exercise/review/**",
+     "src/test/java/de/tum/cit/aet/artemis/exercise/service/**",
+     "src/test/java/de/tum/cit/aet/artemis/exercise/team/**"
+    ]
+   },
+   {
+    "name": "test-support",
+    "purpose": "Test utilities, factories and test repositories shared by exercise tests",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/java/de/tum/cit/aet/artemis/exercise/util/**",
+     "src/test/java/de/tum/cit/aet/artemis/exercise/participation/util/**",
+     "src/test/java/de/tum/cit/aet/artemis/exercise/test_repository/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

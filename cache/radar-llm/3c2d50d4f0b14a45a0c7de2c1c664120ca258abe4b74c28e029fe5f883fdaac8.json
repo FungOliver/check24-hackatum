@@ -1,0 +1,89 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.041083,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split (web, service, repository, domain, dto) matching the existing package structure and previous split; small exception/factories packages kept as separate units.",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST resources for exercises, participations, submissions and reviews",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "~2.9k LOC of controllers, cohesive entry layer"
+   },
+   {
+    "name": "service",
+    "purpose": "Application services for exercises, participations, submissions, reviews and teams",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/service/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "largest unit (~10k LOC) with review and team subpackages"
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories for exercise, participation and submission persistence",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "cohesive persistence layer of repository interfaces"
+   },
+   {
+    "name": "exception",
+    "purpose": "Exercise-specific exceptions",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/exception/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "only 3 small files"
+   },
+   {
+    "name": "factories",
+    "purpose": "Factories for creating exercise domain objects",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/factories/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "only 2 small files"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for exercises, reviews, synchronization and versioning",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/dto/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "many files with review, synchronization and versioning subpackages"
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities for exercises, participations, submissions and reviews",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/domain/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "core model with participation and review subpackages"
+   }
+  ],
+  "shared_folders": []
+ }
+}

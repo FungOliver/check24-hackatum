@@ -1,0 +1,125 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.044321,
+ "output": {
+  "level_label": "Services",
+  "style": "Microservices split: each src/* folder with its own Dockerfile is an independently deployable service, keeping the previous split's names and dropping units whose folders no longer exist (emailservice, loadgenerator).",
+  "units": [
+   {
+    "name": "cartservice",
+    "purpose": "C# gRPC service managing shopping carts with pluggable cart stores",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/cartservice/**",
+     "tests/cartservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small service with only a tiny cartstore subfolder"
+   },
+   {
+    "name": "checkoutservice",
+    "purpose": "Go service orchestrating order checkout across other services",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/checkoutservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small service, mostly generated proto code"
+   },
+   {
+    "name": "currencyservice",
+    "purpose": "Node.js service converting money amounts between currencies",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/currencyservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny cohesive service"
+   },
+   {
+    "name": "frontend",
+    "purpose": "Go web frontend serving the shop UI and calling backend services",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/frontend/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, mostly generated proto code"
+   },
+   {
+    "name": "paymentservice",
+    "purpose": "Node.js service charging credit cards",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/paymentservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny cohesive service"
+   },
+   {
+    "name": "productcatalogservice",
+    "purpose": "Go service providing the product catalog and search",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/productcatalogservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small service, mostly generated proto code"
+   },
+   {
+    "name": "recommendationservice",
+    "purpose": "Python service recommending products based on the catalog",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/recommendationservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive service"
+   },
+   {
+    "name": "shippingservice",
+    "purpose": "Go service computing shipping quotes and shipping orders",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/shippingservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small service, mostly generated proto code"
+   },
+   {
+    "name": "test-cli",
+    "purpose": "Go CLI for smoke-testing the backend services via gRPC",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test-cli/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tool, mostly generated proto code"
+   },
+   {
+    "name": "protos",
+    "purpose": "Shared protobuf API definitions for all services",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "pb/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single proto definition file"
+   }
+  ],
+  "shared_folders": [
+   "pb"
+  ]
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.14025,
+ "output": {
+  "level_label": "Deployable units and tooling",
+  "style": "Services split: the Artemis Spring server and Angular webapp ship as one monolith but form distinct server and frontend units, with exercise templates, e2e tests and scripts kept as separate units as in the previous split.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot backend of Artemis (Java feature modules: core, programming, exam, communication, etc.) with its tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large modular monolith with clear feature modules (programming, core, exam, iris, atlas...)"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular client application of Artemis with Jest specs",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large frontend with distinct feature areas (exercises, exam, course, shared, overview)"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise template projects for many languages used to scaffold exercises",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of template resources, not worth judging separately"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "End-to-end browser tests using Playwright with page objects",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive e2e test suite"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for code coverage and course setup",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of utility scripts"
+   }
+  ],
+  "shared_folders": []
+ }
+}

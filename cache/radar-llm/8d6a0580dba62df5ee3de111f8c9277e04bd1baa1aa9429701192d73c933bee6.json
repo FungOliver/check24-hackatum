@@ -1,0 +1,217 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.187316,
+ "output": {
+  "style": "Artemis is a modular Spring Boot monolith plus an Angular webapp, so the server is split into feature-module groups, with the webapp, the shared UI package, docs, tests and tooling as separate units.",
+  "units": [
+   {
+    "name": "server-core",
+    "purpose": "Core server infrastructure: config, security, distributed services, shared domain",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/**"
+    ]
+   },
+   {
+    "name": "server-app",
+    "purpose": "Spring Boot application entry and remaining server modules and resources",
+    "kind": "service",
+    "layer": 0,
+    "globs": [
+     "src/main/java/**",
+     "src/main/resources/**"
+    ]
+   },
+   {
+    "name": "server-hyperion",
+    "purpose": "Hyperion AI exercise generation and consistency checking",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/**"
+    ]
+   },
+   {
+    "name": "server-iris",
+    "purpose": "Iris AI tutor integration with Pyris",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/**",
+     "src/main/java/de/tum/cit/aet/artemis/aiworker/**"
+    ]
+   },
+   {
+    "name": "server-programming",
+    "purpose": "Programming exercises with local version control and local CI",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/**",
+     "src/main/java/de/tum/cit/aet/artemis/localci/**",
+     "src/main/java/de/tum/cit/aet/artemis/localvc/**"
+    ]
+   },
+   {
+    "name": "server-buildagent",
+    "purpose": "Build agent that executes build jobs in containers",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/buildagent/**"
+    ]
+   },
+   {
+    "name": "server-exercises",
+    "purpose": "Generic exercise, assessment, quiz, modeling, text, file upload and plagiarism modules",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/**",
+     "src/main/java/de/tum/cit/aet/artemis/assessment/**",
+     "src/main/java/de/tum/cit/aet/artemis/quiz/**",
+     "src/main/java/de/tum/cit/aet/artemis/modeling/**",
+     "src/main/java/de/tum/cit/aet/artemis/text/**",
+     "src/main/java/de/tum/cit/aet/artemis/fileupload/**",
+     "src/main/java/de/tum/cit/aet/artemis/plagiarism/**"
+    ]
+   },
+   {
+    "name": "server-learning",
+    "purpose": "Courses, exams, lectures, competencies, tutorial groups, communication and notifications",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/course/**",
+     "src/main/java/de/tum/cit/aet/artemis/exam/**",
+     "src/main/java/de/tum/cit/aet/artemis/lecture/**",
+     "src/main/java/de/tum/cit/aet/artemis/atlas/**",
+     "src/main/java/de/tum/cit/aet/artemis/tutorialgroup/**",
+     "src/main/java/de/tum/cit/aet/artemis/communication/**",
+     "src/main/java/de/tum/cit/aet/artemis/notification/**"
+    ]
+   },
+   {
+    "name": "server-account-admin",
+    "purpose": "Accounts, administration, LTI and global search",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/account/**",
+     "src/main/java/de/tum/cit/aet/artemis/admin/**",
+     "src/main/java/de/tum/cit/aet/artemis/lti/**",
+     "src/main/java/de/tum/cit/aet/artemis/globalsearch/**"
+    ]
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates for all supported languages",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ]
+   },
+   {
+    "name": "webapp",
+    "purpose": "Angular single-page client of Artemis",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**"
+    ]
+   },
+   {
+    "name": "webapp-openapi",
+    "purpose": "Generated OpenAPI TypeScript client and models",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/openapi/**"
+    ]
+   },
+   {
+    "name": "tum-aet-ui",
+    "purpose": "Shared UI component library package",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/tum-aet-ui/**"
+    ]
+   },
+   {
+    "name": "server-tests",
+    "purpose": "Java server unit and integration tests",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/java/**",
+     "src/test/resources/**"
+    ]
+   },
+   {
+    "name": "client-tests",
+    "purpose": "JavaScript client test specs",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/javascript/**"
+    ]
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "Playwright end-to-end tests and support stacks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ]
+   },
+   {
+    "name": "documentation",
+    "purpose": "Documentation website",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "documentation/**"
+    ]
+   },
+   {
+    "name": "deployment",
+    "purpose": "Docker, Helm and deployment configuration",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "deployment/**",
+     ".oss-scanner/**"
+    ]
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for coverage, courses, DB checks and benchmarks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ]
+   },
+   {
+    "name": "build-config",
+    "purpose": "Lint rules, CI workflows and build configuration",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**",
+     ".github/**"
+    ]
+   }
+  ],
+  "shared_folders": [
+   "src/main/java/de/tum/cit/aet/artemis/core",
+   "packages/tum-aet-ui",
+   "src/main/webapp/app/openapi"
+  ]
+ }
+}

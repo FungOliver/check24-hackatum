@@ -1,0 +1,122 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.11495,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split (web API, application services, infrastructure for config/security/distributed data/persistence, domain model) matching the Spring package structure and the previous split, which is kept unchanged.",
+  "units": [
+   {
+    "name": "web-api",
+    "purpose": "REST controllers including open (unauthenticated) endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of controllers, cohesive"
+   },
+   {
+    "name": "application-services",
+    "purpose": "Core application services: agents, feature toggles/usage, files, LLM, messaging, error analysis, connectors",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/*",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/agent/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/connectors/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/erroranalysis/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/feature/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/featureusage/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/file/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/llm/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/service/messaging/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with distinct feature subpackages"
+   },
+   {
+    "name": "security",
+    "purpose": "Authentication, authorization annotations, JWT, websocket security and allowed scopes",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/security/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Has annotations, jwt, websocket and scopes subpackages"
+   },
+   {
+    "name": "config",
+    "purpose": "Spring configuration: cache, LLM, metrics, migrations, websocket and app constants",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/config/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/*"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (8.6k LOC) with several config subareas"
+   },
+   {
+    "name": "distributed-data",
+    "purpose": "Distributed data abstraction with Hazelcast, Redisson and local implementations",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/distributed/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Port/adapter structure with api and three backends"
+   },
+   {
+    "name": "persistence",
+    "purpose": "Spring Data repositories and repository base classes",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small and cohesive"
+   },
+   {
+    "name": "domain-model",
+    "purpose": "Core entities, DTOs and exceptions",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/domain/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/dto/**",
+     "src/main/java/de/tum/cit/aet/artemis/core/exception/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly simple data classes"
+   },
+   {
+    "name": "util",
+    "purpose": "Shared utility helpers",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/util/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat collection of helpers"
+   },
+   {
+    "name": "test",
+    "purpose": "Tests and test utilities for server core",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large test suite mirroring main package structure"
+   }
+  ],
+  "shared_folders": []
+ }
+}

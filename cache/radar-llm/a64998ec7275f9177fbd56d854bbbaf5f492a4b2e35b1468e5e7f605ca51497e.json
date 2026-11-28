@@ -1,0 +1,45 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.090772,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the scope is already organized into three domain folders (assessment, exercise, plagiarism) with their own manage/overview/shared substructure, so the previous feature-module split is kept unchanged.",
+  "units": [
+   {
+    "name": "assessment",
+    "purpose": "Assessment UI for tutors and students: grading, grading keys and bonus, complaints, ratings, assessment dashboards, plus shared assessment entities, services and utilities",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/assessment/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~20k LOC with distinct manage/overview/shared areas and large sub-features like grading and dashboards"
+   },
+   {
+    "name": "exercise",
+    "purpose": "Generic exercise infrastructure: exercise/participation/submission entities, results, feedback, headers, teams, import, synchronization, statistics and review",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~53k LOC with many independent feature folders (result, feedback, team, synchronization, headers, shared entities)"
+   },
+   {
+    "name": "plagiarism",
+    "purpose": "Plagiarism detection UI: instructor inspector, split view comparison, run details, student detail view and shared plagiarism entities/services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/plagiarism/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~5.7k LOC with clear manage/overview/shared separation worth inspecting separately"
+   }
+  ],
+  "shared_folders": []
+ }
+}

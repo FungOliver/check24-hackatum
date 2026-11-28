@@ -1,0 +1,83 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.157766,
+ "output": {
+  "level_label": "Deployable units and tooling",
+  "style": "Services split: kept the previous split of the Artemis modular monolith into server, webapp, exercise templates and tooling, since the structure is unchanged and the feature modules belong to the next level down.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot Java backend of Artemis, with its feature modules (core, programming, exam, quiz, atlas, iris, ...) and the Java tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large modular monolith (~330k LOC incl. tests) with clear feature modules"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular TypeScript frontend client of Artemis, with its Jest test helpers",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~400k LOC Angular app with distinct feature modules mirroring the server"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates (exercise/solution/test) for many languages and build systems",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of template resources, not real code modules"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "Playwright end-to-end tests with page objects and support code",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive E2E test suite"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for course setup, code coverage, DB checks and benchmarks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, independent utility scripts"
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Linting configuration and custom rules",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**",
+     "rules/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small config leaf"
+   }
+  ],
+  "shared_folders": []
+ }
+}

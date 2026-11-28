@@ -1,0 +1,75 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.059708,
+ "output": {
+  "style": "Layered split (web API, application services, persistence, domain, DTOs), kept identical to the previous split because the package structure follows classic Spring layers and has not changed.",
+  "units": [
+   {
+    "name": "quiz-api",
+    "purpose": "Public module API exposing quiz functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/api/**"
+    ]
+   },
+   {
+    "name": "quiz-web",
+    "purpose": "REST resources/controllers for quiz exercises, participations and submissions",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/web/**"
+    ]
+   },
+   {
+    "name": "quiz-service",
+    "purpose": "Application services implementing quiz scheduling, submission handling, scoring and re-evaluation",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/service/**",
+     "src/main/java/de/tum/cit/aet/artemis/quiz/*"
+    ]
+   },
+   {
+    "name": "quiz-dto",
+    "purpose": "Data transfer objects for quiz exercises, questions, submissions and answers",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/dto/**"
+    ]
+   },
+   {
+    "name": "quiz-repository",
+    "purpose": "Spring Data repositories persisting quiz entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/repository/**"
+    ]
+   },
+   {
+    "name": "quiz-domain",
+    "purpose": "Quiz entities (exercises, questions, answers) and scoring strategies",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/domain/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration, service, architecture tests and test utilities for the quiz module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

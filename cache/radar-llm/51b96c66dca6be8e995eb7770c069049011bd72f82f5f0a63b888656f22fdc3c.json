@@ -1,0 +1,111 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.038124,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split (web API, application services, persistence repositories, domain model) following the existing Spring package structure and the previous split.",
+  "units": [
+   {
+    "name": "api",
+    "purpose": "Public API facade exposing assessment functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small facade package"
+   },
+   {
+    "name": "web",
+    "purpose": "REST controllers for results, feedback, complaints, grading and assessment endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "17 cohesive controller files"
+   },
+   {
+    "name": "assessment (top level)",
+    "purpose": "Top-level module classes of the assessment package",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few loose files"
+   },
+   {
+    "name": "config",
+    "purpose": "Spring configuration for the assessment module",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small configuration package"
+   },
+   {
+    "name": "service",
+    "purpose": "Business logic for assessments, results, feedback, grading, complaints and tutor leaderboards",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/service/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (5.2k LOC) covering several distinct sub-features"
+   },
+   {
+    "name": "exception",
+    "purpose": "Assessment-specific exception types",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/exception/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny leaf package"
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories and cleanup repositories for assessment entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/repository/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "3.8k LOC with a distinct cleanup subpackage"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for assessment REST and query projections (scores, tutor stats)",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Many small, simple record classes"
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities for results, feedback, grading criteria, complaints and grading scales",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive entity model"
+   }
+  ],
+  "shared_folders": []
+ }
+}

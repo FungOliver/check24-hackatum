@@ -1,0 +1,146 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.069984,
+ "output": {
+  "level_label": "Components",
+  "style": "Package-based components mixing layered packages (web, service, repository, domain) with feature modules (exercisegeneration, variants, worker); previous split kept since the structure is unchanged",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST controllers and admin endpoints for Hyperion",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of controllers"
+   },
+   {
+    "name": "service (top level)",
+    "purpose": "Core Hyperion application services (review, consistency, rewriting, etc.)",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat package of services"
+   },
+   {
+    "name": "codegeneration",
+    "purpose": "LLM-driven code generation for programming exercises",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/codegeneration/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive package"
+   },
+   {
+    "name": "exercisegeneration",
+    "purpose": "Orchestration, persistence, history, profiles and variants of exercise generation jobs",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/exercisegeneration/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "7k LOC with orchestration, persistence, history, profile, variant and worker subpackages"
+   },
+   {
+    "name": "variants",
+    "purpose": "Exercise variant generation services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/variants/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate, cohesive feature package"
+   },
+   {
+    "name": "worker",
+    "purpose": "Java/Gradle worker toolchain: agent, critic, verification, workspace and orchestration",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (~18k LOC) with clear subpackages"
+   },
+   {
+    "name": "runtime",
+    "purpose": "Agent runtime, security sandboxing and verification primitives",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/runtime/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Modest size with small subpackages"
+   },
+   {
+    "name": "protocol",
+    "purpose": "Message/contract types between orchestrator and worker",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/protocol/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of contract types"
+   },
+   {
+    "name": "config",
+    "purpose": "Spring configuration and properties for Hyperion",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small configuration package"
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities and domain model",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small entity package"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for API and services",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Many tiny record classes, cohesive"
+   },
+   {
+    "name": "other",
+    "purpose": "Repositories, module API facade and websocket service",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/repository/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/api/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/websocket/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few small files"
+   }
+  ],
+  "shared_folders": []
+ }
+}

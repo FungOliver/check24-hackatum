@@ -1,0 +1,83 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.095366,
+ "output": {
+  "style": "Layered split (API, application, persistence, domain) because the code is organised by technical package, with the cross-cutting 'review' feature carved out as its own vertical module and tests kept as a separate unit.",
+  "units": [
+   {
+    "name": "web-api",
+    "purpose": "REST resources exposing exercise and participation endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/web/*"
+    ]
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects and versioning DTOs used across API and services",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/dto/*",
+     "src/main/java/de/tum/cit/aet/artemis/exercise/dto/versioning/**"
+    ]
+   },
+   {
+    "name": "application",
+    "purpose": "Exercise, participation and team business services plus module config and exceptions",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/*",
+     "src/main/java/de/tum/cit/aet/artemis/exercise/service/*",
+     "src/main/java/de/tum/cit/aet/artemis/exercise/service/team/**",
+     "src/main/java/de/tum/cit/aet/artemis/exercise/exception/**"
+    ]
+   },
+   {
+    "name": "persistence",
+    "purpose": "Spring Data repositories for exercises and participations",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/repository/*"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entity model for exercises and participations",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/domain/*",
+     "src/main/java/de/tum/cit/aet/artemis/exercise/domain/participation/**"
+    ]
+   },
+   {
+    "name": "review",
+    "purpose": "Exercise review feature module spanning domain, DTOs, repository, services, validation and REST",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/domain/review/**",
+     "src/main/java/de/tum/cit/aet/artemis/exercise/dto/review/**",
+     "src/main/java/de/tum/cit/aet/artemis/exercise/repository/review/**",
+     "src/main/java/de/tum/cit/aet/artemis/exercise/service/review/**",
+     "src/main/java/de/tum/cit/aet/artemis/exercise/web/review/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration and unit tests with test utilities and test repositories",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

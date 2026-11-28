@@ -1,0 +1,133 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.062956,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split following the package structure (web/api entry, services, repository/config infrastructure, domain/dto model), keeping the previous component boundaries; the factories unit was dropped because no factories folder exists anymore.",
+  "units": [
+   {
+    "name": "api",
+    "purpose": "Module-facing API facades exposing Atlas competency, learning path and profile functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of thin facade classes"
+   },
+   {
+    "name": "web",
+    "purpose": "REST controllers for competencies, prerequisites, learning paths, profiles and admin endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive set of controllers, only a tiny admin subfolder"
+   },
+   {
+    "name": "service (top level)",
+    "purpose": "Core Atlas application services such as progress computation, Atlas agent/LLM integration and course competency handling",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat package of services without further folder structure"
+   },
+   {
+    "name": "competency",
+    "purpose": "Services for competencies, prerequisites, relations, progress and standardized competencies",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/competency/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive feature service package"
+   },
+   {
+    "name": "learningpath",
+    "purpose": "Learning path generation, navigation and recommendation services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/learningpath/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few cohesive classes"
+   },
+   {
+    "name": "profile",
+    "purpose": "Learner profile services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/profile/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Two small classes"
+   },
+   {
+    "name": "util",
+    "purpose": "Utility helpers for Atlas services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/service/util/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny helper package"
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories for competencies, learning paths, profiles and science events",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive persistence package"
+   },
+   {
+    "name": "config",
+    "purpose": "Atlas module configuration, feature toggles and conditional enablement",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small configuration package"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for competencies, learning paths, Atlas agent and standardized competencies",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/dto/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "80 files with distinct subgroups (atlasAgent, standardizedCompetency)"
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities for competencies, learning paths, learner profiles and science events",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/domain/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Has distinct subdomains: competency, profile, science"
+   }
+  ],
+  "shared_folders": []
+ }
+}

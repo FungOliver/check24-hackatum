@@ -1,0 +1,93 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.162246,
+ "output": {
+  "level_label": "Services, frontends and libraries",
+  "style": "Kept the previous service-level split (server, webapp, shared UI library, templates, tooling), since the structure is unchanged and the monolith's feature modules are better judged one level deeper.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot Java backend of Artemis (modular monolith with feature modules)",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "260k LOC with clear feature modules (programming, exam, iris, atlas, ...)"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular frontend client of Artemis",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "500k LOC split into feature folders mirroring the server modules"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates for many languages and build systems",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of template projects, judged as a whole"
+   },
+   {
+    "name": "tum-aet-ui",
+    "purpose": "Shared UI component library used by the webapp",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/tum-aet-ui/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive component library"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "End-to-end Playwright test suite and support stack",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Test tooling, cohesive"
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Custom ESLint rules and lint configuration",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tooling leaf"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for course setup, coverage, benchmarks and checks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small independent scripts"
+   }
+  ],
+  "shared_folders": []
+ }
+}

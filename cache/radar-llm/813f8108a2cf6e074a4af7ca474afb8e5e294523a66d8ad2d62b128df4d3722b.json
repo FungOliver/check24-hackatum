@@ -1,0 +1,94 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.164934,
+ "output": {
+  "level_label": "Services",
+  "style": "Services split: the repo is a single Spring Boot server plus Angular webapp with supporting libraries and tooling, so the previous service-level split is kept; nothing structural changed.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot backend of Artemis with all server feature modules and their Java tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large modular monolith with many feature modules (programming, exam, iris, atlas, core, ...)"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular frontend of Artemis with its unit test specs",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Very large client with many feature modules (course, exam, programming, quiz, ...)"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates for many languages and build systems",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of template resources, little code"
+   },
+   {
+    "name": "tum-aet-ui",
+    "purpose": "Shared TypeScript UI component library used by the webapp",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/tum-aet-ui/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive component library"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "End-to-end Playwright tests, page objects and test support stacks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive test tooling suite"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Python/JS helper scripts for course setup, coverage and checks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small independent scripts"
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Lint configuration and custom lint rules",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**",
+     "rules/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small tooling configuration"
+   }
+  ],
+  "shared_folders": []
+ }
+}

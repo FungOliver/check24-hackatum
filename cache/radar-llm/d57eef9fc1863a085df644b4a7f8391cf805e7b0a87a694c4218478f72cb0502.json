@@ -1,0 +1,84 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.073062,
+ "output": {
+  "style": "Layered split (API, application, persistence, domain) because the Java packages follow the classic Spring web/service/repository/domain/dto layering, with tests kept as a separate unit.",
+  "units": [
+   {
+    "name": "web-api",
+    "purpose": "REST resources for programming exercises, including repository-access endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/web/**"
+    ]
+   },
+   {
+    "name": "programming-services",
+    "purpose": "Core application services for programming exercises, including structure oracle generation",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/*",
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/structureoraclegenerator/**"
+    ]
+   },
+   {
+    "name": "sharing",
+    "purpose": "Exercise sharing platform integration services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/sharing/**"
+    ]
+   },
+   {
+    "name": "module-config",
+    "purpose": "Module-level configuration and enablement classes at the programming package root",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/*"
+    ]
+   },
+   {
+    "name": "persistence",
+    "purpose": "Spring Data repositories for programming exercise entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/repository/**"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities and domain model for programming exercises, including IDE settings",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/domain/**"
+    ]
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects exchanged by the API and services",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/dto/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration and unit tests plus test utilities and test repositories for the programming module",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

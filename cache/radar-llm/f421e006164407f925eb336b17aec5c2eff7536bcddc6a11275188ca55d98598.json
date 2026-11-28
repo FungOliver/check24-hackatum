@@ -1,0 +1,112 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.05032,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split (web/api, service, repository, domain/dto) following the package structure, keeping the previous split's names; the build agent stays a separate component.",
+  "units": [
+   {
+    "name": "api",
+    "purpose": "Module API facade exposing local CI functionality to other modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single small facade file"
+   },
+   {
+    "name": "buildagent",
+    "purpose": "Build agent that runs build jobs in containers and reports results",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/buildagent/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (6k LOC) with service, runner, parser, dto and config subpackages"
+   },
+   {
+    "name": "config",
+    "purpose": "Module-level configuration and root files of the local CI module",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/config/**",
+     "src/main/java/de/tum/cit/aet/artemis/localci/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny, only a root-level file"
+   },
+   {
+    "name": "domain",
+    "purpose": "Persistent entity for build jobs",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single entity class"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for local CI build job data",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few small records"
+   },
+   {
+    "name": "exception",
+    "purpose": "Local CI specific exceptions",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/exception/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few tiny exception classes"
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories for build jobs",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Two repository interfaces"
+   },
+   {
+    "name": "service",
+    "purpose": "Local CI orchestration, build queue handling, CI notifications and static code analysis report parsing",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/service/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (6.4k LOC) with ci/notification and scaparser strategy/format subpackages"
+   },
+   {
+    "name": "web",
+    "purpose": "REST resources and websocket endpoints for build jobs and build agents",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few cohesive controller classes"
+   }
+  ],
+  "shared_folders": []
+ }
+}

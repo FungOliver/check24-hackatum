@@ -1,0 +1,83 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.141336,
+ "output": {
+  "level_label": "Deployable apps and tooling",
+  "style": "Kept the previous top-level split (Spring server, Angular webapp, exercise templates, e2e tests, scripts) since the structure is unchanged; server and webapp are modular monoliths worth splitting deeper by feature module.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot server of Artemis with feature modules (core, programming, exam, communication, etc.) and its tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large modular monolith with clear feature packages like programming, core, communication, exam"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular single-page client of Artemis with feature modules and its Jest specs",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "288k LOC with distinct feature folders (programming, exam, communication, core, shared)"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise template projects (exercise/solution/test) for many languages",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of template resources, no meaningful internal architecture"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "Playwright end-to-end test suite with page objects and support code",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive test tooling unit"
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Lint and code style configuration and custom rules",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**",
+     "rules/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small configuration leaf"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for coverage, course setup, DB approval and transcription",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small independent scripts"
+   }
+  ],
+  "shared_folders": []
+ }
+}

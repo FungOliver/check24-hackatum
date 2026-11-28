@@ -1,0 +1,48 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.023355,
+ "output": {
+  "level_label": "Library modules",
+  "style": "Kept the previous split of the Flask library into its core package and its json and sansio subpackages; the example candidates are not among the in-scope folders, so they are not units.",
+  "units": [
+   {
+    "name": "flask-core",
+    "purpose": "Core Flask WSGI framework: app, blueprints, request/response, routing helpers, CLI, plus the test suite",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/flask/*.py",
+     "src/flask/*.pyi",
+     "src/flask/py.typed",
+     "tests/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat, cohesive package of about 4k LOC whose modules are tightly interdependent"
+   },
+   {
+    "name": "flask-json",
+    "purpose": "JSON serialization provider and tagged JSON support",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/flask/json/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small leaf of 3 files"
+   },
+   {
+    "name": "flask-sansio",
+    "purpose": "I/O-independent base classes for app, blueprints and scaffolding",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/flask/sansio/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive subpackage of 3 files"
+   }
+  ],
+  "shared_folders": []
+ }
+}

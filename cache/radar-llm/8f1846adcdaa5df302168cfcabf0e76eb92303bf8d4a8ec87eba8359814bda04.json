@@ -1,0 +1,75 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.059356,
+ "output": {
+  "style": "Layered split (web API, api facade, service, repository, DTOs, domain) following the existing package structure and the previous split.",
+  "units": [
+   {
+    "name": "quiz-api",
+    "purpose": "Public module API facade exposing quiz functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/api/**"
+    ]
+   },
+   {
+    "name": "quiz-web",
+    "purpose": "REST controllers and websocket endpoints for quiz exercises, submissions and participations",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/web/**"
+    ]
+   },
+   {
+    "name": "quiz-service",
+    "purpose": "Application services for quiz scheduling, submission handling, scoring and re-evaluation",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/service/**",
+     "src/main/java/de/tum/cit/aet/artemis/quiz/*"
+    ]
+   },
+   {
+    "name": "quiz-dto",
+    "purpose": "Data transfer objects for quiz exercises, questions, submissions and participations",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/dto/**"
+    ]
+   },
+   {
+    "name": "quiz-repository",
+    "purpose": "Spring Data repositories for persisting quiz entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/repository/**"
+    ]
+   },
+   {
+    "name": "quiz-domain",
+    "purpose": "Quiz domain entities and scoring strategies",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/domain/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration, unit and architecture tests with test utilities for the quiz module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.046939,
+ "output": {
+  "style": "Layered split (web/API, service, repository, domain, DTOs) matching the conventional Spring package structure and the previous split, with tests and test support kept separate.",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST controllers and module-level config classes exposing assessment endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/web/**",
+     "src/main/java/de/tum/cit/aet/artemis/assessment/*"
+    ]
+   },
+   {
+    "name": "service",
+    "purpose": "Assessment business logic: results, feedback, complaints, grading",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/service/**"
+    ]
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories and cleanup queries for assessment entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/repository/**"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities for results, feedback, complaints, grading criteria",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/domain/**"
+    ]
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for assessment API and queries",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/dto/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration and unit tests for the assessment module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/java/de/tum/cit/aet/artemis/assessment/*",
+     "src/test/java/de/tum/cit/aet/artemis/assessment/repository/**",
+     "src/test/java/de/tum/cit/aet/artemis/assessment/service/**"
+    ]
+   },
+   {
+    "name": "test-support",
+    "purpose": "Test repositories and utility factories for assessment tests",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/java/de/tum/cit/aet/artemis/assessment/test_repository/**",
+     "src/test/java/de/tum/cit/aet/artemis/assessment/util/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}
