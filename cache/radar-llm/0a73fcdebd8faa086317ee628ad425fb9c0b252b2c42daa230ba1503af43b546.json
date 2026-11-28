@@ -1,0 +1,104 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.033502,
+ "output": {
+  "style": "services: each deployable microservice with its own Dockerfile/manifest becomes a unit, keeping the previous split; emailservice and loadgenerator are dropped because they no longer exist in the tree",
+  "units": [
+   {
+    "name": "cartservice",
+    "purpose": "C# gRPC service managing shopping carts with a pluggable cart store",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/cartservice/**",
+     "tests/cartservice/**"
+    ]
+   },
+   {
+    "name": "checkoutservice",
+    "purpose": "Go service orchestrating order checkout across other services",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/checkoutservice/**"
+    ]
+   },
+   {
+    "name": "currencyservice",
+    "purpose": "Node.js service providing currency conversion",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/currencyservice/**"
+    ]
+   },
+   {
+    "name": "frontend",
+    "purpose": "Go web frontend serving the shop UI and calling backend services",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/frontend/**"
+    ]
+   },
+   {
+    "name": "paymentservice",
+    "purpose": "Node.js service processing credit card payments",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/paymentservice/**"
+    ]
+   },
+   {
+    "name": "productcatalogservice",
+    "purpose": "Go service exposing the product catalog",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/productcatalogservice/**"
+    ]
+   },
+   {
+    "name": "protos",
+    "purpose": "Shared protobuf definitions for inter-service gRPC APIs",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "pb/**"
+    ]
+   },
+   {
+    "name": "recommendationservice",
+    "purpose": "Python service recommending products",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/recommendationservice/**"
+    ]
+   },
+   {
+    "name": "shippingservice",
+    "purpose": "Go service providing shipping quotes and shipment",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/shippingservice/**"
+    ]
+   },
+   {
+    "name": "test-cli",
+    "purpose": "Go CLI for smoke-testing backend services via gRPC",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test-cli/**"
+    ]
+   }
+  ],
+  "shared_folders": [
+   "pb"
+  ]
+ }
+}

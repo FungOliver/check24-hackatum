@@ -1,0 +1,128 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.119924,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: Hyperion is organized by capability (exercise generation, worker toolchain, variants, code generation) with shared model/runtime packages, so the previous feature-oriented split is kept.",
+  "units": [
+   {
+    "name": "agent-runtime",
+    "purpose": "Agent runtime and protocol contracts shared by generation workers",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/runtime/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/runtime/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/protocol/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/protocol/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, cohesive runtime/protocol code"
+   },
+   {
+    "name": "application-services",
+    "purpose": "Top-level Hyperion application services and module root classes",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/*",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/*",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/*",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of service classes without subpackages"
+   },
+   {
+    "name": "code-generation",
+    "purpose": "AI-driven code generation for programming exercises",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/codegeneration/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/codegeneration/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive package"
+   },
+   {
+    "name": "domain-model",
+    "purpose": "Domain entities and DTOs for Hyperion",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/domain/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/domain/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/dto/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Many but simple data classes"
+   },
+   {
+    "name": "exercise-generation",
+    "purpose": "Orchestration, persistence, history and profiles of full exercise generation runs",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/exercisegeneration/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/exercisegeneration/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with distinct subpackages (orchestration, persistence, history, variant, worker)"
+   },
+   {
+    "name": "persistence-config",
+    "purpose": "Repositories and Spring configuration for Hyperion",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/repository/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/repository/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/config/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small infrastructure code"
+   },
+   {
+    "name": "variants",
+    "purpose": "Generation of exercise variants",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/variants/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/variants/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive mid-size feature"
+   },
+   {
+    "name": "web-api",
+    "purpose": "REST resources exposing Hyperion features",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/web/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of controllers"
+   },
+   {
+    "name": "worker-toolchain",
+    "purpose": "Java/Gradle worker toolchain: agents, critics, verification, workspace and orchestration",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/worker/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (~42k LOC) with clear subpackages agent/critic/verification/orchestration/workspace"
+   }
+  ],
+  "shared_folders": []
+ }
+}

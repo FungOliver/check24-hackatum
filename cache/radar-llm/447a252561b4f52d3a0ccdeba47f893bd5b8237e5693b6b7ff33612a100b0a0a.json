@@ -1,0 +1,157 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.048348,
+ "output": {
+  "level_label": "Services",
+  "style": "Services: each folder under src has its own build manifest and Dockerfile, so the repo splits naturally into deployable microservices plus a shared proto library, keeping the previous split.",
+  "units": [
+   {
+    "name": "adservice",
+    "purpose": "Java gRPC service serving contextual ads",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/adservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small service with only a couple of Java files"
+   },
+   {
+    "name": "cartservice",
+    "purpose": "C# gRPC service storing shopping carts (Redis/Spanner/AlloyDB stores) with its tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/cartservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small (~665 LOC); cartstore/services split is too fine to judge separately"
+   },
+   {
+    "name": "checkoutservice",
+    "purpose": "Go service orchestrating order placement across cart, payment, shipping, email and currency",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/checkoutservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly generated protobuf code; hand-written logic is small"
+   },
+   {
+    "name": "currencyservice",
+    "purpose": "Node.js gRPC service converting currencies",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/currencyservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small single-purpose service"
+   },
+   {
+    "name": "emailservice",
+    "purpose": "Python gRPC service sending order confirmation emails",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/emailservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small single-purpose service"
+   },
+   {
+    "name": "frontend",
+    "purpose": "Go web frontend serving the shop UI and calling backend services",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/frontend/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Hand-written code is modest; most LOC is generated protobuf"
+   },
+   {
+    "name": "loadgenerator",
+    "purpose": "Locust-based load generator simulating shopper traffic",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/loadgenerator/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny tooling script"
+   },
+   {
+    "name": "paymentservice",
+    "purpose": "Node.js gRPC service charging credit cards (mock)",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/paymentservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small single-purpose service"
+   },
+   {
+    "name": "productcatalogservice",
+    "purpose": "Go gRPC service providing product listings and search",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/productcatalogservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly generated protobuf code; small logic"
+   },
+   {
+    "name": "protos",
+    "purpose": "Shared protobuf definitions for all service APIs",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "protos/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Only two proto files"
+   },
+   {
+    "name": "recommendationservice",
+    "purpose": "Python gRPC service recommending products based on cart contents",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/recommendationservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small single-purpose service"
+   },
+   {
+    "name": "shippingservice",
+    "purpose": "Go gRPC service quoting shipping costs and shipping orders",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/shippingservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly generated protobuf code; small logic"
+   },
+   {
+    "name": "shoppingassistantservice",
+    "purpose": "Python AI shopping assistant service",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/shoppingassistantservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny service"
+   }
+  ],
+  "shared_folders": [
+   "protos"
+  ]
+ }
+}

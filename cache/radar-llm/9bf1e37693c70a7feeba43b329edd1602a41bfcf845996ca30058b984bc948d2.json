@@ -1,0 +1,78 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.087283,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the Angular app shell is organized by feature folders (account, core, calendar, lti, notification) plus top-level bootstrap files, so the previous split is kept.",
+  "units": [
+   {
+    "name": "app (top level)",
+    "purpose": "Application bootstrap, root component, routes and global app configuration files",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of bootstrap files without internal structure"
+   },
+   {
+    "name": "account",
+    "purpose": "Registration, activation, password reset, and user settings (credentials, passkeys, SSH, learning profile, AI experience)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/account/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "13k LOC with distinct sub-features like user settings, credentials and passkeys"
+   },
+   {
+    "name": "core",
+    "purpose": "Cross-cutting core: auth, interceptors, config, navbar with global search, landing, home, legal, layouts, theme",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "27k LOC containing many independent subsystems such as auth, navbar/global-search and landing"
+   },
+   {
+    "name": "calendar",
+    "purpose": "Calendar views for desktop and mobile with shared event services and popovers",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/calendar/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small (3k LOC), cohesive feature"
+   },
+   {
+    "name": "lti",
+    "purpose": "LTI 1.3 integration: dynamic registration, exercise launch, deep linking and course selection",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/lti/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small (2k LOC), cohesive feature"
+   },
+   {
+    "name": "notification",
+    "purpose": "Course notification overview, popup overlay, settings and notification entities",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/notification/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size (4k LOC) and focused on one concern"
+   }
+  ],
+  "shared_folders": []
+ }
+}

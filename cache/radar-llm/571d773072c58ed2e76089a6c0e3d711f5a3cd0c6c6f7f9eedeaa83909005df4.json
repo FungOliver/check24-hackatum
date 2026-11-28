@@ -1,0 +1,45 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.08437,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the code is organized as Angular feature folders (assessment, exercise, plagiarism), and the previous split is kept.",
+  "units": [
+   {
+    "name": "assessment",
+    "purpose": "Assessment UI for tutors and students: grading, complaints, ratings, dashboards and assessment entities/services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/assessment/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "About 20k LOC with distinct manage, overview and shared subtrees"
+   },
+   {
+    "name": "exercise",
+    "purpose": "Generic exercise infrastructure: entities, participation, results, feedback, teams, synchronization, import and statistics",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "About 53k LOC spread across many feature subfolders"
+   },
+   {
+    "name": "plagiarism",
+    "purpose": "Plagiarism detection inspector, split views and plagiarism case entities/services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/plagiarism/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Has clear manage, overview and shared parts with their own internal components"
+   }
+  ],
+  "shared_folders": []
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.0164,
+ "output": {
+  "style": "Library-centric split: the Flask framework (with its json and sansio subpackages, which are tightly coupled by mutual imports) forms one library unit owning the tests, and each example app with its own manifest becomes a separate tooling unit.",
+  "units": [
+   {
+    "name": "flask",
+    "purpose": "Core Flask web framework library including json and sansio subpackages, with its test suite",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/flask/**",
+     "tests/**"
+    ]
+   },
+   {
+    "name": "example-celery",
+    "purpose": "Example app showing Flask with Celery background tasks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "examples/celery/**"
+    ]
+   },
+   {
+    "name": "example-javascript",
+    "purpose": "Example app showing Flask with JavaScript fetch/XHR requests",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "examples/javascript/**"
+    ]
+   },
+   {
+    "name": "example-tutorial",
+    "purpose": "Flaskr tutorial blog application example",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "examples/tutorial/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

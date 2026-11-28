@@ -1,0 +1,90 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.060927,
+ "output": {
+  "style": "Layered split following the module's package structure (web/api entry, service application layer, repository persistence, domain/dto model), with tests split into test support and test suites, since the code is organised by technical layers with clear dependency direction.",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST controllers exposing lecture endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/web/**"
+    ]
+   },
+   {
+    "name": "api",
+    "purpose": "Module-facing API facades used by other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/api/**"
+    ]
+   },
+   {
+    "name": "service",
+    "purpose": "Application services implementing lecture, unit and attachment business logic",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/service/**"
+    ]
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories for lecture persistence",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/repository/**"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities and module-level configuration/constants of the lecture module",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/domain/**",
+     "src/main/java/de/tum/cit/aet/artemis/lecture/*"
+    ]
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for lecture data exchange",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/dto/**"
+    ]
+   },
+   {
+    "name": "test-support",
+    "purpose": "Test repositories and utility factories for lecture tests",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/java/de/tum/cit/aet/artemis/lecture/test_repository/**",
+     "src/test/java/de/tum/cit/aet/artemis/lecture/util/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration, service, repository, web and architecture tests for the lecture module",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/java/de/tum/cit/aet/artemis/lecture/*",
+     "src/test/java/de/tum/cit/aet/artemis/lecture/architecture/**",
+     "src/test/java/de/tum/cit/aet/artemis/lecture/domain/**",
+     "src/test/java/de/tum/cit/aet/artemis/lecture/repository/**",
+     "src/test/java/de/tum/cit/aet/artemis/lecture/service/**",
+     "src/test/java/de/tum/cit/aet/artemis/lecture/web/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

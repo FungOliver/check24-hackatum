@@ -1,0 +1,432 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.206972,
+ "output": {
+  "style": "Feature modules of the modular monolith (server-side Java packages and client-side Angular modules as separate units), keeping the previous split's names and boundaries, plus catch-all app units, templates, e2e tests and scripts.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot server application shell, resources and remaining server code not in a feature module",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**"
+    ]
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular web client shell and remaining client code and JS test helpers",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ]
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates for multiple languages",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ]
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "End-to-end Playwright tests",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ]
+   },
+   {
+    "name": "server-assessment",
+    "purpose": "Server assessment module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/**",
+     "src/test/java/de/tum/cit/aet/artemis/assessment/**"
+    ]
+   },
+   {
+    "name": "server-athena",
+    "purpose": "Server Athena feedback integration",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/athena/**",
+     "src/test/java/de/tum/cit/aet/artemis/athena/**"
+    ]
+   },
+   {
+    "name": "server-atlas",
+    "purpose": "Server competency/learning-path module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/**",
+     "src/test/java/de/tum/cit/aet/artemis/atlas/**"
+    ]
+   },
+   {
+    "name": "server-buildagent",
+    "purpose": "Server build agent module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/buildagent/**",
+     "src/test/java/de/tum/cit/aet/artemis/buildagent/**"
+    ]
+   },
+   {
+    "name": "server-communication",
+    "purpose": "Server messaging and notifications module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/communication/**",
+     "src/test/java/de/tum/cit/aet/artemis/communication/**"
+    ]
+   },
+   {
+    "name": "server-core",
+    "purpose": "Server core config, security, domain and services",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/**",
+     "src/test/java/de/tum/cit/aet/artemis/core/**"
+    ]
+   },
+   {
+    "name": "server-exam",
+    "purpose": "Server exam module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/**",
+     "src/test/java/de/tum/cit/aet/artemis/exam/**"
+    ]
+   },
+   {
+    "name": "server-exercise",
+    "purpose": "Server generic exercise module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/**",
+     "src/test/java/de/tum/cit/aet/artemis/exercise/**"
+    ]
+   },
+   {
+    "name": "server-fileupload",
+    "purpose": "Server file upload exercise module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/fileupload/**",
+     "src/test/java/de/tum/cit/aet/artemis/fileupload/**"
+    ]
+   },
+   {
+    "name": "server-hyperion",
+    "purpose": "Server Hyperion module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/**"
+    ]
+   },
+   {
+    "name": "server-iris",
+    "purpose": "Server Iris/Pyris AI assistant module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/**",
+     "src/test/java/de/tum/cit/aet/artemis/iris/**"
+    ]
+   },
+   {
+    "name": "server-lecture",
+    "purpose": "Server lecture module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/**",
+     "src/test/java/de/tum/cit/aet/artemis/lecture/**"
+    ]
+   },
+   {
+    "name": "server-lti",
+    "purpose": "Server LTI integration",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lti/**",
+     "src/test/java/de/tum/cit/aet/artemis/lti/**"
+    ]
+   },
+   {
+    "name": "server-modeling",
+    "purpose": "Server modeling exercise module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/modeling/**",
+     "src/test/java/de/tum/cit/aet/artemis/modeling/**"
+    ]
+   },
+   {
+    "name": "server-plagiarism",
+    "purpose": "Server plagiarism detection module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/plagiarism/**",
+     "src/test/java/de/tum/cit/aet/artemis/plagiarism/**"
+    ]
+   },
+   {
+    "name": "server-programming",
+    "purpose": "Server programming exercise, CI and VC module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/**",
+     "src/test/java/de/tum/cit/aet/artemis/programming/**"
+    ]
+   },
+   {
+    "name": "server-quiz",
+    "purpose": "Server quiz exercise module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/**",
+     "src/test/java/de/tum/cit/aet/artemis/quiz/**"
+    ]
+   },
+   {
+    "name": "server-test-shared",
+    "purpose": "Shared server test base and architecture tests",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/java/de/tum/cit/aet/artemis/shared/**"
+    ]
+   },
+   {
+    "name": "server-text",
+    "purpose": "Server text exercise module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/text/**",
+     "src/test/java/de/tum/cit/aet/artemis/text/**"
+    ]
+   },
+   {
+    "name": "server-tutorialgroup",
+    "purpose": "Server tutorial group module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/tutorialgroup/**",
+     "src/test/java/de/tum/cit/aet/artemis/tutorialgroup/**"
+    ]
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Developer and operations helper scripts",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ]
+   },
+   {
+    "name": "webapp-assessment",
+    "purpose": "Client assessment feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/assessment/**"
+    ]
+   },
+   {
+    "name": "webapp-atlas",
+    "purpose": "Client competency feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/atlas/**"
+    ]
+   },
+   {
+    "name": "webapp-buildagent",
+    "purpose": "Client build agent/queue views",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/buildagent/**"
+    ]
+   },
+   {
+    "name": "webapp-communication",
+    "purpose": "Client communication feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/**"
+    ]
+   },
+   {
+    "name": "webapp-core",
+    "purpose": "Client core: admin, course, user, navbar",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/core/**"
+    ]
+   },
+   {
+    "name": "webapp-exam",
+    "purpose": "Client exam feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/**"
+    ]
+   },
+   {
+    "name": "webapp-exercise",
+    "purpose": "Client generic exercise feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/**"
+    ]
+   },
+   {
+    "name": "webapp-fileupload",
+    "purpose": "Client file upload exercise feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/fileupload/**"
+    ]
+   },
+   {
+    "name": "webapp-iris",
+    "purpose": "Client Iris chatbot feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/iris/**"
+    ]
+   },
+   {
+    "name": "webapp-lecture",
+    "purpose": "Client lecture feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/lecture/**"
+    ]
+   },
+   {
+    "name": "webapp-lti",
+    "purpose": "Client LTI feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/lti/**"
+    ]
+   },
+   {
+    "name": "webapp-modeling",
+    "purpose": "Client modeling exercise feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/modeling/**"
+    ]
+   },
+   {
+    "name": "webapp-openapi",
+    "purpose": "Generated OpenAPI client",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/openapi/**"
+    ]
+   },
+   {
+    "name": "webapp-plagiarism",
+    "purpose": "Client plagiarism feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/plagiarism/**"
+    ]
+   },
+   {
+    "name": "webapp-programming",
+    "purpose": "Client programming exercise feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/**"
+    ]
+   },
+   {
+    "name": "webapp-quiz",
+    "purpose": "Client quiz feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/quiz/**"
+    ]
+   },
+   {
+    "name": "webapp-shared",
+    "purpose": "Shared client components, pipes, services, editor",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/shared/**"
+    ]
+   },
+   {
+    "name": "webapp-text",
+    "purpose": "Client text exercise feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/text/**"
+    ]
+   },
+   {
+    "name": "webapp-tutorialgroup",
+    "purpose": "Client tutorial group feature",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/tutorialgroup/**"
+    ]
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/shared",
+   "src/main/java/de/tum/cit/aet/artemis/core"
+  ]
+ }
+}

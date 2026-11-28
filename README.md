@@ -1,60 +1,170 @@
-# codejudge: visualise and judge a codebase
+# Code Quality Radar
 
-CHECK24 challenge at hackaTUM 2026. For each repository the tool produces an interactive module map and a
-quality report that opens with the issues to fix first. Every issue links to the part of the graph and the exact
-lines of code behind it.
+A web dashboard that scores the **structural** quality of a large polyglot monorepo, unit by unit, and shows how those
+scores move over time. One recursive **level** view runs at every zoom level: the repository is split into units
+(services, frontends, libraries), each unit that is worth it is split into its parts (feature modules, layers, ...),
+and so on, as deep as is meaningful. Every level is ranked, and every problem is counted once at the finest level and
+rolled up through all levels above it. Built for the CHECK24 challenge at hackaTUM 2026.
 
-Deterministic analysis produces all facts and the ranking. An LLM is used only where code can't do the job: it
-explains the top issues and writes a one-line purpose per module. Every quote it cites is checked verbatim against
-the source.
-
-See [PLAN.md](PLAN.md) for the full plan and the reasoning behind it.
-
-## Quick start
+## Run it
 
 ```bash
-cp .env.example .env            # add the team key; only needed for --llm
-cd analyzer && uv sync
-uv run codejudge clone artemis   # shallow clone with history since 2024-01-01 into work/artemis
-uv run codejudge analyze artemis --llm
-cd ../web && npm install && npm run dev   # open the printed URL
+cp .env.example .env              # add the team key (LLM grouping and naming of units)
+cd analyzer && uv sync && cd ..
+cd web && npm install && npm run build:compat && cd ..   # or `npm run build` on a CPU with SSE4.1
+scripts/radar-server.sh start     # http://localhost:8080  (stop | restart | status; log: radar-data/server.log)
 ```
 
-- `codejudge analyze <repo>`: deterministic analysis only. It takes about 20 s for Artemis and writes `out/<repo>/`.
-- `--llm`: also judges the top 10 issues and describes the modules. Answers are cached in `cache/llm/`, so a rerun
-  costs nothing and produces identical output.
-- `--llm-offline`: uses cached answers only and never calls the API.
-- `--llm-budget`: a hard cap in USD for new calls in one run (default 15).
+Open the dashboard, pick a repository in the header or add one with **+ GitHub repo** (any public
+`https://github.com/owner/repo`). Adding clones the last two years of history and analyses the current commit first,
+then about one commit per month across the whole range, then the rest (daily for the last 3 months, weekly before),
+so the charts fill in progressively. Artemis is preloaded.
 
-## Pipeline
+CLI (same engine, from `analyzer/`): `uv run radar add <github-url>`, `radar run <name> --path <clone>`,
+`radar work <name>`, `radar rescore <name>`, `radar serve`. Settings: `RADAR_HISTORY_YEARS` (default 2),
+`RADAR_LLM_BUDGET` (USD per server run, default 30), `RADAR_MODEL` (default `claude-opus-5-5`), `RADAR_PORT`.
 
-| Stage | What happens | Code |
+CI hook: `POST /api/r/<repo>/hooks/merge {"sha": "..."}` queues a merge commit ahead of any backfill work.
+
+## What the LLM does (and does not)
+
+Deterministic analysis produces every fact, edge, finding and score. The LLM only **splits a scope into units, names
+the level and judges depth**: for one scope it gets the folder tree (counts, lines, languages), the candidate services
+from build manifests and deployment files, a summary of the import graph between folders, where the scope sits in the
+hierarchy, the previous split and human edits, never file contents. It returns the units (name, purpose, globs), a
+label for the level ("Services", "Feature modules", "Layers", ...) and, per unit, whether a further split is
+meaningful. It runs three times; the majority split is kept (its agreement is shown as confidence) and each unit's
+depth decision is a majority of the three runs as well. Every answer is validated (each file in exactly one unit,
+directory-prefix globs, unit-count bounds; out of bounds it is asked once more) and cached in `cache/radar-llm/`.
+
+**When the LLM runs.** A structural trigger (a build or deployment file or a top folder added or removed, more than
+10% of lines unassigned) re-asks it only if the current split no longer fits the files (more than 5% unassigned, or a
+sizeable new service folder); otherwise the split is kept. The repository level is split with the first snapshot;
+below it, only the twelve biggest scopes that are split further get an LLM split (`llm.refine_top`), the rest use the
+folder structure. **Re-run LLM split** asks again for any level. An LLM split is never replaced by a folder split
+when the LLM fails or the budget is used up.
+
+**How deep.** For every unit, in this order: a human **stop here** / **go deeper** edit; the deterministic floor (less
+than 8 KLOC of production code, fewer than 3 parts with at least 0.3 KLOC, or more than 4 levels deep: stop); the
+ceiling (60 KLOC or more: split); the LLM's judgement; otherwise split from 20 KLOC. So the LLM only judges the middle
+band. The table and the unit drawer show each decision with its source and reason. Thresholds are in
+`analyzer/src/radar/views/level.yaml`.
+
+## Using the dashboard
+
+- **Header:** repository, the path of the current level (repo › unit › part ...), split version and source (LLM /
+  build files / human),
+  commit picker, time range (last month, last year, full history, custom), re-projected vs lineage history.
+- **Dependency graph:** size = KLOC, colour = score, edge style = type (import/build solid, API dashed, messaging and
+  database dotted), red edges are inside a cycle and *cut* marks the cheapest edge to remove. Double-click a unit
+  that is split further to open its level. Low-confidence (heuristic) edges can be hidden.
+- **System-level problems:** cycles, forbidden directions, layer violations, hubs, unstable foundations, high coupling,
+  change coupling and duplication across units, each with the edges or files involved and links into the code.
+- **Ranking over time** (absolute or relative, score or rank position, hover shows the commit, click jumps to it) and
+  the **ranking table** (change over the range, top problem categories, test and generated sub-scores).
+- **Discovered units:** paths and purpose of each unit; rename, move a folder, add, merge, set kind/layer/purpose, add
+  an explicit dependency (architect review), re-run the LLM split, edit history with revert, split versions with
+  lineage (same / split / merge / new / retired).
+- **Scoring weights:** category weights, k, language normalisation, forbidden-direction rules, and **calibration**:
+  rank units the way engineers would, see Spearman's ρ against the current ranking and apply suggested weights (a
+  deterministic hill-climb on ρ from the current weights, so a suggestion never agrees less than today's weights).
+- Every edit needs an author and a reason, is versioned, can be reverted, and triggers a rescore of all history from
+  stored facts (no re-scan). There is no access control between editors, as decided in the plan.
+
+## How the plan maps to the code
+
+| Plan | Code |
+|---|---|
+| View = scope + partitioner + edge extractors + analyser set + scoring config | one recursive `analyzer/src/radar/views/level.yaml` (`child: self`), stored versioned in `view_def`; scope = level path |
+| Levels: depth judged per unit, floor/ceiling, human stop/deeper | `pipeline.depth_decision`, `pipeline.score_level`, override kinds `stop` / `deeper` |
+| Snapshot scheduler: day (last 3 months), week (3–24 months), month (older), every merge | `history.plan_snapshots`, `pipeline.add_merge` |
+| Extractors, analyse once per file | `extract.py`: lizard (complexity, all languages), tree-sitter imports (TS/JS, Python, Java/Kotlin, Go, PHP; C# by regex), contracts, manifests, duplication fingerprints |
+| Content-hash cache, incremental history | git blob id is the cache key (`file_version`); a snapshot only extracts unseen blobs |
+| File facts store | `db.py`: the plan's tables (`snapshot`, `file_version`, `snapshot_file`, `file_metric`, `file_edge`, `finding`, `view_def`, `partition`, `unit`, `unit_lineage`, `unit_score`) plus `override`, `audit`, `job`, `git_commit`, `git_change` |
+| Edge types: import, build, API, messaging, shared DB, manual | `resolve.py`; heuristic edges carry a confidence; manual edges from `radar-edges.yaml` in the repo or `repos/<name>.edges.yaml` |
+| Partitioner steps 1–3, majority of 3 LLM runs, cache by structural input | `partition.py` |
+| Structural trigger, previous split as hint, human overrides, lineage (same/split/merge/new/retired) | `partition.ensure_partition`, `partition.lineage`, `override` table |
+| Re-projection (default) and lineage view | `unit_score.mode` = `reprojected` / `lineage`; toggle in the header |
+| Graph problems on one common graph: cycles (Tarjan SCC, cheapest cut), hubs, unstable foundations, forbidden directions, layer rules | `graph.py` |
+| File-level problems C4–C8 | `findings.py` |
+| Absolute / relative score, cross-unit split, roll-up, test and generated sub-scores, language normalisation | `scoring.py` |
+| API + web dashboard, one View page | `api.py`, `web/radar.html`, `web/src/radar/` |
+| Versioned, revertible edits with author and reason, no access control | `POST /api/override`, `/api/override/{id}/revert`, `PUT /api/config/{view}`, `/api/config/{view}/revert/{v}`, `audit` |
+
+### Scoring
+
+```
+P_u = Σ_c w_c · s_{u,c}          absolute: penalty points
+R_u = P_u / (KLOC_u + k)         relative: points per 1,000 normalised lines, k = 2
+```
+
+Severities are count-like (≈1 per typical instance). Cycles and change coupling are split equally across the units
+involved; duplication is split between the two files' units; hubs, coupling and rule violations count fully against
+their unit. A unit's score includes the graph problems of every level inside it (found once at the finest level and
+rolled up through all levels above). Tests and
+generated code are scored separately (a unit of test code only is scored entirely in its test sub-score). Rank 1 =
+most structural debt.
+
+## Status against the roadmap
+
+| Phase | Software | Gate (needs people) |
 |---|---|---|
-| 1 Repository | Pinned commit. Git history over 12 months, with renames followed and merges, bots and bulk commits (more than 50 files) dropped. Per file: commits, authors, bug fixes, co-changes, AI-marked commits | `history.py` |
-| 2 Parse | tree-sitter for Java and TypeScript: imports with line numbers, same-package type references, types, functions with cyclomatic complexity | `parse/` |
-| 3 Model | file → package → module (regex rules per repo); foundation modules (used by at least 90% of the other modules) | `model.py` |
-| 4 Analyze | Hotspots (churn × complexity), tangles (mutual module dependencies, module boundary violations, inverted layering, foundation → feature), hidden coupling (files that change together without a dependency) | `findings.py` |
-| 5 Rank | Findings grouped into issues. **Pain** = commits in the window that touched the code you would change, weighted by severity. The top 10 holds at most 4 issues of one category | `rank.py` |
-| 6 LLM judge | The top issues get facts plus targeted, line-numbered excerpts and return structured output: assessment, responsibilities (fixed list), root cause, fix, claims with verbatim quotes | `judge/` |
-| 7 Explain | `meta.json`, `graph.json`, `issues.json`, `report.md`, plus `src/` copies of the evidence files | `report.py` |
+| 0 Pilot setup | categories C1–C9 fixed in code; repo size is collected with every snapshot | agree pilots per language |
+| 1 Analyser evaluation | polyglot layer: lizard + tree-sitter + own duplication fingerprints + own git mining; per-language resolvers | run the external candidates on pilots and fill the coverage matrix |
+| 2 Core pipeline | done: scheduler, extractors, facts store, content-hash cache, job queue, multi-repo worker | |
+| 3 Partitioning and graph | done: discovery (build files + LLM), five edge types + manual edges, cycles, validation, overrides, lineage | **architects confirm the graph** (manual edges and rules are in the UI) |
+| 4 Scoring and calibration | done: weights, k, language factors, percentile thresholds, calibration against an expert ranking | engineers provide their rankings |
+| 5 History and dashboard | done: progressive backfill, one recursive level view, GitHub links | CTO review, rollout |
 
-The web app (`web/`, Vite + React + Cytoscape) reads `out/`:
-- **Module map:** height follows instability, so stable modules are at the bottom; colour shows pain and size shows LOC.
-- **Issue list and detail:** facts, evidence and the LLM assessment, all clickable into code.
-- **Shareable links:** the URL hash identifies the repo, issue or module.
+## Deliberate differences from the plan
 
-## Robustness check
+- **SQLite instead of Postgres** (`radar-data/<repo>.sqlite`): same tables, portable types, one file per repository.
+- **Duplication** uses our own line-window fingerprints (polyglot, cached per file) instead of jscpd/PMD CPD.
+- **Dead modules (C7)** are reported for TS/JS, Python and Java/Kotlin only; Go, PHP and C# resolve at package or
+  namespace level, where "nothing imports this file" is not meaningful.
+- **Lineage mode** works on every level. Below the repository level, a historic structure that the current LLM split
+  no longer fits gets a folder split (no LLM call for history below the top).
+- **Language line factors** (jvm 0.75, C# 0.8, Go 0.85, PHP 0.95, others 1.0) are placeholders until calibration.
+- **No server-side refusal fallback**: the hackathon proxy rejects that beta; a refused or invalid LLM answer falls
+  back to the deterministic split instead. Some proxy backends reject structured outputs; those calls are retried with
+  plain JSON validated against the same schema.
 
-```bash
-uv run codejudge analyze artemis --llm --out /tmp/run2 && diff -rq ../out/artemis /tmp/run2 && echo identical
-```
+## Capacity
 
-## Adding a repository
+Measured on this machine (4-core AMD Phenom II):
 
-Create `repos/<name>.yaml` with the fields below. See [repos/artemis.yaml](repos/artemis.yaml) for an example.
-- `url`
-- `include` / `exclude` globs
-- module regexes (group `name` = module, optional group `sub` = first sub-package)
-- optionally `layers` and a `boundary` rule
+| Repo | Size | First snapshot | Later snapshots | Rescore |
+|---|---|---|---|---|
+| GoogleCloudPlatform/microservices-demo | 184 files in scope, 5 languages, 2,678 commits | 3 s | < 1 s each; 138 snapshots (2018–2026) in 16 s total | 138 snapshots in 2.5 s |
+| ls1intum/Artemis (Java + TypeScript, modular monolith) | 12,557 files in scope, 3,620 commits in two years, 36 units (LLM) | 155 s incl. the LLM split | 27–92 s each (1–4k changed files between sampled commits) | ~10 s per snapshot |
+| grafana/grafana (Go + TypeScript) | 20,619 files in scope, 2.9M lines (incl. tests and generated), 20,918 commits since 2025, 116 units, ~311k file edges | 166 s (4 workers) | 30–35 s each (300–400 changed files per day) | ~7 s per snapshot |
 
-Then run `codejudge clone <name>` and `codejudge analyze <name>`.
+**Recursive levels on Artemis** (95 analysed commits, measured on this machine): a rescore of all history visits about
+3,500–6,300 level scopes (35–67 per commit, re-projected plus lineage, depending on how many units are split) and
+takes 240–305 s, about 3 s per commit, against about 2.6 s for the earlier fixed two-level version. Moving to levels
+cost no LLM calls for history (the existing splits still fit); labelling the root and refining the twelve biggest
+scopes cost about $3.30 (36 calls). Artemis ends up with up to five levels, e.g. repository › webapp › course-lecture ›
+course › manage.
+
+The plan estimated 30–60 min for the first snapshot and 5–10 min for later ones at 2M lines; measured times are well
+inside that. A full sampled backfill of ~220 snapshots at Grafana size is roughly 2 hours on this machine, and a
+rescore of all of them about 25 minutes. The facts store is ~400 MB for Grafana, most of it duplication fingerprints
+stored with each file version; moving them into their own table is the first thing to do if storage matters.
+API responses on Grafana: view 1–4 s (unit graph built from file edges on request), series and meta < 0.1 s.
+
+## Known limitations
+
+- **"Stop here" lowers a unit's score.** Problems between a unit's parts (cycles, layer violations, hubs) only exist when
+  the unit is split, so stopping a unit removes them from its score; file-level problems still count. Every stop is a
+  versioned edit with author and reason and shows up in the unit's depth decision, so it cannot happen silently.
+- The LLM keeps the names of the previous split where it can, so a folder fallback's catch-all unit ("other") can
+  survive as a group name in a later LLM split; rename it (versioned) if it bothers.
+
+- Units come from build files, the folder structure and the LLM. Without the LLM, a large app without inner build
+  files is split by folders only (a unit above 20% of all lines and 20k lines is split along its folder structure).
+- The facts store keeps duplication fingerprints with each file version (~400 MB for Grafana); moving them to their
+  own table is the first step if storage matters.
+- There is no login. The server listens on all interfaces (port 8080) so other machines on the network can open it;
+  set `RADAR_HOST=127.0.0.1` to keep it local.
+- `vite build` and `oxlint` need a CPU with SSE4.1 (WebAssembly SIMD). On older CPUs `npm run build:compat` builds
+  the same dashboard with esbuild after `tsc -b` type-checks it.

@@ -1,0 +1,97 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.092532,
+ "output": {
+  "style": "Layered split (entry/API, application services, infrastructure/integration, domain) because the Iris module follows a classic Spring layering of web, service, repository and domain packages, with the Pyris LLM integration acting as a distinct infrastructure adapter.",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST resources for users, admins and internal Pyris callbacks",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/web/**"
+    ]
+   },
+   {
+    "name": "module-api",
+    "purpose": "Public module API facades exposing Iris functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/api/**"
+    ]
+   },
+   {
+    "name": "session-services",
+    "purpose": "Chat session services handling the various Iris session types and their message flow",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/service/session/**"
+    ]
+   },
+   {
+    "name": "core-services",
+    "purpose": "General Iris application services, settings management and websocket messaging",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/service/*",
+     "src/main/java/de/tum/cit/aet/artemis/iris/service/settings/**",
+     "src/main/java/de/tum/cit/aet/artemis/iris/service/websocket/**"
+    ]
+   },
+   {
+    "name": "pyris-integration",
+    "purpose": "Adapter to the external Pyris LLM service including jobs, webhooks and transfer DTOs",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/service/pyris/**"
+    ]
+   },
+   {
+    "name": "persistence",
+    "purpose": "Spring Data repositories for Iris sessions, messages and settings",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/repository/**"
+    ]
+   },
+   {
+    "name": "config",
+    "purpose": "Module configuration, feature toggles and module-level bootstrap classes",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/config/**",
+     "src/main/java/de/tum/cit/aet/artemis/iris/*"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "Domain entities (messages, sessions, settings), DTOs and exceptions",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/domain/**",
+     "src/main/java/de/tum/cit/aet/artemis/iris/dto/**",
+     "src/main/java/de/tum/cit/aet/artemis/iris/exception/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration, unit and architecture tests for the Iris module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

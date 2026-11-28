@@ -1,0 +1,74 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.047312,
+ "output": {
+  "style": "Layered split (web/API, service, DTOs, repository/persistence, domain) because the assessment module is organized by classic Spring layers, with tests kept as one unit as in the previous split.",
+  "units": [
+   {
+    "name": "assessment-module-root",
+    "purpose": "Top-level module classes of the assessment package (module API/config entry points)",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/*"
+    ]
+   },
+   {
+    "name": "web",
+    "purpose": "REST resources/controllers exposing assessment, feedback and result endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/web/**"
+    ]
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for assessment API and queries, including tutor statistics DTOs",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/dto/**"
+    ]
+   },
+   {
+    "name": "service",
+    "purpose": "Application services implementing assessment, grading, feedback and result logic",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/service/**"
+    ]
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories and cleanup repositories for assessment persistence",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/repository/**"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities and domain model for results, feedback, grading criteria and complaints",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/domain/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration and unit tests, test repositories and test utilities for the assessment module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

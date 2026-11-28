@@ -1,0 +1,159 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.141676,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the code is organized as package-per-feature Spring modules (each with its own domain/repository/service/web layers), so features are the most meaningful boundaries; the previous split is kept, account is added and text joins the other small exercise-type modules to stay within 12 units.",
+  "units": [
+   {
+    "name": "account",
+    "purpose": "User accounts, authentication, security (incl. passkeys), user management and deletion",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/account/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large module (11k LOC) with distinct security, service, repository and web layers"
+   },
+   {
+    "name": "admin",
+    "purpose": "Administration features: system management, data export, telemetry and admin endpoints",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/admin/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large module with export and telemetry subpackages and full layering"
+   },
+   {
+    "name": "buildagent",
+    "purpose": "Build agent that executes CI build jobs in containers",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/buildagent/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Sizeable service code with a separate runner subpackage and DTOs"
+   },
+   {
+    "name": "communication",
+    "purpose": "Posts, conversations, channels, link previews and messaging",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/communication/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large module with conversation subdomain across all layers"
+   },
+   {
+    "name": "course",
+    "purpose": "Course management, course home and course-related endpoints",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/course/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large layered module with many DTOs and services"
+   },
+   {
+    "name": "globalsearch",
+    "purpose": "Global search with indexing, embeddings and reconciliation",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/globalsearch/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Has config, embedding, reconcile and searchable-entity substructures"
+   },
+   {
+    "name": "localci",
+    "purpose": "Local continuous integration: build job scheduling, result processing and static code analysis parsing",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large service package with ci and scaparser (SARIF) subsystems"
+   },
+   {
+    "name": "localvc",
+    "purpose": "Local version control: Git hosting over HTTP and SSH",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localvc/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "7k LOC with git and ssh subpackages worth judging separately"
+   },
+   {
+    "name": "notification",
+    "purpose": "Course and system notifications, settings presets and push notifications",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/notification/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Many notification types plus service/push subpackages and layered structure"
+   },
+   {
+    "name": "plagiarism",
+    "purpose": "Plagiarism detection, cases and comparisons",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/plagiarism/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate, cohesive feature module"
+   },
+   {
+    "name": "tutorialgroup",
+    "purpose": "Tutorial groups, sessions and schedules",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/tutorialgroup/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate, cohesive feature module"
+   },
+   {
+    "name": "other",
+    "purpose": "Smaller feature modules (text, modeling, file upload, LTI, AI worker, Athena, Deimos, video sources, Jenkins, calendar, demo), config, root classes and resources",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/text/**",
+     "src/main/java/de/tum/cit/aet/artemis/modeling/**",
+     "src/main/java/de/tum/cit/aet/artemis/lti/**",
+     "src/main/java/de/tum/cit/aet/artemis/aiworker/**",
+     "src/main/java/de/tum/cit/aet/artemis/fileupload/**",
+     "src/main/java/de/tum/cit/aet/artemis/deimos/**",
+     "src/main/java/de/tum/cit/aet/artemis/videosource/**",
+     "src/main/java/de/tum/cit/aet/artemis/athena/**",
+     "src/main/java/de/tum/cit/aet/artemis/jenkins/**",
+     "src/main/java/de/tum/cit/aet/artemis/calendar/**",
+     "src/main/java/de/tum/cit/aet/artemis/demo/**",
+     "src/main/java/de/tum/cit/aet/artemis/config/**",
+     "src/main/java/de/tum/cit/aet/artemis/*",
+     "src/main/java/uk/**",
+     "src/main/java/org/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Collection of many independent small feature modules"
+   }
+  ],
+  "shared_folders": []
+ }
+}

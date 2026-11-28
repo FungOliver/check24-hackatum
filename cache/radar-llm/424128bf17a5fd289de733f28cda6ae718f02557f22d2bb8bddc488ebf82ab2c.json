@@ -1,0 +1,145 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.078131,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split following the existing package structure (web, service, repository, domain plus cross-cutting config/security/util), keeping the previous unit names and boundaries.",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST controllers and resources for core, admin and open endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size (~2.6k LOC) and a cohesive set of controllers"
+   },
+   {
+    "name": "service",
+    "purpose": "Core application services, including distributed data infrastructure, messaging, agent, LLM, feature usage and files",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/service/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part, with distinct subpackages such as distributed (hazelcast/redisson/local), agent, messaging and featureusage"
+   },
+   {
+    "name": "async",
+    "purpose": "Async execution support",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/async/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single small file"
+   },
+   {
+    "name": "security",
+    "purpose": "Authentication, JWT, authorization annotations, filters and websocket security",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/security/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~2.7k LOC with separate jwt, annotations, websocket and scopes/tools subareas"
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories and repository base classes",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small and cohesive"
+   },
+   {
+    "name": "config",
+    "purpose": "Spring configuration for caching, metrics, websocket, LLM, migrations, auditing and Liquibase",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/config/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~8.6k LOC with distinct config subdomains"
+   },
+   {
+    "name": "domain",
+    "purpose": "Core JPA entities and converters",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small entity package"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects, view models, agent DTOs and pageable search",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly simple records"
+   },
+   {
+    "name": "exception",
+    "purpose": "Exception types, error handling and failure analyzers",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/exception/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive set of exceptions"
+   },
+   {
+    "name": "util",
+    "purpose": "Shared utility helpers",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/util/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat helper collection"
+   },
+   {
+    "name": "management",
+    "purpose": "Management/actuator endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/management/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small package"
+   },
+   {
+    "name": "other",
+    "purpose": "Root-level core classes and the public core API",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/*",
+     "src/main/java/de/tum/cit/aet/artemis/core/api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of entry and API classes"
+   }
+  ],
+  "shared_folders": []
+ }
+}

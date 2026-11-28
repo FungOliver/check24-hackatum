@@ -1,0 +1,358 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.231607,
+ "output": {
+  "style": "Kept the previous split: a modular Spring Boot monolith divided into its server feature modules (main and test code together), plus the Angular webapp, shared UI package, exercise templates and tooling units.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot Artemis server application root (remaining server code, test resources)",
+    "kind": "service",
+    "layer": 0,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**"
+    ]
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular single-page web client of Artemis",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ]
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Custom ESLint rules and lint/build configuration",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**"
+    ]
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates for many languages and build systems",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ]
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "Playwright end-to-end test suite with support mocks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ]
+   },
+   {
+    "name": "server-account",
+    "purpose": "User accounts, authentication settings and passkeys",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/account/**",
+     "src/test/java/de/tum/cit/aet/artemis/account/**"
+    ]
+   },
+   {
+    "name": "server-admin",
+    "purpose": "Administration features and data export",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/admin/**",
+     "src/test/java/de/tum/cit/aet/artemis/admin/**"
+    ]
+   },
+   {
+    "name": "server-aiworker",
+    "purpose": "AI worker integration",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/aiworker/**",
+     "src/test/java/de/tum/cit/aet/artemis/aiworker/**"
+    ]
+   },
+   {
+    "name": "server-assessment",
+    "purpose": "Assessment, results and grading",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/**",
+     "src/test/java/de/tum/cit/aet/artemis/assessment/**"
+    ]
+   },
+   {
+    "name": "server-atlas",
+    "purpose": "Competency and learning path management",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/atlas/**",
+     "src/test/java/de/tum/cit/aet/artemis/atlas/**"
+    ]
+   },
+   {
+    "name": "server-buildagent",
+    "purpose": "Build agent executing programming exercise builds",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/buildagent/**",
+     "src/test/java/de/tum/cit/aet/artemis/buildagent/**"
+    ]
+   },
+   {
+    "name": "server-communication",
+    "purpose": "Course conversations, posts and messaging",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/communication/**",
+     "src/test/java/de/tum/cit/aet/artemis/communication/**"
+    ]
+   },
+   {
+    "name": "server-core",
+    "purpose": "Core configuration, security and shared services of the server",
+    "kind": "library",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/core/**",
+     "src/test/java/de/tum/cit/aet/artemis/core/**"
+    ]
+   },
+   {
+    "name": "server-course",
+    "purpose": "Course management",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/course/**",
+     "src/test/java/de/tum/cit/aet/artemis/course/**"
+    ]
+   },
+   {
+    "name": "server-exam",
+    "purpose": "Exam mode management and participation",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/**",
+     "src/test/java/de/tum/cit/aet/artemis/exam/**"
+    ]
+   },
+   {
+    "name": "server-exercise",
+    "purpose": "Common exercise domain, participations and services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exercise/**",
+     "src/test/java/de/tum/cit/aet/artemis/exercise/**"
+    ]
+   },
+   {
+    "name": "server-fileupload",
+    "purpose": "File upload exercises",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/fileupload/**",
+     "src/test/java/de/tum/cit/aet/artemis/fileupload/**"
+    ]
+   },
+   {
+    "name": "server-globalsearch",
+    "purpose": "Global search indexing and querying",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/globalsearch/**",
+     "src/test/java/de/tum/cit/aet/artemis/globalsearch/**"
+    ]
+   },
+   {
+    "name": "server-hyperion",
+    "purpose": "AI-assisted exercise generation and consistency checks",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/**"
+    ]
+   },
+   {
+    "name": "server-iris",
+    "purpose": "Iris virtual tutor and Pyris integration",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/**",
+     "src/test/java/de/tum/cit/aet/artemis/iris/**"
+    ]
+   },
+   {
+    "name": "server-lecture",
+    "purpose": "Lectures and lecture units",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lecture/**",
+     "src/test/java/de/tum/cit/aet/artemis/lecture/**"
+    ]
+   },
+   {
+    "name": "server-localci",
+    "purpose": "Local continuous integration orchestration",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/**",
+     "src/test/java/de/tum/cit/aet/artemis/localci/**"
+    ]
+   },
+   {
+    "name": "server-localvc",
+    "purpose": "Local version control (Git hosting)",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localvc/**",
+     "src/test/java/de/tum/cit/aet/artemis/localvc/**"
+    ]
+   },
+   {
+    "name": "server-lti",
+    "purpose": "LTI integration with learning management systems",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lti/**",
+     "src/test/java/de/tum/cit/aet/artemis/lti/**"
+    ]
+   },
+   {
+    "name": "server-modeling",
+    "purpose": "Modeling exercises",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/modeling/**",
+     "src/test/java/de/tum/cit/aet/artemis/modeling/**"
+    ]
+   },
+   {
+    "name": "server-notification",
+    "purpose": "Notifications (course, push, mail)",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/notification/**",
+     "src/test/java/de/tum/cit/aet/artemis/notification/**"
+    ]
+   },
+   {
+    "name": "server-plagiarism",
+    "purpose": "Plagiarism detection and cases",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/plagiarism/**",
+     "src/test/java/de/tum/cit/aet/artemis/plagiarism/**"
+    ]
+   },
+   {
+    "name": "server-programming",
+    "purpose": "Programming exercises, repositories and build plans",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/**",
+     "src/test/java/de/tum/cit/aet/artemis/programming/**"
+    ]
+   },
+   {
+    "name": "server-quiz",
+    "purpose": "Quiz exercises",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/quiz/**",
+     "src/test/java/de/tum/cit/aet/artemis/quiz/**"
+    ]
+   },
+   {
+    "name": "server-resources",
+    "purpose": "Server configuration and static resources",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/resources/**"
+    ]
+   },
+   {
+    "name": "server-test-shared",
+    "purpose": "Shared server test infrastructure and architecture tests",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/java/de/tum/cit/aet/artemis/shared/**"
+    ]
+   },
+   {
+    "name": "server-text",
+    "purpose": "Text exercises",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/text/**",
+     "src/test/java/de/tum/cit/aet/artemis/text/**"
+    ]
+   },
+   {
+    "name": "server-tutorialgroup",
+    "purpose": "Tutorial groups and sessions",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/tutorialgroup/**",
+     "src/test/java/de/tum/cit/aet/artemis/tutorialgroup/**"
+    ]
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for course setup, coverage and benchmarks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ]
+   },
+   {
+    "name": "tum-aet-ui",
+    "purpose": "Shared TUM AET UI component library",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/tum-aet-ui/**"
+    ]
+   }
+  ],
+  "shared_folders": [
+   "src/main/java/de/tum/cit/aet/artemis/core",
+   "packages/tum-aet-ui"
+  ]
+ }
+}

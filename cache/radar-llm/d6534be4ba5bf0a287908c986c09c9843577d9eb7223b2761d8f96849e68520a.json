@@ -1,0 +1,146 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.0423,
+ "output": {
+  "level_label": "Services",
+  "style": "Services: each src/* folder is an independently deployable microservice with its own Dockerfile and build manifest; kept the previous split unchanged.",
+  "units": [
+   {
+    "name": "adservice",
+    "purpose": "Java gRPC service serving contextual ads",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/adservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small single-package service"
+   },
+   {
+    "name": "cartservice",
+    "purpose": "C# service storing shopping carts with tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/cartservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "under 500 LOC, cohesive"
+   },
+   {
+    "name": "checkoutservice",
+    "purpose": "Go service orchestrating order checkout across services",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/checkoutservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "mostly generated proto code plus small logic"
+   },
+   {
+    "name": "currencyservice",
+    "purpose": "Node.js currency conversion service",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/currencyservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small leaf service"
+   },
+   {
+    "name": "emailservice",
+    "purpose": "Python service sending order confirmation emails",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/emailservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small leaf service"
+   },
+   {
+    "name": "frontend",
+    "purpose": "Go web frontend serving the shop UI and calling backends",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/frontend/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small, mostly generated proto code"
+   },
+   {
+    "name": "loadgenerator",
+    "purpose": "Python load testing tool simulating shoppers",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/loadgenerator/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "tiny tool"
+   },
+   {
+    "name": "paymentservice",
+    "purpose": "Node.js payment charging service",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/paymentservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small leaf service"
+   },
+   {
+    "name": "productcatalogservice",
+    "purpose": "Go service providing product catalog and search",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/productcatalogservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small, mostly generated code"
+   },
+   {
+    "name": "recommendationservice",
+    "purpose": "Python service recommending products",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/recommendationservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small leaf service"
+   },
+   {
+    "name": "shippingservice",
+    "purpose": "Go service quoting and shipping orders",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/shippingservice/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "small, mostly generated code"
+   },
+   {
+    "name": "protos",
+    "purpose": "Shared protobuf API definitions for all services",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "pb/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "just proto definition files"
+   }
+  ],
+  "shared_folders": [
+   "pb"
+  ]
+ }
+}

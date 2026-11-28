@@ -1,0 +1,147 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.101156,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: each top-level package under de.tum.cit.aet.artemis is a self-contained vertical slice, so the previous feature-module split is kept unchanged.",
+  "units": [
+   {
+    "name": "aiworker",
+    "purpose": "AI worker module: messaging, sandboxed execution, telemetry config and its API",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/aiworker/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest service code with api/config/service/messaging/sandbox subparts"
+   },
+   {
+    "name": "artemis (top level)",
+    "purpose": "Root application classes in the base artemis package",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Only a few root files"
+   },
+   {
+    "name": "athena",
+    "purpose": "Integration with the Athena automated feedback service",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/athena/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive layered module"
+   },
+   {
+    "name": "calendar",
+    "purpose": "Calendar event aggregation and endpoints",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/calendar/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny module"
+   },
+   {
+    "name": "deimos",
+    "purpose": "Deimos analysis module with services, DTOs and exception handling",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/deimos/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly one service package plus DTOs"
+   },
+   {
+    "name": "fileupload",
+    "purpose": "File upload exercises: domain, repositories, services and REST resources",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/fileupload/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Full layered structure (api, domain, repository, service, web) worth separate judgement"
+   },
+   {
+    "name": "jenkins",
+    "purpose": "Jenkins CI integration: build plans and jobs",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/jenkins/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive service package"
+   },
+   {
+    "name": "lti",
+    "purpose": "LTI 1.3 integration: launch, deep linking, platform registration",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/lti/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with distinct config, domain, repository, service and web layers"
+   },
+   {
+    "name": "modeling",
+    "purpose": "Modeling exercises with Apollon integration",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/modeling/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest module with full layered structure"
+   },
+   {
+    "name": "other",
+    "purpose": "Demo services, shared config and third-party LTI library patches",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/demo/**",
+     "src/main/java/uk/**",
+     "src/main/java/de/tum/cit/aet/artemis/config/**",
+     "src/main/java/org/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small miscellaneous leftovers"
+   },
+   {
+    "name": "resources",
+    "purpose": "Non-Java resources such as problem statement JavaScript",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/resources/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few static files"
+   },
+   {
+    "name": "videosource",
+    "purpose": "Video source integration: domain, repository, services and open endpoints",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/videosource/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, cohesive"
+   }
+  ],
+  "shared_folders": []
+ }
+}

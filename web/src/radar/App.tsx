@@ -1,0 +1,329 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { api, fmtDate, setRepo, VIEW, type Meta, type ReposData, type RepoSummary, type Series, type ViewData } from './api'
+import { RankingChart, SLOTS } from './Chart'
+import { Graph } from './Graph'
+import { Problems, RankingTable, SplitPanel, UnitDrawer, WeightsPanel } from './Panels'
+
+interface Route {
+  repo: string
+  scope: string // level path: repo, repo/<unit>, repo/<unit>/<part>, ...
+  snapshot?: number
+  mode: 'reprojected' | 'lineage'
+  range: string // month | year | full | custom:<from>:<to>
+}
+
+function parseHash(): Route {
+  const [path, query] = location.hash.replace(/^#\/?/, '').split('?')
+  const [repo, ...rest] = path.split('/')
+  const p = new URLSearchParams(query ?? '')
+  const scope = rest.map(decodeURIComponent).join('/')
+  return {
+    repo: decodeURIComponent(repo || ''),
+    scope: scope.startsWith('repo') ? scope : 'repo',
+    snapshot: p.get('snapshot') ? Number(p.get('snapshot')) : undefined,
+    mode: p.get('mode') === 'lineage' ? 'lineage' : 'reprojected',
+    range: p.get('range') ?? 'full',
+  }
+}
+
+function toHash(r: Route): string {
+  const p = new URLSearchParams()
+  if (r.snapshot) p.set('snapshot', String(r.snapshot))
+  if (r.mode !== 'reprojected') p.set('mode', r.mode)
+  if (r.range !== 'full') p.set('range', r.range)
+  const qs = p.toString()
+  return `#/${encodeURIComponent(r.repo)}/${r.scope.split('/').map(encodeURIComponent).join('/')}${qs ? `?${qs}` : ''}`
+}
+
+const STATUS_LABEL: Record<string, string> = { cloning: 'cloning', queued: 'queued', analysing: 'analysing', ready: 'ready', error: 'error' }
+
+export default function App() {
+  const [route, setRoute] = useState<Route>(parseHash())
+  const [repos, setRepos] = useState<ReposData | null>(null)
+  const [meta, setMeta] = useState<Meta | null>(null)
+  const [data, setData] = useState<ViewData | null>(null)
+  const [series, setSeries] = useState<Series | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [metric, setMetric] = useState<'absolute' | 'relative'>('absolute')
+  const [as, setAs] = useState<'score' | 'rank'>('score')
+  const [highlight, setHighlight] = useState<Record<string, number>>({})
+  const [highlightKey, setHighlightKey] = useState('')
+  const [selected, setSelected] = useState<string | null>(null)
+  const [file, setFile] = useState<{ path: string; lines?: [number, number] } | null>(null)
+  const [tab, setTab] = useState<'split' | 'weights'>('split')
+  const [reload, setReload] = useState(0)
+  const [adding, setAdding] = useState(false)
+  const [addUrl, setAddUrl] = useState('')
+  const [addErr, setAddErr] = useState<string | null>(null)
+  const lastDone = useRef<Record<string, number>>({})
+
+  useEffect(() => {
+    const on = () => setRoute(parseHash())
+    addEventListener('hashchange', on)
+    return () => removeEventListener('hashchange', on)
+  }, [])
+  const go = useCallback((r: Partial<Route>) => {
+    location.hash = toHash({ ...parseHash(), ...r })
+  }, [])
+
+  // repository list + progress polling; when new work lands for the open repo (snapshot, rescore), reload the view
+  useEffect(() => {
+    let alive = true
+    const tick = async () => {
+      try {
+        const r = await api.repos()
+        if (!alive) return
+        setRepos(r)
+        const cur = parseHash().repo
+        if (!cur && r.repos.length) {
+          const pick = r.repos.find((x) => x.name === 'artemis') ?? r.repos[0]
+          go({ repo: pick.name, scope: 'repo' })
+        }
+        const me = r.repos.find((x) => x.name === cur)
+        if (me) {
+          const marker = me.snapshots_done * 1000 + me.jobs_queued
+          if (lastDone.current[cur] !== undefined && lastDone.current[cur] !== marker && me.snapshots_done > 0) setReload((x) => x + 1)
+          lastDone.current[cur] = marker
+        }
+      } catch (e) {
+        setErr(String(e))
+      }
+    }
+    tick()
+    const id = setInterval(tick, 5000)
+    return () => { alive = false; clearInterval(id) }
+  }, [go])
+
+  const current: RepoSummary | undefined = repos?.repos.find((r) => r.name === route.repo)
+  setRepo(route.repo)
+
+  useEffect(() => {
+    if (!route.repo) return
+    setRepo(route.repo)
+    api.meta().then(setMeta).catch(() => setMeta(null))
+  }, [route.repo, reload])
+
+  const done = useMemo(() => (meta?.snapshots ?? []).filter((s) => s.status === 'done'), [meta])
+  const latest = done[0]
+  const rangeBounds = useMemo((): [number | undefined, number | undefined] => {
+    if (!latest) return [undefined, undefined]
+    const end = latest.date
+    if (route.range === 'month') return [end - 31 * 86400, undefined]
+    if (route.range === 'year') return [end - 366 * 86400, undefined]
+    if (route.range.startsWith('custom:')) {
+      const [, a, b] = route.range.split(':')
+      return [a ? Date.parse(a) / 1000 : undefined, b ? Date.parse(b) / 1000 + 86399 : undefined]
+    }
+    return [undefined, undefined]
+  }, [route.range, latest])
+
+  const ready = (current?.snapshots_done ?? 0) > 0
+  useEffect(() => {
+    if (!route.repo || !ready) { setData(null); return }
+    setErr(null)
+    setRepo(route.repo)
+    api.view(VIEW, route.scope, route.snapshot, route.mode).then(setData).catch((e) => { setData(null); setErr(String(e)) })
+  }, [route.repo, route.scope, route.snapshot, route.mode, reload, ready])
+  useEffect(() => {
+    if (!route.repo || !ready) { setSeries(null); return }
+    setRepo(route.repo)
+    api.series(VIEW, route.scope, route.mode, rangeBounds[0], rangeBounds[1]).then(setSeries).catch((e) => setErr(String(e)))
+  }, [route.repo, route.scope, route.mode, rangeBounds, reload, ready])
+
+  useEffect(() => {
+    setSelected(null)
+    setFile(null)
+  }, [route.repo, route.scope])
+  useEffect(() => {
+    const key = data ? `${route.repo}/${data.view.name}/${data.scope}` : ''
+    if (!data || key === highlightKey) return
+    const top = [...data.units].filter((u) => u.rank_abs !== null).sort((a, b) => (a.rank_abs ?? 99) - (b.rank_abs ?? 99)).slice(0, 5)
+    setHighlight(Object.fromEntries(top.map((u, i) => [u.uid, i])))
+    setHighlightKey(key)
+  }, [data, highlightKey, route.repo])
+  const toggle = useCallback((uid: string) => {
+    setHighlight((h) => {
+      if (uid in h) {
+        const n = { ...h }
+        delete n[uid]
+        return n
+      }
+      const used = new Set(Object.values(h))
+      const slot = [...Array(SLOTS).keys()].find((s) => !used.has(s))
+      return slot === undefined ? h : { ...h, [uid]: slot }
+    })
+  }, [])
+
+  // a unit opens the next level only if it is split further (LLM, size rule or human decision)
+  const openChild = useCallback((uid: string) => {
+    const child = data?.units.find((u) => u.uid === uid)?.depth?.child
+    if (child) go({ scope: child, snapshot: route.snapshot })
+  }, [data, go, route.snapshot])
+  const onFile = useCallback((path: string, lines?: [number, number]) => {
+    setFile(path ? { path, lines } : null)
+    if (path && !selected) setSelected('__file__')
+  }, [selected])
+
+  const submitAdd = async () => {
+    setAddErr(null)
+    try {
+      const r = await api.addRepo(addUrl)
+      setAdding(false)
+      setAddUrl('')
+      setRepos(await api.repos())
+      go({ repo: r.name, scope: 'repo', snapshot: undefined })
+    } catch (e) {
+      setAddErr(String(e).replace(/^Error: \d+ /, ''))
+    }
+  }
+
+  const customFrom = route.range.startsWith('custom:') ? route.range.split(':')[1] : ''
+  const customTo = route.range.startsWith('custom:') ? route.range.split(':')[2] : ''
+
+  return (
+    <>
+      <div className="top">
+        <span className="brand">Code Quality Radar</span>
+        <select value={route.repo} onChange={(e) => go({ repo: e.target.value, scope: 'repo', snapshot: undefined })} title="repository">
+          {(repos?.repos ?? []).map((r) => (
+            <option key={r.name} value={r.name}>{r.name}{r.status !== 'ready' ? ` (${STATUS_LABEL[r.status]})` : ''}</option>
+          ))}
+        </select>
+        <button onClick={() => setAdding((x) => !x)} title="analyse another GitHub repository">+ GitHub repo</button>
+        <span className="crumbs">
+          {(data?.breadcrumb ?? [{ scope: 'repo', name: route.repo, label: '' }]).map((c, i, all) => (
+            <span key={c.scope} className="row" style={{ gap: 6 }}>
+              {i > 0 && <span className="faint">›</span>}
+              {i < all.length - 1 ? <a onClick={() => go({ scope: c.scope })} title={c.label}>{c.name}</a> : <span title={c.label}>{c.name}</span>}
+            </span>
+          ))}
+        </span>
+        {data && (
+          <span className="badge" title={data.partition.style}>
+            split v{data.partition.version} · {data.partition.source === 'llm' ? 'proposed by LLM' : data.partition.source === 'human' ? 'edited by human' : 'from build files + folders'}
+          </span>
+        )}
+        <span className="grow" />
+        <label className="small row" style={{ gap: 4 }}>
+          commit
+          <select value={route.snapshot ?? ''} onChange={(e) => go({ snapshot: e.target.value ? Number(e.target.value) : undefined })} style={{ maxWidth: 240 }}>
+            <option value="">latest {latest ? `(${fmtDate(latest.date)} · ${latest.sha.slice(0, 8)})` : ''}</option>
+            {done.map((s) => <option key={s.id} value={s.id}>{fmtDate(s.date)} · {s.sha.slice(0, 8)} · {s.tier}</option>)}
+          </select>
+        </label>
+        <span className="seg small">
+          {(['month', 'year', 'full'] as const).map((r) => (
+            <button key={r} className={route.range === r ? 'on' : ''} onClick={() => go({ range: r })}>{r === 'month' ? 'Last month' : r === 'year' ? 'Last year' : 'Full history'}</button>
+          ))}
+          <button className={route.range.startsWith('custom') ? 'on' : ''} onClick={() => go({ range: `custom:${customFrom}:${customTo}` })}>Custom</button>
+        </span>
+        {route.range.startsWith('custom') && (
+          <span className="row small">
+            <input type="date" value={customFrom} onChange={(e) => go({ range: `custom:${e.target.value}:${customTo}` })} />–
+            <input type="date" value={customTo} onChange={(e) => go({ range: `custom:${customFrom}:${e.target.value}` })} />
+          </span>
+        )}
+        <span className="seg small" title="Re-projected: today's split applied to every past commit (comparable lines). Lineage: the split as it was at each commit, with split/merge markers.">
+          <button className={route.mode === 'reprojected' ? 'on' : ''} onClick={() => go({ mode: 'reprojected' })}>Re-projected</button>
+          <button className={route.mode === 'lineage' ? 'on' : ''} onClick={() => go({ mode: 'lineage' })}>Lineage</button>
+        </span>
+      </div>
+
+      {adding && (
+        <div className="card" style={{ margin: '12px 16px 0' }}>
+          <div className="row">
+            <b>Analyse a GitHub repository</b>
+            <input style={{ flex: 1, minWidth: 260 }} value={addUrl} onChange={(e) => setAddUrl(e.target.value)} placeholder="https://github.com/owner/repo"
+              onKeyDown={(e) => { if (e.key === 'Enter') submitAdd() }} autoFocus />
+            <button className="primary" onClick={submitAdd}>Add</button>
+            <button onClick={() => setAdding(false)}>Cancel</button>
+          </div>
+          <div className="faint small" style={{ marginTop: 6 }}>
+            Clones the last two years of history, analyses the current commit first, then about one commit per month, then the rest
+            (daily for 3 months, weekly before). Large repositories take several minutes before the first view appears.
+          </div>
+          {addErr && <div className="err">{addErr}</div>}
+        </div>
+      )}
+
+      {current && current.status !== 'ready' && (
+        <div className="card note" style={{ margin: '12px 16px 0' }}>
+          <b>{current.name}: {STATUS_LABEL[current.status]}</b>
+          {current.snapshots_total > 0 && <> · {current.snapshots_done} of {current.snapshots_total} snapshots analysed</>}
+          {current.running && <> · now: {current.running.kind}{current.running.kind === 'refine' ? ' (LLM split of a service)' : ''}</>}
+          {current.message && <div className="small">{current.message}</div>}
+          {current.status !== 'error' && !ready && <div className="small faint">The dashboard appears as soon as the current commit is analysed.</div>}
+        </div>
+      )}
+
+      {err && ready && <div className="card err" style={{ margin: 16 }}>{err}</div>}
+      {!route.repo && repos && repos.repos.length === 0 && (
+        <div className="card" style={{ margin: 16 }}>No repositories yet. Use “+ GitHub repo” to add one.</div>
+      )}
+      {data && (
+        <div className="page">
+          <div className="span2 row">
+            <div>
+              <h2 style={{ margin: 0 }}>{data.label}{data.parent ? <span className="muted"> of {data.parent.name}</span> : ''} <span className="faint small">level {data.depth + 1}</span></h2>
+              <div className="question">
+                {data.view.question} · {data.units.filter((u) => u.uid !== 'unassigned').length} units · at{' '}
+                <span className="mono">{data.snapshot.sha.slice(0, 10)}</span> ({fmtDate(data.snapshot.date)}, {data.snapshot.author}: {data.snapshot.message})
+              </div>
+            </div>
+          </div>
+
+          <div className="card">
+            <h2>Dependency graph</h2>
+            <Graph units={data.units} edges={data.edges} problems={data.problems} selected={selected} onSelect={setSelected}
+              onOpen={openChild} />
+          </div>
+          <div className="card">
+            <h2>System-level problems <span className="faint small">({data.problems.length})</span></h2>
+            <div className="faint small" style={{ marginBottom: 6 }}>Problems of relationships, not of one unit; they also add penalty points to the units involved.</div>
+            <Problems data={data} onUnit={setSelected} onFile={onFile} />
+          </div>
+
+          <div className="card span2">
+            <div className="row" style={{ marginBottom: 6 }}>
+              <h2 style={{ margin: 0 }}>Ranking over time</h2>
+              <span className="faint small">{series ? `${series.snapshots.length} analysed commits in range` : ''}</span>
+              <span className="grow" />
+              <span className="seg small">
+                <button className={metric === 'absolute' ? 'on' : ''} onClick={() => setMetric('absolute')}>Absolute</button>
+                <button className={metric === 'relative' ? 'on' : ''} onClick={() => setMetric('relative')}>Relative (per KLOC)</button>
+              </span>
+              <span className="seg small">
+                <button className={as === 'score' ? 'on' : ''} onClick={() => setAs('score')}>Score</button>
+                <button className={as === 'rank' ? 'on' : ''} onClick={() => setAs('rank')}>Rank position</button>
+              </span>
+            </div>
+            {series && <RankingChart series={series} metric={metric} as={as} highlight={highlight} onToggle={toggle}
+              selectedSnapshot={data.snapshot.id} onPickSnapshot={(sid) => go({ snapshot: sid })} />}
+          </div>
+
+          <div className="card span2">
+            <h2>Ranking <span className="faint small">{metric}, at {fmtDate(data.snapshot.date)}</span></h2>
+            <RankingTable data={data} series={series} metric={metric} highlight={highlight} selected={selected} onSelect={setSelected} onToggle={toggle} onOpen={openChild} />
+          </div>
+
+          <div className="card span2">
+            <div className="row" style={{ marginBottom: 8 }}>
+              <span className="seg">
+                <button className={tab === 'split' ? 'on' : ''} onClick={() => setTab('split')}>Discovered units</button>
+                <button className={tab === 'weights' ? 'on' : ''} onClick={() => setTab('weights')}>Scoring weights</button>
+              </span>
+              <span className="grow" />
+              {repos && <span className="faint small">LLM: {repos.llm.model} · {repos.llm.calls} calls, {repos.llm.cached} cached · ${repos.llm.cost_usd.toFixed(2)} this server run</span>}
+            </div>
+            {tab === 'split' ? <SplitPanel data={data} onChanged={() => setReload((x) => x + 1)} /> : <WeightsPanel view={data.view.name} scope={data.scope} units={data.units} onChanged={() => setReload((x) => x + 1)} />}
+          </div>
+        </div>
+      )}
+
+      {data && selected && (
+        <UnitDrawer data={data} uid={selected === '__file__' ? '' : selected} mode={route.mode} file={file} onFile={onFile}
+          onClose={() => { setSelected(null); setFile(null) }} onOpenChild={openChild} onChanged={() => setReload((x) => x + 1)} />
+      )}
+    </>
+  )
+}

@@ -1,0 +1,47 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.07693,
+ "output": {
+  "level_label": "Feature areas",
+  "style": "Feature modules: keeps the existing manage/overview/shared split, which mirrors the instructor-management, student-overview and shared-library areas of the programming module.",
+  "units": [
+   {
+    "name": "manage",
+    "purpose": "Instructor-side management of programming exercises: create/update, code editor, build plans, grading, assessment and repo management",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/manage/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (35k LOC) with distinct feature subfolders like update, grading, code-editor, build-plan-editor and services"
+   },
+   {
+    "name": "overview",
+    "purpose": "Student-facing views: student code editor container and build notifications",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/overview/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small (6 files) and cohesive"
+   },
+   {
+    "name": "shared",
+    "purpose": "Shared building blocks: entities, services, code editor core, instructions rendering, git diff, build actions and utils",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/shared/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (17k LOC) with separable sub-libraries such as code-editor, instructions-render, entities and actions"
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/programming/shared"
+  ]
+ }
+}

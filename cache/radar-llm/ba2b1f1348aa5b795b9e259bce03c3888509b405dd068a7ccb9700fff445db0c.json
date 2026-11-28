@@ -1,0 +1,83 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.142492,
+ "output": {
+  "level_label": "Deployable units and shared libraries",
+  "style": "Kept the previous service/frontend/tooling split because the repo is one Spring Boot server plus an Angular webapp with no inner build files; the template candidates are grouped as one exercise-templates library, and both large units are marked deeper so their feature modules can be split next.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot backend monolith with feature modules (programming, exam, atlas, iris, quiz, etc.) and its tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "183k LOC modular monolith with many feature packages (core, programming, exercise, atlas, iris, quiz, exam...)"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular single-page frontend for Artemis with feature modules and Jest specs",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "411k LOC client organized into many feature folders (programming, exercise, course, exam, quiz...)"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates (exercise/solution/test projects) for many languages",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small template resources, cohesive by purpose"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "Playwright end-to-end test suite with page objects and support code",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive test tooling of moderate size"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for course setup, coverage, DB checks and benchmarks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of independent scripts"
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Linting configuration and custom rules",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**",
+     "rules/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small configuration leaf"
+   }
+  ],
+  "shared_folders": []
+ }
+}

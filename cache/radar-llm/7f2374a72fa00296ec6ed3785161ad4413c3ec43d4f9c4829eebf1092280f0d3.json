@@ -1,0 +1,95 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.1724,
+ "output": {
+  "level_label": "Services",
+  "style": "Top-level deployables and libraries: the Artemis Spring server and Angular webapp as modular-monolith parts, plus shared UI package, exercise templates and tooling; feature modules belong to the next level down.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot Artemis server (Java backend) including its feature modules, resources and tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large modular monolith with ~30 feature packages (core, programming, hyperion, iris, exam, ...)"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular single-page client of Artemis with its unit tests",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "566k LOC client split into feature folders (course, exam, programming, quiz, ...)"
+   },
+   {
+    "name": "tum-aet-ui",
+    "purpose": "Shared TypeScript UI component library used by the webapp",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "packages/tum-aet-ui/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive component library of moderate size"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates (exercise/solution/test) for many languages",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small template resources, one leaf per language"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "Playwright end-to-end test suite with support stack and mocks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Test tooling; further split not meaningful"
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Custom ESLint rules and frontend build configuration",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small configuration leaf"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Python/JS helper scripts for courses, coverage, DB checks and automation",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Collection of small independent scripts"
+   }
+  ],
+  "shared_folders": [
+   "packages/tum-aet-ui"
+  ]
+ }
+}

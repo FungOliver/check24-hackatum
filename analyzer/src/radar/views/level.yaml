@@ -1,0 +1,35 @@
+# One recursive View: every level of the hierarchy is this config, applied to a scope path
+# (repo, repo/<unit>, repo/<unit>/<part>, ...). At each level the split names its units, and per unit decides whether
+# a further split is meaningful. Clicking a unit that is split opens the same view one level deeper.
+view: level
+title: Level
+child: self
+questions:                  # named questions for the first two levels; deeper levels use question_deeper
+  - Which service should we invest in?
+  - Which part of this service is the problem?
+question_deeper: "Which part of {name} is the problem?"
+partitioner:
+  top_units: { min: 2, max: 150 }     # the repository level (services, frontends, libraries, feature modules)
+  child_units: { min: 3, max: 12 }    # any level below
+depth:
+  max_depth: 4            # levels below the repository
+  min_kloc: 8             # deterministic floor: never split a unit with less production code than this
+  min_children: 3         # ... or one whose split has fewer meaningful parts
+  child_min_kloc: 0.3     # a meaningful part has at least this much production code
+  always_kloc: 60         # deterministic ceiling: always split units this large (unless a human says stop)
+  default_kloc: 20        # in the middle band without an LLM judgement: split from this size
+llm:
+  refine_top: 12          # LLM split (3 calls) only for the biggest scopes below the repository level
+edges: [code_import, build_dependency, api_call, messaging, shared_db, manual]
+min_confidence: 0.0
+analysers: [cycles, layer_rules, coupling, hubs, unstable_foundations, change_coupling, duplication, hotspots, god_modules, complexity, dead_modules]
+rules: []                 # forbidden directions, e.g. {from: "kind:frontend", to: "*", types: [shared_db], reason: "..."}
+layer_rules: true         # applies wherever units carry layers (API, application, persistence, domain)
+scoring:
+  size: ncloc
+  k: 2
+  weights: { cycle: 10, layer_violation: 5, forbidden_dependency: 5, hub: 4, high_coupling: 3, unstable_foundation: 3,
+             god_module: 3, complexity: 2, duplication_block: 1, dead_module: 1, hotspot: 3, change_coupling: 2 }
+  normalisation:
+    mode: line_factor
+    factors: { jvm: 0.75, csharp: 0.8, go: 0.85, "ts/js": 1.0, python: 1.0, php: 0.95 }

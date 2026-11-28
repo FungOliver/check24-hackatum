@@ -1,0 +1,56 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.070476,
+ "output": {
+  "level_label": "Components",
+  "style": "Feature modules: keep the previous split by top-level folder (editor, foundation, shared, shared-ui) because each is a cohesive area with a clear dependency direction (shared-ui and editor depend on foundation).",
+  "units": [
+   {
+    "name": "editor",
+    "purpose": "Monaco editor wrapper, editor actions, themes and languages, plus the markdown editor built on it",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/editor/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "About 6.7k LOC with distinct parts: monaco model and actions, adapters, diff editor, markdown editor"
+   },
+   {
+    "name": "foundation",
+    "purpose": "Core services, pipes, utils, constants, feature toggles, language and validators",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/foundation/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "About 12k LOC across many subfolders (service, util, pipes and others) with their own roles"
+   },
+   {
+    "name": "shared",
+    "purpose": "Miscellaneous shared components such as unified feedback and deimos",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/shared/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Only 4 files, which is too small to split"
+   },
+   {
+    "name": "shared-ui",
+    "purpose": "Reusable UI components: buttons, dialogs, forms, tables, image cropper, export and import",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/shared-ui/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "About 19k LOC with many independent component modules"
+   }
+  ],
+  "shared_folders": []
+ }
+}

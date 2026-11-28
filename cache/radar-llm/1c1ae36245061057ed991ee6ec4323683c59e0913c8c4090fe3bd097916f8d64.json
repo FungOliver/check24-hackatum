@@ -1,0 +1,113 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.125368,
+ "output": {
+  "style": "Layered split with feature modules inside the application layer, because the hyperion service has clear web/service/repository/domain packages and its large service package divides into distinct features (exercise generation, Java/Gradle worker toolchain, variants, code generation); each unit's tests sit with the code they cover.",
+  "units": [
+   {
+    "name": "web-api",
+    "purpose": "REST resources exposing Hyperion features, with their integration tests",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/web/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/web/**"
+    ]
+   },
+   {
+    "name": "application-services",
+    "purpose": "Core Hyperion application services (top-level service package and module root files)",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/*",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/*",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/*",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/*"
+    ]
+   },
+   {
+    "name": "code-generation",
+    "purpose": "LLM-based programming exercise code generation services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/codegeneration/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/codegeneration/**"
+    ]
+   },
+   {
+    "name": "variants",
+    "purpose": "Exercise variant generation services",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/variants/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/variants/**"
+    ]
+   },
+   {
+    "name": "exercise-generation",
+    "purpose": "Exercise generation orchestration, history, persistence, profiles, variants and worker dispatch",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/exercisegeneration/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/exercisegeneration/**"
+    ]
+   },
+   {
+    "name": "worker-toolchain",
+    "purpose": "Worker with Java/Gradle toolchain: agent, critic, orchestration, verification and workspace",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/service/worker/**"
+    ]
+   },
+   {
+    "name": "agent-runtime",
+    "purpose": "Agent runtime, verification runtime and worker protocol messages",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/runtime/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/runtime/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/protocol/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/protocol/**"
+    ]
+   },
+   {
+    "name": "persistence-config",
+    "purpose": "Repositories and Spring configuration for Hyperion",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/repository/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/repository/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/config/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/config/**"
+    ]
+   },
+   {
+    "name": "domain-model",
+    "purpose": "Domain entities and DTOs",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/domain/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/domain/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/dto/**",
+     "src/test/java/de/tum/cit/aet/artemis/hyperion/dto/**"
+    ]
+   }
+  ],
+  "shared_folders": [
+   "src/main/java/de/tum/cit/aet/artemis/hyperion/dto",
+   "src/main/java/de/tum/cit/aet/artemis/hyperion/config",
+   "src/main/java/de/tum/cit/aet/artemis/hyperion/protocol"
+  ]
+ }
+}

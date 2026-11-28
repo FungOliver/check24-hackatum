@@ -1,0 +1,66 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.046032,
+ "output": {
+  "style": "Layered split (web API, application services, persistence, domain/DTOs) because the assessment module is organized into classic Spring layer packages; tests stay as a separate unit as in the previous split.",
+  "units": [
+   {
+    "name": "web-api",
+    "purpose": "REST resources/controllers exposing assessment, feedback and result endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/web/**"
+    ]
+   },
+   {
+    "name": "application-services",
+    "purpose": "Assessment business logic services plus module-level config/API classes",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/service/**",
+     "src/main/java/de/tum/cit/aet/artemis/assessment/*"
+    ]
+   },
+   {
+    "name": "persistence",
+    "purpose": "Spring Data repositories for assessment entities, including data cleanup repositories",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/repository/**"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities for results, feedback, grading criteria, complaints and related assessment model",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/domain/**"
+    ]
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for assessment API and tutor dashboards",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/assessment/dto/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration and unit tests, test repositories and test utilities for the assessment module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.041808,
+ "output": {
+  "style": "services: each deployable microservice with its own build manifest and Dockerfile becomes a unit, matching the previous split, with cartservice tests merged into cartservice and the deployment-only helm chart dropped",
+  "units": [
+   {
+    "name": "adservice",
+    "purpose": "Java gRPC service serving contextual ads",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/adservice/**"
+    ]
+   },
+   {
+    "name": "cartservice",
+    "purpose": "C# gRPC service storing shopping carts, with its tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/cartservice/**"
+    ]
+   },
+   {
+    "name": "checkoutservice",
+    "purpose": "Go service orchestrating order checkout",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/checkoutservice/**"
+    ]
+   },
+   {
+    "name": "currencyservice",
+    "purpose": "Node.js currency conversion service",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/currencyservice/**"
+    ]
+   },
+   {
+    "name": "emailservice",
+    "purpose": "Python service sending order confirmation emails",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/emailservice/**"
+    ]
+   },
+   {
+    "name": "frontend",
+    "purpose": "Go web frontend serving the shop UI",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/frontend/**"
+    ]
+   },
+   {
+    "name": "loadgenerator",
+    "purpose": "Python load-testing traffic generator",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/loadgenerator/**"
+    ]
+   },
+   {
+    "name": "paymentservice",
+    "purpose": "Node.js payment processing service",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/paymentservice/**"
+    ]
+   },
+   {
+    "name": "productcatalogservice",
+    "purpose": "Go service providing the product catalog",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/productcatalogservice/**"
+    ]
+   },
+   {
+    "name": "protos",
+    "purpose": "Shared protobuf API definitions",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "protos/**"
+    ]
+   },
+   {
+    "name": "recommendationservice",
+    "purpose": "Python product recommendation service",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/recommendationservice/**"
+    ]
+   },
+   {
+    "name": "shippingservice",
+    "purpose": "Go service computing shipping quotes and shipments",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/shippingservice/**"
+    ]
+   },
+   {
+    "name": "shoppingassistantservice",
+    "purpose": "Python AI shopping assistant service",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/shoppingassistantservice/**"
+    ]
+   }
+  ],
+  "shared_folders": [
+   "protos"
+  ]
+ }
+}

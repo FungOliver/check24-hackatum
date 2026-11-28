@@ -1,0 +1,47 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.071764,
+ "output": {
+  "level_label": "Feature areas",
+  "style": "Feature modules: the exam module is already organized by audience (instructor management, student participation, shared entities/components), so the existing three-way feature split is kept.",
+  "units": [
+   {
+    "name": "manage",
+    "purpose": "Instructor-facing exam management: exam CRUD, checklist, exercise groups, students, student exams, scores, test runs, suspicious behavior",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/manage/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (23k LOC) with many distinct feature subfolders and a services layer"
+   },
+   {
+    "name": "overview",
+    "purpose": "Student-facing exam participation: cover page, exercise views, timers, events, summary and results",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/overview/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (15k LOC) with distinct subareas: participation, exercises, summary, services"
+   },
+   {
+    "name": "shared",
+    "purpose": "Shared exam entities, events, delete dialog, working-time control and course exam list",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/shared/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small (1.8k LOC), mostly entity definitions and few reusable components"
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/exam/shared"
+  ]
+ }
+}

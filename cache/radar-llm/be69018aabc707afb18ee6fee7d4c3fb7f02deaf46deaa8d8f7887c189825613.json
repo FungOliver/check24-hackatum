@@ -1,0 +1,79 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.047648,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split (API/web, application services, persistence, domain), matching the existing package structure and the dependency direction web -> service -> repository -> domain.",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST resources for programming exercises, repositories, SSH keys and open endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/web/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Sizeable layer with distinct subpackages (repository, open, sshuserkeys)."
+   },
+   {
+    "name": "service",
+    "purpose": "Application logic: exercise lifecycle, build plans, test cases, submissions, sharing, structure oracle generation",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/service/**",
+     "src/main/java/de/tum/cit/aet/artemis/programming/*"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (~12k LOC) with subpackages like sharing and structure oracle generator."
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for programming endpoints and queries",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Many small cohesive data classes."
+   },
+   {
+    "name": "exception",
+    "purpose": "Programming-specific exception types",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/exception/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny leaf package."
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data repositories for programming entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive set of repository interfaces."
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities for programming exercises, submissions, IDE settings and submission policies",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/programming/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive entity model of moderate size."
+   }
+  ],
+  "shared_folders": []
+ }
+}

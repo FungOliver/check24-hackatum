@@ -1,0 +1,167 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.154924,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the Angular client is organized by domain folders (course, exam, exercise, programming, etc.) with shared foundation libraries, so a domain-feature split fits best; previous boundaries kept.",
+  "units": [
+   {
+    "name": "admin",
+    "purpose": "Administration screens: user/org management, metrics, cleanup, local CI build queue",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/admin/**",
+     "src/main/webapp/app/localci/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~35k LOC with many independent admin sub-features"
+   },
+   {
+    "name": "ai-learning",
+    "purpose": "AI features: Iris chatbot, Hyperion exercise generation, Atlas competencies",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/iris/**",
+     "src/main/webapp/app/hyperion/**",
+     "src/main/webapp/app/atlas/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Three distinct large subsystems (~57k LOC)"
+   },
+   {
+    "name": "app-shell",
+    "purpose": "App bootstrap, routing, core navbar/auth, account, LTI, notifications, calendar",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/*",
+     "src/main/webapp/app/core/**",
+     "src/main/webapp/app/account/**",
+     "src/main/webapp/app/lti/**",
+     "src/main/webapp/app/notification/**",
+     "src/main/webapp/app/calendar/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with separate core, account, notification and calendar parts"
+   },
+   {
+    "name": "communication",
+    "purpose": "Course conversations, messaging, posts, FAQ",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "43k LOC with services, editor, conversation components"
+   },
+   {
+    "name": "course-lecture",
+    "purpose": "Course management/overview, lectures, tutorial groups, presentation",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/course/**",
+     "src/main/webapp/app/lecture/**",
+     "src/main/webapp/app/tutorialgroup/**",
+     "src/main/webapp/app/presentation/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~100k LOC across several domain folders"
+   },
+   {
+    "name": "exam",
+    "purpose": "Exam management and student exam participation",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exam/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "40k LOC split into manage/overview/shared"
+   },
+   {
+    "name": "exercise-assessment",
+    "purpose": "Generic exercise entities, participation, results, assessment and plagiarism",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/**",
+     "src/main/webapp/app/assessment/**",
+     "src/main/webapp/app/plagiarism/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~79k LOC with many sub-features"
+   },
+   {
+    "name": "exercise-types",
+    "purpose": "Modeling, quiz, text and file-upload exercise UIs",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/modeling/**",
+     "src/main/webapp/app/quiz/**",
+     "src/main/webapp/app/text/**",
+     "src/main/webapp/app/fileupload/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Four separate exercise types, ~57k LOC"
+   },
+   {
+    "name": "programming",
+    "purpose": "Programming exercise management, code editor, build plans, grading",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/programming/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "54k LOC with manage/shared/overview structure"
+   },
+   {
+    "name": "foundation-ui",
+    "purpose": "Shared pipes, services, utils, UI components and Monaco/markdown editors",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/foundation/**",
+     "src/main/webapp/app/shared-ui/**",
+     "src/main/webapp/app/shared/**",
+     "src/main/webapp/app/editor/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Distinct foundation, shared-ui and editor libraries"
+   },
+   {
+    "name": "openapi-client",
+    "purpose": "Generated OpenAPI API clients and models",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/openapi/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Generated, cohesive code"
+   },
+   {
+    "name": "test",
+    "purpose": "Test helpers, mocks and integration specs",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small supporting test code"
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/foundation",
+   "src/main/webapp/app/shared-ui",
+   "src/main/webapp/app/openapi"
+  ]
+ }
+}

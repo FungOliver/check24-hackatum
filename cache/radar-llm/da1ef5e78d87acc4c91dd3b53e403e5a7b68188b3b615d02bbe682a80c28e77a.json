@@ -1,0 +1,45 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.08052,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the scope is already organized into the top-level assessment, exercise and plagiarism feature folders, so the previous split is kept unchanged.",
+  "units": [
+   {
+    "name": "assessment",
+    "purpose": "Assessment workflows: grading, complaints, ratings, assessment dashboards, plus shared assessment entities and services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/assessment/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "About 19.7k LOC, with manage, overview and shared subareas that each have their own structure"
+   },
+   {
+    "name": "exercise",
+    "purpose": "Generic exercise model and UI: participation, results, feedback, teams, import, synchronization, statistics, and shared entities",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (about 53k LOC) with many distinct feature subfolders"
+   },
+   {
+    "name": "plagiarism",
+    "purpose": "Plagiarism detection management, inspection/split views, and shared plagiarism entities and services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/plagiarism/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "About 5.6k LOC with a clear manage, overview and shared structure"
+   }
+  ],
+  "shared_folders": []
+ }
+}

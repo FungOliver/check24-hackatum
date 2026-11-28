@@ -1,0 +1,187 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.114616,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the exercise folder is organized by UI feature directories (headers, feedback, result, participation, team, etc.), so the previous feature-module split is kept unchanged.",
+  "units": [
+   {
+    "name": "exercise-headers",
+    "purpose": "Exercise header components: header, actions, information panel and result history dropdown",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/exercise-headers/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Medium-sized set of tightly related header components"
+   },
+   {
+    "name": "feedback",
+    "purpose": "Feedback rendering: items, groups, nodes, charts, collapse and standalone feedback",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/feedback/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive feedback UI with mutually dependent subfolders"
+   },
+   {
+    "name": "import",
+    "purpose": "Exercise import dialogs including import from file",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/import/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, single-purpose feature"
+   },
+   {
+    "name": "other",
+    "purpose": "Remaining small exercise UI widgets, services, statistics, scores, submissions and misc helpers",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/participation-submission/**",
+     "src/main/webapp/app/exercise/statistics-graph/**",
+     "src/main/webapp/app/exercise/services/**",
+     "src/main/webapp/app/exercise/exercise-scores/**",
+     "src/main/webapp/app/exercise/external-submission/**",
+     "src/main/webapp/app/exercise/exercise-filter/**",
+     "src/main/webapp/app/exercise/submission-policy/**",
+     "src/main/webapp/app/exercise/exam-exercise-row-buttons/**",
+     "src/main/webapp/app/exercise/example-submission/**",
+     "src/main/webapp/app/exercise/course-exercises/**",
+     "src/main/webapp/app/exercise/statistics/**",
+     "src/main/webapp/app/exercise/exercise-action-bar/**",
+     "src/main/webapp/app/exercise/dashboards/**",
+     "src/main/webapp/app/exercise/exercise-detail-common-actions/**",
+     "src/main/webapp/app/exercise/chart/**",
+     "src/main/webapp/app/exercise/category-selector/**",
+     "src/main/webapp/app/exercise/submission-export/**",
+     "src/main/webapp/app/exercise/version-history/**",
+     "src/main/webapp/app/exercise/unreferenced-feedback/**",
+     "src/main/webapp/app/exercise/exercise-update-warning/**",
+     "src/main/webapp/app/exercise/submission/**",
+     "src/main/webapp/app/exercise/exercise-create-buttons/**",
+     "src/main/webapp/app/exercise/team-submission-sync/**",
+     "src/main/webapp/app/exercise/rating/**",
+     "src/main/webapp/app/exercise/team-config-form-group/**",
+     "src/main/webapp/app/exercise/exercise-title-channel-name/**",
+     "src/main/webapp/app/exercise/presentation-score/**",
+     "src/main/webapp/app/exercise/exercise-timeline/**",
+     "src/main/webapp/app/exercise/mode-picker/**",
+     "src/main/webapp/app/exercise/exercise-categories/**",
+     "src/main/webapp/app/exercise/score-display/**",
+     "src/main/webapp/app/exercise/difficulty-level/**",
+     "src/main/webapp/app/exercise/detail/**",
+     "src/main/webapp/app/exercise/example-solution/**",
+     "src/main/webapp/app/exercise/exercise-info/**",
+     "src/main/webapp/app/exercise/difficulty-picker/**",
+     "src/main/webapp/app/exercise/submission-version/**",
+     "src/main/webapp/app/exercise/additional-feedback/**",
+     "src/main/webapp/app/exercise/exercise-update-notification/**",
+     "src/main/webapp/app/exercise/exercise-group-date-notice/**",
+     "src/main/webapp/app/exercise/included-in-overall-score-picker/**",
+     "src/main/webapp/app/exercise/*"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large heterogeneous bucket of many independent features worth separating"
+   },
+   {
+    "name": "participation",
+    "purpose": "Participation services and components for exercise participations",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/participation/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive participation feature"
+   },
+   {
+    "name": "result",
+    "purpose": "Result display components, progress bar and live-updating results",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/result/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive result feature with small subfolders"
+   },
+   {
+    "name": "review",
+    "purpose": "Review comment threads and draft widgets",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/review/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Focused review commenting feature"
+   },
+   {
+    "name": "shared",
+    "purpose": "Shared exercise entities (exercise, participation, submission), filter dropdown and routes",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/shared/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly plain entity models, small"
+   },
+   {
+    "name": "structured-grading-criterion",
+    "purpose": "Structured grading criteria and grading instructions editor",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/structured-grading-criterion/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few files, single feature"
+   },
+   {
+    "name": "synchronization",
+    "purpose": "Exercise metadata synchronization services and metadata handlers",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/synchronization/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Two cohesive subfolders, metadata and services"
+   },
+   {
+    "name": "team",
+    "purpose": "Team management: teams, update/import dialogs, searches and team participation",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/team/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with many distinct dialog and search subcomponents"
+   },
+   {
+    "name": "util",
+    "purpose": "Exercise utility functions",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/exercise/util/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small utility leaf"
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/exercise/shared"
+  ]
+ }
+}

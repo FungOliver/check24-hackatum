@@ -1,0 +1,150 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.042292,
+ "output": {
+  "level_label": "Tool groups",
+  "style": "Feature modules: the scripts directory is a collection of independent tools grouped by purpose, so the split follows tool folders; the previous split is kept unchanged.",
+  "units": [
+   {
+    "name": "badges",
+    "purpose": "Scripts generating repository badges",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/badges/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, three files"
+   },
+   {
+    "name": "chunk-eager-loading",
+    "purpose": "Analysis of client bundle chunk eager loading",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/chunk-eager-loading/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive tool"
+   },
+   {
+    "name": "ci",
+    "purpose": "CI helpers: E2E test tooling and translation file checker",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/ci/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mostly one E2E tooling folder plus a single checker"
+   },
+   {
+    "name": "client",
+    "purpose": "Client-side helper scripts including style comparison",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/client/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size, few distinct parts"
+   },
+   {
+    "name": "code-coverage",
+    "purpose": "Coverage reporting, badges and per-module coverage tables",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/code-coverage/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Several independent sub-tools in Python and JS"
+   },
+   {
+    "name": "course-scripts",
+    "purpose": "Course setup, quick setup templates and exam automation",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/course-scripts/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Three distinct sub-tools with own structure"
+   },
+   {
+    "name": "exercise_images",
+    "purpose": "Shared Python library for exercise image handling",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/exercise_images/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive library"
+   },
+   {
+    "name": "hyperion",
+    "purpose": "Hyperion consistency-check benchmark",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/hyperion/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single benchmark tool"
+   },
+   {
+    "name": "liquibase",
+    "purpose": "Liquibase changelog helper scripts",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/liquibase/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive single-purpose tool"
+   },
+   {
+    "name": "other",
+    "purpose": "Small miscellaneous tools: lighthouse, DTO coverage, transcription, DB approval, security",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/lighthouse/**",
+     "supporting_scripts/dto_coverage/**",
+     "supporting_scripts/lecture-transcription/**",
+     "supporting_scripts/database_approval_check/**",
+     "supporting_scripts/security/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Collection of tiny single-file tools"
+   },
+   {
+    "name": "supporting_scripts (top level)",
+    "purpose": "Top-level standalone scripts",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Loose standalone files"
+   },
+   {
+    "name": "tests",
+    "purpose": "Tests for supporting scripts",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/tests/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small test suite"
+   }
+  ],
+  "shared_folders": [
+   "supporting_scripts/exercise_images"
+  ]
+ }
+}

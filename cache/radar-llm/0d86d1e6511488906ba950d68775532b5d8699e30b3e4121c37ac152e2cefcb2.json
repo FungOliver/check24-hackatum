@@ -1,0 +1,147 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.081464,
+ "output": {
+  "level_label": "Components",
+  "style": "Layered package split (web \u2192 services/features \u2192 repository/config/runtime \u2192 domain/dto/protocol), with the large service area divided into feature modules; previous boundaries are preserved.",
+  "units": [
+   {
+    "name": "web",
+    "purpose": "REST controllers, including admin endpoints, for Hyperion features",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of controllers"
+   },
+   {
+    "name": "service (top level)",
+    "purpose": "Core Hyperion services for review, consistency checks, rewriting and shared AI helpers",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat collection of service classes without subpackages"
+   },
+   {
+    "name": "codegeneration",
+    "purpose": "LLM-based generation of solution, template and test code for programming exercises",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/codegeneration/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive module of 8 files"
+   },
+   {
+    "name": "exercisegeneration",
+    "purpose": "End-to-end exercise generation pipeline: orchestration, profiles, variants, history and persistence",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/exercisegeneration/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "7k LOC with distinct subpackages (orchestration, persistence, history, profile, variant, worker)"
+   },
+   {
+    "name": "variants",
+    "purpose": "Generation and management of exercise variants",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/variants/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Mid-sized cohesive feature"
+   },
+   {
+    "name": "worker",
+    "purpose": "Java/Gradle worker toolchain: agent, critic, orchestration, verification and workspace handling",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/worker/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (~18k LOC) with clear subpackages agent, critic, orchestration, verification, workspace"
+   },
+   {
+    "name": "runtime",
+    "purpose": "Agent runtime, security sandboxing and verification primitives used by workers",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/runtime/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Moderate size; agent/security/verification are tightly coupled infrastructure"
+   },
+   {
+    "name": "config",
+    "purpose": "Spring configuration and properties for Hyperion",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/config/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small configuration package"
+   },
+   {
+    "name": "other",
+    "purpose": "Repositories, module API facade, websocket services and root-level files",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/repository/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/api/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/service/websocket/**",
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/*"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small miscellaneous glue code"
+   },
+   {
+    "name": "protocol",
+    "purpose": "Worker/agent protocol message types and contracts",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/protocol/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of data contracts"
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities and domain model for Hyperion",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive model package"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for API and inter-service communication",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/hyperion/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Many but tiny, flat record types"
+   }
+  ],
+  "shared_folders": []
+ }
+}

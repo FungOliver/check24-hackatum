@@ -1,0 +1,71 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.139128,
+ "output": {
+  "level_label": "Deployable units and tooling",
+  "style": "Kept the previous service-level split (Spring Boot server, Angular webapp, exercise templates, e2e tests, scripts) since the structure is unchanged; feature modules are left for a deeper level.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot backend with feature modules (programming, exam, communication, etc.) and its Java tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large modular monolith with clear feature modules (programming, core, communication, exam, ...)"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular frontend client and its Jest tests",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "134k LOC with distinct feature areas (exercises, exam, course, overview, shared)"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates per language used to scaffold student repositories",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of static per-language template projects"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "End-to-end browser tests against a running Artemis instance",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive test suite with page objects; ~10k LOC"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for course setup and code coverage reporting",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny set of utility scripts"
+   }
+  ],
+  "shared_folders": []
+ }
+}

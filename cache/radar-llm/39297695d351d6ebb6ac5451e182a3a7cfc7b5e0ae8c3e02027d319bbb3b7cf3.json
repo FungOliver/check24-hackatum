@@ -1,0 +1,56 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.077996,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the code is organized by Angular domain folders (course, lecture, presentation, tutorialgroup), which are cohesive features with their own manage/overview/shared substructure, so the previous feature split is kept.",
+  "units": [
+   {
+    "name": "course",
+    "purpose": "Course management, student course overview, sidebar, shared course entities and services",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/course/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "50k LOC with distinct manage, overview, sidebar and shared submodules"
+   },
+   {
+    "name": "lecture",
+    "purpose": "Lecture management, lecture units, PDF preview, and student lecture views",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/lecture/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "29k LOC split into manage, overview and shared with lecture-unit subsystem"
+   },
+   {
+    "name": "presentation",
+    "purpose": "Presentation/grading-score management for courses",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/presentation/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive module of ~5.8k LOC"
+   },
+   {
+    "name": "tutorialgroup",
+    "purpose": "Tutorial group management, registrations, holidays, configuration and student overview",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/tutorialgroup/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "14.5k LOC with manage, overview and shared parts and many features"
+   }
+  ],
+  "shared_folders": []
+ }
+}

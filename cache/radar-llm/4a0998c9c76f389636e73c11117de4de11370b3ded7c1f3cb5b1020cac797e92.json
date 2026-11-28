@@ -1,0 +1,56 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.085263,
+ "output": {
+  "level_label": "Feature modules",
+  "style": "Feature modules: the code is organized by domain feature folders (course, lecture, tutorialgroup, presentation), so the previous feature-based split is kept.",
+  "units": [
+   {
+    "name": "course",
+    "purpose": "Course management, student course overview, shared course entities/services and sidebar",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/course/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (50k LOC) with distinct manage, overview, shared and sidebar subareas"
+   },
+   {
+    "name": "lecture",
+    "purpose": "Lecture management, lecture units, PDF preview and student lecture views",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/lecture/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (29k LOC) with manage, overview and shared subareas"
+   },
+   {
+    "name": "presentation",
+    "purpose": "Presentation/gamification management features for courses",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/presentation/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small and cohesive (5.8k LOC), mostly one manage folder"
+   },
+   {
+    "name": "tutorialgroup",
+    "purpose": "Tutorial group management, registrations, holidays and student views",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/tutorialgroup/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "14k LOC with manage, overview and shared subareas"
+   }
+  ],
+  "shared_folders": []
+ }
+}

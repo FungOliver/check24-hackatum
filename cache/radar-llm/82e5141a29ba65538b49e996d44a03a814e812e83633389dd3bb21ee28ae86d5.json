@@ -1,0 +1,56 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.079363,
+ "output": {
+  "level_label": "Exercise types",
+  "style": "Feature modules: each exercise type (fileupload, modeling, quiz, text) is a self-contained vertical slice with its own manage/overview/shared parts, matching the previous split.",
+  "units": [
+   {
+    "name": "fileupload",
+    "purpose": "File-upload exercise type: management, assessment, student submission and entities",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/fileupload/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~6.8k LOC with distinct manage/overview/shared parts"
+   },
+   {
+    "name": "modeling",
+    "purpose": "Modeling exercise type: Apollon editor, assessment, submission and management",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/modeling/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~13k LOC split into manage, overview and shared editor parts"
+   },
+   {
+    "name": "quiz",
+    "purpose": "Quiz exercise type: quiz authoring, re-evaluation, statistics, participation and training",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/quiz/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Largest part (~27k LOC) with rich internal structure"
+   },
+   {
+    "name": "text",
+    "purpose": "Text exercise type: text editor, assessment tooling, results and management",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/text/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "~10k LOC with manage/assess, overview and shared entities"
+   }
+  ],
+  "shared_folders": []
+ }
+}

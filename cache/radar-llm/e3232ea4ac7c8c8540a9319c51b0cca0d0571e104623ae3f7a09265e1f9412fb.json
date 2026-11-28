@@ -1,0 +1,83 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 0,
+ "cost_usd": 0.159249,
+ "output": {
+  "level_label": "Deployable units and tooling",
+  "style": "Services split: kept the previous split of one Spring Boot server, one Angular webapp, exercise templates, E2E tests and scripts, since the structure has not changed.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot modular-monolith backend (Java) with feature modules such as programming, exam, quiz, atlas and iris, plus its tests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large modular monolith (~180k LOC) with many distinct feature packages"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular TypeScript client application with feature modules mirroring the server, plus its Jest specs",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Very large (~410k LOC) with clear per-feature folders"
+   },
+   {
+    "name": "eslint-config",
+    "purpose": "Lint configuration and custom rules",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "config/**",
+     "rules/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small configuration leaf"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates (exercise/solution/test) for many languages and build systems",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small template collection; per-language folders are not meaningful units"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "End-to-end browser tests with Playwright and page objects",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive test suite of moderate size"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for course setup, coverage, DB checks and benchmarks",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of independent scripts"
+   }
+  ],
+  "shared_folders": []
+ }
+}

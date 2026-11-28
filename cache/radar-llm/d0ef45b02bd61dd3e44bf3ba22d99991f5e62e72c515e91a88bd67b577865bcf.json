@@ -1,0 +1,71 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.139656,
+ "output": {
+  "level_label": "Deployable units and tooling",
+  "style": "Kept the previous service-level split (one Spring Boot server, one Angular webapp, exercise templates, e2e tests, scripts) since the structure is unchanged; feature modules are left for the deeper level.",
+  "units": [
+   {
+    "name": "artemis-server-app",
+    "purpose": "Spring Boot backend of Artemis with feature modules (programming, exam, communication, atlas, iris, etc.)",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "src/main/java/**",
+     "src/test/java/**",
+     "src/test/resources/**",
+     "src/main/resources/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "132k LOC modular monolith with clear feature packages (core, programming, communication, exam, quiz, ...)"
+   },
+   {
+    "name": "artemis-webapp",
+    "purpose": "Angular frontend client of Artemis with its Jest tests",
+    "kind": "frontend",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/**",
+     "src/test/javascript/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "134k LOC app with distinct feature areas (exercises, exam, course, overview, shared, entities)"
+   },
+   {
+    "name": "exercise-templates",
+    "purpose": "Programming exercise templates (exercise/solution/test) for many languages and build tools",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/main/resources/templates/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small collection of template projects, judged together"
+   },
+   {
+    "name": "playwright-e2e",
+    "purpose": "End-to-end browser tests with Playwright against a running Artemis",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/playwright/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive test suite of moderate size"
+   },
+   {
+    "name": "supporting-scripts",
+    "purpose": "Helper scripts for course setup and code coverage reporting",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "supporting_scripts/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of utility scripts"
+   }
+  ],
+  "shared_folders": []
+ }
+}

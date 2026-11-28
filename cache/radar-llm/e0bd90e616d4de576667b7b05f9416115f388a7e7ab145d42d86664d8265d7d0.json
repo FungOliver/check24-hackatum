@@ -1,0 +1,101 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.055418,
+ "output": {
+  "level_label": "Layers",
+  "style": "Layered split (api/web, service, repository, domain/dto) following the existing package structure, with the build agent kept as its own self-contained component as in the previous split.",
+  "units": [
+   {
+    "name": "api",
+    "purpose": "Module API facade exposing local CI functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/api/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single small file"
+   },
+   {
+    "name": "web",
+    "purpose": "REST resources for build job queue, build agents and open endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/web/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Few cohesive REST controllers"
+   },
+   {
+    "name": "service",
+    "purpose": "Local CI orchestration, build job scheduling, result processing, notifications and static code analysis (SARIF) parsing",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/service/**",
+     "src/main/java/de/tum/cit/aet/artemis/localci/*"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large with distinct sub-areas: CI core, notifications, SCA parser strategies and SARIF format"
+   },
+   {
+    "name": "repository",
+    "purpose": "Persistence access for build jobs and related data",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/repository/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Two small repository classes"
+   },
+   {
+    "name": "domain",
+    "purpose": "Build job entity model",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/domain/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single entity"
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for local CI views and statistics",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/dto/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small set of records"
+   },
+   {
+    "name": "exception",
+    "purpose": "Local CI specific exception types shared with the build agent",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/localci/exception/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny exception classes"
+   },
+   {
+    "name": "buildagent",
+    "purpose": "Build agent executing build jobs in Docker containers, with runner, parser, config and shared job DTOs",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/buildagent/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Over 6k LOC with own service, runner, parser, dto and config packages"
+   }
+  ],
+  "shared_folders": []
+ }
+}

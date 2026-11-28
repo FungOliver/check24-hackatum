@@ -1,0 +1,48 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.022154,
+ "output": {
+  "style": "Library-centric split: the Flask framework (with its sansio and json subpackages, which import each other cyclically) is one library unit together with its tests, and each example app with its own manifest is a separate unit.",
+  "units": [
+   {
+    "name": "flask",
+    "purpose": "Core Flask web framework library including sansio and json subpackages",
+    "kind": "library",
+    "layer": null,
+    "globs": [
+     "src/flask/**",
+     "tests/**"
+    ]
+   },
+   {
+    "name": "example-celery",
+    "purpose": "Example Flask application integrating Celery background tasks",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "examples/celery/**"
+    ]
+   },
+   {
+    "name": "example-javascript",
+    "purpose": "Example Flask application demonstrating JavaScript/AJAX requests",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "examples/javascript/**"
+    ]
+   },
+   {
+    "name": "example-tutorial",
+    "purpose": "Flaskr tutorial example application",
+    "kind": "service",
+    "layer": null,
+    "globs": [
+     "examples/tutorial/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

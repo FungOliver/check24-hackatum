@@ -1,0 +1,159 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 2,
+ "cost_usd": 0.094723,
+ "output": {
+  "level_label": "Components",
+  "style": "Feature modules: the communication folder is organized by UI feature directories with a shared service/entity core, so the previous feature-module split is kept unchanged.",
+  "units": [
+   {
+    "name": "conversations",
+    "purpose": "Conversation-level services and utilities (channels, group chats, conversation API)",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/conversations/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive service-focused folder"
+   },
+   {
+    "name": "course-conversations",
+    "purpose": "Course conversations features such as tutor suggestions",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/course-conversations/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Tiny leaf"
+   },
+   {
+    "name": "course-conversations-components",
+    "purpose": "UI components for course conversations: layout, dialogs, search, saved posts",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/course-conversations-components/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Large (~10k LOC) with distinct dialogs, layout and search subareas"
+   },
+   {
+    "name": "faq",
+    "purpose": "Course FAQ management and import",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/faq/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Cohesive feature of moderate size"
+   },
+   {
+    "name": "message",
+    "purpose": "Inline message and reply input components",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/message/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small, cohesive"
+   },
+   {
+    "name": "message-editor",
+    "purpose": "Markdown message editor with actions, mentions and references",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/message-editor/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Large but flat cohesive editor-action collection"
+   },
+   {
+    "name": "other",
+    "purpose": "Miscellaneous posting UI pieces: answer posts, modals, link preview, header/footer, emoji, directives",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/answer-post/**",
+     "src/main/webapp/app/communication/directive/**",
+     "src/main/webapp/app/communication/posting-create-edit-modal/**",
+     "src/main/webapp/app/communication/link-preview/**",
+     "src/main/webapp/app/communication/forwarded-message/**",
+     "src/main/webapp/app/communication/course-users-selector/**",
+     "src/main/webapp/app/communication/course-faq/**",
+     "src/main/webapp/app/communication/posting-markdown-editor/**",
+     "src/main/webapp/app/communication/posting-header/**",
+     "src/main/webapp/app/communication/posting-footer/**",
+     "src/main/webapp/app/communication/emoji/**",
+     "src/main/webapp/app/communication/posting-thread/**",
+     "src/main/webapp/app/communication/*",
+     "src/main/webapp/app/communication/saved-posting-banner/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Heterogeneous grab-bag of independent posting components"
+   },
+   {
+    "name": "post",
+    "purpose": "Post display component",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/post/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single component"
+   },
+   {
+    "name": "posting-content",
+    "purpose": "Rendering of posting content parts and markdown",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/posting-content/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Small cohesive rendering module"
+   },
+   {
+    "name": "posting-reactions-bar",
+    "purpose": "Reactions bar for posts and answers",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/posting-reactions-bar/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Single component"
+   },
+   {
+    "name": "service",
+    "purpose": "Core communication services: posts, answers, reactions, websocket, metis state",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/service/**"
+    ],
+    "deeper": false,
+    "deeper_reason": "Flat set of services, cohesive"
+   },
+   {
+    "name": "shared",
+    "purpose": "Shared entities, course conversations page, discussion section and global search",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/main/webapp/app/communication/shared/**"
+    ],
+    "deeper": true,
+    "deeper_reason": "Mixes domain entities with several page-level components"
+   }
+  ],
+  "shared_folders": [
+   "src/main/webapp/app/communication/shared/entities"
+  ]
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.086772,
+ "output": {
+  "style": "Layered split (API/web entry, application services, Pyris integration adapter, persistence, domain), kept from the previous split because the package structure is unchanged.",
+  "units": [
+   {
+    "name": "config",
+    "purpose": "Iris Spring configuration, feature toggles and module root classes",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/config/**",
+     "src/main/java/de/tum/cit/aet/artemis/iris/*"
+    ]
+   },
+   {
+    "name": "core-services",
+    "purpose": "Core Iris application services, settings management and websocket messaging",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/service/*",
+     "src/main/java/de/tum/cit/aet/artemis/iris/service/settings/**",
+     "src/main/java/de/tum/cit/aet/artemis/iris/service/websocket/**"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "Iris entities (messages, sessions, settings), DTOs and exceptions",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/domain/**",
+     "src/main/java/de/tum/cit/aet/artemis/iris/dto/**",
+     "src/main/java/de/tum/cit/aet/artemis/iris/exception/**"
+    ]
+   },
+   {
+    "name": "module-api",
+    "purpose": "Public module API exposed to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/api/**"
+    ]
+   },
+   {
+    "name": "persistence",
+    "purpose": "Spring Data repositories for Iris sessions, messages and settings",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/repository/**"
+    ]
+   },
+   {
+    "name": "pyris-integration",
+    "purpose": "Client, DTOs and job tracking for communication with the Pyris LLM backend",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/service/pyris/**"
+    ]
+   },
+   {
+    "name": "session-services",
+    "purpose": "Chat session services per Iris session type",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/service/session/**"
+    ]
+   },
+   {
+    "name": "web",
+    "purpose": "REST controllers including admin and internal Pyris webhook endpoints",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/iris/web/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Unit, integration and architecture tests for the Iris module",
+    "kind": "component",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}

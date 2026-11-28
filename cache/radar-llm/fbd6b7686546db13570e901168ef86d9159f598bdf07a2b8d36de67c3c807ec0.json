@@ -1,0 +1,83 @@
+{
+ "model": "claude-opus-5-5",
+ "run": 1,
+ "cost_usd": 0.052376,
+ "output": {
+  "style": "Layered split (web/api entry, service application, repository persistence, domain/dto model) matching the existing Spring package structure; previous split kept unchanged.",
+  "units": [
+   {
+    "name": "api",
+    "purpose": "Module-facing API facades exposing exam functionality to other Artemis modules",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/api/**"
+    ]
+   },
+   {
+    "name": "web",
+    "purpose": "REST controllers (including admin endpoints) for exam management and conduction",
+    "kind": "component",
+    "layer": 0,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/web/**"
+    ]
+   },
+   {
+    "name": "service",
+    "purpose": "Exam business logic: creation, conduction, submission, rooms, grading",
+    "kind": "component",
+    "layer": 1,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/service/**"
+    ]
+   },
+   {
+    "name": "repository",
+    "purpose": "Spring Data JPA repositories for exam entities",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/repository/**"
+    ]
+   },
+   {
+    "name": "module-config",
+    "purpose": "Module-level configuration and constants for the exam package",
+    "kind": "component",
+    "layer": 2,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/*"
+    ]
+   },
+   {
+    "name": "domain",
+    "purpose": "JPA entities for exams, student exams, events and rooms",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/domain/**"
+    ]
+   },
+   {
+    "name": "dto",
+    "purpose": "Data transfer objects for exams, conduction, rooms and submissions",
+    "kind": "component",
+    "layer": 3,
+    "globs": [
+     "src/main/java/de/tum/cit/aet/artemis/exam/dto/**"
+    ]
+   },
+   {
+    "name": "test",
+    "purpose": "Integration and unit tests, test repositories and test utilities for the exam module",
+    "kind": "tooling",
+    "layer": null,
+    "globs": [
+     "src/test/**"
+    ]
+   }
+  ],
+  "shared_folders": []
+ }
+}
