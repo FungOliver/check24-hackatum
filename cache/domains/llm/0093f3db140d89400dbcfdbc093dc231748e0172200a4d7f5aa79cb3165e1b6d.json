@@ -1,0 +1,76 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/SalesChannel/Context/BaseSalesChannelContextFactory.php",
+    "line": 202,
+    "quote": "private function getPaymentMethod(array $options, Context $context, SalesChannelEntity $salesChannel): PaymentMethodEntity",
+    "shows": "The factory must resolve the payment method of the context."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/Context/BaseSalesChannelContextFactory.php",
+    "line": 226,
+    "quote": "private function getShippingMethod(array $options, Context $context, SalesChannelEntity $salesChannel): ShippingMethodEntity",
+    "shows": "The factory must also resolve the shipping method."
+   },
+   {
+    "file": "src/Core/System/Tax/TaxEntity.php",
+    "line": 32,
+    "quote": "protected ?ShippingMethodCollection $shippingMethods = null;",
+    "shows": "TaxEntity only holds a data association to shipping methods."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/Context/SalesChannelContextFactory.php",
+    "line": 333,
+    "quote": "$shipping = ProspectiveAddress::fromPayload($payload['shippingAddress'] ?? null);",
+    "shows": "The context factory builds checkout data (prospective address) for the context."
+   }
+  ],
+  "reason": "The code shows the context factories pick the active payment and shipping method, and TaxEntity holds a shipping method association. This is the normal data model, not a layering fault.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "System sales channel context knows Checkout payment and shipping methods",
+  "explanation": "The sales channel context must hold the selected payment and shipping method. The context factories load these entities by design. TaxEntity only links to shipping methods as a data association. This coupling is inherent to the design.",
+  "suggested_fix": "Keep the imports in BaseSalesChannelContextFactory and SalesChannelContextFactory; no change is needed.",
+  "analysis": {
+   "summary": "System classes import Checkout payment, shipping and customer classes 11 times. The sales channel context carries the chosen payment and shipping method, so the factories must know these types. TaxEntity has a data association to shipping methods. The reverse imports from Checkout to System are small and normal.",
+   "expected_direction": "Checkout depends on System for currency, language and tax. The sales channel context is a shared checkout-aware object, so System knowing its payment and shipping methods is part of the design.",
+   "targets": [
+    {
+     "target": "PaymentMethodEntity",
+     "assessment": "inherent_to_design",
+     "reason": "The context factories select the payment method for each context and return this entity.",
+     "change": "Keep it because the context must hold the selected payment method."
+    },
+    {
+     "target": "ShippingMethodEntity",
+     "assessment": "inherent_to_design",
+     "reason": "BaseSalesChannelContextFactory returns this entity from getShippingMethod.",
+     "change": "Keep it because the context must hold the selected shipping method."
+    },
+    {
+     "target": "ShippingMethodCollection",
+     "assessment": "inherent_to_design",
+     "reason": "TaxEntity uses it as a typed association property for the data model.",
+     "change": "Keep it as a normal entity association."
+    },
+    {
+     "target": "ProspectiveCustomer",
+     "assessment": "needs_refactoring",
+     "reason": "SalesChannelContextFactory builds this Checkout customer value object for the context.",
+     "change": "Move the prospective customer logic to Checkout only if the module split must become strict."
+    }
+   ],
+   "start_with": "src/Core/System/SalesChannel/Context/SalesChannelContextFactory.php",
+   "steps": [
+    "Check if ProspectiveCustomer and ProspectiveAddress belong in Checkout or in System.",
+    "Keep PaymentMethodEntity and ShippingMethodEntity in the context factories.",
+    "Keep ShippingMethodCollection in TaxEntity as an association."
+   ],
+   "done_when": "No change is needed. The review confirms the imports match the context design.",
+   "worth_it": "A refactor would add much work for little gain. Developers should only learn that the sales channel context is checkout-aware.",
+   "caveats": "The Prospective classes are a possible small cleanup. The facts do not show whether other code uses them. The Storefront imports of Checkout classes run in the expected direction."
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "ESLint config files in nodes-base root import rule files from subfolders",
+  "explanation": "Two ESLint config files in the nodes-base root import three ESLint rule classes placed in the Databricks, Kafka and utils folders. The imports run from the root into subfolders, which is the expected direction for configuration.",
+  "suggested_fix": "Move eslint-user-agent-restriction, eslint-import-restrictions and eslint-resolvables-restriction into one shared tooling folder."
+ }
+}

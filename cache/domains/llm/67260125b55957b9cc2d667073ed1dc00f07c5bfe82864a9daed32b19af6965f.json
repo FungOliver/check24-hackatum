@@ -1,0 +1,90 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/App/Manifest/Xml/XmlElement.php",
+    "line": 8,
+    "quote": "use Shopware\\Core\\Framework\\Struct\\Struct;",
+    "shows": "XmlElement depends only on generic Framework classes (Struct, Package) and AppException, so it has no App business logic."
+   },
+   {
+    "file": "src/Core/Framework/App/Manifest/XmlParserUtils.php",
+    "line": 7,
+    "quote": "use Shopware\\Core\\Framework\\Util\\XmlParser;",
+    "shows": "XmlParserUtils wraps the generic Framework XmlParser, so it can live in Framework/Util."
+   },
+   {
+    "file": "src/Core/System/CustomEntity/Xml/Entities.php",
+    "line": 12,
+    "quote": "class Entities extends XmlElement",
+    "shows": "A System class extends the App manifest XML base class."
+   },
+   {
+    "file": "src/Core/System/CustomEntity/Xml/Field/Field.php",
+    "line": 39,
+    "quote": "$values = XmlParserUtils::parseAttributes($element);",
+    "shows": "System XML code calls the App manifest parser helper."
+   },
+   {
+    "file": "src/Core/System/Language/LanguageDefinition.php",
+    "line": 184,
+    "quote": "(new OneToManyAssociationField('actionButtonTranslations', ActionButtonTranslationDefinition::class, 'language_id'))->addFlags(new CascadeDelete()),",
+    "shows": "This back import is a DAL association and is inherent to the design."
+   }
+  ],
+  "reason": "XmlElement and XmlParserUtils are generic XML helpers with no App logic, yet CustomEntity XML classes depend on them. Other back imports are DAL relations or App-specific hooks.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "System uses generic XML helpers that sit inside Framework/App",
+  "explanation": "The cycle is mixed. Database links from System to App entities are normal. But System XML code for custom entities extends generic XML base classes that sit in the App manifest folder. This creates a needless back dependency.",
+  "suggested_fix": "Move XmlElement and XmlParserUtils to a neutral Framework XML namespace and update the imports in System.",
+  "analysis": {
+   "summary": "System and Framework/App import each other (50 and 52 imports). Part of the System to App direction is normal: Language, CustomField and CustomEntity definitions link to App entities. But the System XML classes for custom entities extend XmlElement and call XmlParserUtils, which are generic helpers stored in the App manifest folder. This makes System depend on App for a reason that is not about apps.",
+   "expected_direction": "Framework/App depends on System (main direction). System should not depend on App, except for database relations and App-specific hooks. Generic XML helpers belong in a neutral Framework namespace.",
+   "targets": [
+    {
+     "target": "XmlElement",
+     "assessment": "easy_to_move",
+     "reason": "XmlElement imports only AppException, Package and Struct. ConfigXmlElement and Entities in System extend it. It has no App business logic.",
+     "change": "Move XmlElement to a neutral Framework XML namespace and update the imports."
+    },
+    {
+     "target": "XmlParserUtils",
+     "assessment": "easy_to_move",
+     "reason": "It uses only XmlParser, XmlReader and AppException. Entity and Field in System call its static parse methods.",
+     "change": "Move XmlParserUtils next to XmlParser in Framework/Util."
+    },
+    {
+     "target": "AppEntity",
+     "assessment": "needs_refactoring",
+     "reason": "The Consent events use AppEntity only as a type in getWebhookPayload. The same class is also used for entity wiring.",
+     "change": "Keep it for DAL links; for the consent events, pass the needed app data in a small interface."
+    },
+    {
+     "target": "AppDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CustomEntityDefinition and CustomFieldSetDefinition use it for FkField and association fields. Apps own these records.",
+     "change": "Keep it."
+    },
+    {
+     "target": "LanguageEntity",
+     "assessment": "inherent_to_design",
+     "reason": "The App translation definitions need a language link, and LanguageDefinition lists their associations with CascadeDelete. This is DAL wiring.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/Framework/App/Manifest/Xml/XmlElement.php",
+   "steps": [
+    "Create a neutral XML namespace in Framework for generic XML elements.",
+    "Move XmlElement there and update ConfigXmlElement and Entities in System.",
+    "Move XmlParserUtils next to XmlParser in Framework/Util.",
+    "Update Entity, Field, CustomFieldSet and CustomFieldType to use the new classes.",
+    "Replace AppEntity in Consent events with a small interface if possible."
+   ],
+   "done_when": "No file in System imports Shopware\\Core\\Framework\\App\\Manifest\\Xml\\XmlElement or Shopware\\Core\\Framework\\App\\Manifest\\XmlParserUtils.",
+   "worth_it": "The System XML code becomes independent of the App module. Developers can then change the App manifest code without effect on System.",
+   "caveats": "The facts do not show the full code of every class. Database relations, App events and lifecycle handler hooks will probably stay. Moving the classes may break public extensions that use the old names."
+  }
+ }
+}

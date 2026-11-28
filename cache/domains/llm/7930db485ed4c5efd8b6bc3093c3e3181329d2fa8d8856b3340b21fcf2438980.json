@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout uses the System state machine as designed",
+  "explanation": "Checkout files import the System state machine, which is the expected direction. The state machine is a framework concept, so this coupling is inherent to the design.",
+  "suggested_fix": "Keep StateMachineTransitionActions and the other System state machine classes unchanged."
+ }
+}

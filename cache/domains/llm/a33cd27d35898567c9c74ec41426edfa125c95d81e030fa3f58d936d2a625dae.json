@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "One user config model imports two database entity classes",
+  "explanation": "The file jUserConfig imports Config and DefaultConfig from db. No file in db imports the user model. The facts do not show which direction the layering expects.",
+  "suggested_fix": "Confirm that jUserConfig should use Config and DefaultConfig, or move them to the user model."
+ }
+}

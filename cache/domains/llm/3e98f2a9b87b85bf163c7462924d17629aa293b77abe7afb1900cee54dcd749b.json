@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Editor UI uses shared composables in the expected direction",
+  "explanation": "All imports run from editor-ui into shared composables and one published instance-registry index, the expected direction. No reverse imports appear in the facts.",
+  "suggested_fix": "Move no classes; keep editor-ui importing useClipboard and useDeviceSupport from @n8n/composables."
+ }
+}

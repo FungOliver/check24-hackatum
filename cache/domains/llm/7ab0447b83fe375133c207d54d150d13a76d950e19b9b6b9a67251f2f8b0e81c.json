@@ -1,0 +1,96 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/CustomEntity/Xml/Entities.php",
+    "line": 12,
+    "quote": "class Entities extends XmlElement",
+    "shows": "A System XML class extends a base class that lives under Framework/App."
+   },
+   {
+    "file": "src/Core/Framework/App/Manifest/Xml/XmlElement.php",
+    "line": 15,
+    "quote": "abstract class XmlElement extends Struct",
+    "shows": "XmlElement is a generic struct with no app-specific behavior, so it can move."
+   },
+   {
+    "file": "src/Core/Framework/App/Manifest/XmlParserUtils.php",
+    "line": 7,
+    "quote": "use Shopware\\Core\\Framework\\Util\\XmlParser;",
+    "shows": "XmlParserUtils sits on top of generic framework utilities; it only references AppException from App."
+   },
+   {
+    "file": "src/Core/System/Language/LanguageDefinition.php",
+    "line": 183,
+    "quote": "(new OneToManyAssociationField('appTranslations', AppTranslationDefinition::class, 'language_id'))->addFlags(new CascadeDelete()),",
+    "shows": "Language owns cascade-delete associations to app translation tables, which is DAL wiring."
+   },
+   {
+    "file": "src/Core/System/CustomEntity/CustomEntityDefinition.php",
+    "line": 65,
+    "quote": "(new FkField('app_id', 'appId', AppDefinition::class))->setDescription('Unique identity of app.'),",
+    "shows": "Custom entities and field sets carry an app_id foreign key, so they know about App by design."
+   }
+  ],
+  "reason": "The claim blames Language wiring, which is inherent DAL declaration. The real, movable leak is the generic XML helpers parked in App and used by System's custom entity XML; the proposed event-based fix is wrong.",
+  "decision": "revise",
+  "verdict": "unclear",
+  "title": "System and App import each other; only the XML helper part is a real leak",
+  "explanation": "The two modules depend on each other almost equally (50 vs 52). Most System-to-App links are inherent database wiring (Language translations, app foreign keys). The XML base classes parked in App but used by CustomEntity and CustomField are the real, movable leak.",
+  "suggested_fix": "Move XmlElement and XmlParserUtils to a neutral Framework/Util location so CustomEntity and CustomField XML stop importing from App; keep the Language translation associations.",
+  "analysis": {
+   "summary": "System and Framework/App import each other almost equally: 50 imports from System to App and 52 from App to System. The System-to-App direction mixes three kinds of coupling. Some is inherent database wiring: Language has translation associations to app tables, and CustomEntity and CustomFieldSet have an app_id foreign key. Some is System features that react to apps: snippet loading, SalesChannelFileCacheInvalidator listening to the App events, and consent webhooks. The remaining part is generic XML helpers (XmlElement, XmlParserUtils) that live under App but are used by System's CustomEntity XML. The cycle makes both modules harder to change on their own.",
+   "expected_direction": "App should depend on System (the main direction): the app system builds on the platform's languages, custom fields, system config and sales channel context. System should not need App classes for generic infrastructure such as XML parsing.",
+   "targets": [
+    {
+     "target": "XmlElement",
+     "assessment": "easy_to_move",
+     "reason": "It is an abstract Struct subclass used as a base for CustomEntity XML classes such as Entities and ConfigXmlElement. It has no app-specific logic, even though its docblock says 'only for use by the app-system'.",
+     "change": "Move it to a neutral Framework location, for example Framework/Util/Xml, and update the imports in System/CustomEntity and System/CustomField."
+    },
+    {
+     "target": "XmlParserUtils",
+     "assessment": "easy_to_move",
+     "reason": "CustomEntity's Entity and Field use it only for generic parsing helpers such as parseAttributes and kebabCaseToCamelCase. It depends on generic framework utilities plus AppException.",
+     "change": "Move it next to XmlParser in Framework/Util, and replace AppException with a neutral exception."
+    },
+    {
+     "target": "SourceResolver",
+     "assessment": "needs_refactoring",
+     "reason": "CustomEntityLifecycleService and StorefrontSnippetStorage take it as a constructor dependency to read app files. This is a service dependency on the App internals.",
+     "change": "Hide it behind a small interface in System, or let App push its files to System through a registry."
+    },
+    {
+     "target": "AppDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CustomEntityDefinition, CustomFieldSetDefinition and other definitions use it for an app_id FkField or an association. This is the persistence link that ties app-owned records to their app.",
+     "change": "keep"
+    },
+    {
+     "target": "LanguageEntity",
+     "assessment": "inherent_to_design",
+     "reason": "LanguageDefinition and LanguageEntity declare cascade-delete associations to the app translation definitions and collections. Associations in this DAL are declared on both sides.",
+     "change": "keep. Decoupling would need a larger DAL extension mechanism, which is not justified."
+    },
+    {
+     "target": "AppEntity",
+     "assessment": "needs_refactoring",
+     "reason": "The Consent events take ?AppEntity in getWebhookPayload, and other System classes use it too.",
+     "change": "Where only the app id or name is needed, pass scalars or a small interface instead of the entity."
+    }
+   ],
+   "start_with": "src/Core/Framework/App/Manifest/Xml/XmlElement.php",
+   "steps": [
+    "Move XmlElement to a neutral namespace (e.g. Framework/Util/Xml) and update ConfigXmlElement, Entities, Entity, Field, CustomFieldSet and CustomFieldType.",
+    "Move XmlParserUtils beside XmlParser and replace AppException with a neutral exception.",
+    "Update the App manifest XML classes to import from the new location.",
+    "Decide whether SourceResolver and AppEntity need to be exposed to System, or replace them with a narrow interface or scalar arguments.",
+    "Leave the DAL associations in LanguageDefinition and the app_id foreign keys as they are."
+   ],
+   "done_when": "No file under System/CustomEntity or System/CustomField imports Core\\Framework\\App\\Manifest\\XmlElement or XmlParserUtils, and the System-to-App count drops by the XML-helper imports (about 11).",
+   "worth_it": "The XML helper move is cheap and removes part of the cycle. It lets CustomEntity and CustomField XML be understood without the app manifest code. Developers get clearer layering.",
+   "caveats": "The facts show import counts, not runtime behavior. The Language translation associations and app_id foreign keys are normal DAL wiring, so the cycle cannot be fully removed. I did not check how SourceResolver or the lifecycle contexts are used beyond the quoted lines."
+  }
+ }
+}

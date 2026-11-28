@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Scattered group uses published index classes of decorators and insights",
+  "explanation": "The cli and insights modules import the published index class of @n8n/decorators and of insights. These are public entry points, so the imports follow normal package use.",
+  "suggested_fix": "Keep importing through the index class of each module; no code change is needed."
+ }
+}

@@ -1,0 +1,5492 @@
+{
+ "name": "n8n",
+ "url": "https://github.com/n8n-io/n8n",
+ "sha": "5de543b001de93f1bb0169aa52c3a96236605025",
+ "date": 1795876924,
+ "generated": 1795890075,
+ "stats": {
+  "files": 14612,
+  "languages": {
+   "typescript": 14543,
+   "python": 69
+  },
+  "commits": 10352,
+  "domains": 330,
+  "modules": 437,
+  "candidates": 17,
+  "llm": {
+   "model": "claude-haiku-5-5",
+   "calls": 17,
+   "cached": 0,
+   "cost_usd": 0.0105,
+   "review": {
+    "model": "claude-sonnet-5-5",
+    "calls": 22,
+    "cached": 0,
+    "cost_usd": 0.4488
+   }
+  },
+  "reviewed": 7,
+  "discarded": 6
+ },
+ "discarded": [
+  {
+   "id": "misplaced-8",
+   "title": "Push event classes in api-types are imported only by editor-ui",
+   "reason": "The two files feed the PushMessage union, and the backend uses that union. Only the frontend imports the single types directly. The package is meant for shared contracts."
+  },
+  {
+   "id": "misplaced-10",
+   "title": "Constant files in frontend-constants are used only by editor-ui",
+   "reason": "Comments in editor-ui say the constants moved so outside modules can use them. The package is also imported by @n8n/composables and @n8n/stores. It is not editor-ui-only code."
+  },
+  {
+   "id": "misplaced-12",
+   "title": "Microsoft node helpers sit in the shared utils module",
+   "reason": "query-escaping is imported by Google Drive, Aws Cognito, SendGrid, ServiceNow, Freshservice and QuickBase nodes too. So it is a shared helper, not a Microsoft helper. Microsoft transport is already grouped under utils/microsoft."
+  },
+  {
+   "id": "misplaced-14",
+   "title": "S3 node imports four non-public Aws description classes",
+   "reason": "S3.node.ts is a separate node with its own GenericFunctions, credentials and icon. It only reuses V1 description arrays and one helper from the Aws/S3 folder."
+  },
+  {
+   "id": "scattered-15",
+   "title": "Form and Github import internal files from the Webhook module",
+   "reason": "The code shows Form uses Webhook authentication helpers and Github uses the default webhook description. Wait also imports it, so Webhook is the base for webhook nodes. No reverse dependency exists."
+  },
+  {
+   "id": "scattered-16",
+   "title": "Nine app files are split across three modules",
+   "reason": "The composables are a subfolder of the apps frontend package, so they import their own API file. The editor-ui uses the published index to get one constant."
+  }
+ ],
+ "issues": [
+  {
+   "rank": 1,
+   "id": "back-1",
+   "kind": "back",
+   "title": "Send-and-wait utils import the Form node file",
+   "modules": [
+    "nodes-base/utils",
+    "nodes-base/nodes/Form"
+   ],
+   "verdict": "likely_violation",
+   "judged": true,
+   "summary": "nodes-base/utils → nodes-base/nodes/Form: 3 imports of 3 files (Form.node, cssVariables, utils) from 1 file. The main direction, nodes-base/nodes/Form → nodes-base/utils, has 5 imports from 4 files.",
+   "explanation": "One shared file, sendAndWait/utils.ts, imports Form code. Form.node also imports sendAndWait files. The worst import is Form.node, a node class file that holds the shared formFieldsProperties constant. The other two imports are plain helpers.",
+   "suggested_fix": "Move formFieldsProperties from Form.node into a separate Form file, then import it in sendAndWait/utils.ts.",
+   "detail": {
+    "summary": "sendAndWait/utils.ts builds a form response for send-and-wait nodes. It reuses Form code: formFieldsProperties, cssVariables and form helper functions. Form.node also imports sendAndWait files. This makes a module-level cycle. The Form.node import is the weakest, because it pulls a whole node class file into shared utils.",
+    "expected_direction": "Form nodes import the shared utils. Shared utils should not import a node class file. Shared form pieces should sit in a neutral file.",
+    "targets": [
+     {
+      "target": "Form.node",
+      "assessment": "easy_to_move",
+      "reason": "Only the constant formFieldsProperties is used, and it is a plain INodeProperties list defined in Form.node.ts.",
+      "change": "Move formFieldsProperties to a separate Form file and import it from there."
+     },
+     {
+      "target": "cssVariables",
+      "assessment": "easy_to_move",
+      "reason": "It is a constant used once as a default value at line 284.",
+      "change": "Keep it in Form, or move it to shared utils if other nodes need it."
+     },
+     {
+      "target": "utils",
+      "assessment": "inherent_to_design",
+      "reason": "The form helpers (parseFormFields, prepareFormData and others) are Form logic that the custom form response reuses.",
+      "change": "Keep it, because the reuse is intended and the helper file is not a node class."
+     }
+    ],
+    "start_with": "packages/nodes-base/nodes/Form/Form.node.ts",
+    "steps": [
+     "Create a new file in the Form folder for formFieldsProperties.",
+     "Move formFieldsProperties out of Form.node.ts into this file.",
+     "Import the new file in Form.node.ts and in sendAndWait/utils.ts.",
+     "Remove the Form.node import from sendAndWait/utils.ts.",
+     "Run the build and the existing Form and sendAndWait tests."
+    ],
+    "done_when": "sendAndWait/utils.ts no longer imports Form.node, and the tests pass.",
+    "worth_it": "The cycle between the two modules is smaller, and developers can load the shared utils without loading a node class.",
+    "caveats": "The cssVariables and Form utils imports can stay. The facts do not show how many other files use formFieldsProperties."
+   },
+   "review": {
+    "decision": "revise",
+    "reason": "The claim is right that utils depends on Form, but the real problem is mainly the Form.node import. The cssVariables and Form utils imports are plain helpers, and Form uses sendAndWait on purpose.",
+    "evidence": [
+     {
+      "file": "packages/nodes-base/utils/sendAndWait/utils.ts",
+      "line": 13,
+      "quote": "import { formFieldsProperties } from '../../nodes/Form/Form.node';",
+      "shows": "The shared utils file imports a constant from a node class file."
+     },
+     {
+      "file": "packages/nodes-base/nodes/Form/Form.node.ts",
+      "line": 58,
+      "quote": "export const formFieldsProperties: INodeProperties[] = [",
+      "shows": "The constant is defined inside the Form node file."
+     },
+     {
+      "file": "packages/nodes-base/nodes/Form/Form.node.ts",
+      "line": 20,
+      "quote": "import { limitWaitTimeProperties } from '../../utils/sendAndWait/descriptions';",
+      "shows": "Form.node imports back from the sendAndWait folder, so the modules form a cycle."
+     },
+     {
+      "file": "packages/nodes-base/utils/sendAndWait/utils.ts",
+      "line": 12,
+      "quote": "import { cssVariables } from '../../nodes/Form/cssVariables';",
+      "shows": "A Form CSS constant is also used by the shared utils (line 284)."
+     }
+    ],
+    "first_verdict": "likely_violation",
+    "unverified_evidence": 0
+   },
+   "directions": [
+    {
+     "from": "nodes-base/utils",
+     "to": "nodes-base/nodes/Form",
+     "imports": 3,
+     "source_files": 1,
+     "target_files": 3,
+     "into_internal_files": 3,
+     "targets": [
+      {
+       "file": "packages/nodes-base/nodes/Form/Form.node.ts",
+       "name": "Form.node",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "packages/nodes-base/utils/sendAndWait/utils.ts"
+       ]
+      },
+      {
+       "file": "packages/nodes-base/nodes/Form/cssVariables.ts",
+       "name": "cssVariables",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "packages/nodes-base/utils/sendAndWait/utils.ts"
+       ]
+      },
+      {
+       "file": "packages/nodes-base/nodes/Form/utils/utils.ts",
+       "name": "utils",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "packages/nodes-base/utils/sendAndWait/utils.ts"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "packages/nodes-base/utils/sendAndWait/utils.ts",
+       "line": 13,
+       "dst": "packages/nodes-base/nodes/Form/Form.node.ts"
+      },
+      {
+       "src": "packages/nodes-base/utils/sendAndWait/utils.ts",
+       "line": 12,
+       "dst": "packages/nodes-base/nodes/Form/cssVariables.ts"
+      },
+      {
+       "src": "packages/nodes-base/utils/sendAndWait/utils.ts",
+       "line": 20,
+       "dst": "packages/nodes-base/nodes/Form/utils/utils.ts"
+      }
+     ],
+     "role": "back"
+    },
+    {
+     "from": "nodes-base/nodes/Form",
+     "to": "nodes-base/utils",
+     "imports": 5,
+     "source_files": 4,
+     "target_files": 5,
+     "into_internal_files": 5,
+     "targets": [
+      {
+       "file": "packages/nodes-base/utils/descriptions.ts",
+       "name": "descriptions",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "packages/nodes-base/nodes/Form/common.descriptions.ts"
+       ]
+      },
+      {
+       "file": "packages/nodes-base/utils/sendAndWait/configureWaitTillDate.util.ts",
+       "name": "configureWaitTillDate.util",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "packages/nodes-base/nodes/Form/Form.node.ts"
+       ]
+      },
+      {
+       "file": "packages/nodes-base/utils/sendAndWait/descriptions.ts",
+       "name": "descriptions",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "packages/nodes-base/nodes/Form/Form.node.ts"
+       ]
+      },
+      {
+       "file": "packages/nodes-base/utils/trusted-source.ts",
+       "name": "trusted-source",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "packages/nodes-base/nodes/Form/v2/FormTriggerV2.node.ts"
+       ]
+      },
+      {
+       "file": "packages/nodes-base/utils/utilities.ts",
+       "name": "utilities",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "packages/nodes-base/nodes/Form/utils/utils.ts"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "packages/nodes-base/nodes/Form/common.descriptions.ts",
+       "line": 3,
+       "dst": "packages/nodes-base/utils/descriptions.ts"
+      },
+      {
+       "src": "packages/nodes-base/nodes/Form/Form.node.ts",
+       "line": 19,
+       "dst": "packages/nodes-base/utils/sendAndWait/configureWaitTillDate.util.ts"
+      },
+      {
+       "src": "packages/nodes-base/nodes/Form/Form.node.ts",
+       "line": 20,
+       "dst": "packages/nodes-base/utils/sendAndWait/descriptions.ts"
+      },
+      {
+       "src": "packages/nodes-base/nodes/Form/v2/FormTriggerV2.node.ts",
+       "line": 27,
+       "dst": "packages/nodes-base/utils/trusted-source.ts"
+      },
+      {
+       "src": "packages/nodes-base/nodes/Form/utils/utils.ts",
+       "line": 39,
+       "dst": "packages/nodes-base/utils/utilities.ts"
+      }
+     ],
+     "role": "main"
+    }
+   ],
+   "evidence": [
+    {
+     "a": "packages/nodes-base/utils/sendAndWait/utils.ts",
+     "b": "packages/nodes-base/nodes/Form/Form.node.ts",
+     "line": 13,
+     "import": true,
+     "cochanges": 5,
+     "commits": [
+      {
+       "sha": "5b6ee17c81add7105f5522ac45981cf9a08894b2",
+       "date": 1774266532,
+       "subject": "feat(core): Add signature validation for waiting webhooks and forms (#24159)\u0000"
+      },
+      {
+       "sha": "d03a6c08e1ad3c5c5a5228b6e1d0483e1216c49c",
+       "date": 1759911091,
+       "subject": "feat: Define node's waiting message in the node's description (#20416)\u0000"
+      },
+      {
+       "sha": "759e5559931779a2adb8a6c47e85947fac09950a",
+       "date": 1750084974,
+       "subject": "fix(n8n Form Node): Prevent XSS with video and source tags (#16329)\u0000"
+      }
+     ]
+    },
+    {
+     "a": "packages/nodes-base/utils/sendAndWait/utils.ts",
+     "b": "packages/nodes-base/nodes/Form/cssVariables.ts",
+     "line": 12,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "packages/nodes-base/utils/sendAndWait/utils.ts",
+     "b": "packages/nodes-base/nodes/Form/utils/utils.ts",
+     "line": 20,
+     "import": true,
+     "cochanges": 4,
+     "commits": [
+      {
+       "sha": "ca54f325bd0954ea41640b241da256c63546d3ee",
+       "date": 1785445399,
+       "subject": "fix: Validate Send and Wait custom forms before sending (#35262)\u0000"
+      },
+      {
+       "sha": "4d356c36d686cae69df22157d0374f3719aa7f5c",
+       "date": 1774608742,
+       "subject": "feat: Environment var to disable forms pages sandboxing (#27409)\u0000"
+      },
+      {
+       "sha": "c9abeff5e36936739ff95b5be811de22060f0523",
+       "date": 1765544939,
+       "subject": "fix: Harden form and trigger response handling (#23061)\u0000"
+      }
+     ]
+    }
+   ],
+   "totals": {
+    "files": 4,
+    "loc": 2359,
+    "by_module": [
+     {
+      "module": "nodes-base/nodes/Form",
+      "files": 3,
+      "loc": 1793
+     },
+     {
+      "module": "nodes-base/utils",
+      "files": 1,
+      "loc": 566
+     }
+    ]
+   },
+   "files": [
+    {
+     "path": "packages/nodes-base/utils/sendAndWait/utils.ts",
+     "module": "nodes-base/utils",
+     "loc": 566,
+     "tags": [],
+     "imported_by": 23,
+     "commits": 26
+    },
+    {
+     "path": "packages/nodes-base/nodes/Form/Form.node.ts",
+     "module": "nodes-base/nodes/Form",
+     "loc": 454,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 29
+    },
+    {
+     "path": "packages/nodes-base/nodes/Form/cssVariables.ts",
+     "module": "nodes-base/nodes/Form",
+     "loc": 61,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 2
+    },
+    {
+     "path": "packages/nodes-base/nodes/Form/utils/utils.ts",
+     "module": "nodes-base/nodes/Form",
+     "loc": 1278,
+     "tags": [],
+     "imported_by": 7,
+     "commits": 39
+    }
+   ],
+   "module_graph": {
+    "nodes": [
+     {
+      "id": "nodes-base/nodes/Discord",
+      "files": 38,
+      "loc": 3652,
+      "highlight": false
+     },
+     {
+      "id": "nodes-base/nodes/Form",
+      "files": 10,
+      "loc": 3193,
+      "highlight": true
+     },
+     {
+      "id": "nodes-base/nodes/Google",
+      "files": 199,
+      "loc": 48359,
+      "highlight": false
+     },
+     {
+      "id": "nodes-base/nodes/Microsoft",
+      "files": 356,
+      "loc": 49318,
+      "highlight": false
+     },
+     {
+      "id": "nodes-base/nodes/Pipedrive",
+      "files": 77,
+      "loc": 12773,
+      "highlight": false
+     },
+     {
+      "id": "nodes-base/nodes/TheHiveProject",
+      "files": 75,
+      "loc": 7104,
+      "highlight": false
+     },
+     {
+      "id": "nodes-base/utils",
+      "files": 32,
+      "loc": 5588,
+      "highlight": true
+     },
+     {
+      "id": "workflow",
+      "files": 138,
+      "loc": 24079,
+      "highlight": false
+     }
+    ],
+    "edges": [
+     {
+      "from": "nodes-base/nodes/Discord",
+      "to": "nodes-base/utils",
+      "imports": 30,
+      "files": 24,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/nodes/Discord",
+      "to": "workflow",
+      "imports": 35,
+      "files": 35,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/nodes/Form",
+      "to": "nodes-base/utils",
+      "imports": 5,
+      "files": 4,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/nodes/Form",
+      "to": "workflow",
+      "imports": 9,
+      "files": 9,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/nodes/Google",
+      "to": "nodes-base/utils",
+      "imports": 56,
+      "files": 44,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/nodes/Google",
+      "to": "workflow",
+      "imports": 187,
+      "files": 187,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/nodes/Microsoft",
+      "to": "nodes-base/utils",
+      "imports": 171,
+      "files": 150,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/nodes/Microsoft",
+      "to": "workflow",
+      "imports": 331,
+      "files": 331,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/nodes/Pipedrive",
+      "to": "nodes-base/utils",
+      "imports": 50,
+      "files": 50,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/nodes/Pipedrive",
+      "to": "workflow",
+      "imports": 72,
+      "files": 72,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/nodes/TheHiveProject",
+      "to": "nodes-base/utils",
+      "imports": 48,
+      "files": 48,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/nodes/TheHiveProject",
+      "to": "workflow",
+      "imports": 70,
+      "files": 70,
+      "highlight": false
+     },
+     {
+      "from": "nodes-base/utils",
+      "to": "nodes-base/nodes/Form",
+      "imports": 3,
+      "files": 1,
+      "highlight": true
+     },
+     {
+      "from": "nodes-base/utils",
+      "to": "workflow",
+      "imports": 22,
+      "files": 22,
+      "highlight": false
+     }
+    ]
+   },
+   "file_graph": {
+    "nodes": [
+     {
+      "id": "packages/nodes-base/utils/sendAndWait/utils.ts",
+      "module": "nodes-base/utils",
+      "loc": 566,
+      "highlight": true
+     },
+     {
+      "id": "packages/nodes-base/nodes/Form/Form.node.ts",
+      "module": "nodes-base/nodes/Form",
+      "loc": 454,
+      "highlight": true
+     },
+     {
+      "id": "packages/nodes-base/nodes/Form/cssVariables.ts",
+      "module": "nodes-base/nodes/Form",
+      "loc": 61,
+      "highlight": true
+     },
+     {
+      "id": "packages/nodes-base/nodes/Form/utils/utils.ts",
+      "module": "nodes-base/nodes/Form",
+      "loc": 1278,
+      "highlight": true
+     },
+     {
+      "id": "packages/nodes-base/nodes/Form/common.descriptions.ts",
+      "module": "nodes-base/nodes/Form",
+      "loc": 691,
+      "highlight": false
+     },
+     {
+      "id": "packages/nodes-base/utils/descriptions.ts",
+      "module": "nodes-base/utils",
+      "loc": 456,
+      "highlight": false
+     },
+     {
+      "id": "packages/nodes-base/utils/sendAndWait/configureWaitTillDate.util.ts",
+      "module": "nodes-base/utils",
+      "loc": 57,
+      "highlight": false
+     },
+     {
+      "id": "packages/nodes-base/utils/sendAndWait/descriptions.ts",
+      "module": "nodes-base/utils",
+      "loc": 112,
+      "highlight": false
+     },
+     {
+      "id": "packages/nodes-base/nodes/Form/v2/FormTriggerV2.node.ts",
+      "module": "nodes-base/nodes/Form",
+      "loc": 307,
+      "highlight": false
+     },
+     {
+      "id": "packages/nodes-base/utils/trusted-source.ts",
+      "module": "nodes-base/utils",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "packages/nodes-base/utils/utilities.ts",
+      "module": "nodes-base/utils",
+      "loc": 374,
+      "highlight": false
+     }
+    ],
+    "edges": [
+     {
+      "from": "packages/nodes-base/nodes/Form/Form.node.ts",
+      "to": "packages/nodes-base/utils/sendAndWait/configureWaitTillDate.util.ts",
+      "line": 19,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/nodes/Form/Form.node.ts",
+      "to": "packages/nodes-base/utils/sendAndWait/descriptions.ts",
+      "line": 20,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/nodes/Form/Form.node.ts",
+      "to": "packages/nodes-base/nodes/Form/common.descriptions.ts",
+      "line": 27,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/nodes/Form/Form.node.ts",
+      "to": "packages/nodes-base/nodes/Form/cssVariables.ts",
+      "line": 28,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/nodes/Form/Form.node.ts",
+      "to": "packages/nodes-base/nodes/Form/utils/utils.ts",
+      "line": 37,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/nodes/Form/common.descriptions.ts",
+      "to": "packages/nodes-base/utils/descriptions.ts",
+      "line": 3,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/nodes/Form/utils/utils.ts",
+      "to": "packages/nodes-base/utils/utilities.ts",
+      "line": 39,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/nodes/Form/v2/FormTriggerV2.node.ts",
+      "to": "packages/nodes-base/utils/trusted-source.ts",
+      "line": 27,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/nodes/Form/v2/FormTriggerV2.node.ts",
+      "to": "packages/nodes-base/nodes/Form/common.descriptions.ts",
+      "line": 23,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/nodes/Form/v2/FormTriggerV2.node.ts",
+      "to": "packages/nodes-base/nodes/Form/cssVariables.ts",
+      "line": 28,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/nodes/Form/v2/FormTriggerV2.node.ts",
+      "to": "packages/nodes-base/nodes/Form/utils/utils.ts",
+      "line": 30,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/utils/sendAndWait/utils.ts",
+      "to": "packages/nodes-base/nodes/Form/Form.node.ts",
+      "line": 13,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "packages/nodes-base/utils/sendAndWait/utils.ts",
+      "to": "packages/nodes-base/nodes/Form/cssVariables.ts",
+      "line": 12,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "packages/nodes-base/utils/sendAndWait/utils.ts",
+      "to": "packages/nodes-base/nodes/Form/utils/utils.ts",
+      "line": 20,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "packages/nodes-base/utils/sendAndWait/utils.ts",
+      "to": "packages/nodes-base/utils/utilities.ts",
+      "line": 21,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/nodes-base/utils/sendAndWait/utils.ts",
+      "to": "packages/nodes-base/utils/sendAndWait/descriptions.ts",
+      "line": 22,
+      "cross": false,
+      "highlight": false
+     }
+    ]
+   }
+  }
+ ],
+ "domains": [
+  {
+   "id": 0,
+   "size": 494,
+   "modules": [
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.785
+    },
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 0.073
+    },
+    {
+     "module": "@n8n/node-cli",
+     "share": 0.022
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.012
+    },
+    {
+     "module": "node-dev",
+     "share": 0.008
+    },
+    {
+     "module": "workflow",
+     "share": 0.008
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 1,
+   "size": 383,
+   "modules": [
+    {
+     "module": "@n8n/db",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 2,
+   "size": 335,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.594
+    },
+    {
+     "module": "@n8n/cli",
+     "share": 0.293
+    },
+    {
+     "module": "promotions",
+     "share": 0.078
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.033
+    },
+    {
+     "module": "@n8n/telemetry",
+     "share": 0.003
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 3,
+   "size": 334,
+   "modules": [
+    {
+     "module": "@n8n/db",
+     "share": 0.656
+    },
+    {
+     "module": "@n8n/scheduler",
+     "share": 0.204
+    },
+    {
+     "module": "@n8n/permissions",
+     "share": 0.072
+    },
+    {
+     "module": "@n8n/backend-test-utils",
+     "share": 0.027
+    },
+    {
+     "module": "roles",
+     "share": 0.021
+    },
+    {
+     "module": "@n8n/config",
+     "share": 0.006
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 4,
+   "size": 267,
+   "modules": [
+    {
+     "module": "@n8n/ai-workflow-builder.ee",
+     "share": 0.974
+    },
+    {
+     "module": "workflow-builder",
+     "share": 0.015
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.007
+    },
+    {
+     "module": "cli",
+     "share": 0.004
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 5,
+   "size": 227,
+   "modules": [
+    {
+     "module": "@n8n/design-system",
+     "share": 0.96
+    },
+    {
+     "module": "@n8n/eslint-plugin-design-system",
+     "share": 0.04
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 6,
+   "size": 220,
+   "modules": [
+    {
+     "module": "@n8n/instance-ai",
+     "share": 0.814
+    },
+    {
+     "module": "cli",
+     "share": 0.132
+    },
+    {
+     "module": "@n8n/workflow-sdk",
+     "share": 0.05
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.005
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 7,
+   "size": 214,
+   "modules": [
+    {
+     "module": "workflow",
+     "share": 0.603
+    },
+    {
+     "module": "@n8n/expression-runtime",
+     "share": 0.299
+    },
+    {
+     "module": "@n8n/tournament",
+     "share": 0.042
+    },
+    {
+     "module": "quality",
+     "share": 0.037
+    },
+    {
+     "module": "@n8n/config",
+     "share": 0.005
+    },
+    {
+     "module": "@n8n/errors",
+     "share": 0.005
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 8,
+   "size": 212,
+   "modules": [
+    {
+     "module": "@n8n/agents",
+     "share": 0.995
+    },
+    {
+     "module": "cli",
+     "share": 0.005
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 9,
+   "size": 182,
+   "modules": [
+    {
+     "module": "core",
+     "share": 0.83
+    },
+    {
+     "module": "@n8n/blob-storage",
+     "share": 0.088
+    },
+    {
+     "module": "@n8n/backend-services",
+     "share": 0.027
+    },
+    {
+     "module": "cli",
+     "share": 0.022
+    },
+    {
+     "module": "nodes-base/nodes/Schedule",
+     "share": 0.016
+    },
+    {
+     "module": "@n8n/config",
+     "share": 0.011
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 10,
+   "size": 179,
+   "modules": [
+    {
+     "module": "@n8n/engine",
+     "share": 0.709
+    },
+    {
+     "module": "cli",
+     "share": 0.184
+    },
+    {
+     "module": "@n8n/node-engine-compatibility",
+     "share": 0.101
+    },
+    {
+     "module": "@n8n/config",
+     "share": 0.006
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 11,
+   "size": 177,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Postgres",
+     "share": 0.147
+    },
+    {
+     "module": "nodes-base/nodes/Merge",
+     "share": 0.13
+    },
+    {
+     "module": "nodes-base/nodes/MySql",
+     "share": 0.124
+    },
+    {
+     "module": "nodes-base/nodes/Oracle",
+     "share": 0.113
+    },
+    {
+     "module": "nodes-base/utils",
+     "share": 0.045
+    },
+    {
+     "module": "nodes-base/nodes/Elastic",
+     "share": 0.04
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 12,
+   "size": 156,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 13,
+   "size": 153,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.654
+    },
+    {
+     "module": "@n8n/decorators",
+     "share": 0.137
+    },
+    {
+     "module": "insights",
+     "share": 0.137
+    },
+    {
+     "module": "quick-connect",
+     "share": 0.046
+    },
+    {
+     "module": "@n8n/backend-common",
+     "share": 0.026
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 14,
+   "size": 146,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.829
+    },
+    {
+     "module": "@n8n/backend-services",
+     "share": 0.137
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.027
+    },
+    {
+     "module": "@n8n/ai-workflow-builder.ee",
+     "share": 0.007
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 15,
+   "size": 145,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.793
+    },
+    {
+     "module": "mcp",
+     "share": 0.069
+    },
+    {
+     "module": "@n8n/stores",
+     "share": 0.062
+    },
+    {
+     "module": "@n8n/composables",
+     "share": 0.021
+    },
+    {
+     "module": "@n8n/telemetry",
+     "share": 0.014
+    },
+    {
+     "module": "@n8n/backend-services",
+     "share": 0.007
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 16,
+   "size": 143,
+   "modules": [
+    {
+     "module": "@n8n/workflow-sdk",
+     "share": 0.839
+    },
+    {
+     "module": "@n8n/workflow-engine-check",
+     "share": 0.084
+    },
+    {
+     "module": "engine-v2",
+     "share": 0.063
+    },
+    {
+     "module": "cli",
+     "share": 0.007
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.007
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 17,
+   "size": 140,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.957
+    },
+    {
+     "module": "@n8n/backend-services",
+     "share": 0.021
+    },
+    {
+     "module": "@n8n/config",
+     "share": 0.007
+    },
+    {
+     "module": "@n8n/db",
+     "share": 0.007
+    },
+    {
+     "module": "core",
+     "share": 0.007
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 18,
+   "size": 140,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.971
+    },
+    {
+     "module": "@n8n/rest-api-client",
+     "share": 0.021
+    },
+    {
+     "module": "@n8n/composables",
+     "share": 0.007
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 19,
+   "size": 135,
+   "modules": [
+    {
+     "module": "@n8n/design-system",
+     "share": 0.067
+    },
+    {
+     "module": "@n8n/vitest-config",
+     "share": 0.067
+    },
+    {
+     "module": "cli",
+     "share": 0.052
+    },
+    {
+     "module": "@n8n/storybook",
+     "share": 0.037
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.03
+    },
+    {
+     "module": "@n8n/ai-workflow-builder.ee",
+     "share": 0.022
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 20,
+   "size": 134,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.851
+    },
+    {
+     "module": "@n8n/design-system",
+     "share": 0.045
+    },
+    {
+     "module": "@n8n/utils",
+     "share": 0.045
+    },
+    {
+     "module": "@n8n/frontend-constants",
+     "share": 0.015
+    },
+    {
+     "module": "@n8n/i18n",
+     "share": 0.015
+    },
+    {
+     "module": "@n8n/stores",
+     "share": 0.007
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 21,
+   "size": 132,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.879
+    },
+    {
+     "module": "@n8n/frontend-test-utils",
+     "share": 0.038
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.03
+    },
+    {
+     "module": "@n8n/backend-common",
+     "share": 0.015
+    },
+    {
+     "module": "@n8n/backend-services",
+     "share": 0.008
+    },
+    {
+     "module": "@n8n/hooks-api",
+     "share": 0.008
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 22,
+   "size": 130,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.938
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.031
+    },
+    {
+     "module": "@n8n/decorators",
+     "share": 0.031
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 23,
+   "size": 128,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Google",
+     "share": 0.664
+    },
+    {
+     "module": "nodes-base/nodes/DataTable",
+     "share": 0.172
+    },
+    {
+     "module": "nodes-base/nodes/Evaluation",
+     "share": 0.078
+    },
+    {
+     "module": "nodes-base/nodes/Set",
+     "share": 0.055
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.016
+    },
+    {
+     "module": "nodes-base/nodes/Jwt",
+     "share": 0.008
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 24,
+   "size": 125,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.816
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.096
+    },
+    {
+     "module": "@n8n/utils",
+     "share": 0.04
+    },
+    {
+     "module": "@n8n/composables",
+     "share": 0.024
+    },
+    {
+     "module": "@n8n/chat",
+     "share": 0.008
+    },
+    {
+     "module": "@n8n/rest-api-client",
+     "share": 0.008
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 25,
+   "size": 122,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.844
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.082
+    },
+    {
+     "module": "cli",
+     "share": 0.049
+    },
+    {
+     "module": "@n8n/composables",
+     "share": 0.008
+    },
+    {
+     "module": "@n8n/frontend-constants",
+     "share": 0.008
+    },
+    {
+     "module": "self-healing",
+     "share": 0.008
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 26,
+   "size": 115,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.843
+    },
+    {
+     "module": "@n8n/syslog-client",
+     "share": 0.07
+    },
+    {
+     "module": "@n8n/decorators",
+     "share": 0.061
+    },
+    {
+     "module": "@n8n/config",
+     "share": 0.017
+    },
+    {
+     "module": "workflow",
+     "share": 0.009
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 27,
+   "size": 112,
+   "modules": [
+    {
+     "module": "scripts",
+     "share": 0.536
+    },
+    {
+     "module": "quality",
+     "share": 0.464
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 28,
+   "size": 111,
+   "modules": [
+    {
+     "module": "@n8n/instance-ai",
+     "share": 0.982
+    },
+    {
+     "module": "@n8n/agents",
+     "share": 0.018
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 29,
+   "size": 110,
+   "modules": [
+    {
+     "module": "@n8n/config",
+     "share": 0.509
+    },
+    {
+     "module": "cli",
+     "share": 0.327
+    },
+    {
+     "module": "@n8n/constants",
+     "share": 0.1
+    },
+    {
+     "module": "@n8n/db",
+     "share": 0.018
+    },
+    {
+     "module": "@n8n/backend-services",
+     "share": 0.009
+    },
+    {
+     "module": "@n8n/utils",
+     "share": 0.009
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 30,
+   "size": 107,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.972
+    },
+    {
+     "module": "@n8n/instance-ai",
+     "share": 0.028
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 31,
+   "size": 106,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.934
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.057
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.009
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 32,
+   "size": 102,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Aws",
+     "share": 0.892
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.088
+    },
+    {
+     "module": "nodes-base/nodes/S3",
+     "share": 0.02
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 33,
+   "size": 101,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.634
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.307
+    },
+    {
+     "module": "@n8n/utils",
+     "share": 0.02
+    },
+    {
+     "module": "inbox",
+     "share": 0.02
+    },
+    {
+     "module": "configure",
+     "share": 0.01
+    },
+    {
+     "module": "insights",
+     "share": 0.01
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 34,
+   "size": 100,
+   "modules": [
+    {
+     "module": "@n8n/instance-ai",
+     "share": 0.96
+    },
+    {
+     "module": "cli",
+     "share": 0.03
+    },
+    {
+     "module": "@n8n/workflow-sdk",
+     "share": 0.01
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 35,
+   "size": 100,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Databricks",
+     "share": 0.98
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.02
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 36,
+   "size": 96,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.625
+    },
+    {
+     "module": "@n8n/stores",
+     "share": 0.073
+    },
+    {
+     "module": "insights",
+     "share": 0.073
+    },
+    {
+     "module": "mcp-servers",
+     "share": 0.073
+    },
+    {
+     "module": "api-keys",
+     "share": 0.052
+    },
+    {
+     "module": "roles",
+     "share": 0.042
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 37,
+   "size": 96,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 38,
+   "size": 94,
+   "modules": [
+    {
+     "module": "mcp-servers",
+     "share": 0.457
+    },
+    {
+     "module": "src",
+     "share": 0.106
+    },
+    {
+     "module": "storage",
+     "share": 0.096
+    },
+    {
+     "module": "cli",
+     "share": 0.064
+    },
+    {
+     "module": "versions",
+     "share": 0.064
+    },
+    {
+     "module": "bindings",
+     "share": 0.053
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 39,
+   "size": 93,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.978
+    },
+    {
+     "module": "@n8n/telemetry",
+     "share": 0.011
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.011
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 40,
+   "size": 90,
+   "modules": [
+    {
+     "module": "@n8n/typeorm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 41,
+   "size": 89,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.955
+    },
+    {
+     "module": "@n8n/frontend-utils",
+     "share": 0.022
+    },
+    {
+     "module": "@n8n/design-system",
+     "share": 0.011
+    },
+    {
+     "module": "@n8n/utils",
+     "share": 0.011
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 42,
+   "size": 88,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 43,
+   "size": 88,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Pipedrive",
+     "share": 0.875
+    },
+    {
+     "module": "nodes-base/nodes/SpreadsheetFile",
+     "share": 0.068
+    },
+    {
+     "module": "nodes-base/nodes/Files",
+     "share": 0.057
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 44,
+   "size": 86,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 45,
+   "size": 85,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.765
+    },
+    {
+     "module": "@n8n/backend-services",
+     "share": 0.106
+    },
+    {
+     "module": "@n8n/inbound-auth",
+     "share": 0.094
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.012
+    },
+    {
+     "module": "@n8n/rest-api-client",
+     "share": 0.012
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.012
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 46,
+   "size": 82,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 0.476
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.476
+    },
+    {
+     "module": "@n8n/utils",
+     "share": 0.037
+    },
+    {
+     "module": "@n8n/config",
+     "share": 0.012
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 47,
+   "size": 82,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.963
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.024
+    },
+    {
+     "module": "@n8n/backend-network",
+     "share": 0.012
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 48,
+   "size": 80,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.975
+    },
+    {
+     "module": "@n8n/agents",
+     "share": 0.013
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.013
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 49,
+   "size": 80,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.95
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.025
+    },
+    {
+     "module": "@n8n/db",
+     "share": 0.013
+    },
+    {
+     "module": "@n8n/errors",
+     "share": 0.013
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 50,
+   "size": 80,
+   "modules": [
+    {
+     "module": "@n8n/task-runner-python",
+     "share": 0.5
+    },
+    {
+     "module": "nodes-base/nodes/ItemLists",
+     "share": 0.225
+    },
+    {
+     "module": "nodes-base/nodes/Code",
+     "share": 0.2
+    },
+    {
+     "module": "nodes-base/nodes/Transform",
+     "share": 0.025
+    },
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 0.013
+    },
+    {
+     "module": "nodes-base/nodes/AiTransform",
+     "share": 0.013
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 51,
+   "size": 79,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.899
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.051
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.038
+    },
+    {
+     "module": "@n8n/telemetry",
+     "share": 0.013
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 52,
+   "size": 77,
+   "modules": [
+    {
+     "module": "@n8n/ai-utilities",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 53,
+   "size": 76,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 0.921
+    },
+    {
+     "module": "@n8n/ai-utilities",
+     "share": 0.079
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 54,
+   "size": 75,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/TheHiveProject",
+     "share": 0.987
+    },
+    {
+     "module": "nodes-base/utils",
+     "share": 0.013
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 55,
+   "size": 73,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/SyncroMSP",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 56,
+   "size": 71,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Confluence",
+     "share": 0.437
+    },
+    {
+     "module": "nodes-base/nodes/Google",
+     "share": 0.254
+    },
+    {
+     "module": "nodes-base/nodes/Jira",
+     "share": 0.127
+    },
+    {
+     "module": "nodes-base/nodes/Mindee",
+     "share": 0.085
+    },
+    {
+     "module": "nodes-base/nodes/OpenAi",
+     "share": 0.07
+    },
+    {
+     "module": "nodes-base/utils",
+     "share": 0.028
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 57,
+   "size": 69,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Mattermost",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 58,
+   "size": 68,
+   "modules": [
+    {
+     "module": "@n8n/frontend-module-sdk",
+     "share": 0.691
+    },
+    {
+     "module": "inbox",
+     "share": 0.206
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.088
+    },
+    {
+     "module": "promotions",
+     "share": 0.015
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 59,
+   "size": 66,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.576
+    },
+    {
+     "module": "@n8n/task-runner",
+     "share": 0.424
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 60,
+   "size": 65,
+   "modules": [
+    {
+     "module": "@n8n/eslint-config",
+     "share": 0.738
+    },
+    {
+     "module": "@n8n/decorators",
+     "share": 0.092
+    },
+    {
+     "module": "@n8n/oxlint-config",
+     "share": 0.092
+    },
+    {
+     "module": "@n8n/backend-services",
+     "share": 0.031
+    },
+    {
+     "module": "cli",
+     "share": 0.031
+    },
+    {
+     "module": "scripts",
+     "share": 0.015
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 61,
+   "size": 65,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 62,
+   "size": 64,
+   "modules": [
+    {
+     "module": "@n8n/eslint-plugin-community-nodes",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 63,
+   "size": 64,
+   "modules": [
+    {
+     "module": "@n8n/rest-api-client",
+     "share": 0.594
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.375
+    },
+    {
+     "module": "@n8n/composables",
+     "share": 0.016
+    },
+    {
+     "module": "@n8n/stores",
+     "share": 0.016
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 64,
+   "size": 63,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.905
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.048
+    },
+    {
+     "module": "@n8n/composables",
+     "share": 0.032
+    },
+    {
+     "module": "@n8n/frontend-constants",
+     "share": 0.016
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 65,
+   "size": 62,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 66,
+   "size": 61,
+   "modules": [
+    {
+     "module": "@n8n/typeorm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 67,
+   "size": 60,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 0.95
+    },
+    {
+     "module": "nodes-base/utils",
+     "share": 0.033
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.017
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 68,
+   "size": 59,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.593
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.305
+    },
+    {
+     "module": "@n8n/chat-hub",
+     "share": 0.068
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.017
+    },
+    {
+     "module": "@n8n/utils",
+     "share": 0.017
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 69,
+   "size": 59,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/BambooHr",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 70,
+   "size": 58,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.655
+    },
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 0.276
+    },
+    {
+     "module": "@n8n/ai-utilities",
+     "share": 0.034
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.017
+    },
+    {
+     "module": "workflow",
+     "share": 0.017
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 71,
+   "size": 58,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.983
+    },
+    {
+     "module": "@n8n/config",
+     "share": 0.017
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 72,
+   "size": 58,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.897
+    },
+    {
+     "module": "type-availability-policies",
+     "share": 0.052
+    },
+    {
+     "module": "@n8n/utils",
+     "share": 0.034
+    },
+    {
+     "module": "@n8n/stores",
+     "share": 0.017
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 73,
+   "size": 58,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Google",
+     "share": 0.362
+    },
+    {
+     "module": "nodes-base/nodes/Telegram",
+     "share": 0.155
+    },
+    {
+     "module": "nodes-base/nodes/EmailSend",
+     "share": 0.138
+    },
+    {
+     "module": "nodes-base/nodes/WhatsApp",
+     "share": 0.138
+    },
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 0.121
+    },
+    {
+     "module": "nodes-base/utils",
+     "share": 0.086
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 74,
+   "size": 57,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 75,
+   "size": 55,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 76,
+   "size": 54,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 77,
+   "size": 53,
+   "modules": [
+    {
+     "module": "@n8n/typeorm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 78,
+   "size": 52,
+   "modules": [
+    {
+     "module": "quality",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 79,
+   "size": 51,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/InvoiceNinja",
+     "share": 0.333
+    },
+    {
+     "module": "nodes-base/nodes/Copper",
+     "share": 0.275
+    },
+    {
+     "module": "nodes-base/nodes/HelpScout",
+     "share": 0.196
+    },
+    {
+     "module": "nodes-base/nodes/Google",
+     "share": 0.137
+    },
+    {
+     "module": "nodes-base/nodes/Spotify",
+     "share": 0.039
+    },
+    {
+     "module": "nodes-base/utils",
+     "share": 0.02
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 80,
+   "size": 49,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.571
+    },
+    {
+     "module": "@n8n/decorators",
+     "share": 0.429
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 81,
+   "size": 49,
+   "modules": [
+    {
+     "module": "@n8n/typeorm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 82,
+   "size": 47,
+   "modules": [
+    {
+     "module": "@n8n/instance-ai",
+     "share": 0.979
+    },
+    {
+     "module": "@n8n/config",
+     "share": 0.021
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 83,
+   "size": 47,
+   "modules": [
+    {
+     "module": "@n8n/telemetry",
+     "share": 0.596
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.404
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 84,
+   "size": 47,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 85,
+   "size": 47,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 86,
+   "size": 47,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Airtop",
+     "share": 0.979
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.021
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 87,
+   "size": 46,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.87
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.13
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 88,
+   "size": 46,
+   "modules": [
+    {
+     "module": "@n8n/backend-network",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 89,
+   "size": 45,
+   "modules": [
+    {
+     "module": "@n8n/backend-services",
+     "share": 0.6
+    },
+    {
+     "module": "@n8n/decorators",
+     "share": 0.4
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 90,
+   "size": 45,
+   "modules": [
+    {
+     "module": "@n8n/mcp-browser",
+     "share": 0.8
+    },
+    {
+     "module": "@n8n/mcp-browser-extension",
+     "share": 0.2
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 91,
+   "size": 45,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 0.978
+    },
+    {
+     "module": "nodes-base",
+     "share": 0.022
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 92,
+   "size": 45,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.889
+    },
+    {
+     "module": "@n8n/frontend-constants",
+     "share": 0.067
+    },
+    {
+     "module": "@n8n/composables",
+     "share": 0.044
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 93,
+   "size": 44,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 0.909
+    },
+    {
+     "module": "cli",
+     "share": 0.091
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 94,
+   "size": 43,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/SeaTable",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 95,
+   "size": 42,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Splunk",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 96,
+   "size": 41,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.78
+    },
+    {
+     "module": "@n8n/db",
+     "share": 0.098
+    },
+    {
+     "module": "@n8n/backend-services",
+     "share": 0.049
+    },
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 0.049
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.024
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 97,
+   "size": 41,
+   "modules": [
+    {
+     "module": "@n8n/node-cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 98,
+   "size": 41,
+   "modules": [
+    {
+     "module": "@n8n/workflow-sdk",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 99,
+   "size": 40,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/MondayCom",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 100,
+   "size": 38,
+   "modules": [
+    {
+     "module": "@n8n/chat",
+     "share": 0.789
+    },
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 0.211
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 101,
+   "size": 38,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 102,
+   "size": 38,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.842
+    },
+    {
+     "module": "otel",
+     "share": 0.158
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 103,
+   "size": 38,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 104,
+   "size": 38,
+   "modules": [
+    {
+     "module": "data-table",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 105,
+   "size": 37,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.946
+    },
+    {
+     "module": "@n8n/utils",
+     "share": 0.054
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 106,
+   "size": 37,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 107,
+   "size": 37,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Cal",
+     "share": 0.135
+    },
+    {
+     "module": "nodes-base/nodes/Calendly",
+     "share": 0.135
+    },
+    {
+     "module": "nodes-base/nodes/Gitlab",
+     "share": 0.108
+    },
+    {
+     "module": "nodes-base/nodes/Mailchimp",
+     "share": 0.108
+    },
+    {
+     "module": "nodes-base/nodes/Twilio",
+     "share": 0.108
+    },
+    {
+     "module": "nodes-base/nodes/AcuityScheduling",
+     "share": 0.081
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 108,
+   "size": 36,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.972
+    },
+    {
+     "module": "@n8n/utils",
+     "share": 0.028
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 109,
+   "size": 36,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 110,
+   "size": 35,
+   "modules": [
+    {
+     "module": "@n8n/typeorm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 111,
+   "size": 35,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Discord",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 112,
+   "size": 35,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Notion",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 113,
+   "size": 35,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Odoo",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 114,
+   "size": 34,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.912
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.088
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 115,
+   "size": 34,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 116,
+   "size": 32,
+   "modules": [
+    {
+     "module": "@n8n/typeorm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 117,
+   "size": 32,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 118,
+   "size": 32,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/NocoDB",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 119,
+   "size": 31,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Slack",
+     "share": 0.839
+    },
+    {
+     "module": "nodes-base/nodes/Discord",
+     "share": 0.097
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.032
+    },
+    {
+     "module": "nodes-base/nodes/AgentChannelApproval",
+     "share": 0.032
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 120,
+   "size": 30,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.667
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.3
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.033
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 121,
+   "size": 29,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 122,
+   "size": 29,
+   "modules": [
+    {
+     "module": "@n8n/backend-common",
+     "share": 0.552
+    },
+    {
+     "module": "cli",
+     "share": 0.448
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 123,
+   "size": 29,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.931
+    },
+    {
+     "module": "@n8n/config",
+     "share": 0.034
+    },
+    {
+     "module": "@n8n/scheduler",
+     "share": 0.034
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 124,
+   "size": 29,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 125,
+   "size": 27,
+   "modules": [
+    {
+     "module": "@n8n/typeorm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 126,
+   "size": 27,
+   "modules": [
+    {
+     "module": "@n8n/typeorm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 127,
+   "size": 27,
+   "modules": [
+    {
+     "module": "type-availability-policies",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 128,
+   "size": 27,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Airtable",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 129,
+   "size": 26,
+   "modules": [
+    {
+     "module": "@n8n/instance-ai",
+     "share": 0.962
+    },
+    {
+     "module": "@n8n/ai-utilities",
+     "share": 0.038
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 130,
+   "size": 26,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.692
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.269
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.038
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 131,
+   "size": 26,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 132,
+   "size": 26,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 133,
+   "size": 25,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 0.68
+    },
+    {
+     "module": "nodes-base/nodes/ExecuteWorkflow",
+     "share": 0.2
+    },
+    {
+     "module": "nodes-base/utils",
+     "share": 0.12
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 134,
+   "size": 25,
+   "modules": [
+    {
+     "module": "execution-limits",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 135,
+   "size": 25,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Salesforce",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 136,
+   "size": 24,
+   "modules": [
+    {
+     "module": "@n8n/json-schema-to-zod",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 137,
+   "size": 24,
+   "modules": [
+    {
+     "module": "@n8n/mcp-apps",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 138,
+   "size": 24,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 139,
+   "size": 24,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 140,
+   "size": 24,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Hubspot",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 141,
+   "size": 23,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 0.565
+    },
+    {
+     "module": "@n8n/client-oauth2",
+     "share": 0.391
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.043
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 142,
+   "size": 23,
+   "modules": [
+    {
+     "module": "@n8n/errors",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 143,
+   "size": 23,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 0.957
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.043
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 144,
+   "size": 23,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Form",
+     "share": 0.435
+    },
+    {
+     "module": "nodes-base/nodes/Github",
+     "share": 0.261
+    },
+    {
+     "module": "nodes-base/nodes/Webhook",
+     "share": 0.174
+    },
+    {
+     "module": "nodes-base/nodes/Wait",
+     "share": 0.087
+    },
+    {
+     "module": "nodes-base/utils",
+     "share": 0.043
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 145,
+   "size": 23,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/QuickBooks",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 146,
+   "size": 22,
+   "modules": [
+    {
+     "module": "scripts",
+     "share": 0.727
+    },
+    {
+     "module": ".devcontainer",
+     "share": 0.182
+    },
+    {
+     "module": ".github",
+     "share": 0.091
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 147,
+   "size": 22,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 148,
+   "size": 22,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/N8n",
+     "share": 0.545
+    },
+    {
+     "module": "@n8n/n8n-node-codegen",
+     "share": 0.455
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 149,
+   "size": 22,
+   "modules": [
+    {
+     "module": "@n8n/typeorm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 150,
+   "size": 22,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.773
+    },
+    {
+     "module": "nodes-base/nodes/MessageAnAgent",
+     "share": 0.227
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 151,
+   "size": 22,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Google",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 152,
+   "size": 21,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Freshservice",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 153,
+   "size": 20,
+   "modules": [
+    {
+     "module": "execution-ledger",
+     "share": 0.75
+    },
+    {
+     "module": "@n8n/backend-services",
+     "share": 0.25
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 154,
+   "size": 20,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Kafka",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 155,
+   "size": 20,
+   "modules": [
+    {
+     "module": "quality",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 156,
+   "size": 19,
+   "modules": [
+    {
+     "module": ".agents",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 157,
+   "size": 19,
+   "modules": [
+    {
+     "module": "@n8n/ai-utilities",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 158,
+   "size": 19,
+   "modules": [
+    {
+     "module": "@n8n/crdt",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 159,
+   "size": 19,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 160,
+   "size": 19,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/ClickUp",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 161,
+   "size": 18,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 162,
+   "size": 18,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Keap",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 163,
+   "size": 18,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Lemlist",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 164,
+   "size": 18,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Onfleet",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 165,
+   "size": 18,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Webflow",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 166,
+   "size": 17,
+   "modules": [
+    {
+     "module": "@n8n/code-runtime-js",
+     "share": 0.529
+    },
+    {
+     "module": "@n8n/code-task-contract",
+     "share": 0.412
+    },
+    {
+     "module": "code-sandbox",
+     "share": 0.059
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 167,
+   "size": 17,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 168,
+   "size": 16,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 169,
+   "size": 16,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 170,
+   "size": 16,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/HttpRequest",
+     "share": 0.812
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.062
+    },
+    {
+     "module": "nodes-base/nodes/GraphQL",
+     "share": 0.062
+    },
+    {
+     "module": "nodes-base/utils",
+     "share": 0.062
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 171,
+   "size": 16,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/ActiveCampaign",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 172,
+   "size": 16,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Clockify",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 173,
+   "size": 16,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/EditImage",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 174,
+   "size": 16,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 175,
+   "size": 16,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Misp",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 176,
+   "size": 16,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/MonicaCrm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 177,
+   "size": 15,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 178,
+   "size": 15,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.6
+    },
+    {
+     "module": "@n8n/composables",
+     "share": 0.2
+    },
+    {
+     "module": "instance-registry",
+     "share": 0.2
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 179,
+   "size": 15,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Perplexity",
+     "share": 0.933
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.067
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 180,
+   "size": 15,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Zoho",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 181,
+   "size": 14,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 182,
+   "size": 14,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 183,
+   "size": 14,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 184,
+   "size": 14,
+   "modules": [
+    {
+     "module": "@n8n/typeorm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 185,
+   "size": 14,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.929
+    },
+    {
+     "module": "@n8n/utils",
+     "share": 0.071
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 186,
+   "size": 14,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 187,
+   "size": 14,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Currents",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 188,
+   "size": 14,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/LoneScale",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 189,
+   "size": 13,
+   "modules": [
+    {
+     "module": "durable-leases",
+     "share": 0.538
+    },
+    {
+     "module": "@n8n/leases",
+     "share": 0.462
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 190,
+   "size": 13,
+   "modules": [
+    {
+     "module": "@n8n/node-cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 191,
+   "size": 13,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 192,
+   "size": 13,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 193,
+   "size": 13,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Stripe",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 194,
+   "size": 13,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Venafi",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 195,
+   "size": 12,
+   "modules": [
+    {
+     "module": "@n8n/instance-ai",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 196,
+   "size": 12,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 0.917
+    },
+    {
+     "module": "nodes-base",
+     "share": 0.083
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 197,
+   "size": 12,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 0.917
+    },
+    {
+     "module": "@n8n/rest-api-client",
+     "share": 0.083
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 198,
+   "size": 12,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 199,
+   "size": 12,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 200,
+   "size": 12,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/ActionNetwork",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 201,
+   "size": 12,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/DateTime",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 202,
+   "size": 12,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/FreshworksCrm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 203,
+   "size": 12,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Git",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 204,
+   "size": 12,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Harvest",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 205,
+   "size": 12,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/HighLevel",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 206,
+   "size": 12,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/ServiceNow",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 207,
+   "size": 12,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/TheHive",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 208,
+   "size": 12,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Trello",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 209,
+   "size": 12,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Twitter",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 210,
+   "size": 11,
+   "modules": [
+    {
+     "module": "@n8n/codemirror-lang-sql",
+     "share": 0.545
+    },
+    {
+     "module": "@n8n/codemirror-lang",
+     "share": 0.273
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.182
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 211,
+   "size": 11,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 212,
+   "size": 11,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/MailerLite",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 213,
+   "size": 11,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Zendesk",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 214,
+   "size": 11,
+   "modules": [
+    {
+     "module": "scripts",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 215,
+   "size": 10,
+   "modules": [
+    {
+     "module": "@n8n/node-cli",
+     "share": 0.9
+    },
+    {
+     "module": "@n8n/ai-node-sdk",
+     "share": 0.1
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 216,
+   "size": 10,
+   "modules": [
+    {
+     "module": "@n8n/ai-utilities",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 217,
+   "size": 10,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 218,
+   "size": 10,
+   "modules": [
+    {
+     "module": "src",
+     "share": 0.5
+    },
+    {
+     "module": "composables",
+     "share": 0.3
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.2
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 219,
+   "size": 10,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Cockpit",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 220,
+   "size": 10,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/HomeAssistant",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 221,
+   "size": 10,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Mautic",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 222,
+   "size": 10,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Taiga",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 223,
+   "size": 10,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Transform",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 224,
+   "size": 10,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Wise",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 225,
+   "size": 10,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/WooCommerce",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 226,
+   "size": 10,
+   "modules": [
+    {
+     "module": "quality",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 227,
+   "size": 9,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 228,
+   "size": 9,
+   "modules": [
+    {
+     "module": "@n8n/instance-ai",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 229,
+   "size": 9,
+   "modules": [
+    {
+     "module": "@n8n/typeorm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 230,
+   "size": 9,
+   "modules": [
+    {
+     "module": "@n8n/utils",
+     "share": 0.667
+    },
+    {
+     "module": "editor-ui",
+     "share": 0.333
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 231,
+   "size": 9,
+   "modules": [
+    {
+     "module": "@n8n/design-system",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 232,
+   "size": 9,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 0.667
+    },
+    {
+     "module": "nodes-base/credentials",
+     "share": 0.333
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 233,
+   "size": 9,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Affinity",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 234,
+   "size": 9,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/GoToWebinar",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 235,
+   "size": 9,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 236,
+   "size": 9,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/SentryIo",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 237,
+   "size": 8,
+   "modules": [
+    {
+     "module": ".github",
+     "share": 0.625
+    },
+    {
+     "module": "scripts",
+     "share": 0.375
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 238,
+   "size": 8,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 239,
+   "size": 8,
+   "modules": [
+    {
+     "module": "@n8n/codemirror-lang-html",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 240,
+   "size": 8,
+   "modules": [
+    {
+     "module": "@n8n/hooks-api",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 241,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/AgileCrm",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 242,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Compression",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 243,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/ConvertKit",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 244,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/CustomerIo",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 245,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Elastic",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 246,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Google",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 247,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Grafana",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 248,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Intercom",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 249,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/KoBoToolbox",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 250,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Matrix",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 251,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Odoo",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 252,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Salesmate",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 253,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/SecurityScorecard",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 254,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Todoist",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 255,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Wekan",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 256,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Wordpress",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 257,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Zammad",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 258,
+   "size": 8,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Zulip",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 259,
+   "size": 8,
+   "modules": [
+    {
+     "module": "scripts",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 260,
+   "size": 7,
+   "modules": [
+    {
+     "module": "@n8n/ai-workflow-builder.ee",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 261,
+   "size": 7,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 0.714
+    },
+    {
+     "module": "@n8n/api-types",
+     "share": 0.286
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 262,
+   "size": 7,
+   "modules": [
+    {
+     "module": "@n8n/module-cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 263,
+   "size": 7,
+   "modules": [
+    {
+     "module": "cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 264,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/credentials",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 265,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Autopilot",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 266,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Brevo",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 267,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Cisco",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 268,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Contentful",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 269,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Discourse",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 270,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/HaloPSA",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 271,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Linear",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 272,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Magento",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 273,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Marketstack",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 274,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Paddle",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 275,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/PagerDuty",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 276,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Raindrop",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 277,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Reddit",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 278,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Segment",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 279,
+   "size": 7,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Shopify",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 280,
+   "size": 6,
+   "modules": [
+    {
+     "module": ".devcontainer",
+     "share": 0.667
+    },
+    {
+     "module": "scripts",
+     "share": 0.333
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 281,
+   "size": 6,
+   "modules": [
+    {
+     "module": ".github",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 282,
+   "size": 6,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 283,
+   "size": 6,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 284,
+   "size": 6,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 285,
+   "size": 6,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 286,
+   "size": 6,
+   "modules": [
+    {
+     "module": "@n8n/node-cli",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 287,
+   "size": 6,
+   "modules": [
+    {
+     "module": "@n8n/design-system",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 288,
+   "size": 6,
+   "modules": [
+    {
+     "module": "node-dev",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 289,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Bitwarden",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 290,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Box",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 291,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Coda",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 292,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Cortex",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 293,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Files",
+     "share": 0.833
+    },
+    {
+     "module": "nodes-base/nodes/ReadBinaryFiles",
+     "share": 0.167
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 294,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Google",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 295,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Google",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 296,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Google",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 297,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 298,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/MistralAI",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 299,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Netlify",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 300,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/PostHog",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 301,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/QuickBase",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 302,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/UProc",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 303,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/UptimeRobot",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 304,
+   "size": 6,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Xero",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 305,
+   "size": 5,
+   "modules": [
+    {
+     "module": "@n8n/ai-utilities",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 306,
+   "size": 5,
+   "modules": [
+    {
+     "module": "@n8n/api-types",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 307,
+   "size": 5,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 308,
+   "size": 5,
+   "modules": [
+    {
+     "module": "@n8n/nodes-langchain",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 309,
+   "size": 5,
+   "modules": [
+    {
+     "module": "@n8n/workflow-sdk",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 310,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/RespondToWebhook",
+     "share": 0.6
+    },
+    {
+     "module": "core",
+     "share": 0.2
+    },
+    {
+     "module": "nodes-base/nodes/Ftp",
+     "share": 0.2
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 311,
+   "size": 5,
+   "modules": [
+    {
+     "module": "editor-ui",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 312,
+   "size": 5,
+   "modules": [
+    {
+     "module": "code-sandbox",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 313,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base",
+     "share": 0.4
+    },
+    {
+     "module": "nodes-base/nodes/Databricks",
+     "share": 0.2
+    },
+    {
+     "module": "nodes-base/nodes/Kafka",
+     "share": 0.2
+    },
+    {
+     "module": "nodes-base/utils",
+     "share": 0.2
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 314,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Brandfetch",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 315,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Emelia",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 316,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/FacebookLeadAds",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 317,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Flow",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 318,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Gong",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 319,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Iterable",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 320,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Mailjet",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 321,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Metabase",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 322,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Microsoft",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 323,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Odoo",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 324,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Orbit",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 325,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/PayPal",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 326,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Plivo",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 327,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/SendGrid",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 328,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Simulate",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 329,
+   "size": 5,
+   "modules": [
+    {
+     "module": "nodes-base/nodes/Tapfiliate",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  }
+ ]
+}

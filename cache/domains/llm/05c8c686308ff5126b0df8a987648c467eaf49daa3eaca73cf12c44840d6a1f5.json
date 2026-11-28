@@ -1,0 +1,88 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Administration/Controller/AdminExtensionApiController.php",
+    "line": 27,
+    "quote": " * @internal Only to be used by the admin-extension-sdk.",
+    "shows": "The controller is an admin-specific endpoint for the admin extension SDK, so it belongs in the Administration bundle."
+   },
+   {
+    "file": "src/Administration/Controller/AdminExtensionApiController.php",
+    "line": 37,
+    "quote": "private readonly Executor $executor,",
+    "shows": "App services are injected as constructor dependencies and used to delegate the actual work."
+   },
+   {
+    "file": "src/Administration/Controller/AdminExtensionApiController.php",
+    "line": 101,
+    "quote": "return $this->executor->execute($action, $context);",
+    "shows": "The controller is thin glue: it validates the request and hands over to the Core App Executor."
+   },
+   {
+    "file": "src/Administration/DependencyInjection/services.php",
+    "line": 109,
+    "quote": "$services->set(AdminExtensionApiController::class)",
+    "shows": "The controller is wired by the Administration bundle's own service config, and nothing in Core references it."
+   }
+  ],
+  "reason": "The code shows a thin Administration controller using Core App services, which is the normal layering direction. Core does not import the controller, so nothing is reversed. The 'misplaced' signal comes from this being a single file whose only dependencies are the App classes.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Admin extension controller using Core App services is normal layering",
+  "explanation": "The controller is the Administration bundle's HTTP endpoint for the admin extension SDK. It calls Core App services to run app actions and sign URIs. The Administration layer depending on Core is the intended direction, and Core never imports the controller.",
+  "suggested_fix": "Keep AdminExtensionApiController in Administration/Controller; optionally move the validation logic into a Core App service if it is needed elsewhere.",
+  "analysis": {
+   "summary": "AdminExtensionApiController in the Administration bundle imports six classes from Core/Framework/App: AppAction, Executor, AppCollection, AppException, QuerySigner and AppPayloadServiceHelper. It exposes the two endpoints run-action and sign-uri for the admin extension SDK. It checks privileges, looks up the app, validates the URL, and then delegates to the App Executor or QuerySigner. The dependency goes from the Administration bundle to Core, which is the intended layering. Core never imports the controller.",
+   "expected_direction": "Administration (the outer bundle) depends on Core/Framework/App, not the other way round. That is what happens here.",
+   "targets": [
+    {
+     "target": "Executor",
+     "assessment": "inherent_to_design",
+     "reason": "The controller's job is to trigger an app action through the Executor and return its response.",
+     "change": "keep"
+    },
+    {
+     "target": "AppPayloadServiceHelper",
+     "assessment": "inherent_to_design",
+     "reason": "It is injected to build the source for the AppAction; this is plain delegation to a Core service.",
+     "change": "keep"
+    },
+    {
+     "target": "QuerySigner",
+     "assessment": "inherent_to_design",
+     "reason": "The sign-uri endpoint needs the Core signer to sign the URI.",
+     "change": "keep"
+    },
+    {
+     "target": "AppException",
+     "assessment": "easy_to_move",
+     "reason": "It is used only to throw domain errors such as missingRequestParameter and appNotFoundByName. It is a Core exception type, so the import is expected.",
+     "change": "keep; optionally move the app lookup and validation into a Core App service so the controller has fewer App-specific checks."
+    },
+    {
+     "target": "AppAction",
+     "assessment": "inherent_to_design",
+     "reason": "It is the value object passed to Executor::execute.",
+     "change": "keep"
+    },
+    {
+     "target": "AppCollection",
+     "assessment": "inherent_to_design",
+     "reason": "It appears only in the docblock generic type of the EntityRepository, so it is a typing import.",
+     "change": "keep"
+    }
+   ],
+   "start_with": "src/Administration/Controller/AdminExtensionApiController.php",
+   "steps": [
+    "Leave the controller in Administration/Controller.",
+    "Optionally extract the app lookup and host validation from runAction into a Core App service, so the controller only maps the request to the call.",
+    "Only consider moving the controller if the team decides all admin-SDK endpoints should live in Core."
+   ],
+   "done_when": "No change is required; the coupling is accepted as Administration depending on Core.",
+   "worth_it": "Little gain. Moving the file would only hide an expected dependency and split the admin SDK endpoint from the Administration bundle.",
+   "caveats": "The controller carries #[Package('framework')], so ownership sits with the framework team even though the file is in Administration. That does not change the layering. The facts cover only one importing file."
+  }
+ }
+}

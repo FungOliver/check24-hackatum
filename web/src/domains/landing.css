@@ -1,0 +1,91 @@
+/* Start page. The colours, the font and the top bar are in domains.css (shared with the report pages). */
+.landing {
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+.landing a { color: var(--blue); }
+.landing a:hover { text-decoration: none; }
+
+
+.hero { max-width: 880px; margin: 0 auto; padding: 120px 22px 80px; text-align: center; animation: rise 0.8s ease-out both; }
+.eyebrow { margin: 0 0 14px; font-size: 19px; font-weight: 600; color: var(--soft); }
+.landing h1 {
+  margin: 0; font-size: clamp(44px, 7vw, 80px); line-height: 1.05; font-weight: 700; letter-spacing: -0.025em;
+}
+.grad {
+  background: linear-gradient(90deg, #0071e3 0%, #8a4dff 50%, #e3366f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lede { max-width: 640px; margin: 26px auto 44px; font-size: 21px; line-height: 1.45; color: var(--soft); }
+
+.pill {
+  display: flex; align-items: center; gap: 8px; max-width: 640px; margin: 0 auto; padding: 6px 6px 6px 24px;
+  background: #fff; border: 1px solid #d2d2d7; border-radius: 999px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.pill:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.18), 0 10px 40px rgba(0, 0, 0, 0.08); }
+.pill input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 17px; padding: 14px 0; background: transparent; color: var(--ink); }
+.pill input::placeholder { color: #a1a1a6; }
+.pill button {
+  border: 0; border-radius: 999px; padding: 14px 28px; font: inherit; font-size: 17px; font-weight: 500;
+  background: var(--blue); color: #fff; cursor: pointer; transition: background 0.2s, transform 0.1s;
+}
+.pill button:hover:not(:disabled) { background: #0077ed; }
+.pill button:active:not(:disabled) { transform: scale(0.97); }
+.pill button:disabled { background: #a1c6f0; cursor: default; }
+.lerr { margin: 18px auto 0; max-width: 640px; color: #d70015; font-size: 15px; }
+
+.progress {
+  max-width: 560px; margin: 40px auto 0; padding: 26px 30px; text-align: left;
+  background: var(--tile); border-radius: 22px; animation: rise 0.5s ease-out both;
+}
+.progress-head { display: flex; justify-content: space-between; font-size: 17px; margin-bottom: 14px; }
+.progress-head span { color: var(--soft); font-variant-numeric: tabular-nums; }
+.progress ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.progress li { display: flex; align-items: center; gap: 12px; font-size: 15px; color: #a1a1a6; transition: color 0.3s; }
+.progress li.done, .progress li.now { color: var(--ink); }
+.progress li.fail { color: #d70015; }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #d2d2d7; transition: background 0.3s; }
+.done .dot { background: #34c759; }
+.now .dot { background: var(--blue); animation: pulse 1.2s ease-in-out infinite; }
+.fail .dot { background: #d70015; }
+.hint { margin: 16px 0 0; font-size: 13px; color: var(--soft); }
+
+.ltiles { max-width: 980px; margin: 0 auto; padding: 40px 22px 80px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.ltile { background: var(--tile); border-radius: 22px; padding: 34px 30px; }
+.ltile .num {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--ink); color: #fff; font-size: 15px; font-weight: 600;
+}
+.ltile h3 { margin: 18px 0 8px; font-size: 24px; letter-spacing: -0.015em; }
+.ltile p { margin: 0; color: var(--soft); font-size: 17px; line-height: 1.47; }
+
+.recent { max-width: 980px; margin: 0 auto; padding: 20px 22px 100px; }
+.recent h2 { font-size: 40px; letter-spacing: -0.02em; margin: 0 0 26px; text-align: center; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.rcard {
+  display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: 18px;
+  background: #fff; border: 1px solid #e5e5ea; color: var(--ink) !important;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.rcard:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.09); }
+.rcard strong { font-size: 21px; letter-spacing: -0.01em; }
+.rcard span { color: var(--soft); font-size: 14px; }
+.rcard .count { margin-top: 10px; color: var(--blue); font-size: 15px; }
+
+.lfoot { text-align: center; padding: 30px 22px 50px; font-size: 12px; color: var(--soft); border-top: 1px solid #e5e5ea; max-width: 980px; margin: 0 auto; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes pulse { 50% { transform: scale(1.5); opacity: 0.5; } }
+
+@media (max-width: 760px) {
+  .ltiles { grid-template-columns: 1fr; }
+  .landing h1 { font-size: 38px; }
+  .lede { font-size: 18px; }
+  .hero { padding-top: 80px; }
+  .pill { flex-direction: column; border-radius: 24px; padding: 10px; }
+  .pill input { width: 100%; text-align: center; }
+  .pill button { width: 100%; }
+}
+.howlink { text-align: center; margin: -50px 0 60px; font-size: 19px; }

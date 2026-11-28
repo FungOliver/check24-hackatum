@@ -18,13 +18,28 @@ def run(name: str, path: Path = typer.Option(None, help="git clone (default: wor
         budget: float = typer.Option(5.0, help="LLM budget in USD for this run"),
         model: str = typer.Option("claude-haiku-5-5", help="LLM model (cheap Haiku by default)"),
         detail_model: str = typer.Option("", help="model for the detailed analysis of the top 5 (default: --model)"),
+        review: bool = typer.Option(True, help="let a reviewer agent read the code to confirm, revise or discard the top candidates"),
+        review_model: str = typer.Option("claude-sonnet-5-5", help="model for the reviewer agent"),
         offline: bool = typer.Option(False, help="no LLM calls; cached verdicts are still used"),
         plugin: list[str] = typer.Option(None, help="restrict to these plugins (repeatable)")):
     ctx = Context(name=name, repo=(path or ROOT / "work" / name).resolve(), since=since, budget=budget, model=model,
-                  detail_model=detail_model, offline=offline, plugins=plugin or None)
+                  detail_model=detail_model, review=review, review_model=review_model, offline=offline, plugins=plugin or None)
     run_pipeline(ctx)
     for i in ctx.issues:
-        typer.echo(f"{i['id']:<14} {i.get('verdict') or 'not judged':<17} {i.get('title')}")
+        rev = (i.get("review") or {}).get("decision", "")
+        typer.echo(f"{i['id']:<14} {i.get('verdict') or 'not judged':<17} {rev:<10} {i.get('title')}")
+    for d in ctx.discarded:
+        typer.echo(f"{d['id']:<14} {'discarded':<17} {'':<10} {d['title']}")
+
+
+@app.command()
+def serve(host: str = typer.Option("127.0.0.1"), port: int = typer.Option(8090)):
+    """Serve the web page and the API that analyses a GitHub repository from its link."""
+    import uvicorn
+
+    from .server import create_app
+
+    uvicorn.run(create_app(), host=host, port=port)
 
 
 @app.command()

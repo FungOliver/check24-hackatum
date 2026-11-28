@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "System imports Content/Product against the layering, 41 times",
+  "explanation": "System imports Content/Product 41 times, against the main direction. Several System entity classes import product collection and definition classes, which may be inherent association declarations.",
+  "suggested_fix": "Review LanguageEntity, SalesChannelEntity and TaxEntity; move product association fields to Product definitions."
+ }
+}

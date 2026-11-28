@@ -1,0 +1,90 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Event/BusinessEventRegistry.php",
+    "line": 5,
+    "quote": "use Shopware\\Core\\Checkout\\Cart\\Event\\CheckoutOrderPlacedEvent;",
+    "shows": "Framework code imports a concrete Checkout event class."
+   },
+   {
+    "file": "src/Core/Framework/Event/BusinessEventRegistry.php",
+    "line": 46,
+    "quote": "CheckoutOrderPlacedEvent::class,",
+    "shows": "The class is only a name in a hard-coded default list."
+   },
+   {
+    "file": "src/Core/Framework/Event/BusinessEventRegistry.php",
+    "line": 73,
+    "quote": "public function addClasses(array $classes): void",
+    "shows": "The registry already accepts events from outside, so the hard-coded list is not required."
+   },
+   {
+    "file": "src/Core/Framework/Bundle.php",
+    "line": 139,
+    "quote": "protected function getActionEventClasses(): array",
+    "shows": "Each bundle can already declare its own events for the registry."
+   },
+   {
+    "file": "src/Core/Framework/Event/BusinessEvents.php",
+    "line": 45,
+    "quote": "public const CHECKOUT_ORDER_PLACED = CheckoutOrderPlacedEvent::EVENT_NAME;",
+    "shows": "BusinessEvents also depends on Checkout classes to build its constants."
+   }
+  ],
+  "reason": "BusinessEventRegistry hard-codes Checkout class names in its default list. The registry already has addClasses() and a compiler pass, so the hard-coded imports are not needed.",
+  "decision": "confirm",
+  "verdict": "likely_violation",
+  "title": "Framework event registry hard-codes Checkout event classes",
+  "explanation": "BusinessEventRegistry and BusinessEvents in Framework/Event import many Checkout event classes. The framework then depends on business code. The reverse direction, where Checkout events implement framework interfaces, is normal.",
+  "suggested_fix": "Register Checkout events through Checkout's own getActionEventClasses() and remove the imports from BusinessEventRegistry.",
+  "analysis": {
+   "summary": "Checkout events import framework classes such as FlowEventAware, MailAware and EventDataCollection. This is the normal direction, because Checkout implements framework contracts. The reverse direction is the problem. BusinessEventRegistry and BusinessEvents in Framework/Event import 16 concrete Checkout event classes. The framework then knows business code, and a new Checkout event needs a change in the framework.",
+   "expected_direction": "Checkout depends on Framework/Event. Framework/Event must not import Checkout. Checkout bundles must register their events with the framework.",
+   "targets": [
+    {
+     "target": "CheckoutOrderPlacedEvent",
+     "assessment": "easy_to_move",
+     "reason": "BusinessEventRegistry uses it only as a class-string in a list. BusinessEvents uses it only for the EVENT_NAME constant.",
+     "change": "Register it from the Checkout bundle through getActionEventClasses()."
+    },
+    {
+     "target": "CustomerLoginEvent",
+     "assessment": "easy_to_move",
+     "reason": "It is used only as ::class in the registry list and for EVENT_NAME in BusinessEvents.",
+     "change": "Register it from the Checkout bundle and move the constant out of BusinessEvents."
+    },
+    {
+     "target": "DocumentGeneratedEvent",
+     "assessment": "easy_to_move",
+     "reason": "It is only a name in the registry list. addClasses() already accepts such names from outside.",
+     "change": "Register it from the Checkout bundle."
+    },
+    {
+     "target": "FlowEventAware",
+     "assessment": "inherent_to_design",
+     "reason": "Checkout events implement this framework contract. This is the expected direction.",
+     "change": "Keep it."
+    },
+    {
+     "target": "EventDataCollection",
+     "assessment": "inherent_to_design",
+     "reason": "Checkout events use it in getAvailableData() to describe their data. This is the framework API.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/Framework/Event/BusinessEventRegistry.php",
+   "steps": [
+    "Override getActionEventClasses() in the Checkout bundle and return all Checkout event classes.",
+    "Remove the Checkout use statements from BusinessEventRegistry.",
+    "Remove the Checkout classes from the default list in BusinessEventRegistry.",
+    "Replace the Checkout constants in BusinessEvents with string literals or move them to Checkout.",
+    "Repeat for the Content and System event classes in the same list."
+   ],
+   "done_when": "BusinessEventRegistry.php and BusinessEvents.php have no import from Shopware\\Core\\Checkout, and the registry still lists all events.",
+   "worth_it": "The framework no longer depends on Checkout. Developers add a Checkout event without a change in Framework/Event.",
+   "caveats": "The same registry also imports Content and System events, so the full fix is wider than Checkout. BusinessEvents constants may be public API, so keep them or deprecate them first. Test that the event list is complete."
+  }
+ }
+}

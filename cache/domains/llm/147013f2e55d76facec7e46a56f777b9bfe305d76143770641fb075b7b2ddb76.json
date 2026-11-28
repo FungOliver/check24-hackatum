@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout definitions use DataAbstractionLayer fields in the expected direction",
+  "explanation": "Checkout definition classes, such as OrderDefinition, import framework field classes from the DataAbstractionLayer. This is the expected direction, because modules define entities with the framework layer.",
+  "suggested_fix": "Keep OrderDefinition and the other Checkout definition classes as they are; no change is needed."
+ }
+}

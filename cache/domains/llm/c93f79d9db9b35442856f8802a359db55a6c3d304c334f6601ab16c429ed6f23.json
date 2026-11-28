@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Content imports from DataAbstractionLayer follow the expected direction",
+  "explanation": "Content/Product and Content/ProductExport import search and filter classes from Framework/DataAbstractionLayer. Content modules use the framework layer, so this direction is normal.",
+  "suggested_fix": "Keep EqualsAnyFilter and MultiFilter unchanged; no change to the import direction is needed."
+ }
+}

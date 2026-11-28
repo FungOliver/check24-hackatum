@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "System module imports Checkout entities against the layering",
+  "explanation": "System files import Checkout entities 11 times, against the expected direction. The sales channel context classes depend on payment and shipping method entities.",
+  "suggested_fix": "Remove checkout entity imports from BaseSalesChannelContext, BaseSalesChannelContextFactory and SalesChannelContextFactory."
+ }
+}

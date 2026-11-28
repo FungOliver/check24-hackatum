@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Framework/Api depends on System classes against the layering",
+  "explanation": "Framework/Api imports System 32 times, against the expected direction. Most imports reach internal classes such as UserDefinition and ResponseFields, not published interfaces.",
+  "suggested_fix": "Change UserController and ResponseFields to use published interfaces, not internal System classes."
+ }
+}

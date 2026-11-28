@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Small back-import from DataAbstractionLayer to System is intended",
+  "explanation": "The DataAbstractionLayer imports 26 times from System, mostly for language, user, and sales channel concepts. These are platform concepts that the data layer needs, so the coupling is inherent.",
+  "suggested_fix": "Keep LanguageDefinition and UserDefinition as shared platform classes. No change is needed."
+ }
+}

@@ -16,6 +16,7 @@ export function Detail(props: { report: Report; issue: Issue; initialView?: 'mod
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'loc', desc: true })
   const blob = useCallback((p: string, line?: number) => (report.url ? `${report.url}/blob/${report.sha}/${p}${line ? `#L${line}` : ''}` : undefined), [report])
   const d = i.detail
+  const r = i.review
   const v = i.verdict ?? 'none'
   const focus: Direction = i.directions.find((x) => x.role === 'back') ?? i.directions[0]
   const targetByName = useMemo(() => new Map(i.directions.flatMap((x) => x.targets).map((t) => [t.name, t] as [string, Target])), [i])
@@ -53,25 +54,42 @@ export function Detail(props: { report: Report; issue: Issue; initialView?: 'mod
       <div className="tags">
         <span className={`badge ${v}`}>{VERDICT[v]}</span>
         <span className="kind">{i.kind === 'scattered' ? i.modules.join(' · ') : i.modules.join(' → ')}</span>
+        {r && r.decision !== 'unverified' && <span className="badge checked">✓ Checked in code</span>}
       </div>
       <p className="facts-line">{i.summary}</p>
+
+      {r && r.evidence.length > 0 && (
+        <section className="card review">
+          <h2>{r.decision === 'revise' ? 'Checked in the code: the first result was not correct' : 'Checked in the code'}</h2>
+          <p>{r.reason}</p>
+          <ul className="evidence">
+            {r.evidence.map((e) => (
+              <li key={e.file + e.line}>
+                {fileLink(e.file, e.line, `${base(e.file)}:${e.line}`)}
+                <code>{e.quote}</code>
+                <span className="muted">{e.shows}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {d ? (
         <>
           <section className="card analysis">
-            <h2>What is going on</h2>
+            <h2>The problem</h2>
             <p>{d.summary}</p>
             <p>
               <b>Expected direction.</b> {d.expected_direction}
             </p>
             <p>
-              <b>Why fix it.</b> {d.worth_it}
+              <b>Benefit.</b> {d.worth_it}
             </p>
           </section>
 
           {d.targets.length > 0 && (
             <section className="card">
-              <h2>Imported classes, one by one</h2>
+              <h2>Imported classes</h2>
               <table className="assess">
                 <thead>
                   <tr>
@@ -115,7 +133,7 @@ export function Detail(props: { report: Report; issue: Issue; initialView?: 'mod
               ))}
             </ol>
             <p>
-              <b>Done when</b> {d.done_when}
+              <b>The work is complete when</b> {d.done_when}
             </p>
             {d.caveats && <p className="caveat">{d.caveats}</p>}
           </section>

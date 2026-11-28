@@ -1,0 +1,64 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/nodes-base/utils/query-escaping.ts",
+    "line": 33,
+    "quote": " * Escapes a value for a single-quoted literal in a backslash-escaping query",
+    "shows": "The file holds escape helpers for several query languages, not only Microsoft OData."
+   },
+   {
+    "file": "packages/nodes-base/nodes/Google/Drive/v2/methods/listSearch.ts",
+    "line": 9,
+    "quote": "import { escapeBackslashQuotedValue } from '@utils/query-escaping';",
+    "shows": "A non-Microsoft node uses the same shared file."
+   },
+   {
+    "file": "packages/nodes-base/nodes/ServiceNow/ServiceNow.node.ts",
+    "line": 13,
+    "quote": "import { assertNoQueryDelimiters } from '@utils/query-escaping';",
+    "shows": "Another vendor node also depends on query-escaping."
+   },
+   {
+    "file": "packages/nodes-base/nodes/Microsoft/Teams/v2/transport/index.ts",
+    "line": 19,
+    "quote": "} from '@utils/microsoft/transport';",
+    "shows": "Only the Teams transport imports the Microsoft transport helper, and it already sits in a vendor subfolder."
+   }
+  ],
+  "reason": "query-escaping is imported by Google Drive, Aws Cognito, SendGrid, ServiceNow, Freshservice and QuickBase nodes too. So it is a shared helper, not a Microsoft helper. Microsoft transport is already grouped under utils/microsoft.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Microsoft nodes use shared utils; the direction is correct",
+  "explanation": "Microsoft nodes import helpers from utils. This is the normal direction. The query-escaping file serves many vendors, not only Microsoft. The Microsoft transport file already sits in its own utils subfolder.",
+  "suggested_fix": "Keep query-escaping in utils; optionally move utils/microsoft/transport.ts next to the Teams transport code later.",
+  "analysis": {
+   "summary": "Microsoft nodes import two helpers from nodes-base/utils. No code in utils imports Microsoft nodes. The direction is the normal one: nodes use shared helpers. The query-escaping file serves many vendors, so it is not a Microsoft helper.",
+   "expected_direction": "Nodes depend on utils. Utils must not depend on nodes. The facts show 0 imports from utils to Microsoft nodes, so the layering is correct.",
+   "targets": [
+    {
+     "target": "query-escaping",
+     "assessment": "inherent_to_design",
+     "reason": "The file holds escape functions for OData, SGQL, Google Drive, Cognito and ServiceNow queries. Google, AWS, SendGrid, ServiceNow, Freshservice and QuickBase nodes import it too.",
+     "change": "Keep it in utils because many vendor nodes share it."
+    },
+    {
+     "target": "transport",
+     "assessment": "easy_to_move",
+     "reason": "The file is Microsoft Graph specific, and only two Teams transport files import it. It already sits in the utils/microsoft subfolder.",
+     "change": "Keep it, or optionally move it near the Teams transport code if no other node needs it."
+    }
+   ],
+   "start_with": "packages/nodes-base/utils/microsoft/transport.ts",
+   "steps": [
+    "Check if any other node will use the Microsoft transport helper.",
+    "Keep query-escaping in utils without change.",
+    "Move transport.ts only if the team wants Teams code to own it."
+   ],
+   "done_when": "No change is needed. If the optional move is done, Teams transport files no longer import from @utils/microsoft/transport.",
+   "worth_it": "A move gives little value. The current layout is clear and follows the shared utils pattern.",
+   "caveats": "The facts do not show whether other packages plan to use the Microsoft transport helper. The odata.ts file in utils/microsoft was not checked."
+  }
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Checkout/Cart/Address/AddressValidator.php",
+    "line": 49,
+    "quote": "$isPhysicalLineItem = $cart->getLineItems()->hasLineItemWithProductType(ProductDefinition::TYPE_PHYSICAL);",
+    "shows": "Checkout reads a product type constant only as a value."
+   },
+   {
+    "file": "src/Core/Checkout/Customer/CustomerDefinition.php",
+    "line": 161,
+    "quote": "new OneToManyAssociationField('productReviews', ProductReviewDefinition::class, 'customer_id'),",
+    "shows": "A customer association to reviews needs the definition class."
+   },
+   {
+    "file": "src/Core/Checkout/Customer/Aggregate/CustomerWishlistProduct/CustomerWishlistProductCollection.php",
+    "line": 24,
+    "quote": "return new ProductCollection($this->fmap(static fn (CustomerWishlistProductEntity $wishlistProductEntity) => $wishlistProductEntity->getProduct()));",
+    "shows": "A wishlist holds products, so it must know ProductCollection."
+   },
+   {
+    "file": "src/Core/Checkout/Cart/LineItemFactoryHandler/ProductLineItemFactory.php",
+    "line": 67,
+    "quote": "$lineItem->addExtension(ProductCartProcessor::CUSTOM_PRICE, new ArrayEntity());",
+    "shows": "The product line item factory uses one constant of the product cart processor."
+   }
+  ],
+  "reason": "The code shows value constants, entity associations and wishlist data. These are normal product concepts in checkout, not business logic leaking against the layering. Product to Checkout is the main direction.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Checkout uses Product constants and entities: mostly intended",
+  "explanation": "Checkout imports Product classes for product type constants, entity associations and wishlist data. This is normal because carts and customers handle products. The larger direction, Product to Checkout, is the real layering: the product cart processor plugs into the cart.",
+  "suggested_fix": "Keep the imports; optionally remove the unused imports in RecalculationService and LineItemDownloadLoader.",
+  "analysis": {
+   "summary": "Checkout imports 37 statements from Content/Product. Most are product type and state constants, entity or collection types, and one constant from ProductCartProcessor. Content/Product imports 73 statements from Checkout, because it plugs into the cart with ProductCartProcessor. The back direction is small and mostly natural.",
+   "expected_direction": "Content/Product depends on Checkout, because the product cart processor implements the cart interfaces. Checkout should only know a few product concepts as values or entity references.",
+   "targets": [
+    {
+     "target": "ProductDefinition",
+     "assessment": "needs_refactoring",
+     "reason": "AddressValidator and CustomCartProcessor use ProductDefinition::TYPE_PHYSICAL and TYPE_DIGITAL only as constants for line item checks.",
+     "change": "Optionally move the product type and state constants to a Checkout class, for example a line item type list."
+    },
+    {
+     "target": "State",
+     "assessment": "needs_refactoring",
+     "reason": "AddressValidator and CustomCartProcessor use State::IS_PHYSICAL and State::IS_DOWNLOAD as plain values.",
+     "change": "Optionally move these state constants to a neutral place that Checkout owns."
+    },
+    {
+     "target": "ProductCollection",
+     "assessment": "inherent_to_design",
+     "reason": "CustomerWishlistProductCollection returns a ProductCollection, because a wishlist holds products.",
+     "change": "Keep it, because the wishlist needs the product type."
+    },
+    {
+     "target": "ProductReviewDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CustomerDefinition declares a OneToManyAssociationField to product reviews, so it needs the definition class.",
+     "change": "Keep it, because the entity association needs the class."
+    },
+    {
+     "target": "ProductCartProcessor",
+     "assessment": "easy_to_move",
+     "reason": "ProductLineItemFactory uses only the constant CUSTOM_PRICE from ProductCartProcessor.",
+     "change": "Optionally move the CUSTOM_PRICE constant to a neutral class."
+    }
+   ],
+   "start_with": "src/Core/Checkout/Cart/Address/AddressValidator.php",
+   "steps": [
+    "Remove the unused imports in RecalculationService and LineItemDownloadLoader.",
+    "Decide if the product type constants belong in a Checkout class.",
+    "Move TYPE_PHYSICAL and TYPE_DIGITAL use in AddressValidator to that class.",
+    "Do the same for State constants in CustomCartProcessor.",
+    "Keep the wishlist and review associations as they are."
+   ],
+   "done_when": "AddressValidator and CustomCartProcessor no longer import ProductDefinition or State, and the unused imports are gone.",
+   "worth_it": "The gain is small: fewer back imports and clearer ownership of constants. It helps developers who read the cart code.",
+   "caveats": "Unused imports are seen only from the used_at list, which is empty. They may be used in comments. The facts do not show how widely the constants are used elsewhere."
+  }
+ }
+}

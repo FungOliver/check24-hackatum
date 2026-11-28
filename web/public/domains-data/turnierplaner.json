@@ -1,0 +1,1956 @@
+{
+ "name": "turnierplaner",
+ "url": "https://github.com/jonastahl/Turnierplaner",
+ "sha": "9021811d768fd06da3220acc6a4e9c71e840ce7c",
+ "date": 1784272944,
+ "generated": 1795890280,
+ "stats": {
+  "files": 133,
+  "languages": {
+   "java": 92,
+   "typescript": 41
+  },
+  "commits": 75,
+  "domains": 7,
+  "modules": 18,
+  "candidates": 7,
+  "llm": {
+   "model": "claude-haiku-5-5",
+   "calls": 7,
+   "cached": 0,
+   "cost_usd": 0.0049,
+   "review": {
+    "model": "claude-sonnet-5-5",
+    "calls": 7,
+    "cached": 0,
+    "cost_usd": 0.1371
+   }
+  },
+  "reviewed": 2,
+  "discarded": 1
+ },
+ "discarded": [
+  {
+   "id": "misplaced-5",
+   "title": "One user config model imports two database entity classes",
+   "reason": "The constructor copies values from the two entities. The same pattern appears in jUserCourt, jUserMatch, jUserPlayer and other classes. The db module does not import the model, so there is no cycle."
+  }
+ ],
+ "issues": [
+  {
+   "rank": 1,
+   "id": "scattered-3",
+   "kind": "scattered",
+   "title": "Repository in db imports a user view class; the rest is intended",
+   "modules": [
+    "db",
+    "model/user",
+    "model/user/group"
+   ],
+   "verdict": "likely_violation",
+   "judged": true,
+   "summary": "model/user → db: 5 imports of 3 files (Match, Team, Set) from 5 files.",
+   "explanation": "The jUser classes wrap db entities, so model/user depending on db is normal. The one reverse import, in SetRepository, makes a cycle. The method that uses it is empty and has no callers.",
+   "suggested_fix": "Remove the unused updateSets method and the jUserSet import from SetRepository, or move the logic to a service.",
+   "detail": {
+    "summary": "The jUser classes in model/user and model/user/group are view objects built from db entities such as Match, Team, Set and Group. This direction is intended. One import goes the other way: SetRepository in db imports jUserSet. This creates a cycle between db and model/user. The method that uses it is empty.",
+    "expected_direction": "model/user and model/user/group depend on db. The db module must not know the view classes.",
+    "targets": [
+     {
+      "target": "jUserSet",
+      "assessment": "easy_to_move",
+      "reason": "SetRepository uses jUserSet only as a parameter type of updateSets. The method body is empty and grep finds no caller.",
+      "change": "Remove updateSets and the jUserSet import from SetRepository."
+     },
+     {
+      "target": "Match",
+      "assessment": "inherent_to_design",
+      "reason": "The jUser classes take a Match entity in their constructors to build the view object.",
+      "change": "Keep it, because the view classes must read the entity."
+     },
+     {
+      "target": "Group",
+      "assessment": "inherent_to_design",
+      "reason": "jUserGroup and jUserGroupSystem take Group entities to build their view data.",
+      "change": "Keep it, because this is the expected direction."
+     },
+     {
+      "target": "jUserMatch",
+      "assessment": "inherent_to_design",
+      "reason": "The group classes in model/user/group extend or wrap jUserMatch. This is normal use inside one feature area.",
+      "change": "Keep it."
+     }
+    ],
+    "start_with": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+    "steps": [
+     "Remove the empty updateSets method from SetRepository.",
+     "Remove the import of jUserSet from SetRepository.",
+     "If the feature is needed, add a service in model/user that calls SetRepository.",
+     "Make the service accept jUserSet and update the Set entities."
+    ],
+    "done_when": "No file in db imports a class from model/user.",
+    "worth_it": "The db module has no dependency on the view classes, so the cycle is gone. This helps all developers.",
+    "caveats": "The facts do not show whether updateSets is planned for future work. The three folders may also be one feature area, so moving files is not necessary."
+   },
+   "review": {
+    "decision": "revise",
+    "reason": "The model-to-db imports are view classes built from entities. The db-to-model import in SetRepository is a real layering problem. It is a small, empty stub with no callers, so the fix is easy.",
+    "evidence": [
+     {
+      "file": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+      "line": 5,
+      "quote": "import de.secretj12.turnierplaner.model.user.jUserSet;",
+      "shows": "The db layer imports a class from model/user, against the expected direction."
+     },
+     {
+      "file": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+      "line": 26,
+      "quote": "public void updateSets(Match match, List<jUserSet> sets) {",
+      "shows": "The import is only used in this method, whose body is empty."
+     },
+     {
+      "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+      "line": 17,
+      "quote": "public jUserSet(Set set) {",
+      "shows": "jUserSet is a view class built from a db entity, so model-to-db imports are expected."
+     },
+     {
+      "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+      "line": 31,
+      "quote": "public jUserMatch(Match match) {",
+      "shows": "The other model/user classes follow the same pattern of wrapping entities."
+     }
+    ],
+    "first_verdict": "unclear",
+    "unverified_evidence": 0
+   },
+   "directions": [
+    {
+     "from": "model/user",
+     "to": "db",
+     "imports": 5,
+     "source_files": 5,
+     "target_files": 3,
+     "into_internal_files": 5,
+     "targets": [
+      {
+       "file": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+       "name": "Match",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+        "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatchEvent.java"
+       ]
+      },
+      {
+       "file": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+       "name": "Team",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeam.java",
+        "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeamGroupResult.java"
+       ]
+      },
+      {
+       "file": "src/main/java/de/secretj12/turnierplaner/db/entities/Set.java",
+       "name": "Set",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+       "line": 3,
+       "dst": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatchEvent.java",
+       "line": 3,
+       "dst": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeam.java",
+       "line": 3,
+       "dst": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeamGroupResult.java",
+       "line": 3,
+       "dst": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+       "line": 3,
+       "dst": "src/main/java/de/secretj12/turnierplaner/db/entities/Set.java"
+      }
+     ]
+    },
+    {
+     "from": "model/user/group",
+     "to": "db",
+     "imports": 5,
+     "source_files": 4,
+     "target_files": 2,
+     "into_internal_files": 5,
+     "targets": [
+      {
+       "file": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+       "name": "Match",
+       "imports": 3,
+       "public_api": false,
+       "from_files": [
+        "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterGroup.java",
+        "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterMatch.java",
+        "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java"
+       ]
+      },
+      {
+       "file": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java",
+       "name": "Group",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+        "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterGroup.java",
+       "line": 3,
+       "dst": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterMatch.java",
+       "line": 3,
+       "dst": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java",
+       "line": 3,
+       "dst": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+       "line": 3,
+       "dst": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java",
+       "line": 4,
+       "dst": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java"
+      }
+     ]
+    },
+    {
+     "from": "model/user/group",
+     "to": "model/user",
+     "imports": 5,
+     "source_files": 4,
+     "target_files": 2,
+     "into_internal_files": 5,
+     "targets": [
+      {
+       "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+       "name": "jUserMatch",
+       "imports": 4,
+       "public_api": false,
+       "from_files": [
+        "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+        "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterGroup.java",
+        "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterMatch.java",
+        "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java"
+       ]
+      },
+      {
+       "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeamGroupResult.java",
+       "name": "jUserTeamGroupResult",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+       "line": 4,
+       "dst": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterGroup.java",
+       "line": 4,
+       "dst": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterMatch.java",
+       "line": 4,
+       "dst": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java",
+       "line": 5,
+       "dst": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java"
+      },
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+       "line": 5,
+       "dst": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeamGroupResult.java"
+      }
+     ]
+    },
+    {
+     "from": "db",
+     "to": "model/user",
+     "imports": 1,
+     "source_files": 1,
+     "target_files": 1,
+     "into_internal_files": 1,
+     "targets": [
+      {
+       "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+       "name": "jUserSet",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+       "line": 5,
+       "dst": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java"
+      }
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "a": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+     "b": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+     "line": 3,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeam.java",
+     "b": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+     "line": 3,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+     "b": "src/main/java/de/secretj12/turnierplaner/db/entities/Set.java",
+     "line": 3,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterGroup.java",
+     "b": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+     "line": 3,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+     "b": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java",
+     "line": 3,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+     "b": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+     "line": 4,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+     "b": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeamGroupResult.java",
+     "line": 5,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+     "b": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+     "line": 5,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    }
+   ],
+   "totals": {
+    "files": 32,
+    "loc": 2017,
+    "by_module": [
+     {
+      "module": "db",
+      "files": 15,
+      "loc": 769
+     },
+     {
+      "module": "model/user",
+      "files": 5,
+      "loc": 299
+     },
+     {
+      "module": "model/user/group",
+      "files": 4,
+      "loc": 154
+     },
+     {
+      "module": "model/director",
+      "files": 2,
+      "loc": 40
+     },
+     {
+      "module": "model/user/knockout",
+      "files": 2,
+      "loc": 66
+     },
+     {
+      "module": "tools",
+      "files": 2,
+      "loc": 420
+     },
+     {
+      "module": "enums",
+      "files": 1,
+      "loc": 8
+     },
+     {
+      "module": "resources",
+      "files": 1,
+      "loc": 261
+     }
+    ]
+   },
+   "files": [
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+     "module": "db",
+     "loc": 198,
+     "tags": [
+      "entity"
+     ],
+     "imported_by": 22,
+     "commits": 5
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/entities/Set.java",
+     "module": "db",
+     "loc": 68,
+     "tags": [
+      "entity"
+     ],
+     "imported_by": 6,
+     "commits": 1
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+     "module": "db",
+     "loc": 83,
+     "tags": [
+      "entity"
+     ],
+     "imported_by": 14,
+     "commits": 2
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/FinalOfGroup.java",
+     "module": "db",
+     "loc": 64,
+     "tags": [
+      "entity"
+     ],
+     "imported_by": 4,
+     "commits": 2
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java",
+     "module": "db",
+     "loc": 78,
+     "tags": [
+      "entity"
+     ],
+     "imported_by": 10,
+     "commits": 3
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/MatchOfGroup.java",
+     "module": "db",
+     "loc": 43,
+     "tags": [
+      "entity"
+     ],
+     "imported_by": 4,
+     "commits": 1
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/entities/knockout/NextMatch.java",
+     "module": "db",
+     "loc": 56,
+     "tags": [
+      "entity"
+     ],
+     "imported_by": 5,
+     "commits": 1
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/repositories/CompetitionRepository.java",
+     "module": "db",
+     "loc": 19,
+     "tags": [],
+     "imported_by": 8,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/repositories/FinalOfGroupRepository.java",
+     "module": "db",
+     "loc": 7,
+     "tags": [],
+     "imported_by": 6,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/repositories/GroupRepository.java",
+     "module": "db",
+     "loc": 7,
+     "tags": [],
+     "imported_by": 6,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchOfGroupRepository.java",
+     "module": "db",
+     "loc": 7,
+     "tags": [],
+     "imported_by": 6,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchRepository.java",
+     "module": "db",
+     "loc": 89,
+     "tags": [],
+     "imported_by": 7,
+     "commits": 2
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/repositories/NextMatchRepository.java",
+     "module": "db",
+     "loc": 7,
+     "tags": [],
+     "imported_by": 7,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+     "module": "db",
+     "loc": 23,
+     "tags": [],
+     "imported_by": 5,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/db/repositories/TeamRepository.java",
+     "module": "db",
+     "loc": 20,
+     "tags": [],
+     "imported_by": 6,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/enums/NumberSets.java",
+     "module": "enums",
+     "loc": 8,
+     "tags": [],
+     "imported_by": 7,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorGroupsDivision.java",
+     "module": "model/director",
+     "loc": 22,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorKnockoutOrder.java",
+     "module": "model/director",
+     "loc": 18,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+     "module": "model/user/group",
+     "loc": 34,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterGroup.java",
+     "module": "model/user/group",
+     "loc": 32,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterMatch.java",
+     "module": "model/user/group",
+     "loc": 45,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java",
+     "module": "model/user/group",
+     "loc": 43,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+     "module": "model/user",
+     "loc": 89,
+     "tags": [],
+     "imported_by": 6,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatchEvent.java",
+     "module": "model/user",
+     "loc": 66,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+     "module": "model/user",
+     "loc": 28,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 2
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeam.java",
+     "module": "model/user",
+     "loc": 35,
+     "tags": [],
+     "imported_by": 5,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeamGroupResult.java",
+     "module": "model/user",
+     "loc": 81,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/user/knockout/jUserKnockoutMatch.java",
+     "module": "model/user/knockout",
+     "loc": 39,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/model/user/knockout/jUserKnockoutSystem.java",
+     "module": "model/user/knockout",
+     "loc": 27,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 0
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+     "module": "resources",
+     "loc": 261,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 4
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+     "module": "tools",
+     "loc": 275,
+     "tags": [],
+     "imported_by": 5,
+     "commits": 1
+    },
+    {
+     "path": "src/main/java/de/secretj12/turnierplaner/tools/KnockoutTools.java",
+     "module": "tools",
+     "loc": 145,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 2
+    }
+   ],
+   "module_graph": {
+    "nodes": [
+     {
+      "id": "db",
+      "files": 29,
+      "loc": 1578,
+      "highlight": true
+     },
+     {
+      "id": "enums",
+      "files": 10,
+      "loc": 55,
+      "highlight": false
+     },
+     {
+      "id": "logic",
+      "files": 1,
+      "loc": 166,
+      "highlight": false
+     },
+     {
+      "id": "mails",
+      "files": 2,
+      "loc": 291,
+      "highlight": false
+     },
+     {
+      "id": "model/director",
+      "files": 10,
+      "loc": 239,
+      "highlight": false
+     },
+     {
+      "id": "model/user",
+      "files": 11,
+      "loc": 562,
+      "highlight": true
+     },
+     {
+      "id": "model/user/group",
+      "files": 4,
+      "loc": 154,
+      "highlight": true
+     },
+     {
+      "id": "resources",
+      "files": 9,
+      "loc": 1831,
+      "highlight": false
+     },
+     {
+      "id": "tools",
+      "files": 3,
+      "loc": 452,
+      "highlight": false
+     }
+    ],
+    "edges": [
+     {
+      "from": "db",
+      "to": "enums",
+      "imports": 14,
+      "files": 4,
+      "highlight": false
+     },
+     {
+      "from": "db",
+      "to": "model/user",
+      "imports": 1,
+      "files": 1,
+      "highlight": true
+     },
+     {
+      "from": "logic",
+      "to": "db",
+      "imports": 18,
+      "files": 1,
+      "highlight": false
+     },
+     {
+      "from": "logic",
+      "to": "enums",
+      "imports": 10,
+      "files": 1,
+      "highlight": false
+     },
+     {
+      "from": "logic",
+      "to": "mails",
+      "imports": 1,
+      "files": 1,
+      "highlight": false
+     },
+     {
+      "from": "logic",
+      "to": "model/director",
+      "imports": 1,
+      "files": 1,
+      "highlight": false
+     },
+     {
+      "from": "logic",
+      "to": "model/user",
+      "imports": 1,
+      "files": 1,
+      "highlight": false
+     },
+     {
+      "from": "logic",
+      "to": "resources",
+      "imports": 1,
+      "files": 1,
+      "highlight": false
+     },
+     {
+      "from": "logic",
+      "to": "tools",
+      "imports": 3,
+      "files": 1,
+      "highlight": false
+     },
+     {
+      "from": "mails",
+      "to": "db",
+      "imports": 4,
+      "files": 1,
+      "highlight": false
+     },
+     {
+      "from": "model/director",
+      "to": "db",
+      "imports": 9,
+      "files": 8,
+      "highlight": false
+     },
+     {
+      "from": "model/director",
+      "to": "enums",
+      "imports": 11,
+      "files": 2,
+      "highlight": false
+     },
+     {
+      "from": "model/director",
+      "to": "model/user",
+      "imports": 6,
+      "files": 6,
+      "highlight": false
+     },
+     {
+      "from": "model/user",
+      "to": "db",
+      "imports": 11,
+      "files": 10,
+      "highlight": true
+     },
+     {
+      "from": "model/user",
+      "to": "enums",
+      "imports": 4,
+      "files": 3,
+      "highlight": false
+     },
+     {
+      "from": "model/user/group",
+      "to": "db",
+      "imports": 5,
+      "files": 4,
+      "highlight": true
+     },
+     {
+      "from": "model/user/group",
+      "to": "model/user",
+      "imports": 5,
+      "files": 4,
+      "highlight": true
+     },
+     {
+      "from": "model/user/group",
+      "to": "tools",
+      "imports": 2,
+      "files": 2,
+      "highlight": false
+     },
+     {
+      "from": "resources",
+      "to": "db",
+      "imports": 89,
+      "files": 8,
+      "highlight": false
+     },
+     {
+      "from": "resources",
+      "to": "enums",
+      "imports": 15,
+      "files": 5,
+      "highlight": false
+     },
+     {
+      "from": "resources",
+      "to": "logic",
+      "imports": 1,
+      "files": 1,
+      "highlight": false
+     },
+     {
+      "from": "resources",
+      "to": "mails",
+      "imports": 3,
+      "files": 3,
+      "highlight": false
+     },
+     {
+      "from": "resources",
+      "to": "model/director",
+      "imports": 9,
+      "files": 3,
+      "highlight": false
+     },
+     {
+      "from": "resources",
+      "to": "model/user",
+      "imports": 11,
+      "files": 7,
+      "highlight": false
+     },
+     {
+      "from": "resources",
+      "to": "model/user/group",
+      "imports": 1,
+      "files": 1,
+      "highlight": false
+     },
+     {
+      "from": "resources",
+      "to": "tools",
+      "imports": 7,
+      "files": 5,
+      "highlight": false
+     },
+     {
+      "from": "tools",
+      "to": "db",
+      "imports": 32,
+      "files": 3,
+      "highlight": false
+     },
+     {
+      "from": "tools",
+      "to": "enums",
+      "imports": 2,
+      "files": 2,
+      "highlight": false
+     },
+     {
+      "from": "tools",
+      "to": "model/user",
+      "imports": 1,
+      "files": 1,
+      "highlight": false
+     }
+    ]
+   },
+   "file_graph": {
+    "nodes": [
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+      "module": "model/user",
+      "loc": 89,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "module": "db",
+      "loc": 198,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatchEvent.java",
+      "module": "model/user",
+      "loc": 66,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeam.java",
+      "module": "model/user",
+      "loc": 35,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+      "module": "db",
+      "loc": 83,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeamGroupResult.java",
+      "module": "model/user",
+      "loc": 81,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+      "module": "model/user",
+      "loc": 28,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/entities/Set.java",
+      "module": "db",
+      "loc": 68,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterGroup.java",
+      "module": "model/user/group",
+      "loc": 32,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterMatch.java",
+      "module": "model/user/group",
+      "loc": 45,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java",
+      "module": "model/user/group",
+      "loc": 43,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+      "module": "model/user/group",
+      "loc": 34,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java",
+      "module": "db",
+      "loc": 78,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+      "module": "db",
+      "loc": 23,
+      "highlight": true
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/FinalOfGroup.java",
+      "module": "db",
+      "loc": 64,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/MatchOfGroup.java",
+      "module": "db",
+      "loc": 43,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/entities/knockout/NextMatch.java",
+      "module": "db",
+      "loc": 56,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/repositories/CompetitionRepository.java",
+      "module": "db",
+      "loc": 19,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/repositories/FinalOfGroupRepository.java",
+      "module": "db",
+      "loc": 7,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/repositories/GroupRepository.java",
+      "module": "db",
+      "loc": 7,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchOfGroupRepository.java",
+      "module": "db",
+      "loc": 7,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchRepository.java",
+      "module": "db",
+      "loc": 89,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/repositories/NextMatchRepository.java",
+      "module": "db",
+      "loc": 7,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/db/repositories/TeamRepository.java",
+      "module": "db",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/enums/NumberSets.java",
+      "module": "enums",
+      "loc": 8,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorGroupsDivision.java",
+      "module": "model/director",
+      "loc": 22,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorKnockoutOrder.java",
+      "module": "model/director",
+      "loc": 18,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/user/knockout/jUserKnockoutMatch.java",
+      "module": "model/user/knockout",
+      "loc": 39,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/model/user/knockout/jUserKnockoutSystem.java",
+      "module": "model/user/knockout",
+      "loc": 27,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "module": "resources",
+      "loc": 261,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "module": "tools",
+      "loc": 275,
+      "highlight": false
+     },
+     {
+      "id": "src/main/java/de/secretj12/turnierplaner/tools/KnockoutTools.java",
+      "module": "tools",
+      "loc": 145,
+      "highlight": false
+     }
+    ],
+    "edges": [
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+      "line": 8,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/FinalOfGroup.java",
+      "line": 9,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/MatchOfGroup.java",
+      "line": 10,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/knockout/NextMatch.java",
+      "line": 11,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/FinalOfGroup.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 7,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 7,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/MatchOfGroup.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 7,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/entities/knockout/NextMatch.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 7,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/repositories/FinalOfGroupRepository.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/FinalOfGroup.java",
+      "line": 3,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/repositories/GroupRepository.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java",
+      "line": 3,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchOfGroupRepository.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/MatchOfGroup.java",
+      "line": 3,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchRepository.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 3,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchRepository.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+      "line": 9,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/repositories/NextMatchRepository.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/knockout/NextMatch.java",
+      "line": 3,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 3,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Set.java",
+      "line": 4,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+      "line": 5,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/repositories/TeamRepository.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+      "line": 3,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/db/repositories/TeamRepository.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java",
+      "line": 4,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorGroupsDivision.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+      "line": 3,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorGroupsDivision.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeam.java",
+      "line": 4,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorKnockoutOrder.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+      "line": 3,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorKnockoutOrder.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeam.java",
+      "line": 4,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java",
+      "line": 3,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+      "line": 4,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeamGroupResult.java",
+      "line": 5,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "line": 6,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterGroup.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 3,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterGroup.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+      "line": 4,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterMatch.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 3,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupMatchAfterMatch.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+      "line": 4,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 3,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java",
+      "line": 4,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+      "line": 5,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroupSystem.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "line": 6,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 3,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatchEvent.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 3,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Set.java",
+      "line": 3,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeam.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+      "line": 3,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeamGroupResult.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+      "line": 3,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/knockout/jUserKnockoutMatch.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 3,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/knockout/jUserKnockoutMatch.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+      "line": 4,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/model/user/knockout/jUserKnockoutSystem.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 3,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 4,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Set.java",
+      "line": 6,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java",
+      "line": 9,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/knockout/NextMatch.java",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/NextMatchRepository.java",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/CompetitionRepository.java",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/FinalOfGroupRepository.java",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/GroupRepository.java",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/TeamRepository.java",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchOfGroupRepository.java",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchRepository.java",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/enums/NumberSets.java",
+      "line": 12,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+      "line": 14,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeamGroupResult.java",
+      "line": 15,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/resources/SetResource.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "line": 16,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 3,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+      "line": 5,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/FinalOfGroup.java",
+      "line": 6,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/Group.java",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/groups/MatchOfGroup.java",
+      "line": 8,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/knockout/NextMatch.java",
+      "line": 9,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/NextMatchRepository.java",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/CompetitionRepository.java",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/FinalOfGroupRepository.java",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/GroupRepository.java",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/TeamRepository.java",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchOfGroupRepository.java",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchRepository.java",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/enums/NumberSets.java",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/GroupTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/jUserTeamGroupResult.java",
+      "line": 12,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/KnockoutTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/Match.java",
+      "line": 3,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/KnockoutTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/competition/Team.java",
+      "line": 5,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/KnockoutTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/entities/knockout/NextMatch.java",
+      "line": 6,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/KnockoutTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/CompetitionRepository.java",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/KnockoutTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/MatchRepository.java",
+      "line": 8,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/KnockoutTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/NextMatchRepository.java",
+      "line": 9,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/KnockoutTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/db/repositories/TeamRepository.java",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/main/java/de/secretj12/turnierplaner/tools/KnockoutTools.java",
+      "to": "src/main/java/de/secretj12/turnierplaner/model/user/knockout/jUserKnockoutMatch.java",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     }
+    ]
+   }
+  }
+ ],
+ "domains": [
+  {
+   "id": 0,
+   "size": 32,
+   "modules": [
+    {
+     "module": "db",
+     "share": 0.469
+    },
+    {
+     "module": "model/user",
+     "share": 0.156
+    },
+    {
+     "module": "model/user/group",
+     "share": 0.125
+    },
+    {
+     "module": "model/director",
+     "share": 0.062
+    },
+    {
+     "module": "model/user/knockout",
+     "share": 0.062
+    },
+    {
+     "module": "tools",
+     "share": 0.062
+    }
+   ],
+   "entities": [
+    "FinalOfGroup.java",
+    "Group.java",
+    "Match.java",
+    "MatchOfGroup.java",
+    "NextMatch.java",
+    "Set.java",
+    "Team.java"
+   ]
+  },
+  {
+   "id": 1,
+   "size": 25,
+   "modules": [
+    {
+     "module": "webui",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 2,
+   "size": 21,
+   "modules": [
+    {
+     "module": "enums",
+     "share": 0.286
+    },
+    {
+     "module": "model/director",
+     "share": 0.19
+    },
+    {
+     "module": "model/user/competition",
+     "share": 0.143
+    },
+    {
+     "module": "mails",
+     "share": 0.095
+    },
+    {
+     "module": "resources",
+     "share": 0.095
+    },
+    {
+     "module": "db",
+     "share": 0.048
+    }
+   ],
+   "entities": [
+    "Competition.java"
+   ]
+  },
+  {
+   "id": 3,
+   "size": 17,
+   "modules": [
+    {
+     "module": "db",
+     "share": 0.294
+    },
+    {
+     "module": "resources",
+     "share": 0.235
+    },
+    {
+     "module": "cache",
+     "share": 0.118
+    },
+    {
+     "module": "model/director",
+     "share": 0.118
+    },
+    {
+     "module": "model/user",
+     "share": 0.118
+    },
+    {
+     "module": "enums",
+     "share": 0.059
+    }
+   ],
+   "entities": [
+    "Court.java",
+    "Timeslot.java",
+    "Tournament.java"
+   ]
+  },
+  {
+   "id": 4,
+   "size": 12,
+   "modules": [
+    {
+     "module": "db",
+     "share": 0.333
+    },
+    {
+     "module": "enums",
+     "share": 0.167
+    },
+    {
+     "module": "model/director",
+     "share": 0.167
+    },
+    {
+     "module": "model/user",
+     "share": 0.167
+    },
+    {
+     "module": "model",
+     "share": 0.083
+    },
+    {
+     "module": "resources",
+     "share": 0.083
+    }
+   ],
+   "entities": [
+    "Player.java",
+    "VerificationCode.java"
+   ]
+  },
+  {
+   "id": 5,
+   "size": 8,
+   "modules": [
+    {
+     "module": "db",
+     "share": 0.5
+    },
+    {
+     "module": "startup",
+     "share": 0.25
+    },
+    {
+     "module": "model/user",
+     "share": 0.125
+    },
+    {
+     "module": "resources",
+     "share": 0.125
+    }
+   ],
+   "entities": [
+    "Config.java",
+    "DefaultConfig.java"
+   ]
+  },
+  {
+   "id": 6,
+   "size": 7,
+   "modules": [
+    {
+     "module": "webui",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  }
+ ]
+}

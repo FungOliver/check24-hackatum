@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout depends on System classes in the expected direction",
+  "explanation": "Checkout imports the System classes 32 times, and System imports nothing from Checkout. This follows the expected direction, so the placement is not a problem.",
+  "suggested_fix": "Keep SuccessResponse, NoContentResponse and InitialStateIdLoader in System; no change is needed."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "DataAbstractionLayer imports Api classes against the main layering direction",
+  "explanation": "The DataAbstractionLayer module imports the Api module 25 times, which goes against the main direction. Api concepts such as AdminApiSource and SyncOperation are used by low-level DAL code.",
+  "suggested_fix": "Define interfaces for AdminApiSource and SyncOperation in the DataAbstractionLayer module."
+ }
+}

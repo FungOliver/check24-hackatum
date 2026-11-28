@@ -56,3 +56,87 @@ def test_repeatable(tmp_path):
     a, b = _run(repo), _run(repo)
     assert a.clustering.clusters == b.clustering.clusters
     assert [c["title"] for c in a.candidates] == [c["title"] for c in b.candidates]
+
+
+# ---------------------------------------------------------------------------------------------- reviewer
+
+from types import SimpleNamespace
+
+from domains.llm import Llm
+from domains.pipelines import judge
+from domains.pipelines.review_tools import SPECS, Tools
+
+
+def _tools(tmp_path) -> Tools:
+    ctx = Context(name="t", repo=_repo(tmp_path), offline=True, log=lambda *_: None)
+    ingest.run(ctx)
+    return Tools(ctx.repo, ctx.sha, ctx.tree)
+
+
+def test_tools_read_only_at_commit(tmp_path):
+    t = _tools(tmp_path)
+    assert t.read_file("src/billing/Invoice0.java", 2, 2) .startswith("2: import shop.orders.Order0;")
+    (tmp_path / "src/billing/Invoice0.java").write_text("changed")  # the working tree is never read
+    assert "import shop.orders.Order0" in t.read_file("src/billing/Invoice0.java")
+    assert t.read_file("../../etc/passwd").startswith("error")
+    assert "src/billing/Invoice1.java:2:" in t.grep(r"import shop\.orders\.Order0;", "src/billing/")
+    assert t.grep("nothing-like-this") == "no matches"
+    assert t.list_dir("src") == "billing/\ncatalog/\norders/"
+
+
+def test_review_evidence_must_match_code(tmp_path):
+    t = _tools(tmp_path)
+    ev = [{"file": "src/billing/Invoice0.java", "line": 2, "quote": "import shop.orders.Order0;", "shows": "x"},
+          {"file": "src/billing/Invoice0.java", "line": 3, "quote": "import shop.payments.Fake;", "shows": "made up"}]
+    r = _review("confirm", "likely_violation", ev)
+    issue = {"id": "a", "verdict": "unclear", "directions": []}
+    judge.apply_review(issue, r, t)
+    assert issue["review"]["decision"] == "confirm" and len(issue["review"]["evidence"]) == 1
+    assert issue["verdict"] == "likely_violation" and issue["detail"]["start_with"] == "src/billing/Invoice0.java"
+    # nothing verified -> the decision does not count and the first-pass verdict stays
+    issue = {"id": "b", "verdict": "unclear", "directions": []}
+    judge.apply_review(issue, _review("discard", "intended", ev[1:]), t)
+    assert issue["review"]["decision"] == "unverified" and not issue.get("discarded") and issue["verdict"] == "unclear"
+
+
+def test_select_backfills_after_discards():
+    pool = [{"id": str(k)} for k in range(10)]
+    seen = []
+
+    def review(i):
+        seen.append(i["id"])
+        i["discarded"] = int(i["id"]) % 2 == 0  # every second one is discarded
+
+    kept = judge.select(pool, review, want=3)
+    assert [i["id"] for i in kept] == ["1", "3", "5"] and len(seen) == 6
+
+
+def test_agent_loop_runs_tools_then_submits(tmp_path, monkeypatch):
+    monkeypatch.setattr("domains.llm.CACHE_DIR", tmp_path)
+    llm = Llm(offline=True)
+    llm.cache = tmp_path
+    script = [
+        [SimpleNamespace(type="tool_use", id="1", name="grep", input={"pattern": "x"})],
+        [SimpleNamespace(type="tool_use", id="2", name="submit", input={"bad": 1})],
+        [SimpleNamespace(type="tool_use", id="3", name="submit", input=_review("discard", "intended", []).model_dump())],
+    ]
+    sent = []
+
+    def create(**kw):
+        sent.append({**kw, "messages": list(kw["messages"])})
+        return SimpleNamespace(content=script[len(sent) - 1], usage=SimpleNamespace(input_tokens=10, output_tokens=10))
+
+    llm.client = SimpleNamespace(messages=SimpleNamespace(create=create))
+    calls = []
+    out = llm.agent("sys", "user", SPECS, lambda n, a: calls.append(n) or "no matches", judge.Review, max_turns=3)
+    assert out.decision == "discard" and calls == ["grep"] and len(sent) == 3
+    assert sent[2]["tool_choice"] == {"type": "tool", "name": "submit"}  # last turn forces the answer
+    assert sent[2]["messages"][-1]["content"][0]["is_error"]  # the invalid answer was sent back
+    llm.client = None  # cached now: no client needed
+    assert llm.agent("sys", "user", SPECS, None, judge.Review, max_turns=3).decision == "discard"
+
+
+def _review(decision, verdict, evidence) -> judge.Review:
+    return judge.Review(evidence=evidence, reason="r", decision=decision, verdict=verdict, title="t", explanation="e", suggested_fix="f",
+                        analysis=judge.DetailAnswer(summary="s", expected_direction="d", targets=[], start_with="Invoice0.java",
+                                                    steps=["a"], done_when="w", worth_it="w", caveats=""))

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "CLI imports shared config and constants through published index classes",
+  "explanation": "The cli module imports the published index class of @n8n/config and @n8n/constants. The config module also uses constants. All imports follow the expected direction.",
+  "suggested_fix": "Keep the index class as the public entry point; no change is needed."
+ }
+}

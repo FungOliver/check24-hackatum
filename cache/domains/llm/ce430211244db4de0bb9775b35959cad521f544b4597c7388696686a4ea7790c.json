@@ -1,0 +1,84 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/VersionManager.php",
+    "line": 634,
+    "quote": "$operations[] = new SyncOperation('insert-' . $entity, $entity, 'upsert', $payload);",
+    "shows": "Core DAL versioning builds Api SyncOperation objects for its own writes."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Write/EntityWriter.php",
+    "line": 67,
+    "quote": "if (!$operation instanceof SyncOperation) {",
+    "shows": "The DAL writer checks the Api SyncOperation type in its own logic."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Field/Flag/ApiAware.php",
+    "line": 14,
+    "quote": "AdminApiSource::class => '/api/',",
+    "shows": "The ApiAware flag maps API source class names to URLs; this is inherent to the flag."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Write/WriteException.php",
+    "line": 70,
+    "quote": "yield from (new ErrorResponseFactory())->getErrorsFromException($innerException, $withTrace);",
+    "shows": "A DAL exception uses an Api HTTP error factory."
+   }
+  ],
+  "reason": "SyncOperation is a write command that the DAL writer uses itself. Interfaces for AdminApiSource would not help, because ApiAware needs the class names.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Core DAL code depends on Api sync and error classes",
+  "explanation": "Some DAL imports of Api are inherent: the API-source flags and the script facades. But EntityWriter, VersionManager and WriteException use Api classes for core work. This is a real back-dependency, but smaller than the claim says.",
+  "suggested_fix": "Move SyncOperation to the DataAbstractionLayer module, and remove the ErrorResponseFactory use from WriteException.",
+  "analysis": {
+   "summary": "The DAL module imports 25 times from the Api module, while Api imports DAL 245 times. The main direction is correct. Part of the back-direction is inherent, and part is a real layering problem in core write code.",
+   "expected_direction": "Framework/Api depends on Framework/DataAbstractionLayer. The DAL must not need Api classes for its core write and exception logic.",
+   "targets": [
+    {
+     "target": "SyncOperation",
+     "assessment": "needs_refactoring",
+     "reason": "EntityWriter, EntityWriterInterface and VersionManager use it as the write command. It is a plain value object, so it does not need the Api module.",
+     "change": "Move SyncOperation to the DataAbstractionLayer Write namespace and keep an Api alias or subclass."
+    },
+    {
+     "target": "AdminApiSource",
+     "assessment": "inherent_to_design",
+     "reason": "Field, ApiAware and the field serializers use the class name as a flag key for API visibility. An interface would not change this.",
+     "change": "Keep it, or move the source classes to a shared Context module."
+    },
+    {
+     "target": "ErrorResponseFactory",
+     "assessment": "needs_refactoring",
+     "reason": "WriteException creates an HTTP error factory to format its inner errors. A DAL exception should not know the Api layer.",
+     "change": "Let the Api layer build the error list from WriteException."
+    },
+    {
+     "target": "SyncService",
+     "assessment": "inherent_to_design",
+     "reason": "The script facades RepositoryWriterFacade and its factory expose sync to apps. They are a bridge, so they need the Api service.",
+     "change": "Keep it, or move the facades to a script module."
+    },
+    {
+     "target": "AclCriteriaValidator",
+     "assessment": "inherent_to_design",
+     "reason": "RepositoryFacade and its factory use it to check script access. This is a bridge role.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/Framework/Api/Sync/SyncOperation.php",
+   "steps": [
+    "Move SyncOperation to the DataAbstractionLayer Write namespace.",
+    "Update EntityWriter, EntityWriterInterface and VersionManager to use the new class.",
+    "Keep a class in the Api namespace that extends it for compatibility.",
+    "Move the ErrorResponseFactory call out of WriteException into the Api layer.",
+    "Replace MissingPrivilegeException and InvalidSyncOperationException with DataAbstractionLayerException factories."
+   ],
+   "done_when": "EntityWriter, VersionManager and WriteException no longer import any Framework/Api class.",
+   "worth_it": "The DAL core becomes independent from the Api module. This helps developers who change write logic or the Api.",
+   "caveats": "I did not check every importing file. The ApiAware flag and the script facades probably stay, so the back-direction will not reach zero."
+  }
+ }
+}

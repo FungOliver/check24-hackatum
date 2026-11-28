@@ -1,0 +1,76 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/Language/LanguageDefinition.php",
+    "line": 176,
+    "quote": "(new OneToManyAssociationField('productReviews', ProductReviewDefinition::class, 'language_id'))->addFlags(new CascadeDelete()),",
+    "shows": "The import is the inverse side of an association that Product owns, and it is needed for cascade delete."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/SalesChannelEntity.php",
+    "line": 168,
+    "quote": "protected ?ProductVisibilityCollection $productVisibilities = null;",
+    "shows": "The entity only exposes a typed, nullable association property, which the DAL needs for loading associations."
+   },
+   {
+    "file": "src/Core/System/Tag/TagDefinition.php",
+    "line": 70,
+    "quote": "(new ManyToManyAssociationField('products', ProductDefinition::class, ProductTagDefinition::class, 'tag_id', 'product_id'))->addFlags(new CascadeDelete()),",
+    "shows": "The same pattern appears in other System definitions, so it is the standard way the DAL models relations."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/ProductAssignment/Api/SalesChannelProductAssignmentRequest.php",
+    "line": 45,
+    "quote": "ProductVisibilityDefinition::VISIBILITY_LINK,",
+    "shows": "The one genuinely product-specific use is a feature living in System, and it only reads constants."
+   }
+  ],
+  "reason": "Almost all 41 back-imports are the inverse side of DAL associations (OneToMany/ManyToMany fields plus matching collection properties). Those need the target class by design, and Product already points at System, so removing them would break the data model.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "System entities declare the inverse side of product associations",
+  "explanation": "Language, SalesChannel, Tag, Tax and similar System definitions list the product-related entities that point at them. The data layer needs that reference to resolve associations and cascade deletes, so it is how the design works, not a layering violation.",
+  "suggested_fix": "Keep the associations; optionally move the product-specific SalesChannelProductAssigner and SalesChannelProductAssignmentRequest into Content/Product.",
+  "analysis": {
+   "summary": "System definitions and entities (LanguageDefinition, LanguageEntity, SalesChannelDefinition, SalesChannelEntity, TagDefinition, CustomFieldSetDefinition and others) import Product aggregates. They do this to declare the inverse side of associations such as productReviews, productVisibilities and productTranslations. The larger flow runs from Content/Product into System (176 imports, mostly SalesChannelContext and SystemConfigService), which is the expected layering. The 41 back-imports come from how the data layer models relations, not from product business logic leaking into platform code.",
+   "expected_direction": "Content/Product depends on System (languages, sales channels, tags, config). The reverse imports are inverse association declarations the DAL needs for cascade deletes and association loading.",
+   "targets": [
+    {
+     "target": "ProductReviewDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "LanguageDefinition and SalesChannelDefinition declare OneToManyAssociationField entries pointing at it, with CascadeDelete in the Language case.",
+     "change": "keep"
+    },
+    {
+     "target": "ProductCollection",
+     "assessment": "inherent_to_design",
+     "reason": "Tag, Tax, Unit, DeliveryTime and CustomFieldSet entities only hold a typed nullable property and a getter for the association.",
+     "change": "keep"
+    },
+    {
+     "target": "ProductVisibilityDefinition",
+     "assessment": "easy_to_move",
+     "reason": "SalesChannelProductAssignmentRequest only reads the VISIBILITY_LINK and VISIBILITY_SEARCH constants, which is feature-level use in System rather than an association.",
+     "change": "Move the product assignment feature (SalesChannelProductAssigner, SalesChannelProductAssignmentRequest) into Content/Product, or duplicate the constants behind a small interface."
+    },
+    {
+     "target": "ProductVisibilityCollection",
+     "assessment": "easy_to_move",
+     "reason": "SalesChannelProductAssigner imports it, but the facts show no usage in the file besides the import.",
+     "change": "Check whether the import in SalesChannelProductAssigner is unused and remove it if so."
+    }
+   ],
+   "start_with": "src/Core/System/SalesChannel/ProductAssignment/SalesChannelProductAssigner.php",
+   "steps": [
+    "Check SalesChannelProductAssigner for the ProductVisibilityCollection import, which has no usage listed, and remove it if unused.",
+    "Decide whether SalesChannelProductAssigner and SalesChannelProductAssignmentRequest belong in Content/Product, since they are product-specific.",
+    "Leave the association fields in LanguageDefinition, SalesChannelDefinition, TagDefinition and the related entities and collections unchanged."
+   ],
+   "done_when": "The product-assignment feature no longer lives in System, or its imports are removed. The association imports in the System definitions and entities remain.",
+   "worth_it": "Small gain: it makes the product-specific assignment feature easier to find. Moving the DAL associations would be a large change with no benefit.",
+   "caveats": "I did not read the assigner's body. Moving it may affect routes or services that are registered under System."
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Content/Product/Cart/ProductCartProcessor.php",
+    "line": 633,
+    "quote": "$event = new ProductCartDataContextHashEvent($data, $original, $context, $behavior);",
+    "shows": "The only creator of the event is the product cart processor in Content/Product, so the event belongs with it."
+   },
+   {
+    "file": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+    "line": 28,
+    "quote": "private readonly CartDataCollection $data,",
+    "shows": "The cart types are the event's payload, passed through to listeners."
+   },
+   {
+    "file": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+    "line": 15,
+    "quote": " * The data context hash of the cart products only covers the sales channel context and the tax rules.",
+    "shows": "The event is about product data in the cart, so it is product-specific."
+   }
+  ],
+  "reason": "The code shows the event belongs to the product-cart integration. ProductCartProcessor, in Product, is its only dispatcher, and that processor already depends on Checkout.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Product cart hash event legitimately uses Checkout cart types",
+  "explanation": "The event is raised only by the product cart processor, which plugs product data into the checkout cart. Its payload must be cart types, so the Product-to-Checkout import is how this integration works. Moving it would break the link to its only dispatcher.",
+  "suggested_fix": "Keep ProductCartDataContextHashEvent in Content/Product next to ProductCartProcessor; no change needed.",
+  "analysis": {
+   "summary": "ProductCartDataContextHashEvent (Content/Product) imports Cart, CartBehavior and CartDataCollection from Checkout. It is a product-specific extension point that lets listeners add parts to the hash used to decide when the cart reloads product data. Only ProductCartProcessor, also in Content/Product, dispatches it. The Product-to-Checkout import is how the product cart integration is built, so it is not a layering problem.",
+   "expected_direction": "Product code that plugs into the checkout cart depends on Checkout cart types. Checkout should not depend on Product, and it does not.",
+   "targets": [
+    {
+     "target": "Cart",
+     "assessment": "inherent_to_design",
+     "reason": "The event exposes the original cart through getOriginalCart() so listeners can decide what to add to the hash.",
+     "change": "keep"
+    },
+    {
+     "target": "CartBehavior",
+     "assessment": "inherent_to_design",
+     "reason": "It is passed through to listeners via getBehavior(), the same context the cart processor receives.",
+     "change": "keep"
+    },
+    {
+     "target": "CartDataCollection",
+     "assessment": "inherent_to_design",
+     "reason": "It is the cart data bag the processor works on and is exposed via getData().",
+     "change": "keep"
+    }
+   ],
+   "start_with": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+   "steps": [
+    "Leave the event in Content/Product next to ProductCartProcessor.",
+    "If the first-pass 'misplaced' finding recurs, treat the product cart integration folder as the legitimate Product-to-Checkout seam."
+   ],
+   "done_when": "No change is needed; the event stays in Content/Product.",
+   "worth_it": "Moving the event would separate it from its only dispatcher and give Checkout a concept about product pricing. That would make things worse.",
+   "caveats": "This is one event file with three imports. The 'misplaced' signal comes from its small size and does not reflect real misplacement."
+  }
+ }
+}

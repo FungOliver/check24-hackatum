@@ -10,8 +10,22 @@
   "issues": 5
  },
  {
+  "name": "n8n",
+  "sha": "5de543b001de93f1bb0169aa52c3a96236605025",
+  "url": "https://github.com/n8n-io/n8n",
+  "date": 1795876924,
+  "issues": 1
+ },
+ {
   "name": "shopware",
   "sha": "ec8b7141762457f03741e59f85cb1eeb852b062d",
-  "issues": 5
+  "issues": 4
+ },
+ {
+  "name": "turnierplaner",
+  "sha": "9021811d768fd06da3220acc6a4e9c71e840ce7c",
+  "url": "https://github.com/jonastahl/Turnierplaner",
+  "date": 1784272944,
+  "issues": 1
  }
 ]

@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Detail } from './Detail'
-import type { Report } from './types'
+import { Landing, type IndexEntry } from './Landing'
+import { HowItWorks } from './HowItWorks'
+import { Nav } from './Nav'
+import type { Issue, Report } from './types'
 
 // Data written by `uv run domains run <repo>` into web/public/domains-data/.
 const DATA = './domains-data/'
@@ -8,7 +11,8 @@ const DATA = './domains-data/'
 const VERDICT: Record<string, string> = { likely_violation: 'Likely violation', unclear: 'Unclear', intended: 'Intended', none: 'Not judged' }
 
 export default function App() {
-  const [repos, setRepos] = useState<string[]>([])
+  const [index, setIndex] = useState<IndexEntry[]>([])
+  const repos = index.map((r) => r.name)
   const params = new URLSearchParams(location.search)
   const [repo, setRepo] = useState<string>(() => params.get('repo') ?? '')
   const [detail, setDetail] = useState<string | null>(() => params.get('issue'))
@@ -20,12 +24,8 @@ export default function App() {
   useEffect(() => {
     fetch(DATA + 'index.json')
       .then((r) => r.json())
-      .then((idx: { name: string }[]) => {
-        const names = idx.map((r) => r.name)
-        setRepos(names)
-        setRepo((cur) => (cur && names.includes(cur) ? cur : names[0] ?? ''))
-      })
-      .catch(() => setErr('No analysis found. Run `uv run domains run <repo>` in analyzer/.'))
+      .then((idx: IndexEntry[]) => setIndex(idx))
+      .catch(() => setIndex([]))
   }, [])
 
   useEffect(() => {
@@ -44,30 +44,49 @@ export default function App() {
   useEffect(() => {
     if (repo) history.replaceState(null, '', `?repo=${repo}${detail ? `&issue=${detail}` : ''}`)
   }, [repo, detail])
+  if (params.get('page') === 'how') return <HowItWorks repos={index} />
+  if (!repo) return <Landing repos={index} />
   const detailUrl = (id: string) => `?repo=${repo}&issue=${id}`
   const shown = report && detail ? report.issues.find((x) => x.id === detail) : undefined
-  if (report && shown) return <main><Detail report={report} issue={shown} initialView={initialView} onBack={() => setDetail(null)} /></main>
+  const nav = (
+    <Nav page="report">
+      <select
+        value={repo}
+        aria-label="Repository"
+        onChange={(e) => {
+          setDetail(null)
+          setRepo(e.target.value)
+        }}
+      >
+        {repos.map((r) => (
+          <option key={r}>{r}</option>
+        ))}
+      </select>
+      <a className="navcta" href="?">
+        New analysis
+      </a>
+    </Nav>
+  )
+  if (report && shown)
+    return (
+      <>
+        {nav}
+        <main>
+          <Detail report={report} issue={shown} initialView={initialView} onBack={() => setDetail(null)} />
+        </main>
+      </>
+    )
 
   const commit = (sha: string) => (report?.url ? `${report.url}/commit/${sha}` : undefined)
 
   return (
+    <>
+    {nav}
     <main>
-      <header>
-        <div>
-          <h1>Domain violations</h1>
-          <p className="sub">Where the code's domains and its folder structure disagree, ranked by how much they matter.</p>
-        </div>
-        <select
-          value={repo}
-          onChange={(e) => {
-            setDetail(null)
-            setRepo(e.target.value)
-          }}
-        >
-          {repos.map((r) => (
-            <option key={r}>{r}</option>
-          ))}
-        </select>
+      <header className="phead">
+        <p className="eyebrow">{repo}</p>
+        <h1>Domain violations</h1>
+        <p className="sub">The places where the domains of the code and its folder structure do not agree, most important first.</p>
       </header>
 
       {err && <p className="err">{err}</p>}
@@ -77,6 +96,12 @@ export default function App() {
           <a href={commit(report.sha)} target="_blank" rel="noreferrer">
             {report.sha.slice(0, 8)}
           </a>
+          {report.stats.discarded ? (
+            <span title={report.discarded?.map((d) => `${d.title}: ${d.reason}`).join('\n')}>
+              {' '}
+              · {report.stats.discarded} more candidate{report.stats.discarded > 1 ? 's' : ''} discarded after reading the code
+            </span>
+          ) : null}
         </p>
       )}
       {report && report.issues.length === 0 && <p className="empty">No likely domain violations found.</p>}
@@ -94,6 +119,7 @@ export default function App() {
                   <span className="tags">
                     <span className={`badge ${v}`}>{VERDICT[v]}</span>
                     <span className="kind">{i.kind === 'scattered' ? i.modules.join(' · ') : i.modules.join(' → ')}</span>
+                    {checked(i) && <span className="badge checked">✓ Checked in code</span>}
                   </span>
                 </span>
                 <a className="details-btn" href={detailUrl(i.id)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
@@ -122,5 +148,8 @@ export default function App() {
         })}
       </ol>
     </main>
+    </>
   )
 }
+
+const checked = (i: Issue) => i.review?.decision === 'confirm' || i.review?.decision === 'revise'

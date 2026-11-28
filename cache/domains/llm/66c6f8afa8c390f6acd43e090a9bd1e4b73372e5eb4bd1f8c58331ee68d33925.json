@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Scattered Tournament and Court group; all imports run one way",
+  "explanation": "The imports from resources and model/director go only to db and model/user. No import runs back, so the layering is consistent. The group is spread across modules.",
+  "suggested_fix": "Move the Court and Tournament classes into one module only if the group keeps changing together."
+ }
+}

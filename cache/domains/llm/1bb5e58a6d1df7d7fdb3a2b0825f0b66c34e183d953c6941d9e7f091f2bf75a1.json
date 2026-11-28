@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared enum imports follow the normal layering",
+  "explanation": "Both model modules import the enum classes from enums, which is the normal layering. Only one import goes from model/director to model/user/competition.",
+  "suggested_fix": "Keep the enum classes in enums and review the single import from jDirectorCompetitionAdd to jUserCompetition."
+ }
+}

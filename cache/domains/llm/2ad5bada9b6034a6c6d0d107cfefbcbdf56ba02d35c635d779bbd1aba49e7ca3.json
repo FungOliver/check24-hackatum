@@ -1,0 +1,83 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Checkout/Cart/Address/AddressValidator.php",
+    "line": 49,
+    "quote": "$isPhysicalLineItem = $cart->getLineItems()->hasLineItemWithProductType(ProductDefinition::TYPE_PHYSICAL);",
+    "shows": "Checkout only needs a constant string from ProductDefinition, not a loaded product."
+   },
+   {
+    "file": "src/Core/Content/Product/Cart/ProductGatewayInterface.php",
+    "line": 15,
+    "quote": "public function get(array $ids, SalesChannelContext $context): ProductCollection;",
+    "shows": "The gateway only loads products by id, so it cannot replace constants or definitions."
+   },
+   {
+    "file": "src/Core/Checkout/Customer/CustomerDefinition.php",
+    "line": 161,
+    "quote": "new OneToManyAssociationField('productReviews', ProductReviewDefinition::class, 'customer_id'),",
+    "shows": "Entity association wiring that must reference the other definition."
+   },
+   {
+    "file": "src/Core/Content/Product/Cart/ProductCartProcessor.php",
+    "line": 345,
+    "quote": "$isPhysicalLineItem = $lineItem->isProductType(ProductDefinition::TYPE_PHYSICAL);",
+    "shows": "The same product-type logic lives in Product's own cart processor, so Checkout's copy is duplication."
+   }
+  ],
+  "reason": "The larger direction is Product implementing Checkout's cart interfaces. The back direction is largely entity/relationship wiring plus a few constants, and ProductGatewayInterface only loads products, so it cannot replace them.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Checkout and Product depend on each other mostly by design",
+  "explanation": "Product's cart processor plugs into Checkout's cart (the larger flow). Checkout's reverse imports are mostly entity associations and product-type constants. Only a few cart classes duplicating product-type logic are worth tidying; the suggested gateway fix does not fit.",
+  "suggested_fix": "Leave the entity links; optionally move product-type constants used by AddressValidator and CustomCartProcessor to a Checkout-owned LineItem constant instead of ProductDefinition and State.",
+  "analysis": {
+   "summary": "Product's cart code (ProductCartProcessor, price facades, cart errors) implements Checkout's cart interfaces and uses its price structs; this is the larger, expected direction (73 imports). Checkout imports Product 37 times, mostly for entity wiring (CustomerDefinition, CustomerEntity, wishlist classes), exceptions and product-type constants. Only a small part is a questionable leak: cart classes know about ProductDefinition and State.",
+   "expected_direction": "Content/Product depends on Checkout, because products plug into the cart as a processor and use its price structs. Checkout should avoid knowing product specifics inside cart logic.",
+   "targets": [
+    {
+     "target": "ProductDefinition",
+     "assessment": "needs_refactoring",
+     "reason": "AddressValidator and CustomCartProcessor only use ProductDefinition::TYPE_PHYSICAL and TYPE_DIGITAL to check line item types. Other users (LineItemProductTypeRule, CustomerWishlistProductDefinition) are entity/rule wiring.",
+     "change": "Introduce constants for physical/digital line item types in Checkout (e.g. on LineItem) and have both modules reference them; keep wiring uses."
+    },
+    {
+     "target": "State",
+     "assessment": "easy_to_move",
+     "reason": "State is already marked deprecated in favour of ProductDefinition::TYPE_* and is used only for is-physical/is-download checks in AddressValidator and CustomCartProcessor.",
+     "change": "Drop State usage in Checkout when the deprecation is removed in v6.8.0."
+    },
+    {
+     "target": "ProductCollection",
+     "assessment": "inherent_to_design",
+     "reason": "Wishlist collections and routes return product collections; this is entity relationship typing.",
+     "change": "keep"
+    },
+    {
+     "target": "ProductGatewayInterface",
+     "assessment": "inherent_to_design",
+     "reason": "ProductShippingCostRoute uses it to load a product, which is a legitimate published-API use; it is not a replacement for constants.",
+     "change": "keep"
+    },
+    {
+     "target": "ProductReviewDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CustomerDefinition declares a OneToMany association to reviews; the definition must reference it.",
+     "change": "keep"
+    }
+   ],
+   "start_with": "src/Core/Checkout/Cart/Address/AddressValidator.php",
+   "steps": [
+    "Add checkout-owned type constants for physical and digital line items (e.g. on LineItem).",
+    "Switch AddressValidator and CustomCartProcessor to them and drop the ProductDefinition and State imports.",
+    "Remove the unused imports in RecalculationService (ProductCollection, ProductNotFoundException) and LineItemDownloadLoader (ProductDownloadCollection).",
+    "Leave entity association and wishlist imports as they are."
+   ],
+   "done_when": "AddressValidator and CustomCartProcessor no longer import ProductDefinition or State, and unused Product imports are gone from RecalculationService and LineItemDownloadLoader.",
+   "worth_it": "Small cleanup that stops cart logic from depending on product internals. Wider decoupling would cost more than it gains.",
+   "caveats": "Only the sampled import lines were read. The first-pass fix naming ProductGatewayInterface does not apply. The remaining entity-level cycle is normal for a DAL-based design."
+  }
+ }
+}

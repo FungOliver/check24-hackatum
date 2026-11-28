@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Product event file imports three Checkout cart classes",
+  "explanation": "One file in Content/Product imports three Checkout cart classes. No import goes the other way. The layering is not stated, so the intent is unclear.",
+  "suggested_fix": "Review whether ProductCartDataContextHashEvent should move to Checkout, or keep the Cart, CartBehavior and CartDataCollection imports."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "System definitions import checkout and product classes by design",
+  "explanation": "The System module imports Framework/DataAbstractionLayer classes, which is the expected layering. The System-to-Checkout imports are 25 statements, mostly from SalesChannel, Language and Country definitions that link to checkout entities.",
+  "suggested_fix": "No change is needed; keep the current module layering for these definition files."
+ }
+}

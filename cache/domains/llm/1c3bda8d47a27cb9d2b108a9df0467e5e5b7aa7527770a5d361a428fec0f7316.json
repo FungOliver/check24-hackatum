@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "System and Framework/App import each other in near-equal numbers",
+  "explanation": "System imports 50 times from Framework/App, and Framework/App imports 52 times from System. The back imports mostly reach AppEntity and XmlElement, which fit entity and manifest wiring.",
+  "suggested_fix": "Review whether AppEntity and XmlElement need a shared interface, or keep the current entity links."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Scattered CMS coupling is intended; reverse imports are few",
+  "explanation": "The Product and Category modules add their CMS element resolvers to Content/Cms, which is the expected direction. The 7 reverse imports from Cms to Product are few and mostly product structs used by CMS elements.",
+  "suggested_fix": "No change needed; optionally move ProductBoxStruct and BuyBoxStruct into Content/Product."
+ }
+}

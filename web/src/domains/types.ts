@@ -34,6 +34,14 @@ export interface DetailAnswer {
   caveats: string
 }
 
+/** The reviewer agent read the code to test the first-pass claim. Evidence quotes are the real lines at the commit. */
+export interface Review {
+  decision: 'confirm' | 'revise' | 'discard' | 'unverified'
+  reason: string
+  evidence: { file: string; line: number; quote: string; shows: string }[]
+  first_verdict: string | null
+}
+
 export interface ModuleGraph {
   nodes: { id: string; files: number; loc: number; highlight: boolean }[]
   edges: { from: string; to: string; imports: number; files: number; highlight: boolean }[]
@@ -55,6 +63,7 @@ export interface Issue {
   explanation: string | null
   suggested_fix: string | null
   detail: DetailAnswer | null
+  review?: Review | null
   directions: Direction[]
   evidence: Evidence[]
   totals: { files: number; loc: number; by_module: { module: string; files: number; loc: number }[] }
@@ -68,6 +77,7 @@ export interface Report {
   url: string
   sha: string
   date: number
-  stats: { files: number; commits: number; domains: number; modules: number; llm: { model: string } }
+  stats: { files: number; commits: number; domains: number; modules: number; llm: { model: string }; reviewed?: number; discarded?: number }
+  discarded?: { id: string; title: string; reason: string }[]
   issues: Issue[]
 }

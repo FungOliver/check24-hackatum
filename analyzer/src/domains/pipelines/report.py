@@ -90,6 +90,7 @@ def run(ctx) -> None:
             "rank": rank, "id": i["id"], "kind": i["kind"], "title": i.get("title") or i["id"], "modules": i["modules"],
             "verdict": i.get("verdict"), "judged": i["judged"], "summary": i["summary"],
             "explanation": i.get("explanation"), "suggested_fix": i.get("suggested_fix"), "detail": i.get("detail"),
+            "review": i.get("review"),
             "directions": i["directions"], "evidence": i["evidence"],
             "totals": {"files": len(i["files"]), "loc": sum(loc_mod.values()),
                        "by_module": [{"module": m, "files": n_mod[m], "loc": loc_mod[m]} for m, _ in n_mod.most_common()]},
@@ -103,7 +104,9 @@ def run(ctx) -> None:
         "name": ctx.name, "url": ctx.url, "sha": ctx.sha, "date": ctx.date, "generated": int(time.time()),
         "stats": {"files": len(ctx.facts), "languages": ctx.plugin_stats, "commits": len(ctx.cochange.commits),
                   "domains": len(cl.clusters), "modules": len(set(cl.module_of.values())),
-                  "candidates": len(ctx.candidates), "llm": ctx.llm_stats},
+                  "candidates": len(ctx.candidates), "llm": ctx.llm_stats,
+                  "reviewed": sum(1 for i in ctx.candidates if i.get("review")), "discarded": len(ctx.discarded)},
+        "discarded": ctx.discarded,
         "issues": issues, "domains": domains,
     }
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -111,6 +114,6 @@ def run(ctx) -> None:
     ctx.out_path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     idx_path = OUT_DIR / "index.json"
     idx = json.loads(idx_path.read_text()) if idx_path.exists() else []
-    idx = sorted({r["name"]: r for r in [*idx, {"name": ctx.name, "sha": ctx.sha, "issues": len(issues)}]}.values(), key=lambda r: r["name"])
+    idx = sorted({r["name"]: r for r in [*idx, {"name": ctx.name, "sha": ctx.sha, "url": ctx.url, "date": ctx.date, "issues": len(issues)}]}.values(), key=lambda r: r["name"])
     idx_path.write_text(json.dumps(idx, indent=1) + "\n")
     ctx.log(f"[report] wrote {ctx.out_path}")

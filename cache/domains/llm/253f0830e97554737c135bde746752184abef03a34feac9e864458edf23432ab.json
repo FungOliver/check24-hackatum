@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Constant files in frontend-constants are used only by editor-ui",
+  "explanation": "Three files in @n8n/frontend-constants are used only by editor-ui, with six imports. No import goes back from the constants package, so the direction is expected.",
+  "suggested_fix": "Review whether the classes durations, self-healing and views belong in editor-ui instead."
+ }
+}

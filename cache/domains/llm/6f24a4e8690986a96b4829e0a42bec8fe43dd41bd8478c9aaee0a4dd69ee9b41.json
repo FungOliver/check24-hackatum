@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Webhook module uses framework ACL classes from the Api module",
+  "explanation": "The Webhook module imports IdentityType and ApiCaller from the Api module. The Api module does not import Webhook, so the direction is expected. Both classes are framework concepts.",
+  "suggested_fix": "Keep IdentityType and ApiCaller in Framework/Api; no change is required."
+ }
+}
