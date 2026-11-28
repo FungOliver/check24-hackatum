@@ -62,6 +62,8 @@ band. The table and the unit drawer show each decision with its source and reaso
   change coupling and duplication across units, each with the edges or files involved and links into the code.
 - **Ranking over time** (absolute or relative, score or rank position, hover shows the commit, click jumps to it) and
   the **ranking table** (change over the range, top problem categories, test and generated sub-scores).
+- **⚙ Settings** (next to the repository picker) opens a popup with two tabs for the current level:
+  **Discovered units** and **Scoring weights**.
 - **Discovered units:** paths and purpose of each unit; rename, move a folder, add, merge, set kind/layer/purpose, add
   an explicit dependency (architect review), re-run the LLM split, edit history with revert, split versions with
   lineage (same / split / merge / new / retired).

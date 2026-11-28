@@ -51,6 +51,13 @@ export default function App() {
   const [selected, setSelected] = useState<string | null>(null)
   const [file, setFile] = useState<{ path: string; lines?: [number, number] } | null>(null)
   const [tab, setTab] = useState<'split' | 'weights'>('split')
+  const [settings, setSettings] = useState(false)
+  useEffect(() => {
+    if (!settings) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSettings(false) }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [settings])
   const [reload, setReload] = useState(0)
   const [adding, setAdding] = useState(false)
   const [addUrl, setAddUrl] = useState('')
@@ -97,10 +104,23 @@ export default function App() {
   const current: RepoSummary | undefined = repos?.repos.find((r) => r.name === route.repo)
   setRepo(route.repo)
 
+  // switching repositories: drop everything shown for the previous one at once
+  useEffect(() => {
+    setMeta(null)
+    setSettings(false)
+    setData(null)
+    setSeries(null)
+    setErr(null)
+  }, [route.repo])
+
+  // every fetch below ignores its answer if the repo/level/commit changed meanwhile (a slow answer for the previous
+  // repository must never overwrite the current one)
   useEffect(() => {
     if (!route.repo) return
+    let alive = true
     setRepo(route.repo)
-    api.meta().then(setMeta).catch(() => setMeta(null))
+    api.meta().then((m) => { if (alive) setMeta(m) }).catch(() => { if (alive) setMeta(null) })
+    return () => { alive = false }
   }, [route.repo, reload])
 
   const done = useMemo(() => (meta?.snapshots ?? []).filter((s) => s.status === 'done'), [meta])
@@ -120,14 +140,22 @@ export default function App() {
   const ready = (current?.snapshots_done ?? 0) > 0
   useEffect(() => {
     if (!route.repo || !ready) { setData(null); return }
+    let alive = true
     setErr(null)
     setRepo(route.repo)
-    api.view(VIEW, route.scope, route.snapshot, route.mode).then(setData).catch((e) => { setData(null); setErr(String(e)) })
+    api.view(VIEW, route.scope, route.snapshot, route.mode)
+      .then((d) => { if (alive) setData(d) })
+      .catch((e) => { if (alive) { setData(null); setErr(String(e)) } })
+    return () => { alive = false }
   }, [route.repo, route.scope, route.snapshot, route.mode, reload, ready])
   useEffect(() => {
     if (!route.repo || !ready) { setSeries(null); return }
+    let alive = true
     setRepo(route.repo)
-    api.series(VIEW, route.scope, route.mode, rangeBounds[0], rangeBounds[1]).then(setSeries).catch((e) => setErr(String(e)))
+    api.series(VIEW, route.scope, route.mode, rangeBounds[0], rangeBounds[1])
+      .then((d) => { if (alive) setSeries(d) })
+      .catch((e) => { if (alive) setErr(String(e)) })
+    return () => { alive = false }
   }, [route.repo, route.scope, route.mode, rangeBounds, reload, ready])
 
   useEffect(() => {
@@ -189,6 +217,7 @@ export default function App() {
             <option key={r.name} value={r.name}>{r.name}{r.status !== 'ready' ? ` (${STATUS_LABEL[r.status]})` : ''}</option>
           ))}
         </select>
+        <button onClick={() => setSettings(true)} disabled={!data} title="discovered units and scoring weights of this level">⚙ Settings</button>
         <button onClick={() => setAdding((x) => !x)} title="analyse another GitHub repository">+ GitHub repo</button>
         <span className="crumbs">
           {(data?.breadcrumb ?? [{ scope: 'repo', name: route.repo, label: '' }]).map((c, i, all) => (
@@ -306,16 +335,26 @@ export default function App() {
             <RankingTable data={data} series={series} metric={metric} highlight={highlight} selected={selected} onSelect={setSelected} onToggle={toggle} onOpen={openChild} />
           </div>
 
-          <div className="card span2">
-            <div className="row" style={{ marginBottom: 8 }}>
+        </div>
+      )}
+
+      {data && settings && (
+        <div className="modal-backdrop" onClick={() => setSettings(false)}>
+          <div className="modal" role="dialog" aria-label="Settings" onClick={(e) => e.stopPropagation()}>
+            <div className="bar">
+              <b>Settings</b>
+              <span className="faint small">{data.breadcrumb.map((c) => c.name).join(' › ')} · {data.label}</span>
+              <span className="grow" />
               <span className="seg">
                 <button className={tab === 'split' ? 'on' : ''} onClick={() => setTab('split')}>Discovered units</button>
                 <button className={tab === 'weights' ? 'on' : ''} onClick={() => setTab('weights')}>Scoring weights</button>
               </span>
-              <span className="grow" />
-              {repos && <span className="faint small">LLM: {repos.llm.model} · {repos.llm.calls} calls, {repos.llm.cached} cached · ${repos.llm.cost_usd.toFixed(2)} this server run</span>}
+              <button onClick={() => setSettings(false)}>✕</button>
             </div>
-            {tab === 'split' ? <SplitPanel data={data} onChanged={() => setReload((x) => x + 1)} /> : <WeightsPanel view={data.view.name} scope={data.scope} units={data.units} onChanged={() => setReload((x) => x + 1)} />}
+            <div className="body">
+              {repos && <div className="faint small" style={{ marginBottom: 8 }}>LLM: {repos.llm.model} · {repos.llm.calls} calls, {repos.llm.cached} cached · ${repos.llm.cost_usd.toFixed(2)} this server run</div>}
+              {tab === 'split' ? <SplitPanel data={data} onChanged={() => setReload((x) => x + 1)} /> : <WeightsPanel view={data.view.name} scope={data.scope} units={data.units} onChanged={() => setReload((x) => x + 1)} />}
+            </div>
           </div>
         </div>
       )}
