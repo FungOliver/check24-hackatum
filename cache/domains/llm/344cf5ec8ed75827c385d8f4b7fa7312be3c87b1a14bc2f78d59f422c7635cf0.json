@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 90,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 90,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 88,
+    "comment": "Line 88 ties the ACL role to the System user entity, against the layering. Move the user association to System, or use a published interface."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 88,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 4159,
+ "output_tokens": 4299,
+ "cost_usd": 0.002969,
+ "output": {
+  "verdict": "degraded",
+  "headline": "The codebase became worse: coupling, cycles, and complexity rose, and risky drift exceeded healthy change.",
+  "narrative": "Featured coupling metrics regressed: file edges per KLOC rose 60 percent and mutual cycles per 10 modules rose from 0.44 to 2.03. Risky drift carried 1061.5 impact across 13 stories, while healthy drift carried 487.1 across 4 stories. The back-test predicted hotspots well: 0.9 top-decile precision against a 0.25 baseline. AI-marked commits showed 74 percent 30-day bugfix rework versus 34 percent for unmarked commits, a 17-point gap on shared files.",
+  "top_improvements": [
+   "Foundation-to-feature upward references stayed at zero per 100 KLOC, and layering violations stayed at zero.",
+   "Healthy drift added four stories, including new modules scripts/generate-public-api and scripts/extensionTooling without net-new cycles.",
+   "The resolved hotspot count reached 16, with 14 cooled. Bugfix commit share fell slightly, from 57.06 percent to 56.51 percent."
+  ],
+  "top_risks": [
+   "Mutual dependency cycles rose; the largest cycle now holds 37.97 percent of modules, up from 7.35 percent.",
+   "The top risky story, core/factory and core/service, adds 13 net-new references and a new mutual cycle.",
+   "AI-marked commits show 74 percent rework on 31 eligible cases, a small sample with a wide interval from 57 to 86 percent."
+  ],
+  "recommended_actions": [
+   "Break the core/factory and core/service mutual cycle by moving shared contracts to a separate module.",
+   "Require a review of each AI-marked commit that touches shared files.",
+   "Track file coupling per KLOC each month against the 11.72 baseline."
+  ]
+ }
+}

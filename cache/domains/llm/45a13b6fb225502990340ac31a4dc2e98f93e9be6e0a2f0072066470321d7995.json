@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 39,
+    "comment": "Line 39 checks AdminApiSource with instanceof, so the DAL depends on Api. Move AdminApiSource to a neutral namespace both modules import."
+   }
+  ]
+ }
+}

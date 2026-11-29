@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 13,
+    "comment": "Line 13 imports a System class into the framework layer. Remove this import if LanguageCollection appears only in PHPDoc."
+   }
+  ]
+ }
+}

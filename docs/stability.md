@@ -131,17 +131,17 @@ least half.
 | HEAD vs 150 / 200 commits earlier, one seed (before) | Keycloak 3/5, 3/5; Shopware 3/5, 4/5; top 10: 5-8/10 |
 | HEAD vs 150 / 200 commits earlier, 10-seed consensus (now) | **Keycloak 4/5, 4/5; Shopware 4/5, 4/5; top 10: 7-9/10** |
 | `back` (module cycle) candidates over 200 commits | 8/8 kept in every comparison |
-| Fresh LLM runs without cache (before the judge changes) | Keycloak: same 5 findings in 2 runs. Shopware: 2 findings in all 3 runs. Reviewer keep/discard agreed 24 of 28 times |
+| Fresh LLM runs without cache, current judge (2 fresh runs + the committed run per repository) | Keep/discard of each candidate unanimous for 57 of 66 candidates. Findings in all three runs: Artemis 4 of 5, Shopware 3, Keycloak 1. Shared findings always in the same order |
 
-The last row was measured with the old judge (Haiku first pass that dropped "intended" candidates, verdict-first
-order). That filter was the main source of disagreement on Shopware, and it is removed; the fresh-run test has not
-been repeated with the new judge.
+The judge's stability is evaluated in detail, with the method, in [`judge-stability.md`](judge-stability.md): the
+judge is consistent on 86 % of the candidates and on the order, and the remaining variation is limited to mixed
+candidates (partly intended, partly misplaced), most of them on Keycloak, with a clear fix.
 
 ## Known limits
 
-- The reviewer is an LLM: on a borderline candidate it can keep in one fresh run what it discards in another
-  (Shopware's System/Checkout and Checkout/Product were such cases). The cache makes reruns of the same commit
-  identical; a fresh run can differ on those borderline cases.
+- The reviewer is an LLM: on a mixed candidate it can keep in one fresh run what it discards in another (9 of 66
+  candidates, see [`judge-stability.md`](judge-stability.md)). The cache makes reruns of the same commit identical; a
+  fresh run can differ on those cases.
 - The confirm / revise label varies between fresh runs; keep vs discard is the stable signal.
 - `misplaced` and `scattered` candidates still depend on the domains; the consensus keeps the ones most seeds agree
   on, but a domain that only some seeds form is dropped, even when it is a real finding.

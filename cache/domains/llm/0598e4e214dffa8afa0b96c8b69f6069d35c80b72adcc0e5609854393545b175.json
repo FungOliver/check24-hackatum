@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 42,
+    "comment": "This line couples Framework/Api to the System user entity against the layering. Move the user association to a System definition."
+   }
+  ]
+ }
+}

@@ -1,15 +1,12 @@
 """Stage 6: LLM judgement on verified facts only.
 
-1. Overview, for every candidate (ctx.overview_model, Sonnet): verdict, short title, a 1-2 sentence explanation and
-   a one-line fix. The LLM sees only the counted import facts per direction (which files import which, how often),
-   never guessed context. It decides nothing on its own: its verdict is the claim the reviewer tests.
-2. Review, for every candidate, highest impact first: an agent with read-only tools over the
-   analysed commit (read_file, grep, list_dir) tests the first-pass claim against the code and decides confirm /
-   revise / discard, quoting the lines that decide it; quotes are checked against the real lines. It also writes the
-   detailed analysis below. With review off (or if a review fails) the plain detail pass runs instead.
-   Detail, for the top issues: the same facts plus the actual import lines and the lines where each imported class
-   is used. It answers per imported class (easy to move / needs refactoring / inherent to the design) and gives a
-   concrete plan: where to start, the steps, what "done" looks like and why it is worth it.
+1. With code review enabled (default): a reviewer agent with read-only tools over the analysed commit
+   (read_file, grep, list_dir) reads the code directly from FACTS and CODE — without a blind facts-only pass that
+   can anchor its judgement — and decides confirm / revise / discard, quoting lines checked against the real commit.
+   When the reviewer narrows a finding (marking some targets `inherent_to_design`), impact is recomputed over only the
+   remaining offending targets, and branch-and-bound stops reviewing once no unreviewed candidate can beat the 5th
+   surviving finding.
+2. With `--no-review` (or if a review call fails): falls back to the facts-only overview + detail pass.
 
 Every answer is checked against the facts: classes or files the LLM names that are not in them are dropped, so the
 page never shows a name that is not in the code.
@@ -26,10 +23,12 @@ from pydantic import BaseModel, Field
 
 from .. import git
 from ..llm import Budget, Llm
+from . import detect
 from .review_tools import SPECS as TOOL_SPECS, Tools
 
 PARALLEL = 8
 TOP = 5
+MAX_EXTRA_REVIEW = 24  # cap on extra candidates reviewed when extending the search (< TOP findings survived)
 MAX_SNIPPET_SITES = 40
 REVIEW_TURNS = 8
 
@@ -109,13 +108,16 @@ class Review(BaseModel):
 
 REVIEW_SYSTEM = COMMON + """
 
-You are the second reviewer. A quick first pass that saw NO code made the CLAIM below from the counted facts only.
-Treat the claim as a hypothesis to test, not as a conclusion: it is often wrong. Use the tools to read the code
-(start with the importing files and the imported classes in FACTS and CODE; grep for how a class is used; look at
-neighbouring files to see the module's intended layering). Then decide:
-- confirm only if the code shows the claim is right;
-- revise if there is a real problem but the claim's verdict, description or fix is wrong;
-- discard if the code shows the coupling is intended, inherent to the design, or not really there.
+You are a code reviewer testing a deterministic structural-coupling candidate against the real code.
+Treat the detector's candidate as a hypothesis to test, not as a conclusion: many candidates turn out to be intended
+layering. Use the tools to read the code (start with the importing files and the imported classes in FACTS and CODE;
+grep for how a class is used; look at neighbouring files to see the module's intended layering).
+Assess each important imported class in `analysis.targets` as `easy_to_move`, `needs_refactoring`, or
+`inherent_to_design`. Mixed-case rule:
+- confirm if every assessed class is a real violation (`easy_to_move` or `needs_refactoring`);
+- revise if at least one assessed class is a real violation while others are `inherent_to_design` — name only the
+  violating classes in your title, explanation, and fix;
+- discard only when every assessed class is `inherent_to_design` (or the coupling is not really there).
 Every decision, including confirm, needs evidence: 2-6 lines quoted exactly from tool output. You may name files and
 classes you found with the tools, not only those in FACTS. Be economical: a few well-chosen reads, then submit.
 Also write the detailed analysis for a developer who will fix it (if you discard, explain briefly why it should stay)."""
@@ -215,7 +217,7 @@ def _impact(i: dict) -> float:
 def to_review(issues: list[dict]) -> list[dict]:
     """The candidates the reviewer reads code for: all of them, the highest impact first. The first-pass verdict (no
     code seen) filters nothing: it varied between fresh runs and hid some of the highest-impact candidates."""
-    return sorted(issues, key=lambda i: (-_impact(i), i["id"]))
+    return sorted(issues, key=lambda i: (-_impact(i), i.get("id", ""), i.get("title", "")))
 
 
 def top(issues: list[dict], n: int = TOP) -> list[dict]:
@@ -226,40 +228,85 @@ def top(issues: list[dict], n: int = TOP) -> list[dict]:
     return keep[:n]
 
 
-def check_review(issue: dict, r: Review, tools: Tools) -> dict:
+def _offending_classes(issue: dict) -> set[str]:
+    return {t["name"] for d in issue.get("directions") or [] if d.get("role") != "main" for t in d.get("targets") or []}
+
+
+def check_review(issue: dict, r: Review, tools: Tools, detail: dict | None = None) -> dict:
     """Keep only evidence whose quote matches the real line at the analysed commit. A decision without any verified
-    evidence does not count ('unverified'); 'intended' cannot be confirmed, so it is a discard."""
+    evidence does not count ('unverified'). When verified per-target assessments exist for the offending direction,
+    derive keep/discard bottom-up from them (eliminating mixed-case LLM variance): discard iff every assessed target
+    is `inherent_to_design`; otherwise `revise` if mixed or `confirm` if all violate."""
     ev = []
     for e in r.evidence:
         real = tools.verify(e.file, e.line, e.quote)
         if real is not None:
             ev.append({"file": e.file.strip().lstrip("/"), "line": e.line, "quote": real, "shows": e.shows})
-    decision = r.decision if ev else "unverified"
-    if ev and r.verdict == "intended":
-        decision = "discard"
+    if not ev:
+        decision = "unverified"
+    else:
+        targets = (detail or {}).get("targets") or []
+        offending = _offending_classes(issue)
+        assessed = [t for t in targets if not offending or t["target"] in offending]
+        if assessed:
+            bad = [t for t in assessed if t.get("assessment") != "inherent_to_design"]
+            inherent = [t for t in assessed if t.get("assessment") == "inherent_to_design"]
+            if not bad:
+                decision = "discard"
+            else:
+                decision = "revise" if inherent else "confirm"
+        else:
+            decision = "discard" if r.verdict == "intended" else r.decision
     return {"decision": decision, "reason": r.reason, "evidence": ev, "first_verdict": issue.get("verdict"),
             "unverified_evidence": len(r.evidence) - len(ev)}
 
 
-def apply_review(issue: dict, r: Review, tools: Tools) -> None:
-    rev = check_review(issue, r, tools)
+def apply_review(issue: dict, r: Review, tools: Tools, ctx=None) -> None:
+    ev_files = {e.file.strip().lstrip("/") for e in r.evidence if tools.verify(e.file, e.line, e.quote) is not None}
+    detail = check_detail(issue, r.analysis, ev_files)
+    rev = check_review(issue, r, tools, detail=detail)
     issue["review"] = rev
-    issue["detail"] = check_detail(issue, r.analysis, {e["file"] for e in rev["evidence"]})
+    issue["detail"] = detail
     if rev["decision"] == "discard":
         issue["discarded"] = True
+        issue["judged"] = True
     elif rev["decision"] in ("confirm", "revise"):
-        issue.update(verdict=r.verdict, title=r.title, explanation=r.explanation, suggested_fix=r.suggested_fix)
+        verdict = r.verdict if r.verdict != "intended" else "likely_violation"
+        issue.update(verdict=verdict, title=r.title, explanation=r.explanation, suggested_fix=r.suggested_fix, judged=True)
+        if ctx is not None and getattr(ctx, "cochange", None) is not None:
+            detect.recompute_impact(issue, issue["detail"], ctx.cochange.changes, ctx.cochange.shared, ctx.since)
 
 
-def select(pool: list[dict], review_one, want: int = TOP) -> list[dict]:
-    """Review candidates in order, in parallel batches, until `want` survive or the pool is used up."""
+def select(pool: list[dict], review_one, want: int = TOP, keep=None, limit: int | None = None, stop=None,
+           bound: bool = False) -> list[dict]:
+    """Review candidates in order, in parallel batches, until `want` survive or the pool (or `limit`) is used up.
+    With `bound=True` (for pools sorted descending by initial impact where review narrowing can only lower impact),
+    also continues past `want` surviving candidates only while the next unreviewed candidate's initial impact exceeds
+    the `want`-th highest surviving impact (exact branch-and-bound for the top `want`)."""
+    is_kept = keep or (lambda i: not i.get("discarded"))
+    cap = len(pool) if limit is None else min(len(pool), limit)
     kept, k = [], 0
     with ThreadPoolExecutor(PARALLEL) as ex:
-        while len(kept) < want and k < len(pool):
-            batch = pool[k : k + want - len(kept)]
+        while k < cap and not (stop and stop()):
+            if len(kept) >= want:
+                if not bound:
+                    break
+                floor = sorted((_impact(i) for i in kept), reverse=True)[want - 1]
+                if _impact(pool[k]) <= floor:
+                    break
+                # Review only as many contenders as needed to potentially fill slots below the next candidate's score
+                nxt_score = _impact(pool[k])
+                above = sum(1 for i in kept if _impact(i) >= nxt_score)
+                need = max(1, min(PARALLEL, want - above))
+                end = k
+                while end < cap and end - k < need and _impact(pool[end]) > floor:
+                    end += 1
+                batch = pool[k:end]
+            else:
+                batch = pool[k : min(cap, k + want - len(kept))]
             k += len(batch)
             list(ex.map(review_one, batch))
-            kept += [i for i in batch if not i.get("discarded")]
+            kept += [i for i in batch if is_kept(i)]
     return kept
 
 
@@ -279,14 +326,15 @@ def run(ctx) -> None:
     for i in ctx.candidates:
         i["judged"] = False
 
-    # 1. overview of every candidate, from the counted facts only (cheap, wide)
+    # 1. facts-only overview (used when --no-review or as fallback if a review call fails)
     system = COMMON + "\n\nGive a short overview judgement of one issue."
-    with ThreadPoolExecutor(PARALLEL) as ex:
-        res = ex.map(lambda i: _ask(llm, system, "FACTS:\n" + json.dumps(facts(i), indent=1), Overview, ctx.log, i["id"]), ctx.candidates)
-        for i, v in zip(ctx.candidates, res):
-            if v:
-                i.update(v.model_dump())
-                i["judged"] = True
+
+    def overview_one(i):
+        i.setdefault("judged", False)
+        v = _ask(llm, system, "FACTS:\n" + json.dumps(facts(i), indent=1), Overview, ctx.log, i["id"])
+        if v:
+            i.update(v.model_dump())
+            i["judged"] = True
 
     def detail(i):
         user = "FACTS:\n" + json.dumps(facts(i), indent=1) + "\n\nCODE:\n" + json.dumps(snippets(i, ctx.repo, ctx.tree), indent=1)
@@ -294,32 +342,102 @@ def run(ctx) -> None:
         i["detail"] = check_detail(i, d) if d else None
 
     if review_llm is None:
+        with ThreadPoolExecutor(PARALLEL) as ex:
+            list(ex.map(overview_one, ctx.candidates))
         ctx.issues = top(ctx.candidates)
         with ThreadPoolExecutor(PARALLEL) as ex:
             list(ex.map(detail, ctx.issues))
     else:
-        # 2. the reviewer reads the code for every candidate: confirm, revise or discard; it also writes the detail
+        # 2. the reviewer reads the code directly (no blind first-pass claim), highest impact first, stopping once
+        #    TOP findings survive and no remaining candidate can beat the TOP-th surviving impact score.
         tools = Tools(ctx.repo, ctx.sha, ctx.tree)
+        budget_hit = False
 
-        def review_one(i):
-            claim = {k: i.get(k) for k in ("verdict", "title", "explanation", "suggested_fix")}
-            user = ("FACTS:\n" + json.dumps(facts(i), indent=1) + "\n\nCODE:\n" + json.dumps(snippets(i, ctx.repo, ctx.tree), indent=1)
-                    + "\n\nCLAIM (first pass, no code seen):\n" + json.dumps(claim, indent=1))
+        def review_one(i, fallback_detail: bool = True):
+            nonlocal budget_hit
+            user = "FACTS:\n" + json.dumps(facts(i), indent=1) + "\n\nCODE:\n" + json.dumps(snippets(i, ctx.repo, ctx.tree), indent=1)
             r = None
             try:
                 r = review_llm.agent(REVIEW_SYSTEM, user, TOOL_SPECS, tools.call, Review, max_turns=REVIEW_TURNS)
             except Budget as e:
+                budget_hit = True
                 ctx.log(f"[judge] {e}")
-            except Exception as e:  # a failing review must not lose the first-pass result
+            except Exception as e:  # a failing review must not lose the deterministic result
                 ctx.log(f"[judge] {i['id']} review: {type(e).__name__}: {e}")
             if r is None:
                 i["review"] = None
-                detail(i)
+                if fallback_detail:
+                    overview_one(i)
+                    detail(i)
             else:
-                apply_review(i, r, tools)
+                apply_review(i, r, tools, ctx=ctx)
 
         pool = to_review(ctx.candidates)
-        kept = select(pool, review_one, want=len(pool))
+        kept = select(pool, review_one, want=TOP, stop=lambda: budget_hit, bound=True)
+
+        # 3. if fewer than TOP real findings survived, extend the search into consensus overflow and fallback search
+        #    (keeping the exact same code-review bar; never fabricating findings when nothing survives)
+        if len(top(kept, TOP)) < TOP and not budget_hit:
+            def _assign_ids(items: list[dict], start: int) -> list[dict]:
+                out = []
+                for k, c in enumerate(items, start=start):
+                    item = dict(c)
+                    item["id"] = f"{item['kind']}-{k}"
+                    item["judged"] = False
+                    out.append(item)
+                return out
+
+            def _extra_one(i):
+                review_one(i, fallback_detail=False)
+
+            def _extra_kept(i):
+                return i.get("review") is not None and not i.get("discarded") and i.get("verdict") != "intended"
+
+            extra_kept: list[dict] = []
+            extra_reviewed_ov = 0
+            extra_reviewed_fb = 0
+            fb_found = 0
+            next_id = len(ctx.candidates) + 1
+            remaining_limit = MAX_EXTRA_REVIEW
+            seen_for_expand = list(ctx.candidates)
+
+            overflow = _assign_ids(to_review(ctx.overflow), next_id) if ctx.overflow else []
+            if overflow and remaining_limit > 0 and not budget_hit:
+                need = TOP - len(top(kept, TOP))
+                got = select(overflow, _extra_one, want=need, keep=_extra_kept, limit=remaining_limit, stop=lambda: budget_hit)
+                tried_ov = sum(1 for c in overflow if "review" in c)
+                reviewed_ov = [c for c in overflow if c.get("review") is not None]
+                ctx.candidates.extend(reviewed_ov)
+                seen_for_expand.extend(overflow)
+                extra_kept.extend(got)
+                extra_reviewed_ov = len(reviewed_ov)
+                remaining_limit -= tried_ov
+                next_id += len(overflow)
+
+            if len(top(kept + extra_kept, TOP)) < TOP and remaining_limit > 0 and not budget_hit:
+                raw_fb = detect.expand(ctx, seen_for_expand)
+                fb_found = len(raw_fb)
+                fallback = _assign_ids(to_review(raw_fb), next_id)
+                if fallback:
+                    need = TOP - len(top(kept + extra_kept, TOP))
+                    got = select(fallback, _extra_one, want=need, keep=_extra_kept, limit=remaining_limit, stop=lambda: budget_hit)
+                    reviewed_fb = [c for c in fallback if c.get("review") is not None]
+                    ctx.candidates.extend(reviewed_fb)
+                    extra_kept.extend(got)
+                    extra_reviewed_fb = len(reviewed_fb)
+
+            kept = kept + extra_kept
+            if extra_reviewed_ov or extra_reviewed_fb or fb_found:
+                ctx.expand_stats = {
+                    "overflow_available": len(ctx.overflow),
+                    "overflow_reviewed": extra_reviewed_ov,
+                    "fallback_found": fb_found,
+                    "fallback_reviewed": extra_reviewed_fb,
+                    "kept": len(extra_kept),
+                }
+                ctx.log(f"[judge] extended search: reviewed {extra_reviewed_ov} overflow + {extra_reviewed_fb} fallback, "
+                        f"kept {len(extra_kept)} more")
+
         ctx.discarded = [{"id": i["id"], "title": i.get("title") or i["id"], "reason": i["review"]["reason"]}
                          for i in ctx.candidates if i.get("discarded")]
         ctx.issues = top(kept)

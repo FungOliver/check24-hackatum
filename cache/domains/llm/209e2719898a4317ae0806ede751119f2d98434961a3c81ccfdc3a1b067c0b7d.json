@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 67,
+    "comment": "This line checks the Api class SyncOperation inside the DAL, against the layering. Move the sync operation contract to the DAL."
+   }
+  ]
+ }
+}

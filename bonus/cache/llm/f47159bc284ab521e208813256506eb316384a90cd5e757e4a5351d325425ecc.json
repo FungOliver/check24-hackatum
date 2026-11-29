@@ -1,0 +1,44 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 5607,
+ "output_tokens": 2304,
+ "cost_usd": 0.0019,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "acceptable_tradeoff",
+  "summary": "The change adds group membership admin events for SCIM patches. The model module now imports a core SPI type, creating a new dependency between the modules.",
+  "cited_commits": [
+   "b7dbefc02d",
+   "8ccf3887c7",
+   "0cbbed9f94",
+   "8511ead9ef"
+  ],
+  "claims": [
+   {
+    "claim": "The core SPI declares a default pollMembershipChanges hook for providers to report group membership changes.",
+    "snapshot": "after",
+    "file": "scim/core/src/main/java/org/keycloak/scim/resource/spi/ScimResourceTypeProvider.java",
+    "start": 155,
+    "end": 155,
+    "quote": "default List<MembershipChange> pollMembershipChanges() {"
+   },
+   {
+    "claim": "The user provider overrides the hook and clears recorded changes after each poll.",
+    "snapshot": "after",
+    "file": "scim/model/src/main/java/org/keycloak/scim/model/user/UserResourceTypeProvider.java",
+    "start": 72,
+    "end": 76,
+    "quote": "public List<MembershipChange> pollMembershipChanges() {"
+   },
+   {
+    "claim": "The user model provider imports the core SPI MembershipChange type.",
+    "snapshot": "after",
+    "file": "scim/model/src/main/java/org/keycloak/scim/model/user/UserResourceTypeProvider.java",
+    "start": 42,
+    "end": 42,
+    "quote": "import org.keycloak.scim.resource.spi.MembershipChange;"
+   }
+  ]
+ }
+}

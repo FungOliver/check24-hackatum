@@ -410,3 +410,322 @@ def test_annotate_stage_after_offline_judge(tmp_path):
     annotate.run(ctx)
     # nothing decided what the problem is, so the tours show nothing rather than every import
     assert ctx.issues and all(i["tour"] == [] for i in ctx.issues) and "annotate" in ctx.llm_stats
+
+
+# ---------------------------------------------------------------------------------------------- extended search
+
+def test_split_ranked_keeps_overflow_past_per_kind():
+    found = [{"kind": "back", "title": f"t{k}", "score": float(20 - k), "impact": {"score": float(20 - k)}} for k in range(11)]
+    primary, overflow = detect.split_ranked(found, per_kind=8)
+    assert len(primary) == 8 and len(overflow) == 3
+    assert [c["id"] for c in primary] == [f"back-{k}" for k in range(1, 9)]
+    assert [c["title"] for c in overflow] == ["t8", "t9", "t10"]
+
+
+def test_expanded_back_finds_asymmetric_internal_leak(tmp_path):
+    # app imports 12 core classes; core imports 1 internal app class (below MIN_BACK_IMPORTS = 3, but 1 vs 12)
+    files = {}
+    for i in range(6):
+        files[f"src/core/Core{i}.java"] = _java("core", f"Core{i}", [f"core.Core{(i + 1) % 6}"] + (["app.App0"] if i == 0 else []))
+        files[f"src/app/App{i}.java"] = _java("app", f"App{i}", [f"app.App{(i + 1) % 6}", f"core.Core{i}", f"core.Core{(i + 1) % 6}"])
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    _commit(tmp_path, files, "init", "2026-01-15T12:00:00Z")
+    ctx = _run(tmp_path)
+    assert not any(c["kind"] == "back" for c in ctx.candidates)
+    extra = detect.expand(ctx, ctx.candidates)
+    back = [c for c in extra if c["kind"] == "back"]
+    assert len(back) == 1 and back[0]["modules"] == ["core", "app"] and back[0]["expanded"] is True
+    assert back[0]["directions"][0]["imports"] == 1 and back[0]["directions"][1]["imports"] == 12
+
+
+def test_judge_extends_search_when_fewer_than_top_survive(tmp_path, monkeypatch):
+    ctx = _run(_repo(tmp_path))
+    assert len(ctx.candidates) == 1
+    base = dict(ctx.candidates[0])
+    # add 2 overflow candidates with distinct impact scores; initial candidate will be discarded
+    ov1 = {**base, "title": "ov-keep", "impact": {"score": 40.0, "files": 2, "changes": 2, "imports": 2, "internal": 2, "reason": "r"}}
+    ov2 = {**base, "title": "ov-drop", "impact": {"score": 30.0, "files": 2, "changes": 2, "imports": 2, "internal": 2, "reason": "r"}}
+    fb1 = {**base, "title": "fb-keep", "impact": {"score": 50.0, "files": 2, "changes": 2, "imports": 2, "internal": 2, "reason": "r"}, "expanded": True}
+    ctx.overflow = [ov1, ov2]
+    ctx.offline = False
+
+    ev = [{"file": "src/billing/Invoice0.java", "line": 2, "quote": "import shop.orders.Order0;", "shows": "proof"}]
+    # decisions keyed by impact score in the first-pass claim title
+    decisions = {"ov-keep": ("confirm", "likely_violation"), "fb-keep": ("confirm", "likely_violation")}
+    expand_calls = []
+
+    class FakeLlm:
+        def __init__(self, *a, **kw):
+            self.model, self.client = "fake", object()
+
+        def ask(self, system, user, schema):
+            return judge.Overview(verdict="likely_violation", title="first", explanation="e", suggested_fix="f")
+
+        def agent(self, system, user, tools, run_tool, schema, max_turns=8):
+            for tag, (dec, verd) in decisions.items():
+                if f'"{tag}"' in user:
+                    return _review(dec, verd, ev)
+            return _review("discard", "intended", ev)
+
+        def stats(self):
+            return {"model": "fake", "calls": 1, "cached": 0, "cost_usd": 0.0}
+
+    ov1["modules"] = ["ov-keep", "orders"]
+    ov2["modules"] = ["ov-drop", "orders"]
+    fb1["modules"] = ["fb-keep", "orders"]
+    monkeypatch.setattr(judge, "Llm", FakeLlm)
+    monkeypatch.setattr(detect, "expand", lambda c, seen: expand_calls.append(len(seen)) or [fb1])
+
+    judge.run(ctx)
+    assert expand_calls == [3]  # 1 initial + 2 overflow already seen
+    # only the 2 confirmed extended candidates survive, ordered by impact (50.0 before 40.0)
+    assert [i["modules"][0] for i in ctx.issues] == ["fb-keep", "ov-keep"]
+    assert len(ctx.discarded) == 2
+    assert ctx.expand_stats == {"overflow_available": 2, "overflow_reviewed": 2, "fallback_found": 1, "fallback_reviewed": 1, "kept": 2}
+
+
+def test_judge_skips_extension_when_top_already_found(tmp_path, monkeypatch):
+    ctx = _run(_repo(tmp_path))
+    base = dict(ctx.candidates[0])
+    ctx.candidates = [{**base, "id": f"misplaced-{k}", "modules": [f"m{k}", "orders"],
+                       "impact": {"score": float(100 - k), "files": 2, "changes": 2, "imports": 2, "internal": 2, "reason": "r"}}
+                      for k in range(1, 6)]
+    ctx.overflow = [{**base, "modules": ["ov", "orders"]}]
+    ctx.offline = False
+    ev = [{"file": "src/billing/Invoice0.java", "line": 2, "quote": "import shop.orders.Order0;", "shows": "proof"}]
+
+    class FakeLlm:
+        def __init__(self, *a, **kw):
+            self.model, self.client = "fake", object()
+
+        def ask(self, system, user, schema):
+            return judge.Overview(verdict="likely_violation", title="first", explanation="e", suggested_fix="f")
+
+        def agent(self, system, user, tools, run_tool, schema, max_turns=8):
+            assert '"ov"' not in user
+            return _review("confirm", "likely_violation", ev)
+
+        def stats(self):
+            return {"model": "fake", "calls": 1, "cached": 0, "cost_usd": 0.0}
+
+    monkeypatch.setattr(judge, "Llm", FakeLlm)
+    monkeypatch.setattr(detect, "expand", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("should not expand")))
+
+    judge.run(ctx)
+    assert len(ctx.issues) == 5 and ctx.expand_stats == {}
+
+
+# ---------------------------------------------------------------------------------------------- detector & judge upgrades
+
+
+def test_across_domains_is_symmetric():
+    assert detect.across_domains("a", "b", {"a": 1}) is False
+    assert detect.across_domains("b", "a", {"a": 1}) is False
+    assert detect.across_domains("a", "b", {"a": 1, "b": 2}) is True
+    assert detect.across_domains("a", "b", {"a": 1, "b": 1}) is False
+
+
+def test_typescript_import_type_does_not_trigger_back(tmp_path):
+    files = {}
+    for i in range(4):
+        files[f"packages/a/src/A{i}.ts"] = (
+            f"import {{ A{(i + 1) % 4} }} from './A{(i + 1) % 4}';\n"
+            f"import {{ B{i} }} from '../../b/src/B{i}';\n"
+            f"export const A{i} = B{i};\n"
+        )
+        # b only uses `import type` back to a (zero runtime coupling)
+        files[f"packages/b/src/B{i}.ts"] = (
+            f"import {{ B{(i + 1) % 4} }} from './B{(i + 1) % 4}';\n"
+            f"import type {{ A{i} }} from '../../a/src/A{i}';\n"
+            f"export const B{i} = {i};\n"
+        )
+    files["packages/a/package.json"] = '{"name": "@demo/pkg-a"}'
+    files["packages/b/package.json"] = '{"name": "@demo/pkg-b"}'
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    _commit(tmp_path, files, "init", "2026-01-15T12:00:00Z")
+    ctx = _run(tmp_path)
+    # Declared package.json workspace names are used
+    assert ctx.clustering.module_of["packages/a/src/A0.ts"] == "pkg-a"
+    assert ctx.clustering.module_of["packages/b/src/B0.ts"] == "pkg-b"
+    # Type-only edges have kind="type" and do not create a `back` violation
+    b_to_a = [e for e in ctx.edges if "/b/" in e.src and "/a/" in e.dst]
+    assert b_to_a and all(e.kind == "type" for e in b_to_a)
+    assert not any(c["kind"] == "back" for c in ctx.candidates)
+
+
+def test_back_separates_languages_no_phantom_cycle(tmp_path):
+    # Java has only alpha -> beta; TypeScript has only beta -> alpha.
+    # Same-named folders stay one module, but neither language has a cycle!
+    files = {}
+    for i in range(5):
+        files[f"src/main/java/app/alpha/Alpha{i}.java"] = _java("alpha", f"Alpha{i}", [f"alpha.Alpha{(i + 1) % 5}", f"beta.Beta{i}"])
+        files[f"src/main/java/app/beta/Beta{i}.java"] = _java("beta", f"Beta{i}", [f"beta.Beta{(i + 1) % 5}"])
+        files[f"src/main/webapp/alpha/a{i}.ts"] = f"export const a{i} = {i};\n"
+        files[f"src/main/webapp/beta/b{i}.ts"] = f"import {{ a{i} }} from '../alpha/a{i}';\nexport const b{i} = a{i};\n"
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    _commit(tmp_path, files, "init", "2026-01-15T12:00:00Z")
+    ctx = _run(tmp_path)
+    assert ctx.clustering.module_of["src/main/java/app/alpha/Alpha0.java"] == "alpha"
+    assert ctx.clustering.module_of["src/main/webapp/alpha/a0.ts"] == "alpha"
+    assert not any(c["kind"] == "back" for c in ctx.candidates)
+
+
+def test_scattered_ignores_clean_layered_dag(tmp_path):
+    # Clean 3-layer vertical slice: ui -> service -> db (co-changed together, strictly acyclic)
+    files = {}
+    for i in range(4):
+        files[f"src/db/Db{i}.java"] = _java("db", f"Db{i}", [f"db.Db{(i + 1) % 4}"])
+        files[f"src/service/Svc{i}.java"] = _java("service", f"Svc{i}", [f"db.Db{i}", f"db.Db{(i + 1) % 4}"])
+        files[f"src/ui/Ui{i}.java"] = _java("ui", f"Ui{i}", [f"service.Svc{i}", f"service.Svc{(i + 1) % 4}"])
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    _commit(tmp_path, files, "init", "2026-01-15T12:00:00Z")
+    for k in range(4):
+        touched = {p: t + f"// edit {k}\n" for p, t in files.items()}
+        _commit(tmp_path, touched, f"feature {k}", f"2026-02-0{k + 1}T12:00:00Z")
+    ctx = _run(tmp_path)
+    assert not any(c["kind"] == "scattered" for c in ctx.candidates)
+
+
+def test_detects_pure_three_module_cycle(tmp_path):
+    # Three distinct domains with dense internal coupling: alpha -> beta (6), beta -> gamma (6), gamma -> alpha (3).
+    # No 2-node cycles exist, so `back` finds nothing, but `multi_hop_cycles` catches the 3-module cycle.
+    files = {}
+    for i in range(8):
+        a_int = [f"alpha.A{(i + d) % 8}" for d in (1, 2, 3)]
+        b_int = [f"beta.B{(i + d) % 8}" for d in (1, 2, 3)]
+        c_int = [f"gamma.C{(i + d) % 8}" for d in (1, 2, 3)]
+        files[f"src/alpha/A{i}.java"] = _java("alpha", f"A{i}", a_int + ([f"beta.B{i}"] if i < 6 else []))
+        files[f"src/beta/B{i}.java"] = _java("beta", f"B{i}", b_int + ([f"gamma.C{i}"] if i < 6 else []))
+        files[f"src/gamma/C{i}.java"] = _java("gamma", f"C{i}", c_int + ([f"alpha.A{i}"] if i < 3 else []))
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    _commit(tmp_path, files, "init", "2026-01-15T12:00:00Z")
+    ctx = _run(tmp_path)
+    assert not any(c["kind"] == "back" for c in ctx.candidates)
+    cyc = [c for c in ctx.candidates if c["kind"] == "scattered" and set(c["modules"]) == {"alpha", "beta", "gamma"}]
+    assert cyc
+    # Weakest leg (gamma -> alpha, 3 imports) is marked role='back' as the cycle-closing edge
+    assert cyc[0]["directions"][0]["from"] == "gamma" and cyc[0]["directions"][0]["to"] == "alpha"
+    assert cyc[0]["directions"][0]["role"] == "back"
+
+
+def test_recompute_impact_and_branch_and_bound_judge(tmp_path, monkeypatch):
+    ctx = _run(_repo(tmp_path))
+    base = dict(ctx.candidates[0])
+    # 7 candidates descending by impact: 100, 90, 80, 70, 60, 50, 40
+    # Candidate #1 gets narrowed (Order0..Order6 inherent, only Order7 easy_to_move) so its impact drops below 50;
+    # branch-and-bound must therefore review #6 (impact 50) but NOT #7 (impact 40 < floor after #6 survives).
+    ctx.candidates = []
+    for k, sc in enumerate((100.0, 90.0, 80.0, 70.0, 60.0, 50.0, 40.0), start=1):
+        c = {**base, "id": f"misplaced-{k}", "modules": [f"m{k}", "orders"],
+             "impact": {"score": sc, "files": 10, "changes": 10, "imports": 16, "internal": 16, "reason": "r"}}
+        ctx.candidates.append(c)
+    ctx.offline = False
+
+    ev = [{"file": "src/billing/Invoice0.java", "line": 2, "quote": "import shop.orders.Order0;", "shows": "proof"}]
+    reviewed_tags = []
+
+    class FakeLlm:
+        def __init__(self, *a, **kw):
+            self.model, self.client = "fake", object()
+
+        def ask(self, system, user, schema):
+            raise AssertionError("facts-only first pass should not run when code review is enabled")
+
+        def agent(self, system, user, tools, run_tool, schema, max_turns=8):
+            for k in range(1, 8):
+                if f'"m{k}"' in user:
+                    reviewed_tags.append(k)
+                    if k == 1:
+                        targets = [judge.TargetAssessment(target=f"Order{j}", assessment="inherent_to_design", reason="r", change="Keep")
+                                   for j in range(7)] + [
+                                   judge.TargetAssessment(target="Order7", assessment="easy_to_move", reason="r", change="Move")]
+                        return judge.Review(
+                            evidence=ev, reason="narrowed", decision="revise", verdict="likely_violation",
+                            title="narrowed", explanation="e", suggested_fix="f",
+                            analysis=judge.DetailAnswer(summary="s", expected_direction="d", targets=targets,
+                                                        start_with="Invoice0.java", steps=["a"], done_when="w", worth_it="w", caveats=""),
+                        )
+                    return _review("confirm", "likely_violation", ev)
+            return _review("discard", "intended", ev)
+
+        def stats(self):
+            return {"model": "fake", "calls": len(reviewed_tags), "cached": 0, "cost_usd": 0.0}
+
+    monkeypatch.setattr(judge, "Llm", FakeLlm)
+    judge.run(ctx)
+    # Candidate #1's impact was recomputed down from 100.0 (only Order7 kept: 2 imports connecting 3 files)
+    c1 = next(c for c in ctx.candidates if c["id"] == "misplaced-1")
+    assert c1["impact"]["original_score"] == 100.0 and c1["impact"]["score"] < 20.0
+    # Candidate #6 (initial 50.0) was reviewed because #1 dropped; #7 (initial 40.0 <= 50.0 floor) was skipped!
+    assert 6 in reviewed_tags and 7 not in reviewed_tags
+    assert [i["id"] for i in ctx.issues] == ["misplaced-2", "misplaced-3", "misplaced-4", "misplaced-5", "misplaced-6"]
+
+
+def test_declared_modules_pom_and_php_package():
+    paths = [
+        "server-spi/src/main/java/org/acme/Spi.java",
+        "services/src/main/java/org/acme/protocol/P0.java",
+        "services/src/main/java/org/acme/protocol/P1.java",
+        "services/src/main/java/org/acme/resources/R0.java",
+        "services/src/main/java/org/acme/resources/R1.java",
+        "services/src/main/java/org/acme/auth/A0.java",
+        "services/src/main/java/org/acme/auth/A1.java",
+    ]
+    aux = {
+        "server-spi/pom.xml": "<project><parent><artifactId>acme-parent</artifactId></parent><artifactId>acme-server-spi</artifactId></project>",
+        "services/pom.xml": "<project><parent><artifactId>acme-parent</artifactId></parent><artifactId>acme-services</artifactId></project>",
+    }
+    roots = {}
+    mod = module_keys(paths, max_share=0.5, aux=aux, _out_roots=roots)
+    assert mod["server-spi/src/main/java/org/acme/Spi.java"] == "server-spi"
+    # Oversized `services` (>50% of files, >=3 subfolders) splits one level deeper beneath the declared root
+    assert mod["services/src/main/java/org/acme/protocol/P0.java"] == "services/protocol"
+    assert mod["services/src/main/java/org/acme/resources/R0.java"] == "services/resources"
+    keyer = ModuleKeyer(mod, roots)
+    assert keyer.derive("server-spi/src/main/java/org/acme/Old.java") == "server-spi"
+    assert keyer.derive("services/src/main/java/org/acme/protocol/Old.java") == "services/protocol"
+
+
+def test_bottom_up_target_verdicts_stabilize_mixed_cases(tmp_path):
+    ctx = _run(_repo(tmp_path))
+    tools = Tools(ctx.repo, ctx.sha, ctx.tree)
+    ev = [{"file": "src/billing/Invoice0.java", "line": 2, "quote": "import shop.orders.Order0;", "shows": "proof"}]
+
+    def make_review(decision, verdict, targets):
+        return judge.Review(
+            evidence=ev, reason="r", decision=decision, verdict=verdict, title="t", explanation="e", suggested_fix="f",
+            analysis=judge.DetailAnswer(summary="s", expected_direction="d", targets=targets,
+                                        start_with="Invoice0.java", steps=["a"], done_when="w", worth_it="w", caveats=""),
+        )
+
+    # 1. Mixed targets (1 inherent + 1 easy_to_move): kept as `revise` even if LLM wobbled to `discard`/`intended`
+    mixed_issue = dict(ctx.candidates[0])
+    mixed_rev = make_review("discard", "intended", [
+        judge.TargetAssessment(target="Order0", assessment="inherent_to_design", reason="ok", change="Keep"),
+        judge.TargetAssessment(target="Order1", assessment="easy_to_move", reason="leak", change="Move"),
+    ])
+    judge.apply_review(mixed_issue, mixed_rev, tools, ctx=ctx)
+    assert mixed_issue["review"]["decision"] == "revise"
+    assert not mixed_issue.get("discarded")
+    assert mixed_issue["verdict"] == "likely_violation"
+    assert mixed_issue["impact"]["original_score"] == 20.0 and mixed_issue["impact"]["score"] < 20.0
+
+    # 2. All targets `inherent_to_design`: forced `discard` even if LLM returned `confirm`/`likely_violation`
+    all_inh = dict(ctx.candidates[0])
+    inh_rev = make_review("confirm", "likely_violation", [
+        judge.TargetAssessment(target="Order0", assessment="inherent_to_design", reason="ok", change="Keep"),
+        judge.TargetAssessment(target="Order1", assessment="inherent_to_design", reason="ok", change="Keep"),
+    ])
+    judge.apply_review(all_inh, inh_rev, tools, ctx=ctx)
+    assert all_inh["review"]["decision"] == "discard" and all_inh["discarded"] is True
+
+    # 3. All targets violating: `confirm`
+    all_bad = dict(ctx.candidates[0])
+    bad_rev = make_review("revise", "likely_violation", [
+        judge.TargetAssessment(target="Order0", assessment="easy_to_move", reason="leak", change="Move"),
+        judge.TargetAssessment(target="Order1", assessment="needs_refactoring", reason="leak", change="Split"),
+    ])
+    judge.apply_review(all_bad, bad_rev, tools, ctx=ctx)
+    assert all_bad["review"]["decision"] == "confirm" and not all_bad.get("discarded")
+
+

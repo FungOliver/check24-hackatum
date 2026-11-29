@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { cutoffLabel } from './data'
 import { BLUE, HOTSPOT, INK, POLARITY_COLOR } from './palette'
 import type { DriftData, MonthBucket } from './types'
 
@@ -10,7 +11,7 @@ const METRICS: { key: Key; label: string; short: string; pct: boolean; color: st
   { key: 'bugfix_share', label: 'Bug-fix commits', short: 'Bug fixes', pct: true, color: HOTSPOT, text: 'Share of the commits that fix a bug.' },
   { key: 'bugfix_rework_30d_rate', label: 'Fixed again within 30 days', short: 'Rework', pct: true, color: POLARITY_COLOR.risky, text: 'Share of the code changes whose files got a bug fix within the next 30 days.' },
   { key: 'test_touch_rate', label: 'Commits that change tests', short: 'Tests', pct: true, color: POLARITY_COLOR.healthy, text: 'Share of the code changes that also change a test.' },
-  { key: 'median_churn', label: 'Size of a typical commit', short: 'Size', pct: false, color: INK, text: 'Median lines added plus deleted per commit.' },
+  { key: 'median_churn', label: 'Size of a typical commit', short: 'Size', pct: false, color: INK, text: 'Median lines added plus deleted per code-touching commit.' },
 ]
 
 const W = 960
@@ -27,6 +28,7 @@ export function Timeline(props: { data: DriftData }) {
   const [key, setKey] = useState<Key>('commits')
   const [hover, setHover] = useState<number | null>(null)
   const { months, cutoff_month: cutoff } = props.data.timeline
+  const label = cutoffLabel(props.data.meta.cutoff || cutoff)
   const spec = METRICS.find((m) => m.key === key)!
 
   const { pts, maxY, cutX, before, after, line, area } = useMemo(() => {
@@ -66,7 +68,7 @@ export function Timeline(props: { data: DriftData }) {
           ))}
         </div>
       </div>
-      <p className="muted">{spec.text} The red line marks March 2025; the dashed lines are the averages before and after.</p>
+      <p className="muted">{spec.text} The red line marks {label}; the dashed lines are the averages before and after.</p>
 
       <div className="cd-readout">
         {h ? (
@@ -102,7 +104,7 @@ export function Timeline(props: { data: DriftData }) {
         {after !== null && <line x1={cutX} x2={W - R} y1={y(after)} y2={y(after)} stroke={spec.color} strokeOpacity={0.55} strokeDasharray="4 4" strokeWidth={1.5} />}
         <line x1={cutX} x2={cutX} y1={14} y2={T + PH} stroke={POLARITY_COLOR.risky} strokeWidth={1.5} strokeDasharray="4 3" />
         <text x={cutX + (cutX > 820 ? -8 : 8)} y={22} textAnchor={cutX > 820 ? 'end' : 'start'} fontSize={12} fontWeight={600} fill={POLARITY_COLOR.risky}>
-          March 2025
+          {label}
         </text>
         {area && <path d={area} fill="url(#cdArea)" />}
         {line && <path d={line} fill="none" stroke={spec.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />}
@@ -123,12 +125,12 @@ export function Timeline(props: { data: DriftData }) {
 
       <div className="cd-tiles">
         <div className="cd-tile white">
-          <span className="cd-tile-label">Before March 2025</span>
+          <span className="cd-tile-label">Before {label}</span>
           <span className="cd-big">{fmt(before)}</span>
           <span className="cd-hint">monthly average</span>
         </div>
         <div className="cd-tile white">
-          <span className="cd-tile-label">Since March 2025</span>
+          <span className="cd-tile-label">Since {label}</span>
           <span className="cd-big">{fmt(after)}</span>
           <span className="cd-hint">monthly average</span>
         </div>

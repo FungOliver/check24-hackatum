@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { base, day, modName, num, pct } from './data'
+import { base, cutoffLabel, day, modName, num, pct } from './data'
 import type { CodeRef, DriftData, HotspotItem } from './types'
 
 type Life = 'emerging' | 'persisting' | 'resolved'
-const LIFE: Record<Life, { label: string; text: string }> = {
-  emerging: { label: 'New', text: 'Files that became hotspots after March 2025: new files, or files whose complexity and churn surged.' },
-  persisting: { label: 'Still there', text: 'Files that were among the worst before and still are.' },
-  resolved: { label: 'Gone', text: 'Hotspots of February 2025 that were removed, split up, refactored or are no longer changed often.' },
+const LIFE_LABEL: Record<Life, string> = {
+  emerging: 'New',
+  persisting: 'Still there',
+  resolved: 'Gone',
 }
 
 const badge = (h: HotspotItem, life: Life) =>
@@ -123,14 +123,20 @@ export function Hotspots(props: { data: DriftData; code: (c: CodeRef) => void })
         <div className="card-head">
           <h2>Hotspots now</h2>
           <div className="seg" role="group" aria-label="Hotspot lifecycle">
-            {(Object.keys(LIFE) as Life[]).map((k) => (
+            {(Object.keys(LIFE_LABEL) as Life[]).map((k) => (
               <button key={k} className={life === k ? 'on' : ''} onClick={() => setLife(k)}>
-                {LIFE[k].label} {hotspots.counts[k] ?? hotspots[k].length}
+                {LIFE_LABEL[k]} {hotspots.counts[k] ?? hotspots[k].length}
               </button>
             ))}
           </div>
         </div>
-        <p className="muted">{LIFE[life].text}</p>
+        <p className="muted">
+          {life === 'emerging'
+            ? `Files that became hotspots after ${cutoffLabel(meta.cutoff)}: new files, or files whose complexity and churn surged.`
+            : life === 'resolved'
+              ? `Hotspots of ${day(meta.before.commit_date)} that were removed, split up, refactored or are no longer changed often.`
+              : 'Files that were among the worst before and still are.'}
+        </p>
         {items.length === 0 && <p className="empty">No hotspot of this kind.</p>}
         <div className="cd-hot">
           {items.map((h) => {

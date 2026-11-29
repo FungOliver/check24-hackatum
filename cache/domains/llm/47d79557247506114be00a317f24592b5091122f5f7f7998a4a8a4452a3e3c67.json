@@ -1,0 +1,82 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Administration/Controller/AdminExtensionApiController.php",
+    "line": 27,
+    "quote": " * @internal Only to be used by the admin-extension-sdk.",
+    "shows": "The controller is an internal endpoint built for the admin extension SDK, so it serves the Administration side."
+   },
+   {
+    "file": "src/Administration/Controller/AdminExtensionApiController.php",
+    "line": 44,
+    "quote": "    #[Route(path: '/api/_action/extension-sdk/run-action', name: 'api.action.extension-sdk.run-action', methods: ['POST'])]",
+    "shows": "The controller exposes an HTTP route for the admin SDK, which is the job of an Administration controller."
+   },
+   {
+    "file": "src/Administration/Controller/AdminExtensionApiController.php",
+    "line": 37,
+    "quote": "        private readonly Executor $executor,",
+    "shows": "The App classes are services the controller calls; the controller depends on App, not the reverse."
+   }
+  ],
+  "reason": "The verdict is right: the imports run from Administration to Framework/App, which is the expected direction. The suggested move is wrong, because the class is an admin SDK route and belongs in Administration.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Admin controller uses App services in the expected direction",
+  "explanation": "The controller is an admin SDK endpoint that calls app services. Administration depending on App framework code is the expected layering.",
+  "suggested_fix": "Keep AdminExtensionApiController in Administration; no change is needed.",
+  "analysis": {
+   "summary": "AdminExtensionApiController, in the Administration module, imports six classes from Framework/App. It uses Executor, AppPayloadServiceHelper and QuerySigner as injected services, and AppException for errors. AppAction builds the action object. No App class imports the controller back, so the dependency runs in the expected direction.",
+   "expected_direction": "Administration depends on the framework layer. This is the normal direction, so the imports are intended and should stay.",
+   "targets": [
+    {
+     "target": "AppAction",
+     "assessment": "inherent_to_design",
+     "reason": "The controller creates an AppAction to run an app action button, which is the purpose of this endpoint.",
+     "change": "Keep it, because the controller runs app actions."
+    },
+    {
+     "target": "Executor",
+     "assessment": "inherent_to_design",
+     "reason": "The controller injects Executor to run the app action after it checks the request.",
+     "change": "Keep it as the service the controller calls."
+    },
+    {
+     "target": "AppCollection",
+     "assessment": "easy_to_move",
+     "reason": "AppCollection appears only in a docblock type hint for the app repository. It is not used in executable code.",
+     "change": "Keep it for the docblock, or replace the docblock type if the import is judged unnecessary."
+    },
+    {
+     "target": "AppException",
+     "assessment": "inherent_to_design",
+     "reason": "The controller throws AppException for a missing parameter and an unknown app, which is the normal error type for this flow.",
+     "change": "Keep it."
+    },
+    {
+     "target": "QuerySigner",
+     "assessment": "inherent_to_design",
+     "reason": "The controller injects QuerySigner to sign the request sent to the app.",
+     "change": "Keep it."
+    },
+    {
+     "target": "AppPayloadServiceHelper",
+     "assessment": "inherent_to_design",
+     "reason": "The controller injects AppPayloadServiceHelper to build the payload for the app.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Administration/Controller/AdminExtensionApiController.php",
+   "steps": [
+    "Keep AdminExtensionApiController in the Administration module.",
+    "Decide whether the AppCollection docblock import is still needed.",
+    "Run the admin extension SDK action test to confirm the route still works."
+   ],
+   "done_when": "The controller stays in Administration and no App class imports it back.",
+   "worth_it": "No refactoring is needed. The current placement matches the admin SDK route and the layering.",
+   "caveats": "The facts do not show other callers of the controller. The move suggested in the first claim was not checked against them."
+  }
+ }
+}

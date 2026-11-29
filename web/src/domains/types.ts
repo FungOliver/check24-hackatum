@@ -186,7 +186,7 @@ export interface Report {
   url: string
   sha: string
   date: number
-  stats: { files: number; commits: number; domains: number; modules: number; llm: { model: string }; reviewed?: number; discarded?: number
+  stats: { files: number; commits: number; domains: number; modules: number; llm: { model: string; review?: { model?: string } }; reviewed?: number; discarded?: number
     clustering?: { mode: 'history' | 'static'; files: number; activity?: number; resolution?: number }
     window?: { human_commits: number; used_commits: number } }
   discarded?: { id: string; title: string; reason: string }[]

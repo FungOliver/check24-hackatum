@@ -1,51 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
 import './landing.css'
 import { Footer } from './Footer'
+import { ANALYSIS_API, ANALYSIS_STAGE, DEFAULT_ANALYSIS_MODEL, MODELS, modelLabel, type AnalysisJob } from './models'
 import { Nav } from './Nav'
 
 export interface IndexEntry { name: string; sha: string; url?: string; date?: number; issues: number }
-interface Job { name: string; state: 'queued' | 'running' | 'done' | 'error'; stage: string; stages: string[]; error?: string; started?: number }
 
-const API = './api/domains/'
-const STAGE: Record<string, string> = {
-  clone: 'Clone the repository',
-  ingest: 'Read the commit history',
-  parse: 'Read the source files',
-  couple: 'Find the imports and the files that change together',
-  cluster: 'Find the domains',
-  detect: 'Find the candidate problems',
-  judge: 'Judge each problem and check it in the code',
-  annotate: 'Comment the problem lines in each file',
-  drift: 'Trace each problem back through the history',
-  report: 'Write the report',
-}
-
-const open = (name: string) => {
-  location.href = `?repo=${encodeURIComponent(name)}`
+const open = (name: string, model?: string) => {
+  const q = new URLSearchParams({ repo: name })
+  if (model) q.set('model', model)
+  location.href = `?${q}`
 }
 
 /** Start page: paste a GitHub link, follow the analysis, open the result. Lists the repositories already analysed. */
 export function Landing(props: { repos: IndexEntry[] }) {
   const [url, setUrl] = useState('')
-  const [job, setJob] = useState<Job | null>(null)
+  const [model, setModel] = useState(DEFAULT_ANALYSIS_MODEL)
+  const [job, setJob] = useState<AnalysisJob | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const timer = useRef<number | undefined>(undefined)
 
   useEffect(() => () => window.clearInterval(timer.current), [])
 
-  const poll = (name: string) => {
+  const poll = (name: string, chosenModel: string) => {
     window.clearInterval(timer.current)
+    const qs = `?model=${encodeURIComponent(chosenModel)}`
     timer.current = window.setInterval(async () => {
       setNow(Date.now())
       try {
-        const r = await fetch(API + 'jobs/' + encodeURIComponent(name))
+        const r = await fetch(ANALYSIS_API + 'jobs/' + encodeURIComponent(name) + qs)
         if (!r.ok) return
-        const j: Job = await r.json()
+        const j: AnalysisJob = await r.json()
         setJob(j)
         if (j.state === 'done') {
           window.clearInterval(timer.current)
-          open(j.name)
+          open(j.name, j.model ?? chosenModel)
         } else if (j.state === 'error') window.clearInterval(timer.current)
       } catch {
         /* the next poll tries again */
@@ -58,15 +48,19 @@ export function Landing(props: { repos: IndexEntry[] }) {
     setErr(null)
     if (!url.trim()) return
     try {
-      const r = await fetch(API + 'analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) })
+      const r = await fetch(ANALYSIS_API + 'analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, model }),
+      })
       const body = await r.json().catch(() => ({}))
       if (!r.ok) {
         setErr(body.detail ?? 'The server did not accept the link.')
         return
       }
-      if (body.state === 'done') return open(body.name)
+      if (body.state === 'done') return open(body.name, body.model ?? model)
       setJob(body)
-      poll(body.name)
+      poll(body.name, body.model ?? model)
     } catch {
       setErr('The analysis server is not available. Start it with "uv run domains serve" in analyzer/.')
     }
@@ -75,6 +69,7 @@ export function Landing(props: { repos: IndexEntry[] }) {
   const busy = job && (job.state === 'queued' || job.state === 'running')
   const at = job ? job.stages.indexOf(job.stage) : -1
   const secs = job?.started ? Math.max(0, Math.round(now / 1000 - job.started)) : 0
+  const selectedModel = MODELS.find((m) => m.id === model)
 
   return (
     <div className="landing">
@@ -105,12 +100,33 @@ export function Landing(props: { repos: IndexEntry[] }) {
             {busy ? 'Analysing…' : 'Analyse'}
           </button>
         </form>
+        <div className="model-row">
+          <span className="model-label">Model</span>
+          <div className="seg" role="group" aria-label="Analysis model">
+            {MODELS.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className={model === m.id ? 'on' : ''}
+                disabled={!!busy}
+                title={m.hint}
+                onClick={() => setModel(m.id)}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+          {selectedModel && <span className="model-hint">{selectedModel.hint}</span>}
+        </div>
         {err && <p className="lerr">{err}</p>}
 
         {job && (
           <div className="progress">
             <div className="progress-head">
-              <strong>{job.name}</strong>
+              <strong>
+                {job.name}
+                {job.model ? <span className="progress-model"> · {modelLabel(job.model)}</span> : null}
+              </strong>
               <span>{job.state === 'queued' ? 'In the queue' : job.state === 'error' ? 'Stopped' : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`}</span>
             </div>
             <ol>
@@ -119,7 +135,7 @@ export function Landing(props: { repos: IndexEntry[] }) {
                 return (
                   <li key={s} className={cls}>
                     <span className="dot" />
-                    {STAGE[s] ?? s}
+                    {ANALYSIS_STAGE[s] ?? s}
                   </li>
                 )
               })}

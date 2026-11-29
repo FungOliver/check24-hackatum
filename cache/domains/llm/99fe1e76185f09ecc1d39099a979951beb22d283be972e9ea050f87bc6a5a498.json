@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 24,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 25,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 49,
+    "comment": "Line 49 couples the Framework/Api controller to the System UserDefinition class, against the layering. Use a published interface or move this dependency out of the controller."
+   },
+   {
+    "id": "q1",
+    "relevant": false,
+    "line": 24,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 49,
+    "comment": ""
+   }
+  ]
+ }
+}

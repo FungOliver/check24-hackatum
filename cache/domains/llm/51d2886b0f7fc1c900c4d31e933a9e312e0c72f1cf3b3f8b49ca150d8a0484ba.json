@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 32,
+    "comment": "Line 32 injects the System class SystemConfigService into a Framework/Mcp tool. Move config access behind a framework-owned interface."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 32,
+    "comment": ""
+   }
+  ]
+ }
+}

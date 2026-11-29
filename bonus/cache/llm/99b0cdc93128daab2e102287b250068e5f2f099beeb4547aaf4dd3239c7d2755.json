@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 1770,
+ "output_tokens": 2368,
+ "cost_usd": 0.001701,
+ "output": {
+  "intent": "accidental_coupling",
+  "drift_assessment": "acceptable_tradeoff",
+  "summary": "Administration and Storefront each have a runNpmAudit.ts script that imports one shared file from .github/bin. The nine co-changes are npm audit fix commits made between September and November 2026. The shared file couples both packages to one audit policy, which is an acceptable trade-off.",
+  "cited_commits": [
+   "dc99ea85b5",
+   "7e22bd51f4",
+   "81c97a12bf"
+  ],
+  "claims": [
+   {
+    "claim": "The Administration audit script imports runNpmAudit from a shared file in the .github/bin directory.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/runNpmAudit.ts",
+    "start": 2,
+    "end": 2,
+    "quote": "import { runNpmAudit } from '../../../../../../.github/bin/js/run-npm-audit.ts';"
+   },
+   {
+    "claim": "The Storefront audit script imports the same shared runNpmAudit file from the .github/bin directory.",
+    "snapshot": "after",
+    "file": "src/Storefront/Resources/app/storefront/scripts/runNpmAudit.ts",
+    "start": 2,
+    "end": 2,
+    "quote": "import { runNpmAudit } from '../../../../../../.github/bin/js/run-npm-audit.ts';"
+   },
+   {
+    "claim": "The Storefront script carries the same vulnerability policy guidance as the shared audit tooling.",
+    "snapshot": "after",
+    "file": "src/Storefront/Resources/app/storefront/scripts/runNpmAudit.ts",
+    "start": 7,
+    "end": 7,
+    "quote": "When a new vulnerability is reported, prefer fixing it over ignoring:"
+   }
+  ]
+ }
+}

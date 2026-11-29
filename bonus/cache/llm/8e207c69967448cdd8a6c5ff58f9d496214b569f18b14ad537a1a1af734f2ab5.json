@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 1125,
+ "output_tokens": 1603,
+ "cost_usd": 0.00121,
+ "output": {
+  "intent": "cleanup_and_deprecation",
+  "drift_assessment": "acceptable_tradeoff",
+  "summary": "The core entry file now imports i18n helpers from core/helper, which adds one new reference. This creates a mutual cycle between typescript/core and typescript/core/helper. The import supports reporting of deprecated i18n usages while the $tc removal is postponed to 6.9.",
+  "cited_commits": [
+   "9034442ecf"
+  ],
+  "claims": [
+   {
+    "claim": "shopware.ts imports createDeprecatedTc and createTranslate from the core i18n-legacy-syntax helper module.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/core/shopware.ts",
+    "start": 46,
+    "end": 46,
+    "quote": "import { createDeprecatedTc, createTranslate } from 'src/core/helper/i18n-legacy-syntax.helper';"
+   }
+  ]
+ }
+}

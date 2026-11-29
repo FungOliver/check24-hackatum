@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 1009,
+ "output_tokens": 1662,
+ "cost_usd": 0.001041,
+ "output": {
+  "intent": "accidental_coupling",
+  "drift_assessment": "concerning",
+  "summary": "The sw-extension service now imports a type from the store module, creating a mutual cycle. The import is type-only and is removed at build time, but the module graph now has a cycle.",
+  "cited_commits": [
+   "4b5ea879df"
+  ],
+  "claims": [
+   {
+    "claim": "The sw-extension service imports ContextStore from the store module using a type-only import.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-extension/service/extension-store-action.service.ts",
+    "start": 3,
+    "end": 3,
+    "quote": "import type { ContextStore } from 'src/app/store/context.store';"
+   }
+  ]
+ }
+}

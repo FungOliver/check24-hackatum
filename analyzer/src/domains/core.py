@@ -51,7 +51,7 @@ class Edge:
 
     src: str
     dst: str
-    kind: str = "import"  # import | public (via a package's published entry) | ref (same-package name, no import line)
+    kind: str = "import"  # import | public (via a package's published entry) | type (TS type-only) | ref (same-package name, no import line)
     weight: float = 1.0
     line: int = 0  # line of the import statement in src (0 = no import line)
 

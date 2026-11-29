@@ -114,6 +114,12 @@ def _files(ctx, paths: list[str]) -> list[dict]:
              "imported_by": ctx.fan_in.get(p, 0), "commits": ctx.cochange.changes.get(p, 0)} for p in paths[:MAX_FILES]]
 
 
+def report_model(doc: dict) -> str:
+    """The primary LLM model recorded in a report (review model if present, else overview model)."""
+    llm = (doc.get("stats") or {}).get("llm") or {}
+    return (llm.get("review") or {}).get("model") or llm.get("model") or ""
+
+
 def run(ctx) -> None:
     cl = ctx.clustering
     links = _module_imports(ctx)
@@ -148,6 +154,7 @@ def run(ctx) -> None:
                   "domains": len(cl.clusters), "modules": len(set(cl.module_of.values())),
                   "candidates": len(ctx.candidates), "llm": ctx.llm_stats,
                   "reviewed": sum(1 for i in ctx.candidates if i.get("review")), "discarded": len(ctx.discarded),
+                  **({"expanded": ctx.expand_stats} if ctx.expand_stats else {}),
                   "clustering": {k: v for k, v in cl.info.items() if k != "tried"}, "window": ctx.cochange.window},
         "discarded": ctx.discarded,
         "drift": {k: v for k, v in ctx.drift.items() if k != "graph_by"} or None,
@@ -156,7 +163,22 @@ def run(ctx) -> None:
     }
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     ctx.out_path = OUT_DIR / f"{ctx.name}.json"
-    ctx.out_path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    cur_model = report_model(doc)
+    # preserve an earlier report produced by a different model under `<name>--<model>.json` before overwriting `<name>.json`
+    if ctx.out_path.exists():
+        try:
+            prev_text = ctx.out_path.read_text()
+            prev_model = report_model(json.loads(prev_text))
+        except (OSError, ValueError):
+            prev_text, prev_model = "", ""
+        if prev_model and prev_model != cur_model:
+            prev_path = OUT_DIR / f"{ctx.name}--{prev_model}.json"
+            if not prev_path.exists():
+                prev_path.write_text(prev_text)
+    payload = json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
+    ctx.out_path.write_text(payload)
+    if cur_model:
+        (OUT_DIR / f"{ctx.name}--{cur_model}.json").write_text(payload)
     idx_path = OUT_DIR / "index.json"
     idx = json.loads(idx_path.read_text()) if idx_path.exists() else []
     idx = sorted({r["name"]: r for r in [*idx, {"name": ctx.name, "sha": ctx.sha, "url": ctx.url, "date": ctx.date, "issues": len(issues)}]}.values(), key=lambda r: r["name"])

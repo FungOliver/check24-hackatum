@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 6067,
+ "output_tokens": 2560,
+ "cost_usd": 0.002092,
+ "output": {
+  "intent": "accidental_coupling",
+  "drift_assessment": "concerning",
+  "summary": "The storage-private module class UserStorageManager now calls UserManager to remove invalid users. Five co-changes link server/model/storage-private and server/services, so a change in one area can break the other.",
+  "cited_commits": [
+   "f323cd4f08",
+   "a848ddea12",
+   "597481c0a2"
+  ],
+  "claims": [
+   {
+    "claim": "UserStorageManager calls UserManager to remove invalid users during federated user cleanup.",
+    "snapshot": "after",
+    "file": "model/storage-private/src/main/java/org/keycloak/storage/UserStorageManager.java",
+    "start": 288,
+    "end": 288,
+    "quote": "new UserManager(session).removeUser(realmModel, deletedUser"
+   },
+   {
+    "claim": "The same class reads the local user store through UserStoragePrivateUtil before it removes a user.",
+    "snapshot": "after",
+    "file": "model/storage-private/src/main/java/org/keycloak/storage/UserStorageManager.java",
+    "start": 285,
+    "end": 285,
+    "quote": "UserStoragePrivateUtil.userLocalStorage(session).getUserById(realmModel, userId);"
+   },
+   {
+    "claim": "Paged user queries call countQueryWithGracefulDegradation on the local storage provider.",
+    "snapshot": "after",
+    "file": "model/storage-private/src/main/java/org/keycloak/storage/UserStorageManager.java",
+    "start": 348,
+    "end": 348,
+    "quote": "countQueryWithGracefulDegradation(localStorage, countQuery, 0, firstResult + 1);"
+   }
+  ]
+ }
+}

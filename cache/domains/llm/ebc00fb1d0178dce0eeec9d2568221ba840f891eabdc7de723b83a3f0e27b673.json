@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 26,
+    "comment": "Line 26 makes the DAL return a Payment exception by name. The DAL must not know Checkout classes. Move the Payment mapping into Checkout through a registration hook."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 34,
+    "comment": "Line 34 makes the DAL return a Shipping exception by name. The DAL must not know Checkout classes. Move the Shipping mapping into Checkout through a registration hook."
+   }
+  ]
+ }
+}

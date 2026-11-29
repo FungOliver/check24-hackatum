@@ -94,3 +94,172 @@ def test_run_writes_page_data(repo, tmp_path, monkeypatch):
 def test_invalid_name_is_refused(repo, tmp_path):
     with pytest.raises(RuntimeError, match="Invalid"):
         beforeafter.run("../evil", repo, llm=False, out_root=tmp_path)
+
+
+def test_custom_cutoff_writes_separate_dir_and_updates_verdict(repo, tmp_path, monkeypatch):
+    monkeypatch.setattr(beforeafter, "MIN_FILES", 1)
+    assert beforeafter.out_dir_name("shop", "2025-03-01") == "shop"
+    assert beforeafter.out_dir_name("shop", "2025-06-01") == "shop--2025-06-01"
+    assert beforeafter.format_cutoff("2025-06-01") == "June 2025"
+    assert beforeafter.format_cutoff("2025-06-15") == "Jun 15, 2025"
+
+    out = beforeafter.run("shop-test-no-yaml", repo, cutoff="2025-06-01", llm=False, out_root=tmp_path / "out", log=lambda m: None)
+    assert out.name == "shop-test-no-yaml--2025-06-01"
+    d = json.loads((out / "drift.json").read_text())
+    assert d["meta"]["cutoff"] == "2025-06-01T00:00:00Z"
+    assert d["meta"]["before"]["commit_date"] == "2025-05-01"
+    assert d["meta"]["after"]["commit_date"] == "2025-08-01"
+    assert "March 2025" not in d["verdict"]["headline"]
+
+    with pytest.raises(RuntimeError, match="no commit after"):
+        beforeafter.config_for("shop-test-no-yaml", repo, cutoff="2026-01-01")
+    with pytest.raises(ValueError, match="YYYY-MM-DD"):
+        beforeafter.parse_cutoff("not-a-date")
+
+
+def test_server_model_and_codedrift_cutoff_endpoints(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from domains import llm, server
+
+    out_dir = tmp_path / "out"
+    work_dir = tmp_path / "work"
+    cd_out = out_dir / "codedrift"
+    out_dir.mkdir()
+    work_dir.mkdir()
+    (work_dir / "demo").mkdir()
+    (out_dir / "demo.json").write_text(json.dumps({
+        "name": "demo", "url": "https://github.com/acme/demo",
+        "stats": {"llm": {"model": "claude-sonnet-5-5", "review": {"model": "claude-sonnet-5-5"}}},
+    }))
+
+    monkeypatch.setattr(server, "OUT_DIR", out_dir)
+    monkeypatch.setattr(server, "WORK", work_dir)
+    monkeypatch.setattr(beforeafter, "OUT", cd_out)
+    monkeypatch.setattr(server, "_remote", lambda _p: "https://github.com/acme/demo")
+    # keep background workers from executing real pipelines during endpoint contract tests
+    monkeypatch.setattr(server.Jobs, "work", lambda self, name, job: None)
+    monkeypatch.setattr(server.CodeDriftJobs, "work", lambda self, key, job: None)
+
+    client = TestClient(server.create_app())
+
+    r = client.get("/api/domains/models")
+    assert r.status_code == 200
+    assert r.json()["models"] == list(llm.MODELS)
+
+    # unknown model rejected
+    assert client.post("/api/domains/analyze", json={"url": "acme/demo", "model": "unknown-model"}).status_code == 400
+
+    # same model as existing report returns done immediately
+    r = client.post("/api/domains/analyze", json={"url": "acme/demo", "model": "claude-sonnet-5-5"})
+    assert r.status_code == 200
+    assert r.json()["existing"] is True and r.json()["model"] == "claude-sonnet-5-5"
+
+    # different model queues a new run instead of reusing existing report
+    r = client.post("/api/domains/analyze", json={"url": "acme/demo", "model": "claude-opus-5-5"})
+    assert r.status_code == 200
+    assert r.json().get("existing") is None
+    assert r.json()["model"] == "claude-opus-5-5"
+
+    # codedrift: invalid cutoff / model rejected
+    assert client.post("/api/domains/codedrift/demo", json={"cutoff": "bad-date"}).status_code == 400
+    assert client.post("/api/domains/codedrift/demo", json={"model": "bad-model"}).status_code == 400
+    assert client.get("/api/domains/codedrift/demo?cutoff=bad-date").status_code == 400
+
+    # codedrift: custom cutoff + model accepted and keyed separately from default
+    r = client.post("/api/domains/codedrift/demo", json={"cutoff": "2025-06-01", "model": "claude-sonnet-5-5"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["cutoff"] == "2025-06-01"
+    assert body["dir"] == "demo--2025-06-01--claude-sonnet-5-5"
+    assert body["model"] == "claude-sonnet-5-5"
+
+    # default cutoff still accepted with empty POST body
+    r = client.post("/api/domains/codedrift/demo")
+    assert r.status_code == 200
+    assert r.json()["cutoff"] == "2025-03-01"
+    assert r.json()["dir"] == "demo"
+
+    # saved per-model reports are listed and reused without regenerating
+    (out_dir / "demo--claude-opus-5-5.json").write_text(json.dumps({
+        "name": "demo", "url": "https://github.com/acme/demo",
+        "stats": {"llm": {"model": "claude-opus-5-5", "review": {"model": "claude-opus-5-5"}}},
+    }))
+    r = client.get("/api/domains/reports/demo")
+    assert r.status_code == 200
+    assert r.json()["saved_models"] == ["claude-sonnet-5-5", "claude-opus-5-5"]
+
+    r = client.post("/api/domains/analyze", json={"url": "acme/demo", "model": "claude-opus-5-5"})
+    assert r.status_code == 200
+    assert r.json()["existing"] is True and r.json()["file"] == "demo--claude-opus-5-5.json"
+
+
+def test_report_preserves_previous_model_file(tmp_path, monkeypatch):
+    """Writing a report with a new model preserves an existing `<name>.json` under `<name>--<prev_model>.json`."""
+    from types import SimpleNamespace
+
+    from domains.pipelines import Context, report
+
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    monkeypatch.setattr(report, "OUT_DIR", out_dir)
+    (out_dir / "demo.json").write_text(json.dumps({
+        "name": "demo", "issues": [{"id": "sonnet-issue"}],
+        "stats": {"llm": {"model": "claude-sonnet-5-5", "review": {"model": "claude-sonnet-5-5"}}},
+    }))
+
+    ctx = Context(name="demo", repo=tmp_path)
+    ctx.sha, ctx.date, ctx.url = "abc1234", 1700000000, "https://github.com/acme/demo"
+    ctx.cochange = SimpleNamespace(commits=[], changes={}, window={})
+    ctx.clustering = SimpleNamespace(module_of={}, clusters={}, info={})
+    ctx.llm_stats = {"model": "claude-opus-5-5", "review": {"model": "claude-opus-5-5"}}
+    report.run(ctx)
+
+    assert (out_dir / "demo--claude-sonnet-5-5.json").exists()
+    assert json.loads((out_dir / "demo--claude-sonnet-5-5.json").read_text())["issues"] == [{"id": "sonnet-issue"}]
+    assert (out_dir / "demo--claude-opus-5-5.json").exists()
+    assert report.report_model(json.loads((out_dir / "demo--claude-opus-5-5.json").read_text())) == "claude-opus-5-5"
+    assert report.report_model(json.loads((out_dir / "demo.json").read_text())) == "claude-opus-5-5"
+
+
+def test_server_codedrift_custom_cutoff_end_to_end(repo, tmp_path, monkeypatch):
+    """Full round-trip through FastAPI: POST custom cutoff -> worker writes drift.json -> GET serves it under /domains-data."""
+    import time
+
+    from fastapi.testclient import TestClient
+
+    from domains import server
+
+    out_dir = tmp_path / "out"
+    work_dir = tmp_path / "work"
+    out_dir.mkdir()
+    work_dir.mkdir()
+    (work_dir / "shop-e2e").symlink_to(repo)
+    (out_dir / "shop-e2e.json").write_text(json.dumps({"name": "shop-e2e", "url": "https://github.com/acme/shop"}))
+
+    monkeypatch.setattr(beforeafter, "MIN_FILES", 1)
+    monkeypatch.setattr(server, "OUT_DIR", out_dir)
+    monkeypatch.setattr(server, "WORK", work_dir)
+    monkeypatch.setattr(beforeafter, "OUT", out_dir / "codedrift")
+    # avoid LLM calls during test
+    real_run = beforeafter.run
+    monkeypatch.setattr(beforeafter, "run", lambda *a, **kw: real_run(*a, **{**kw, "llm": False, "out_root": out_dir / "codedrift"}))
+
+    client = TestClient(server.create_app())
+    r = client.post("/api/domains/codedrift/shop-e2e", json={"cutoff": "2025-06-01"})
+    assert r.status_code == 200
+    assert r.json()["cutoff"] == "2025-06-01"
+    assert r.json()["dir"] == "shop-e2e--2025-06-01"
+
+    for _ in range(100):
+        j = client.get("/api/domains/codedrift/shop-e2e?cutoff=2025-06-01").json()
+        if j["state"] in ("done", "error"):
+            break
+        time.sleep(0.05)
+    assert j["state"] == "done", j
+
+    data_resp = client.get("/domains-data/codedrift/shop-e2e--2025-06-01/drift.json")
+    assert data_resp.status_code == 200
+    doc = data_resp.json()
+    assert doc["meta"]["cutoff"] == "2025-06-01T00:00:00Z"
+    assert doc["meta"]["before"]["commit_date"] == "2025-05-01"

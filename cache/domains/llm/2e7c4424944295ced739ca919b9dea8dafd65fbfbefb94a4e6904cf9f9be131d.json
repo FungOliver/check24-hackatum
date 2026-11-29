@@ -1,0 +1,63 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Content/MailTemplate/Service/MailDataSimulator.php",
+    "line": 22,
+    "quote": "use Shopware\\Core\\Framework\\DataAbstractionLayer\\DefinitionInstanceRegistry;",
+    "shows": "The mail template service imports the framework DAL registry, a content-to-framework dependency."
+   },
+   {
+    "file": "src/Core/Content/MailTemplate/Service/MailDataSimulator.php",
+    "line": 123,
+    "quote": "private readonly DefinitionInstanceRegistry $definitionRegistry,",
+    "shows": "The DAL registry is injected to read entity definitions, which is how a content service uses framework metadata."
+   },
+   {
+    "file": "src/Core/Content/MailTemplate/Service/MailDataSimulator.php",
+    "line": 296,
+    "quote": "$field instanceof AssociationField",
+    "shows": "The service checks DAL field types to build sample data for mail templates."
+   }
+  ],
+  "reason": "The imports go from Content/MailTemplate down to the framework layer, which is the expected direction. The reverse direction has no imports, so the coupling is not against the layering.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "MailDataSimulator uses DAL classes in the expected direction",
+  "explanation": "The mail template module uses framework DAL classes, which is the normal layering. The DAL has no imports back into the mail template module.",
+  "suggested_fix": "Keep MailDataSimulator in Content/MailTemplate/Service; no change is needed.",
+  "analysis": {
+   "summary": "The MailTemplate module imports DAL classes, which is the expected direction for a content module. The DAL has no imports back into the mail template module, so the coupling follows the layering.",
+   "expected_direction": "The expected direction is from a business module to the framework. Content/MailTemplate importing the DAL follows that direction.",
+   "targets": [
+    {
+     "target": "DefinitionInstanceRegistry",
+     "assessment": "inherent_to_design",
+     "reason": "The service reads entity definitions through the DAL registry to build sample data.",
+     "change": "Keep it, because the content service needs framework entity metadata."
+    },
+    {
+     "target": "Entity",
+     "assessment": "inherent_to_design",
+     "reason": "The service returns and caches DAL entities when it simulates mail data.",
+     "change": "Keep it, because the type is part of the DAL API."
+    },
+    {
+     "target": "EntityDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "The service inspects entity fields through their definitions.",
+     "change": "Keep it, because the definition is the DAL entry point."
+    }
+   ],
+   "start_with": "src/Core/Content/MailTemplate/Service/MailDataSimulator.php",
+   "steps": [
+    "Keep MailDataSimulator in Content/MailTemplate/Service.",
+    "Review the module again only if the DAL starts importing MailTemplate classes."
+   ],
+   "done_when": "No change is required for this finding.",
+   "worth_it": "No change is needed; the code already follows the intended layering.",
+   "caveats": "The facts count only the DAL direction. Other framework areas import MailTemplate classes, which the facts do not cover. The single importing file is large, which is a separate question from import direction."
+  }
+ }
+}

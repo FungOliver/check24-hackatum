@@ -1,0 +1,88 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Api/Controller/InfoController.php",
+    "line": 57,
+    "quote": "private readonly ActiveAppsLoader $activeAppsLoader,",
+    "shows": "The info controller depends on the app loader to report active apps."
+   },
+   {
+    "file": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+    "line": 89,
+    "quote": "(new OneToOneAssociationField('app', 'id', 'acl_role_id', AppDefinition::class, false))->addFlags(new RestrictDelete()),",
+    "shows": "The ACL role definition declares a one-to-one link to the app entity, which is a core data relation."
+   },
+   {
+    "file": "src/Core/Framework/App/AppEntity.php",
+    "line": 5,
+    "quote": "use Shopware\\Core\\Framework\\Api\\Acl\\Role\\AclRoleEntity;",
+    "shows": "The App module imports the Api ACL role entity in the main direction, so the link runs both ways inside the framework."
+   },
+   {
+    "file": "src/Core/Framework/Api/Controller/InfoController.php",
+    "line": 62,
+    "quote": "private readonly ShopIdProvider $shopIdProvider,",
+    "shows": "The info controller reads the shop ID from the App module, which is a framework service."
+   }
+  ],
+  "reason": "The code shows Framework/Api reads app data in an info endpoint and defines an app association in the ACL role. The App module also imports Api classes, which is the main direction, so the two framework modules are linked both ways by design.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Api imports six App classes; the link is part of the framework design",
+  "explanation": "The API info controller reports app state, and the ACL role entity links to its app. Both sides are core framework code, so this coupling is expected.",
+  "suggested_fix": "Keep the imports in InfoController and AclRoleDefinition as they are.",
+  "analysis": {
+   "summary": "Framework/Api imports six Framework/App classes against the main direction. Most of them sit in InfoController, which reports app and shop state, and in AclRoleDefinition, which links an ACL role to its app. Both modules are core framework code, and the App module also imports Api classes in the main direction. The coupling is therefore a built-in part of the framework, not a link between separate business domains.",
+   "expected_direction": "The main direction is Framework/App depending on Framework/Api, because apps use ACL roles and admin API sources. The back direction, Framework/Api depending on Framework/App, is small and matches the app info endpoint and the app relation in the ACL role.",
+   "targets": [
+    {
+     "target": "ActiveAppsLoader",
+     "assessment": "inherent_to_design",
+     "reason": "InfoController uses the loader to report active apps in the API info endpoint.",
+     "change": "Keep it, because the info endpoint must report app state."
+    },
+    {
+     "target": "AppDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "AclRoleDefinition declares a one-to-one association to the app entity, which is a core data relation.",
+     "change": "Keep it, because the ACL role must link to its app."
+    },
+    {
+     "target": "AppEntity",
+     "assessment": "inherent_to_design",
+     "reason": "AclRoleEntity types its app property and getApp method with the app entity.",
+     "change": "Keep it, because the entity getter returns the app type."
+    },
+    {
+     "target": "ShopIdChangeSuggestedException",
+     "assessment": "inherent_to_design",
+     "reason": "InfoController catches this app exception to handle a shop ID change.",
+     "change": "Keep it, because the controller handles this exception directly."
+    },
+    {
+     "target": "ShopIdProvider",
+     "assessment": "inherent_to_design",
+     "reason": "InfoController reads the shop ID from this provider for the info response.",
+     "change": "Keep it, because the info endpoint returns the shop ID."
+    },
+    {
+     "target": "AppUrlVerifier",
+     "assessment": "inherent_to_design",
+     "reason": "InfoController uses the verifier to check the app URL in the info response.",
+     "change": "Keep it, because the info endpoint verifies app URLs."
+    }
+   ],
+   "start_with": "src/Core/Framework/Api/Controller/InfoController.php",
+   "steps": [
+    "Keep the imports in InfoController as they are.",
+    "Keep the app association in AclRoleDefinition as it is.",
+    "Review the imports again only if the info endpoint changes its contents."
+   ],
+   "done_when": "No change is made, and the framework still builds and its tests still pass.",
+   "worth_it": "No change is worth it now. A new service layer would add code without removing a real domain conflict.",
+   "caveats": "The facts show only import counts. A full check of the framework dependencies would need more analysis of the App module."
+  }
+ }
+}

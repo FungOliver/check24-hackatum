@@ -1,0 +1,82 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Api/ApiDefinition/Generator/EntitySchemaGenerator.php",
+    "line": 102,
+    "quote": "private function getEntitySchema(EntityDefinition $definition): array",
+    "shows": "The generator takes a data layer EntityDefinition as its input, so the API layer depends on the data layer."
+   },
+   {
+    "file": "src/Core/Framework/Api/ApiDefinition/Generator/EntitySchemaGenerator.php",
+    "line": 115,
+    "quote": "'read-protected' => $definition->getProtections()->get(ReadProtection::class) !== null,",
+    "shows": "The generator reads a data layer protection rule to expose it in the API schema."
+   },
+   {
+    "file": "src/Core/Framework/Api/ApiDefinition/Generator/EntitySchemaGenerator.php",
+    "line": 159,
+    "quote": "EntityDefinitionQueryHelper::getTranslatedField($definition, $field)",
+    "shows": "The generator calls a data layer helper for translated fields, a read-only use."
+   },
+   {
+    "file": "src/Core/Framework/Api/ApiDefinition/Generator/EntitySchemaGenerator.php",
+    "line": 24,
+    "quote": "use Shopware\\Core\\Framework\\DataAbstractionLayer\\Field\\Flag\\Flag;",
+    "shows": "The Flag import has no use in the file, so it can be removed."
+   }
+  ],
+  "reason": "The code shows the Api module consumes DataAbstractionLayer definitions to build API schemas. The facts show zero imports in the reverse direction, so the coupling follows the expected layering.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "API schema generator reads data layer definitions as expected",
+  "explanation": "The API schema generator reads entity and field definitions from the data layer. The data layer never imports the API module, so the direction is correct.",
+  "suggested_fix": "Keep EntitySchemaGenerator in the Api module and remove the unused Flag import.",
+  "analysis": {
+   "summary": "EntitySchemaGenerator in the Api module reads DataAbstractionLayer entity definitions and field classes to build an API schema. The dependency runs from Api to DataAbstractionLayer, which is the expected layering. No DataAbstractionLayer class imports Api, so the flagged coupling does not go against the layers.",
+   "expected_direction": "Api to DataAbstractionLayer is the expected direction. The API layer consumes the entity definitions that the data layer defines.",
+   "targets": [
+    {
+     "target": "EntityDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "The generator needs the entity definition to list fields and protections for each entity. This is the core input of a schema generator.",
+     "change": "Keep it. The API layer must read the entity definition."
+    },
+    {
+     "target": "Field",
+     "assessment": "inherent_to_design",
+     "reason": "The generator maps each field type to an API type. It uses the Field base class and the many field subclasses through instanceof checks.",
+     "change": "Keep it. The mapping needs the field types of the data layer."
+    },
+    {
+     "target": "EntityDefinitionQueryHelper",
+     "assessment": "inherent_to_design",
+     "reason": "The generator calls a static helper to resolve translated field names. This is a read-only use of a data layer helper.",
+     "change": "Keep it. The helper gives the same translated field logic that the data layer uses."
+    },
+    {
+     "target": "ReadProtection",
+     "assessment": "inherent_to_design",
+     "reason": "The generator sets a read-protected flag for each entity. It reads the protection from the entity definition.",
+     "change": "Keep it. The flag reports a data layer rule to API clients."
+    },
+    {
+     "target": "WriteProtection",
+     "assessment": "inherent_to_design",
+     "reason": "The generator sets a write-protected flag for each entity, in the same way as ReadProtection.",
+     "change": "Keep it. The flag reports a data layer rule to API clients."
+    }
+   ],
+   "start_with": "src/Core/Framework/Api/ApiDefinition/Generator/EntitySchemaGenerator.php",
+   "steps": [
+    "Keep EntitySchemaGenerator in the Api module.",
+    "Remove the unused Flag import at line 24.",
+    "Run the existing schema generator tests after any change."
+   ],
+   "done_when": "The Api module imports only data layer classes that the schema generator uses, and no data layer class imports Api.",
+   "worth_it": "Removing the unused Flag import makes the file clearer. No layering change is needed.",
+   "caveats": "The facts show only import counts. They do not show whether the field classes are used as public API. The Flag import is unused in the code shown."
+  }
+ }
+}

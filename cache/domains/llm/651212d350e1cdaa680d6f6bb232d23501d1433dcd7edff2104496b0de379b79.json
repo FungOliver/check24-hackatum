@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 33,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 29,
+    "comment": "Line 29 types the user association with a System collection, against the layering. Move the user ACL association to the System module."
+   }
+  ]
+ }
+}

@@ -69,7 +69,7 @@ def run_bonus_analysis(
     if earliest > needed_since + 14 * 86400:
         warnings.append(
             f"Shallow clone history begins after the full pre-cutoff 12-month window; "
-            f"pre-March-2025 churn/back-test coverage may be partial."
+            f"pre-{cutoff_iso[:10]} churn/back-test coverage may be partial."
         )
 
     stage("before")

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 5,
+    "comment": "Line 5 imports the Api sync class SyncOperation into the DAL, against the main direction. Move the sync operation contract to the DAL."
+   }
+  ]
+ }
+}

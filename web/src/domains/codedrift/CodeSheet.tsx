@@ -18,7 +18,7 @@ export function CodeSheet(props: { repo: string; meta: DriftMeta; code: CodeRef;
   // a new file opens a new sheet (key in CodeDrift), so the state starts empty
   useEffect(() => {
     let live = true
-    loadSource(repo, code.snapshot, code.file).then((src) => {
+    loadSource(repo, code.snapshot, code.file, meta.cutoff, meta.llm?.model).then((src) => {
       if (!live) return
       if (src === null) setMissing(true)
       else setLines(src.replace(/\n$/, '').split('\n'))
@@ -26,7 +26,7 @@ export function CodeSheet(props: { repo: string; meta: DriftMeta; code: CodeRef;
     return () => {
       live = false
     }
-  }, [repo, code])
+  }, [repo, code, meta.cutoff, meta.llm?.model])
 
   useEffect(() => {
     body.current?.querySelector('.hl')?.scrollIntoView({ block: 'center' })

@@ -38,14 +38,15 @@ def run(name: str, path: Path = typer.Option(None, help="git clone (default: wor
 
 @app.command("codedrift")
 def codedrift_cmd(name: str, path: Path = typer.Option(None, help="git clone (default: work/<name>)"),
+              cutoff: str = typer.Option("2025-03-01", help="cutoff date YYYY-MM-DD to compare before and after"),
               llm: bool = typer.Option(True, help="let an LLM write the verdict and judge the top drift stories"),
               budget: float = typer.Option(1.0, help="LLM budget in USD for this run"),
               model: str = typer.Option("claude-haiku-5-5", help="LLM model"),
               offline: bool = typer.Option(False, help="no LLM calls; cached answers are still used")):
-    """Compare the repository before and after March 2025 (code drift). The page runs this when its tab is opened."""
+    """Compare the repository before and after a cutoff date (code drift). The page runs this when its tab is opened."""
     from . import beforeafter
 
-    out = beforeafter.run(name, (path or ROOT / "work" / name).resolve(), llm=llm, budget=budget, model=model, offline=offline)
+    out = beforeafter.run(name, (path or ROOT / "work" / name).resolve(), cutoff=cutoff, llm=llm, budget=budget, model=model, offline=offline)
     typer.echo(f"wrote {out}")
 
 

@@ -1,0 +1,36 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 1770,
+ "output_tokens": 1861,
+ "cost_usd": 0.001235,
+ "output": {
+  "intent": "accidental_coupling",
+  "drift_assessment": "acceptable_tradeoff",
+  "summary": "The Storefront and Administration each have a runNpmAudit.ts script. Both import one shared file from the .github directory. This coupling sits in CI tooling, and recent npm audit fixes touched both areas.",
+  "cited_commits": [
+   "dc99ea85b5",
+   "7e22bd51f4",
+   "5ac382fe45",
+   "4d0ca6184c"
+  ],
+  "claims": [
+   {
+    "claim": "The Storefront runNpmAudit.ts script imports the shared run-npm-audit.ts file from the .github directory.",
+    "snapshot": "after",
+    "file": "src/Storefront/Resources/app/storefront/scripts/runNpmAudit.ts",
+    "start": 2,
+    "end": 2,
+    "quote": "import { runNpmAudit } from '../../../../../../.github/bin/js/run-npm-audit.ts';"
+   },
+   {
+    "claim": "The Administration runNpmAudit.ts script imports the same shared run-npm-audit.ts file from the .github directory.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/runNpmAudit.ts",
+    "start": 2,
+    "end": 2,
+    "quote": "import { runNpmAudit } from '../../../../../../.github/bin/js/run-npm-audit.ts';"
+   }
+  ]
+ }
+}

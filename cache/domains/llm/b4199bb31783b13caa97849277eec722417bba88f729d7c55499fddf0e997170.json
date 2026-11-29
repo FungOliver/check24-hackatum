@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 34,
+    "comment": "Line 34 injects SystemConfigService into a framework tool. Framework/Mcp should not depend on System. Move config access behind a framework-owned interface."
+   }
+  ]
+ }
+}

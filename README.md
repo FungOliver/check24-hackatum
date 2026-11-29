@@ -113,7 +113,10 @@ JSON (`discarded`) and listed on the page as a tooltip on "N more candidates dis
   from a consensus over 10 Louvain seeds; between HEAD and 150 or 200 commits earlier, 4 of the top 5 stay on
   Keycloak and Shopware (3 of 5 with one seed). The order is impact only, never the LLM's verdict. LLM answers are
   cached by a hash of model, prompt and schema in `cache/domains/llm/` (committed), so a rerun on the same commit
-  gives the same findings at no cost. Every measure and measurement: [`docs/stability.md`](docs/stability.md).
+  gives the same findings at no cost. Even without the cache, three independent runs agree on keep or discard for
+  86 % of the candidates and always show shared findings in the same order; on Artemis, 4 of the 5 top findings
+  appear in every run ([`docs/judge-stability.md`](docs/judge-stability.md)). Every measure and measurement:
+  [`docs/stability.md`](docs/stability.md).
 - **Efficiency.** The LLM does not search for problems: it only judges the at most 24 candidates the detectors
   produce, from facts computed without it, and reads only the code those candidates point to. The cheap model writes
   the code tour comments. `--budget` caps the spending of each model per run. The `drift` stage uses no LLM.
@@ -135,6 +138,12 @@ cd analyzer && uv run domains serve        # http://127.0.0.1:8090 (opens /domai
 The page lists the analysed repositories. "New analysis" takes any public GitHub link: the server clones two years
 of history into `work/<name>` and runs the pipeline, showing the current stage (LLM budget per analysis from the
 page: `DOMAINS_BUDGET_USD`, default 3). `--host` and `--port` change the address.
+
+"Ask about this issue" (on an issue page, and the "Ask" button in the code tour) opens a chat about that issue. The
+model knows the issue's facts and review, and it reads the code at the analysed commit with the reviewer's read-only
+tools. Its answer streams in, and its `path:line` references link to the tour or GitHub. It needs `domains serve` and
+the clone in `work/<name>`. The model is `DOMAINS_CHAT_MODEL` (default `claude-sonnet-5-5`). All chats of one server
+process share one budget, `DOMAINS_CHAT_BUDGET_USD` (default 5). Answers are not cached.
 
 CLI, from `analyzer/`:
 

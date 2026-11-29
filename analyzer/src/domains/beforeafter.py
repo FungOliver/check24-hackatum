@@ -13,6 +13,7 @@ Output: web/public/domains-data/codedrift/<name>/drift.json, plus src/before and
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import posixpath
@@ -63,23 +64,66 @@ class AutoConfig(RepoConfig):
         return f"{side}/{key}", side, None
 
 
-def _cutoff_ts() -> int:
-    return timegm(time.strptime(CUTOFF, "%Y-%m-%d"))
-
-
-def _before_sha(repo: Path, head: str) -> str:
+def parse_cutoff(cutoff: str | None) -> str:
+    """Validate and normalize a YYYY-MM-DD cutoff date (defaults to CUTOFF); ValueError if invalid."""
+    if not cutoff:
+        return CUTOFF
+    raw = cutoff.strip()[:10]
     try:
-        return gitio.last_commit_before(repo, head, CUTOFF + "T00:00:00Z")
+        parsed = dt.date.fromisoformat(raw)
+    except ValueError:
+        raise ValueError("Enter a cutoff date in YYYY-MM-DD format, for example 2025-03-01.") from None
+    return parsed.isoformat()
+
+
+def format_cutoff(cutoff: str) -> str:
+    """Human-readable label for a YYYY-MM-DD cutoff ('March 2025' on the 1st, else 'Jun 15, 2025')."""
+    d = dt.date.fromisoformat(cutoff[:10])
+    if d.day == 1:
+        return d.strftime("%B %Y")
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
+def out_dir_name(name: str, cutoff: str = CUTOFF, model: str = "claude-haiku-5-5") -> str:
+    """Output directory under OUT: `<name>` for the default cutoff and model, suffixed with `--<cutoff>` and/or `--<model>` otherwise."""
+    c = parse_cutoff(cutoff)
+    parts = [name]
+    if c != CUTOFF:
+        parts.append(c)
+    if model and model != "claude-haiku-5-5":
+        parts.append(model)
+    return "--".join(parts)
+
+
+def _cutoff_ts(cutoff: str = CUTOFF) -> int:
+    return timegm(time.strptime(parse_cutoff(cutoff), "%Y-%m-%d"))
+
+
+def history_since(cutoff: str = CUTOFF) -> str:
+    """ISO date covering the 12-month pre-cutoff window (plus one month buffer)."""
+    need = _cutoff_ts(cutoff) - int((WINDOW_MONTHS + 1) * 30.44 * 86400)
+    return time.strftime("%Y-%m-%d", time.gmtime(need))
+
+
+def _before_sha(repo: Path, head: str, cutoff: str = CUTOFF) -> str:
+    c = parse_cutoff(cutoff)
+    label = format_cutoff(c)
+    try:
+        sha = gitio.last_commit_before(repo, head, c + "T00:00:00Z")
     except RuntimeError:
-        raise RuntimeError("The repository has no commit before March 2025, so there is nothing to compare.") from None
+        raise RuntimeError(f"The repository has no commit before {label}, so there is nothing to compare.") from None
+    if sha == head:
+        raise RuntimeError(f"The repository has no commit after {label}, so there is nothing to compare.")
+    return sha
 
 
-def config_for(name: str, repo: Path) -> RepoConfig:
+def config_for(name: str, repo: Path, cutoff: str = CUTOFF) -> RepoConfig:
     """The hand-written config for `name` if there is one, else one derived from the paths at both snapshots."""
+    c = parse_cutoff(cutoff)
+    head = gitio.resolve_sha(repo, "HEAD")
+    before = _before_sha(repo, head, c)
     if (REPOS_DIR / f"{name}.yaml").exists():
         return load_config(name)
-    head = gitio.resolve_sha(repo, "HEAD")
-    before = _before_sha(repo, head)
     files = {sha: gitio.ls_files(repo, sha) for sha in (before, head)}
     paths = sorted({p for ps in files.values() for p in ps if _code(p)})
     if len(paths) < MIN_FILES:
@@ -107,11 +151,11 @@ def _net(repo: Path, log: Callable[[str], None], *args: str) -> None:
         log(f"[codedrift] git {args[0]} failed: {p.stderr.strip()[:300]}")
 
 
-def ensure_history(repo: Path, log: Callable[[str], None] = print) -> None:
+def ensure_history(repo: Path, log: Callable[[str], None] = print, cutoff: str = CUTOFF) -> None:
     """The comparison needs the 12 months before the cutoff, with file contents (codedrift reads `git log -M --numstat`).
     The page clones only two years back: deepen a shallow clone that starts too late. A partial clone (blob:none) would
     fetch the contents of every commit one at a time during the log: download them first, in large batches."""
-    need = _cutoff_ts() - int((WINDOW_MONTHS + 1) * 30.44 * 86400)
+    need = _cutoff_ts(cutoff) - int((WINDOW_MONTHS + 1) * 30.44 * 86400)
     shallow = gitio.git(repo, "rev-parse", "--is-shallow-repository").strip() == "true"
     if shallow and gitio.earliest_commit_time(repo, gitio.resolve_sha(repo, "HEAD")) > need:
         since = time.strftime("%Y-%m-%d", time.gmtime(need))
@@ -136,17 +180,18 @@ def _add_scope(out: Path, cfg: RepoConfig) -> None:
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
 
 
-def run(name: str, repo: Path, *, llm: bool = True, budget: float = 1.0, model: str = "claude-haiku-5-5",
+def run(name: str, repo: Path, *, cutoff: str = CUTOFF, llm: bool = True, budget: float = 1.0, model: str = "claude-haiku-5-5",
         offline: bool = False, out_root: Path = OUT, on_stage: Callable[[str], None] | None = None,
         log: Callable[[str], None] = print) -> Path:
     """Compare the last commit before the cutoff with HEAD and write the page data. Returns the output folder."""
     if not NAME.match(name):
         raise RuntimeError(f"Invalid repository name: {name}")
+    c = parse_cutoff(cutoff)
     stage = on_stage or (lambda _s: None)
     stage("history")
-    ensure_history(repo, log)
-    cfg = config_for(name, repo)
-    analysis = run_bonus_analysis(cfg, cutoff=CUTOFF, repo_dir=repo, log=log, on_stage=stage)
+    ensure_history(repo, log, cutoff=c)
+    cfg = config_for(name, repo, cutoff=c)
+    analysis = run_bonus_analysis(cfg, cutoff=c, repo_dir=repo, log=log, on_stage=stage)
     judged = None
     if llm:
         stage("judge")
@@ -160,7 +205,7 @@ def run(name: str, repo: Path, *, llm: bool = True, budget: float = 1.0, model: 
         except Exception as e:  # no key, proxy down, budget: the deterministic verdict stays
             log(f"[codedrift] LLM step skipped: {type(e).__name__}: {e}")
     stage("write")
-    out = out_root / name
+    out = out_root / out_dir_name(name, c, model)
     write_outputs(analysis, out, judged)
     _add_scope(out, cfg)
     return out

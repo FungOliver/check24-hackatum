@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 34,
+    "comment": "Line 34 couples a generic DAL email field to a Checkout customer class. Move the IDN encoding helper to the DAL or a shared utility."
+   }
+  ]
+ }
+}

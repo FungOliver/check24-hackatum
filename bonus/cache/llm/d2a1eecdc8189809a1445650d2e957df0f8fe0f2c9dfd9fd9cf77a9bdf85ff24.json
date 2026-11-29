@@ -1,0 +1,29 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 4165,
+ "output_tokens": 3363,
+ "cost_usd": 0.002455,
+ "output": {
+  "verdict": "mixed_improving",
+  "headline": "The codebase became mixed after March 2025: structure improved, but bugfix share and decision density worsened.",
+  "narrative": "Structural coupling and cycle metrics improved, with mutual cycles per 10 modules down 15.5 percent. Healthy drift impact 5227.69 outweighs risky drift impact 1524.5. Bugfix commit share rose from 16.47 to 18.86 percent, and AI-marked bugfix rework is 30.65 percent versus 18.81 percent unmarked. The back-test shows strong hotspot prediction, with top-decile precision of 0.70 against a 0.08 baseline.",
+  "top_improvements": [
+   "Mutual cycles per 10 modules fell from 7.89 to 6.67, a 15.46 percent reduction.",
+   "Top-10 issue pain per 100 commits fell 18.03 percent, from 10.26 to 8.41.",
+   "Modules in the largest cycle fell from 38.6 to 33.33 percent of the codebase.",
+   "Twenty healthy drift stories include the new ssf/transmitter module with zero net-new cycles."
+  ],
+  "top_risks": [
+   "Bugfix commit share rose 14.51 percent, from 16.47 to 18.86 percent.",
+   "Decision density per KLOC rose 6.18 percent, from 80.69 to 85.68.",
+   "AI-marked bugfix rework over 30 days is 30.65 percent, versus 18.81 percent for unmarked commits.",
+   "Twelve risky drift stories include hidden coupling between scim/core and scim/model."
+  ],
+  "recommended_actions": [
+   "Review the AI-marked commits that drive the 30-day rework rate gap.",
+   "Reduce decision density in new modules during each architecture review.",
+   "Review hidden coupling between scim/core and scim/model before adding new dependencies."
+  ]
+ }
+}

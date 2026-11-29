@@ -1,0 +1,70 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Content/Media/MediaDefinition.php",
+    "line": 134,
+    "quote": "(new OneToManyAssociationField('productMedia', ProductMediaDefinition::class, 'media_id', 'id'))->addFlags(new CascadeDelete()),",
+    "shows": "MediaDefinition declares a one-to-many association to product media, with a delete rule, which is how Shopware links entities."
+   },
+   {
+    "file": "src/Core/Content/Media/MediaDefinition.php",
+    "line": 146,
+    "quote": "(new OneToManyAssociationField('productOpenGraphImages', ProductDefinition::class, 'open_graph_media_id', 'id'))->addFlags(new SetNullOnDelete()),",
+    "shows": "The reverse association uses a delete flag, so the media side controls what happens to product rows when media is removed."
+   },
+   {
+    "file": "src/Core/Content/Media/Cms/Type/ImageSliderTypeDataResolver.php",
+    "line": 62,
+    "quote": "$criteriaCollection->add('product_media_' . $slot->getUniqueIdentifier(), ProductMediaDefinition::class, $criteria);",
+    "shows": "The image slider CMS element loads product media to build its slider items, a feature-level need."
+   },
+   {
+    "file": "src/Core/Content/Media/MediaEntity.php",
+    "line": 332,
+    "quote": "public function getProductMedia(): ?ProductMediaCollection",
+    "shows": "The media entity exposes product media as a typed getter, which matches the association declared in its definition."
+   }
+  ],
+  "reason": "The imports are reverse entity associations with delete rules, which is the normal way this framework links entities. The one feature-level dependency, the image slider, is a CMS need, not a layering error.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Media reverse associations to Product follow the entity pattern",
+  "explanation": "Media declares reverse links to product entities so the database can handle deletes. The image slider CMS type also reads product media, which is a normal feature dependency.",
+  "suggested_fix": "Keep the MediaDefinition and MediaEntity association imports; review only the ImageSliderTypeDataResolver import.",
+  "analysis": {
+   "summary": "Content/Media and Content/Product import each other. Most Media-to-Product imports sit in MediaDefinition and MediaEntity, where Media declares reverse associations to product entities. These associations carry delete rules, such as CascadeDelete and SetNullOnDelete, so the Media definition controls the product rows linked to it. The image slider CMS type in Media also reads product media to build its items.",
+   "expected_direction": "Product to Media is the main direction, since product entities use media as a building block. The Media-to-Product imports are the smaller reverse direction, but the framework expects this pattern for reverse associations.",
+   "targets": [
+    {
+     "target": "ProductMediaDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "MediaDefinition uses it to declare the productMedia association with a delete rule, and the image slider resolver loads it.",
+     "change": "Keep it, since the association and the slider feature both need it."
+    },
+    {
+     "target": "ProductDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "MediaDefinition declares productOpenGraphImages and productGuaranteeTerms as reverse associations to product rows.",
+     "change": "Keep it, since these links are part of the entity model."
+    },
+    {
+     "target": "ProductEntity",
+     "assessment": "needs_refactoring",
+     "reason": "ImageSliderTypeDataResolver checks for ProductEntity to decide how to build the slider. This is a feature check, not an entity link.",
+     "change": "Keep it for now; review whether the slider can rely on the product media collection only."
+    }
+   ],
+   "start_with": "src/Core/Content/Media/Cms/Type/ImageSliderTypeDataResolver.php",
+   "steps": [
+    "Review the product checks in ImageSliderTypeDataResolver.",
+    "Keep the reverse association declarations in MediaDefinition.",
+    "Keep the getters in MediaEntity that match those associations."
+   ],
+   "done_when": "No new Media-to-Product imports are added outside entity definitions and the image slider resolver.",
+   "worth_it": "Little value: the reverse associations are needed for the entity model. Only the slider check may be worth a small cleanup.",
+   "caveats": "The facts do not show which Product fields the slider reads. The analysis relies on the code lines quoted and does not read the full resolver."
+  }
+ }
+}

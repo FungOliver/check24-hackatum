@@ -1,0 +1,89 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Checkout/Cart/Rule/CartAmountRule.php",
+    "line": 17,
+    "quote": "class CartAmountRule extends Rule",
+    "shows": "A Checkout rule extends the generic Framework Rule base class, the intended extension direction."
+   },
+   {
+    "file": "src/Core/Framework/Rule/Rule.php",
+    "line": 5,
+    "quote": "use Shopware\\Core\\Framework\\Log\\Package;",
+    "shows": "The base Rule class imports only framework code, not Checkout."
+   },
+   {
+    "file": "src/Core/Framework/Rule/Container/MatchAllLineItemsRule.php",
+    "line": 7,
+    "quote": "use Shopware\\Core\\Checkout\\Cart\\Rule\\CartRuleScope;",
+    "shows": "A Framework rule file imports a Checkout class, against the layering, so the claim's statement is wrong."
+   },
+   {
+    "file": "src/Core/Framework/Rule/CustomFieldRule.php",
+    "line": 5,
+    "quote": "use Shopware\\Core\\Checkout\\Cart\\Price\\Struct\\CartPrice;",
+    "shows": "A second Framework rule file depends on Checkout cart code."
+   }
+  ],
+  "reason": "The six counted classes are generic rule infrastructure that Checkout uses in the expected direction. But the claim says Framework/Rule never imports Checkout, and four other Framework/Rule files do.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Checkout extends generic Framework rule base classes as intended",
+  "explanation": "Checkout rules extend the generic Rule base classes in Framework/Rule, which is the intended direction. Some Framework/Rule files do import Checkout, which the claim missed.",
+  "suggested_fix": "Keep the six base classes in Framework/Rule and move the Checkout-aware rule files out.",
+  "analysis": {
+   "summary": "Checkout depends on the six generic rule classes in Framework/Rule, such as Rule and RuleScope. This is the expected direction, because Checkout rules extend framework base classes. A few other Framework/Rule files, such as MatchAllLineItemsRule and CustomFieldRule, import Checkout classes, which goes against the layering.",
+   "expected_direction": "Checkout to Framework/Rule is the intended direction. The reverse imports in a few Framework/Rule files are the real layering issue.",
+   "targets": [
+    {
+     "target": "Rule",
+     "assessment": "inherent_to_design",
+     "reason": "Checkout rules such as CartAmountRule extend Rule, so this dependency is the extension point.",
+     "change": "Keep it in Framework/Rule."
+    },
+    {
+     "target": "RuleScope",
+     "assessment": "inherent_to_design",
+     "reason": "Rule matching receives a RuleScope from Checkout code, which is how the rule engine works.",
+     "change": "Keep it in Framework/Rule."
+    },
+    {
+     "target": "RuleConstraints",
+     "assessment": "inherent_to_design",
+     "reason": "Checkout rules use shared constraint helpers to validate their values.",
+     "change": "Keep it in Framework/Rule."
+    },
+    {
+     "target": "RuleConfig",
+     "assessment": "inherent_to_design",
+     "reason": "Checkout rules use the shared rule configuration for their settings.",
+     "change": "Keep it in Framework/Rule."
+    },
+    {
+     "target": "RuleComparison",
+     "assessment": "inherent_to_design",
+     "reason": "Checkout rules use the shared comparison operators, a generic framework concept.",
+     "change": "Keep it in Framework/Rule."
+    },
+    {
+     "target": "UnsupportedOperatorException",
+     "assessment": "inherent_to_design",
+     "reason": "Checkout rules throw this shared exception for unsupported operators.",
+     "change": "Keep it in Framework/Rule."
+    }
+   ],
+   "start_with": "src/Core/Framework/Rule/Container/MatchAllLineItemsRule.php",
+   "steps": [
+    "Keep Rule, RuleScope and RuleConstraints in Framework/Rule.",
+    "Move MatchAllLineItemsRule to the Checkout rule folder.",
+    "Decide where CustomFieldRule belongs, based on its Checkout use.",
+    "Remove Checkout imports from the remaining Framework/Rule files."
+   ],
+   "done_when": "No file in src/Core/Framework/Rule imports a Shopware\\Core\\Checkout class.",
+   "worth_it": "Framework code stays free of cart and checkout rules. Framework developers can reuse the rule layer without Checkout code.",
+   "caveats": "The counted facts cover only the six listed classes. The four reverse imports came from grep, not from the analysis. No change is needed for the six base classes."
+  }
+ }
+}

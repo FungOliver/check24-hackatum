@@ -1,0 +1,44 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2297,
+ "output_tokens": 1832,
+ "cost_usd": 0.001464,
+ "output": {
+  "intent": "planned_refactoring",
+  "drift_assessment": "acceptable_tradeoff",
+  "summary": "The app and ui packages now share nine references, up from none before. Recent commits move route hooks into the frontend plugin API and align BUI routing with the app.",
+  "cited_commits": [
+   "21b26bda64",
+   "e6084f6224",
+   "91dd8530b6",
+   "8f8621e2a3"
+  ],
+  "claims": [
+   {
+    "claim": "The BUIProvider now exposes a useNavigation hook that binds route scope for consuming components.",
+    "snapshot": "after",
+    "file": "packages/ui/src/provider/BUIProvider.tsx",
+    "start": 28,
+    "end": 33,
+    "quote": "useNavigation?: () => BUINavigation;"
+   },
+   {
+    "claim": "The app root imports BUIProvider directly from the @backstage/ui package.",
+    "snapshot": "after",
+    "file": "plugins/app/src/extensions/AppRoot.tsx",
+    "start": 37,
+    "end": 37,
+    "quote": "import { BUIProvider } from '@backstage/ui';"
+   },
+   {
+    "claim": "App extension components import PluginHeader directly from the @backstage/ui package.",
+    "snapshot": "after",
+    "file": "plugins/app/src/extensions/components.tsx",
+    "start": 35,
+    "end": 35,
+    "quote": "import { PluginHeader } from '@backstage/ui';"
+   }
+  ]
+ }
+}

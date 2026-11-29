@@ -1,0 +1,76 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Checkout/Customer/Aggregate/CustomerAddress/CustomerAddressDefinition.php",
+    "line": 18,
+    "quote": "18: use Shopware\\Core\\Framework\\DataAbstractionLayer\\FieldCollection;",
+    "shows": "The Checkout entity definition imports a framework DataAbstractionLayer class, the expected direction."
+   },
+   {
+    "file": "src/Core/Checkout/Customer/Aggregate/CustomerAddress/CustomerAddressDefinition.php",
+    "line": 68,
+    "quote": "68: (new FkField('country_id', 'countryId', CountryDefinition::class))->addFlags(new ApiAware(), new Required())->setDescription('Unique identity of country.'),",
+    "shows": "A Checkout definition uses the System CountryDefinition as a foreign key target, an ordinary entity relation."
+   },
+   {
+    "file": "src/Core/Checkout/Customer/Aggregate/CustomerAddress/CustomerAddressDefinition.php",
+    "line": 86,
+    "quote": "86: (new ManyToOneAssociationField('country', 'country_id', CountryDefinition::class, 'id', false))->addFlags(new ApiAware()),",
+    "shows": "The System country entity is used as a many-to-one association, which is how Shopware links entities."
+   },
+   {
+    "file": "src/Core/Checkout/Promotion/Aggregate/PromotionDiscountPrice/PromotionDiscountPriceDefinition.php",
+    "line": 55,
+    "quote": "55: (new FkField('currency_id', 'currencyId', CurrencyDefinition::class))->addFlags(new Required())->setDescription('Unique identity of currency.'),",
+    "shows": "Currency is a platform concept referenced by a foreign key, not business logic of the Checkout domain."
+   }
+  ],
+  "reason": "The Checkout to Framework/DataAbstractionLayer imports are the expected layering: each definition extends the framework's entity definition and uses its field classes. The Checkout to System imports are foreign-key and association fields that point to platform entities such as country, salutation, currency and tag; the facts show no reverse import from System into Checkout.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Checkout and System imports are entity-definition associations, as intended",
+  "explanation": "Checkout and System definition classes import framework field types and reference platform entities like Country and SalesChannel. This is how Shopware builds entity relations, so no change is needed.",
+  "suggested_fix": "Keep the framework and System entity references in the Checkout definition classes unchanged.",
+  "analysis": {
+   "summary": "Checkout definitions import framework field classes from Framework/DataAbstractionLayer, which is the normal layering for entity definitions. Checkout also imports System entity definitions such as CountryDefinition, SalutationDefinition and CurrencyDefinition, but only as foreign keys and associations. These are platform concepts that Shopware shares across domains. The facts show no reverse import from System into Checkout, so the direction is one-way.",
+   "expected_direction": "Checkout and System should depend on the Framework DataAbstractionLayer, and Checkout should reference System entities. This matches how Shopware builds entity relations between shared platform entities and domain entities.",
+   "targets": [
+    {
+     "target": "FieldCollection",
+     "assessment": "inherent_to_design",
+     "reason": "Every definition builds its fields with FieldCollection, as in CustomerAddressDefinition. This is the framework's entity definition contract.",
+     "change": "Keep it; it is the framework API that all entity definitions use."
+    },
+    {
+     "target": "PrimaryKey",
+     "assessment": "inherent_to_design",
+     "reason": "Primary key flags are added to IdField and FkField in definitions, for example CustomerGroupDefinition. This is part of the entity field model.",
+     "change": "Keep it; the flag belongs to the framework field model."
+    },
+    {
+     "target": "CountryDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CustomerAddressDefinition and OrderAddressDefinition use CountryDefinition for a foreign key and a many-to-one association. Country is a shared platform entity, so an address must reference it.",
+     "change": "Keep it; an address relation to a country is the expected design."
+    },
+    {
+     "target": "SalesChannelDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CustomerGroupDefinition and PaymentMethodDefinition use SalesChannelDefinition for one-to-many and many-to-many associations. Sales channel is a platform concept used across shop domains.",
+     "change": "Keep it; the association is part of the platform entity model."
+    }
+   ],
+   "start_with": "src/Core/Checkout/Customer/Aggregate/CustomerAddress/CustomerAddressDefinition.php",
+   "steps": [
+    "Keep the framework field imports in Checkout definition classes unchanged.",
+    "Keep the System entity references, such as CountryDefinition, unchanged.",
+    "Review new Checkout to System imports only when they carry business logic, not a foreign key."
+   ],
+   "done_when": "No change is made; the Checkout to System imports stay as foreign key and association references.",
+   "worth_it": "No change is worth making. Keeping the current references avoids breaking entity relations shared by the platform.",
+   "caveats": "The facts give import counts, not the full purpose of each import. The review checked a sample of the listed files only. A few Checkout to System links, such as ShippingMethodDefinition using SalesChannelShippingMethodDefinition, could hide a deeper dependency, but the sampled code shows the same pattern."
+  }
+ }
+}

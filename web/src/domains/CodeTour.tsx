@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { ChatPanel, issuePaths, type ChatState } from './Chat'
 import { ASSESS, type Issue, type Report, type TourMark, type TourNote } from './types'
 import './tour.css'
 
@@ -91,17 +92,22 @@ export function CodeTour(props: {
   issue: Issue
   at: number
   line?: number
-  onMove: (k: number) => void
+  onMove: (k: number, line?: number) => void
   onClose: () => void
   blob: (path: string, line?: number) => string | undefined
+  /** the "Ask" chat of the issue, shown as a third column when `askOpen` */
+  chat?: ChatState
+  askOpen?: boolean
+  onAsk?: (open: boolean) => void
 }) {
-  const { report, issue, at, onMove, onClose, blob } = props
+  const { report, issue, at, onMove, onClose, blob, chat, askOpen, onAsk } = props
   const tour = issue.tour ?? []
   const f = tour[at]
   const file = useFile(f ? rawUrl(report, f.path) : null)
   const code = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLElement>(null)
   const marks = useMemo(() => byLine(f?.marks ?? []), [f])
+  const paths = useMemo(() => issuePaths(issue), [issue])
   const notes = useMemo(() => byLine(f?.notes ?? []), [f])
   const jump = notes.size ? [...notes.keys()] : [...marks.keys()]
   const target = props.line ?? jump[0]
@@ -132,6 +138,9 @@ export function CodeTour(props: {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return
+      // keys typed into the chat box are not tour keys (Esc there still closes the tour)
+      const typing = e.target instanceof HTMLElement && e.target.closest('textarea, input')
+      if (typing && e.key !== 'Escape') return
       if (e.key === 'Escape') onClose()
       else if (e.key === 'ArrowRight' && at < tour.length - 1) onMove(at + 1)
       else if (e.key === 'ArrowLeft' && at > 0) onMove(at - 1)
@@ -157,6 +166,27 @@ export function CodeTour(props: {
 
   if (!f) return null
   const gh = blob(f.path, target)
+
+  // a path:line in a chat answer: a file of the tour opens here, any other file on GitHub
+  const chatLink = (path: string, line?: number, label?: string) => {
+    const k = tour.findIndex((x) => x.path === path)
+    return (
+      <a
+        href={blob(path, line)}
+        target="_blank"
+        rel="noreferrer"
+        title={k < 0 ? `${path} (GitHub)` : path}
+        onClick={(e) => {
+          if (k < 0 || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+          e.preventDefault()
+          if (k === at) scrollTo(line, true)
+          else onMove(k, line)
+        }}
+      >
+        {label ?? base(path)}
+      </a>
+    )
+  }
 
   const row = (n: number, text: string) => {
     const ms = marks.get(n)
@@ -220,6 +250,11 @@ export function CodeTour(props: {
             </div>
           </div>
           <div className="tour-actions">
+            {chat && onAsk && (
+              <button className={askOpen ? 'tour-ask on' : 'tour-ask'} aria-pressed={!!askOpen} onClick={() => onAsk(!askOpen)}>
+                Ask
+              </button>
+            )}
             {gh && (
               <a className="tour-gh" href={gh} target="_blank" rel="noreferrer">
                 GitHub ↗
@@ -230,7 +265,7 @@ export function CodeTour(props: {
             </button>
           </div>
         </header>
-        <div className="tour-main">
+        <div className={chat && askOpen ? 'tour-main ask' : 'tour-main'}>
           <nav className="tour-files" aria-label="Files of this problem" ref={list}>
             {tour.map((x, k) => (
               <button key={x.path} className={k === at ? 'on' : ''} aria-current={k === at ? 'true' : undefined} title={x.path} onClick={() => onMove(k)}>
@@ -253,6 +288,15 @@ export function CodeTour(props: {
             )}
             {body}
           </div>
+          {chat && askOpen && (
+            <ChatPanel
+              chat={chat}
+              fileLink={chatLink}
+              paths={paths}
+              context={{ file: f.path, line: target }}
+              hint="The assistant knows this issue and the file you are looking at, and can read the rest of the code."
+            />
+          )}
         </div>
         <footer className="tour-foot">
           <button disabled={at === 0} onClick={() => onMove(at - 1)}>

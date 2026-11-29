@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 12,
+    "comment": "Line 12 imports a System class into the Framework/Mcp layer. The class is used only in a PHPDoc generic. Remove this unused import."
+   }
+  ]
+ }
+}

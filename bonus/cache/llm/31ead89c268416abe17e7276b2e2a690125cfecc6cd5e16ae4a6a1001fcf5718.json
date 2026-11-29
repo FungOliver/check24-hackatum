@@ -1,0 +1,44 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 2950,
+ "output_tokens": 544,
+ "cost_usd": 0.02268,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "The team added a new module, rest/admin-v2, with 62 files and no net-new cycles. The module holds a new client admin API, v2 representations, and an OpenAPI filter. Later commits moved logic to the type provider and reused the AdminRoot authentication.",
+  "cited_commits": [
+   "9361b5ba21",
+   "8ccf3887c7",
+   "c45e451b0d",
+   "fc5380887a"
+  ],
+  "claims": [
+   {
+    "claim": "The new api submodule defines v2 client representations with validation annotations.",
+    "snapshot": "after",
+    "file": "rest/admin-v2/api/src/main/java/org/keycloak/representations/admin/v2/BaseClientRepresentation.java",
+    "start": 22,
+    "end": 22,
+    "quote": "@Schema(description = \"Base client representation with common properties for all client types\")"
+   },
+   {
+    "claim": "The services submodule implements the ClientApi interface from the new admin API package.",
+    "snapshot": "after",
+    "file": "rest/admin-v2/services/src/main/java/org/keycloak/rest/admin/api/client/DefaultClientApi.java",
+    "start": 19,
+    "end": 22,
+    "quote": "import org.keycloak.admin.api.client.ClientApi;"
+   },
+   {
+    "claim": "The module includes an OpenAPI model filter that uses the MicroProfile OASFilter.",
+    "snapshot": "after",
+    "file": "rest/admin-v2/services/src/main/java/org/keycloak/admin/internal/openapi/OASModelFilter.java",
+    "start": 20,
+    "end": 21,
+    "quote": "import org.eclipse.microprofile.openapi.OASFilter;"
+   }
+  ]
+ }
+}

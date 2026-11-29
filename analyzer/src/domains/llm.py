@@ -15,6 +15,19 @@ from .core import CACHE_DIR, ROOT
 
 BASE_URL = "https://llm.hackatum.check24.de/api/v1/proxy/anthropic/auto"
 PRICE = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}
+MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5")
+DEFAULT_MODEL = "claude-sonnet-5-5"
+DEFAULT_CODEDRIFT_MODEL = "claude-haiku-5-5"
+
+
+def validate_model(model: str | None, default: str = DEFAULT_MODEL) -> str:
+    """Return a known model name (or `default` when omitted); ValueError for unknown models."""
+    if not model:
+        return default
+    m = model.strip()
+    if m not in PRICE:
+        raise ValueError(f"Unknown model {m!r}. Choose one of: {', '.join(MODELS)}.")
+    return m
 
 
 def _load_env() -> None:

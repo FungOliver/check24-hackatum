@@ -1,0 +1,39 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 2021,
+ "output_tokens": 433,
+ "cost_usd": 0.026586,
+ "output": {
+  "intent": "planned_refactoring",
+  "drift_assessment": "beneficial",
+  "summary": "The cycle between client/entities and client/shared went from 82 references to 0. Before the change, entity models imported shared model and util files such as base-entity and security.util. The removal of the cycle makes the module dependencies go in one direction.",
+  "cited_commits": [],
+  "claims": [
+   {
+    "claim": "The competency entity model imported BaseEntity from the shared module before the change.",
+    "snapshot": "before",
+    "file": "src/main/webapp/app/entities/competency.model.ts",
+    "start": 2,
+    "end": 2,
+    "quote": "import { BaseEntity } from 'app/shared/model/base-entity';"
+   },
+   {
+    "claim": "The build log entity model used a shared security utility before the change.",
+    "snapshot": "before",
+    "file": "src/main/webapp/app/entities/programming/build-log.model.ts",
+    "start": 1,
+    "end": 1,
+    "quote": "import { safeUnescape } from 'app/shared/util/security.util';"
+   },
+   {
+    "claim": "The build job entity model imported StringBaseEntity from the shared module before the change.",
+    "snapshot": "before",
+    "file": "src/main/webapp/app/entities/programming/build-job.model.ts",
+    "start": 1,
+    "end": 1,
+    "quote": "import { StringBaseEntity } from 'app/shared/model/base-entity';"
+   }
+  ]
+ }
+}

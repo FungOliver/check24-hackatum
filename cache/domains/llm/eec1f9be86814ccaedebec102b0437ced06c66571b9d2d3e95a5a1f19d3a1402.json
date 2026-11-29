@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 13,
+    "comment": "This import couples the framework layer to the System module, against the layering. Remove the import, because the class appears only in PHPDoc."
+   }
+  ]
+ }
+}

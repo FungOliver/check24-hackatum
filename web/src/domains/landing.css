@@ -34,6 +34,11 @@
 .pill button:hover:not(:disabled) { background: #0077ed; }
 .pill button:active:not(:disabled) { transform: scale(0.97); }
 .pill button:disabled { background: #a1c6f0; cursor: default; }
+.model-row { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.model-label { font-size: 13px; font-weight: 500; color: var(--soft); }
+.model-hint { font-size: 13px; color: var(--soft); min-width: 96px; text-align: left; }
+.model-row .seg button:disabled { opacity: 0.55; cursor: default; }
+.progress-model { font-weight: 400; color: var(--soft); }
 .lerr { margin: 18px auto 0; max-width: 640px; color: #d70015; font-size: 15px; }
 
 .progress {

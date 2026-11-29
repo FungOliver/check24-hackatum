@@ -1,0 +1,27 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 4146,
+ "output_tokens": 4906,
+ "cost_usd": 0.003301,
+ "output": {
+  "verdict": "mixed_degrading",
+  "headline": "The codebase became more coupled after March 2025, though new modules stayed clean.",
+  "narrative": "Featured coupling per KLOC rose 52%, and mutual cycles per 10 modules rose from 0.33 to 1.53. Healthy drift carried 789.74 impact, mostly new modules added without net-new cycles, while risky drift carried 423.5. Hotspots predicted bugfixes with a 5.14 lift, but AI commits reached 74% 30-day rework. The AI rework rate is based on only 31 eligible commits, so treat it as an early signal.",
+  "top_improvements": [
+   "Seven healthy drift stories added 789.74 impact, mostly new modules without net-new cycles.",
+   "Foundation to feature upward references and layering violations stayed at zero per 100 KLOC.",
+   "Test touch rate rose slightly from 0.83 to 0.87 after March 2025."
+  ],
+  "top_risks": [
+   "Featured coupling per KLOC rose from 12.3 to 18.75, a 52% regression.",
+   "Storefront to scripts gained 9 co-changes of hidden coupling, the largest risky story by impact.",
+   "AI commits show 74% 30-day bugfix rework versus 31% for unmarked commits."
+  ],
+  "recommended_actions": [
+   "Review the Storefront to scripts coupling and its nine co-changes.",
+   "Break the mutual cycle between module/sw-extension and store.",
+   "Require a second review for AI-assisted commits that touch hotspot files."
+  ]
+ }
+}

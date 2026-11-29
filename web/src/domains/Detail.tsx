@@ -1,4 +1,6 @@
-import { useCallback, useMemo, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react'
+import { createPortal } from 'react-dom'
+import { ChatPanel, issuePaths, useChat } from './Chat'
 import { CodeTour } from './CodeTour'
 import { CouplingGraph } from './CouplingGraph'
 import { HistoryCard, TrendChip } from './Drift'
@@ -46,8 +48,28 @@ export function Detail(props: { report: Report; issue: Issue; initialView?: 'mod
   const tour = i.tour ?? []
   const tourIndex = useMemo(() => new Map((i.tour ?? []).map((f, k) => [f.path, k] as [string, number])), [i])
   const [tourAt, setTourAt] = useState<{ file: number; line?: number } | null>(null)
-  const moveTour = useCallback((k: number) => setTourAt({ file: k }), [])
+  const moveTour = useCallback((k: number, line?: number) => setTourAt({ file: k, line }), [])
   const closeTour = useCallback(() => setTourAt(null), [])
+  const hasTour = useCallback((p: string) => tourIndex.has(p), [tourIndex])
+  const openTour = useCallback(
+    (p: string, line?: number) => {
+      const k = tourIndex.get(p)
+      if (k !== undefined) setTourAt({ file: k, line })
+    },
+    [tourIndex],
+  )
+  // the "Ask" chat: one conversation per issue, in a drawer here and in a column of the code tour
+  const chat = useChat(report.name, i.id, report.stats.llm?.review?.model ?? report.stats.llm?.model)
+  const [askOpen, setAskOpen] = useState(false)
+  const paths = useMemo(() => issuePaths(i), [i])
+  useEffect(() => {
+    if (!askOpen || tourAt) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAskOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [askOpen, tourAt])
 
   const fileLink = (p: string, line?: number, label?: string) => {
     const k = tourIndex.get(p)
@@ -84,22 +106,9 @@ export function Detail(props: { report: Report; issue: Issue; initialView?: 'mod
           Step through the code · {tour.length} {tour.length === 1 ? 'file' : 'files'}
         </button>
       )}
-
-      {r && r.evidence.length > 0 && (
-        <section className="card review">
-          <h2>{r.decision === 'revise' ? 'Checked in the code: the first result was not correct' : 'Checked in the code'}</h2>
-          <p>{r.reason}</p>
-          <ul className="evidence">
-            {r.evidence.map((e) => (
-              <li key={e.file + e.line}>
-                {fileLink(e.file, e.line, `${base(e.file)}:${e.line}`)}
-                <code>{e.quote}</code>
-                <span className="muted">{e.shows}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <button className="ask-btn" onClick={() => setAskOpen(true)} aria-expanded={askOpen}>
+        Ask about this issue{chat.messages.length > 0 ? ` · ${chat.messages.filter((m) => m.role === 'user').length}` : ''}
+      </button>
 
       {d ? (
         <>
@@ -143,70 +152,62 @@ export function Detail(props: { report: Report; issue: Issue; initialView?: 'mod
         </section>
       )}
 
-      <HistoryCard report={report} issue={i} />
-
-      {d && d.targets.length > 0 && (
-        <section className="card">
-          <h2>Imported classes</h2>
-          <table className="assess">
-            <thead>
-              <tr>
-                <th>Class</th>
-                <th className="num">Imports</th>
-                <th>Assessment</th>
-                <th>Why</th>
-                <th>Change</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.targets.map((t) => {
-                const fact = targetByName.get(t.target)
-                return (
-                  <tr key={t.target}>
-                    <td>{fact ? fileLink(fact.file, undefined, t.target) : t.target}</td>
-                    <td className="num">{fact ? n(fact.imports) : '–'}</td>
-                    <td>
-                      <span className={`assess-badge ${t.assessment}`}>{ASSESS[t.assessment]}</span>
-                    </td>
-                    <td>{t.reason}</td>
-                    <td>{t.change}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+      {r && r.evidence.length > 0 && (
+        <section className="card review">
+          <h2>Checked in the code</h2>
+          <p>{r.reason}</p>
+          <ul className="evidence">
+            {r.evidence.map((e) => (
+              <li key={e.file + e.line}>
+                {fileLink(e.file, e.line, `${base(e.file)}:${e.line}`)}
+                <code>{e.quote}</code>
+                <span className="muted">{e.shows}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
-      <section className="card">
-        <h2>Imports by direction</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Direction</th>
-              <th></th>
-              <th className="num">Import statements</th>
-              <th className="num">Importing files</th>
-              <th className="num">Imported files</th>
-              <th className="num">Into non-API files</th>
-            </tr>
-          </thead>
-          <tbody>
-            {i.directions.map((x) => (
-              <tr key={x.from + x.to} className={x === focus ? 'focus' : ''}>
-                <td>
-                  {x.from} → {x.to}
-                </td>
-                <td className="role">{x.role === 'back' ? 'against the main direction' : x.role === 'main' ? 'main direction (expected)' : ''}</td>
-                <td className="num">{n(x.imports)}</td>
-                <td className="num">{n(x.source_files)}</td>
-                <td className="num">{n(x.target_files)}</td>
-                <td className="num">{n(x.into_internal_files)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      {sortedTargets.length > 0 && (
+        <section className="card targets">
+          <div className="card-head">
+            <h2>What to change vs. keep</h2>
+            <div className="triage-counts">
+              {ASSESS_ORDER.filter((k) => targetCounts[k] > 0).map((k) => (
+                <span key={k} className={`assess-badge ${k}`}>
+                  {targetCounts[k]} {ASSESS[k]}
+                </span>
+              ))}
+            </div>
+          </div>
+          <p className="muted">
+            Each dependency pulled across this module boundary — why it is imported and whether to move, refactor, or leave it alone.
+          </p>
+          <ul className="triage-list">
+            {sortedTargets.map((t) => {
+              const info = targetByName.get(t.target)
+              const fact = info?.target
+              return (
+                <li key={t.target} className={`triage-item ${t.assessment}`}>
+                  <div className="triage-head">
+                    <span className="triage-name">{fact ? fileLink(fact.file, undefined, t.target) : t.target}</span>
+                    <span className={`assess-badge ${t.assessment}`}>{ASSESS[t.assessment]}</span>
+                    {info && fact && (
+                      <span className="triage-meta">
+                        {info.from} → {info.to} · {n(fact.imports)} {fact.imports === 1 ? 'import' : 'imports'}
+                      </span>
+                    )}
+                  </div>
+                  <p className="triage-why">{t.reason}</p>
+                  <p className="triage-action">
+                    <b>What to do:</b> {t.change}
+                  </p>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className="card">
         <div className="card-head">
@@ -239,22 +240,83 @@ export function Detail(props: { report: Report; issue: Issue; initialView?: 'mod
           <p className="legend plain">
             Lines against the main direction of their module pair, and this problem: <span className="sw more" /> more imports than in{' '}
             {cmpMonth} <span className="sw less" /> fewer (dashed: none left) · <span className="sw grey" /> main direction, growth there
-            is normal · dark ring = the modules of this problem · hover a line for its numbers
+            is normal · dark ring = the modules of this problem · click a node for its dependencies
           </p>
         ) : (
           <p className="legend">
             <span className="sw red" /> this problem <span className="sw grey" /> context · arrows point from the importing side ·{' '}
             {view === 'modules'
-              ? 'line width = import statements · node size = lines of code'
-              : `${i.file_graph.nodes.length} most involved files · click a file to open it`}
+              ? 'line width = import statements · node size = lines of code · click a node for its dependencies'
+              : `${i.file_graph.nodes.length} most involved files · click a file for its dependencies`}
           </p>
         )}
-        <CouplingGraph view={view} modules={i.module_graph} files={i.file_graph} fileUrl={blob} compare={graphCompare} />
+        <CouplingGraph
+          view={view}
+          modules={i.module_graph}
+          files={i.file_graph}
+          directions={i.directions}
+          issueFiles={i.files}
+          fileUrl={blob}
+          hasTour={hasTour}
+          onOpenTour={openTour}
+          compare={graphCompare}
+        />
+      </section>
+
+      <HistoryCard report={report} issue={i} />
+
+      <section className="card">
+        <h2>Imports by direction</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Direction</th>
+              <th></th>
+              <th className="num">Import statements</th>
+              <th className="num">Importing files</th>
+              <th className="num">Imported files</th>
+              <th className="num">Into non-API files</th>
+            </tr>
+          </thead>
+          <tbody>
+            {i.directions.map((x) => (
+              <tr key={x.from + x.to} className={x === focus ? 'focus' : ''}>
+                <td>
+                  {x.from} → {x.to}
+                </td>
+                <td className="role">{x.role === 'back' ? 'against the main direction' : x.role === 'main' ? 'main direction (expected)' : ''}</td>
+                <td className="num">{n(x.imports)}</td>
+                <td className="num">{n(x.source_files)}</td>
+                <td className="num">{n(x.target_files)}</td>
+                <td className="num">{n(x.into_internal_files)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       {tourAt && tour[tourAt.file] && (
-        <CodeTour report={report} issue={i} at={tourAt.file} line={tourAt.line} blob={blob} onMove={moveTour} onClose={closeTour} />
+        <CodeTour
+          report={report}
+          issue={i}
+          at={tourAt.file}
+          line={tourAt.line}
+          blob={blob}
+          onMove={moveTour}
+          onClose={closeTour}
+          chat={chat}
+          askOpen={askOpen}
+          onAsk={setAskOpen}
+        />
       )}
+
+      {askOpen && !tourAt &&
+        createPortal(
+          <aside className="chat-drawer">
+            <ChatPanel chat={chat} fileLink={fileLink} paths={paths} onClose={() => setAskOpen(false)} />
+          </aside>,
+          document.body,
+        )}
     </div>
   )
 }

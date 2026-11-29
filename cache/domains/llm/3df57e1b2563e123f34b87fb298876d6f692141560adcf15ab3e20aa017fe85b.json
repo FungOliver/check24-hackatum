@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 37,
+    "comment": "Line 37 couples the DAL field to the Api context class AdminApiSource. Move AdminApiSource to a neutral context namespace that both modules import."
+   }
+  ]
+ }
+}

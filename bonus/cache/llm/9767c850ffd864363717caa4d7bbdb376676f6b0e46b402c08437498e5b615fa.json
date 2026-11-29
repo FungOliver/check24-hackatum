@@ -1,0 +1,36 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2950,
+ "output_tokens": 1676,
+ "cost_usd": 0.001263,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "The new module server/rest/admin-v2 adds 62 files and no net-new dependency cycles. The module has no exposed references from existing code. Recent commits show client logic moving into the type provider.",
+  "cited_commits": [
+   "9361b5ba21",
+   "8ccf3887c7",
+   "c45e451b0d",
+   "cd0b33e528"
+  ],
+  "claims": [
+   {
+    "claim": "The new BaseClientRepresentation class imports the admin v2 validation annotations.",
+    "snapshot": "after",
+    "file": "rest/admin-v2/api/src/main/java/org/keycloak/representations/admin/v2/BaseClientRepresentation.java",
+    "start": 10,
+    "end": 10,
+    "quote": "import org.keycloak.representations.admin.v2.validation.PatchClient;"
+   },
+   {
+    "claim": "The DefaultClientApi class imports the admin v2 base client representation.",
+    "snapshot": "after",
+    "file": "rest/admin-v2/services/src/main/java/org/keycloak/rest/admin/api/client/DefaultClientApi.java",
+    "start": 22,
+    "end": 22,
+    "quote": "import org.keycloak.representations.admin.v2.BaseClientRepresentation;"
+   }
+  ]
+ }
+}

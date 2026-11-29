@@ -1,0 +1,76 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/Language/LanguageDefinition.php",
+    "line": 176,
+    "quote": "(new OneToManyAssociationField('productReviews', ProductReviewDefinition::class, 'language_id'))->addFlags(new CascadeDelete()),",
+    "shows": "The System language definition declares a reverse association to a product review definition, as the DAL does for foreign keys."
+   },
+   {
+    "file": "src/Core/System/Language/LanguageDefinition.php",
+    "line": 178,
+    "quote": "(new OneToManyAssociationField('seoUrlTranslations', SeoUrlDefinition::class, 'language_id'))->addFlags(new CascadeDelete()),",
+    "shows": "The same definition also links to non-product modules such as SEO URLs, so cross-module association declarations are the normal design."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/ProductAssignment/SalesChannelProductAssigner.php",
+    "line": 5,
+    "quote": "use Shopware\\Core\\Content\\Product\\Aggregate\\ProductVisibility\\ProductVisibilityCollection;",
+    "shows": "The import is kept only for a docblock type hint, so it is a small cleanup candidate."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/ProductAssignment/SalesChannelProductAssigner.php",
+    "line": 41,
+    "quote": "* @param EntityRepository<ProductVisibilityCollection> $productVisibilityRepository",
+    "shows": "The only use of the imported class is in a docblock, not in code."
+   }
+  ],
+  "reason": "The System classes declare reverse associations to product entities. LanguageDefinition declares many such links to other modules too, so this is the normal DAL pattern, not a layering breach.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "System entity and definition classes reference product classes for associations",
+  "explanation": "System classes name product classes to declare database links. This is the normal pattern. Only one import in the sales channel assigner is a docblock-only use.",
+  "suggested_fix": "Keep the association declarations; remove the docblock-only ProductVisibilityCollection import in SalesChannelProductAssigner.",
+  "analysis": {
+   "summary": "System classes import product classes, but in the DAL this is the reverse side of foreign keys. Entity and definition classes in System (for example LanguageDefinition and SalesChannelDefinition) declare OneToMany associations to product definitions. The product module imports System far more often (176 against 41), which is the expected direction. The 41 System-to-product imports are mostly association declarations and typed getters, which is how Shopware is built.",
+   "expected_direction": "Content/Product depending on System is the intended layering, because product entities extend the platform entity layer. The product-to-System direction is the main direction, so it is not a problem.",
+   "targets": [
+    {
+     "target": "ProductDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "System definitions such as TagDefinition and TaxDefinition name ProductDefinition in ManyToMany or OneToMany associations. This is the DAL way to link tables.",
+     "change": "Keep it; the association needs the owning product definition."
+    },
+    {
+     "target": "ProductCollection",
+     "assessment": "inherent_to_design",
+     "reason": "System entities such as TaxEntity and TagEntity type their product relation with ProductCollection, as the getters show.",
+     "change": "Keep it; the typed getter reflects the association."
+    },
+    {
+     "target": "ProductVisibilityDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "SalesChannelDefinition declares a cascading OneToMany link to product visibility rows, which belong to the sales channel lifecycle.",
+     "change": "Keep it."
+    },
+    {
+     "target": "ProductVisibilityCollection",
+     "assessment": "easy_to_move",
+     "reason": "In SalesChannelProductAssigner the class is only named in a docblock, so the import is not needed for code.",
+     "change": "Remove the import and reference the type with a fully qualified name in the docblock, or keep it if static analysis needs it."
+    }
+   ],
+   "start_with": "src/Core/System/SalesChannel/ProductAssignment/SalesChannelProductAssigner.php",
+   "steps": [
+    "Keep the association declarations in the System definition classes.",
+    "Remove the docblock-only ProductVisibilityCollection import from SalesChannelProductAssigner.",
+    "Run the static analysis tool to confirm no type reference breaks."
+   ],
+   "done_when": "SalesChannelProductAssigner has no unused import, and static analysis passes with the association declarations unchanged.",
+   "worth_it": "A small cleanup for maintainers. The association links must stay, because the DAL needs them.",
+   "caveats": "The facts count imports, not usage. I read only a sample of the 41 imports. Other System files may hold real logic that depends on products, which I did not check."
+  }
+ }
+}

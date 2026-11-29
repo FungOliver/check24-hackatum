@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Framework/Api imports a few Framework/App classes against the main direction",
+  "explanation": "Framework/Api uses six App classes, mostly in InfoController and AclRoleDefinition. The app info endpoint and ACL role links need app data, so this coupling is part of the design.",
+  "suggested_fix": "Keep the imports in InfoController and AclRoleDefinition, or move the app lookups into a shared service."
+ }
+}

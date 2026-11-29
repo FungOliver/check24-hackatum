@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 516,
+    "comment": "Line 516 links the DAL to the Api module's AdminApiSource, against the layering. Move AdminApiSource to a neutral context namespace."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 519,
+    "comment": ""
+   }
+  ]
+ }
+}

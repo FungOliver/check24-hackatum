@@ -3,7 +3,7 @@
  "url": "https://github.com/shopware/shopware",
  "sha": "ec8b7141762457f03741e59f85cb1eeb852b062d",
  "date": 1795820608,
- "generated": 1795917524,
+ "generated": 1795922486,
  "stats": {
   "files": 9648,
   "languages": {
@@ -16,20 +16,20 @@
   "candidates": 19,
   "llm": {
    "model": "claude-sonnet-5-5",
-   "calls": 19,
-   "cached": 0,
-   "cost_usd": 0.2338,
+   "calls": 0,
+   "cached": 19,
+   "cost_usd": 0.0,
    "review": {
     "model": "claude-sonnet-5-5",
-    "calls": 43,
-    "cached": 0,
-    "cost_usd": 1.4611
+    "calls": 0,
+    "cached": 19,
+    "cost_usd": 0.0
    },
    "annotate": {
     "model": "claude-haiku-5-5",
-    "calls": 95,
-    "cached": 0,
-    "cost_usd": 0.0554
+    "calls": 0,
+    "cached": 95,
+    "cost_usd": 0.0
    }
   },
   "reviewed": 19,

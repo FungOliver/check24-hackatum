@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Framework/Adapter imports platform concepts from System in the reverse direction",
+  "explanation": "Framework/Adapter imports from System 12 times, against the main direction of 36 imports. Most imports use platform concepts such as SalesChannelContext, CurrencyFormatter and LanguageLocaleCodeProvider, which the adapter must know.",
+  "suggested_fix": "Review the SalesChannelContext imports in the cache classes; no change is required."
+ }
+}

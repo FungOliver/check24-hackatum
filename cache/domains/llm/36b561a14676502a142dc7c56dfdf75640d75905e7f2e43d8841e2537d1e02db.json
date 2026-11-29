@@ -1,0 +1,77 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Checkout/Payment/PaymentMethodDefinition.php",
+    "line": 93,
+    "quote": "(new OneToOneAssociationField('appPaymentMethod', 'id', 'payment_method_id', AppPaymentMethodDefinition::class, false))->addFlags(new CascadeDelete()),",
+    "shows": "The core payment method definition holds a cascade-delete link to the App extension definition."
+   },
+   {
+    "file": "src/Core/Checkout/Payment/PaymentMethodEntity.php",
+    "line": 283,
+    "quote": "public function getAppPaymentMethod(): ?AppPaymentMethodEntity",
+    "shows": "The core payment method entity exposes the App extension entity through a typed getter."
+   },
+   {
+    "file": "src/Core/Checkout/DocumentV2/App/DocumentAppFeatureDefinition.php",
+    "line": 34,
+    "quote": "final class DocumentAppFeatureDefinition extends AppFeatureDefinition",
+    "shows": "The document module extends the App feature base class, which is an intended extension point."
+   },
+   {
+    "file": "src/Core/Checkout/Cart/TaxProvider/TaxProviderProcessor.php",
+    "line": 40,
+    "quote": "private readonly TaxProviderPayloadService $payloadService,",
+    "shows": "The cart tax code calls the App tax payload service directly."
+   }
+  ],
+  "reason": "The 18 imports are real and run against the main direction. But most are typed links to app extension tables, and the App side is meant to extend core entities. Only one imported class is published API, not two.",
+  "decision": "revise",
+  "verdict": "unclear",
+  "title": "Checkout links to App extension entities for payment and shipping",
+  "explanation": "Checkout imports App classes 18 times. Most are intended app extension links, but the tax provider code couples Checkout cart logic to App internals.",
+  "suggested_fix": "Move the App tax payload calls in TaxProviderProcessor behind a Checkout-owned interface.",
+  "analysis": {
+   "summary": "Checkout classes import App classes in the back direction, 18 times across 10 files. Most imports are typed associations from core payment and shipping entities to App extension entities, such as appPaymentMethod and appShippingMethod. The DocumentV2 and TaxProvider code uses App feature and payload classes directly. The App module imports Checkout far more often (46), which matches the expected layering.",
+   "expected_direction": "The main direction, App depending on Checkout, is the intended layering. The back direction is the concern, because core entities now know App extension classes by name.",
+   "targets": [
+    {
+     "target": "AppPaymentMethodDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "PaymentMethodDefinition declares a one-to-one association with cascade delete to the App extension table. This is how the App extension stores its data.",
+     "change": "Keep it, unless the team moves app extension associations into the App module."
+    },
+    {
+     "target": "AppShippingMethodDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "ShippingMethodDefinition uses the same App extension pattern as the payment method definition.",
+     "change": "Keep it with the same reasoning as the payment method link."
+    },
+    {
+     "target": "AppFeatureConfig",
+     "assessment": "inherent_to_design",
+     "reason": "It is published API, and DocumentAppFeatureDefinition extends the App feature base class. This is an intended extension point.",
+     "change": "Keep it."
+    },
+    {
+     "target": "TaxProviderPayloadService",
+     "assessment": "needs_refactoring",
+     "reason": "TaxProviderProcessor calls the App payload service and builds TaxProviderPayload directly. The cart code therefore depends on App tax internals.",
+     "change": "Move the App tax calls behind an interface owned by the Checkout cart module."
+    }
+   ],
+   "start_with": "src/Core/Checkout/Cart/TaxProvider/TaxProviderProcessor.php",
+   "steps": [
+    "Define a Checkout-owned interface for the app tax provider calls.",
+    "Move the App payload construction into the App module behind that interface.",
+    "Replace direct App class imports in TaxProviderProcessor with the interface.",
+    "Run the tax provider tests to confirm behaviour is unchanged."
+   ],
+   "done_when": "TaxProviderProcessor no longer imports TaxProviderPayload or TaxProviderPayloadService from Framework/App.",
+   "worth_it": "The cart tax code becomes independent of App internals. Developers can change the App tax payload without touching Checkout.",
+   "caveats": "The facts do not show the full set of App extension uses. The association links are a normal Shopware pattern and may be intended. Only the tax provider path looks like a real refactoring candidate."
+  }
+ }
+}

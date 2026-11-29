@@ -1,0 +1,27 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 4573,
+ "output_tokens": 1043,
+ "cost_usd": 0.039152,
+ "output": {
+  "verdict": "mixed_improving",
+  "headline": "The artemis codebase is mostly better after March 2025, but its dependency cycles and complexity became worse.",
+  "narrative": "The codebase almost doubled to 530878 LOC, and all four featured metrics improved, which include coupling, upward references and API guarding. Risky drift impact (34663) is larger than healthy drift impact (30376), and the largest risky story is account ↔ core with 110 new references. Hotspots are balanced, with 15 emerging, 14 resolved and 5 persisting, and the back-test top decile has a precision of 0.8 against a 0.13 baseline. AI commits show a 32.6% rework rate against 28.3% for other commits, but the intervals overlap and the same-file delta is -0.0028.",
+  "top_improvements": [
+   "Foundation → feature references decreased from 203.58 to 62.91 per 100 KLOC, which is a 69% decrease.",
+   "The share of API-guarded modules increased from 11.8% to 71.9%, and the module count increased from 2 to 23.",
+   "The test touch rate increased from 65.9% to 82.8%, and the bugfix commit share decreased from 26.9% to 24.4%."
+  ],
+  "top_risks": [
+   "Mutual cycles increased from 26.52 to 38.94 per 10 modules, and the largest cycle now contains 98.5% of modules.",
+   "Public API compliance decreased from 100% to 70%, so many external references do not use the new api/ packages.",
+   "The high-complexity function rate more than doubled to 0.85%, and the 30-day bugfix rework rate increased from 24.4% to 28.2%."
+  ],
+  "recommended_actions": [
+   "Remove the new cycle and the upward references between the account and core modules.",
+   "Change external references so that they use the public api/ packages of each module.",
+   "Refactor the functions with CCN≥15 in the 15 emerging hotspot files."
+  ]
+ }
+}

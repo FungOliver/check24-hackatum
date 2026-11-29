@@ -32,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .. import git
 from . import couple, parse
-from .cluster import ModuleKeyer
+from .cluster import ModuleKeyer, language_family
 from .detect import MIN_BACK_IMPORTS, across_domains, home_domains
 
 RECENT_MONTHS = 6
@@ -71,22 +71,25 @@ def import_pairs(facts: dict, edges: list) -> tuple[set, set]:
     return detect, report
 
 
-def track(issue: dict) -> tuple[str, str, set | None, set | None]:
-    """The issue's first direction as (from module, to module, importing files, imported files); None = any file.
-    The file sets are HEAD paths, as the detector restricted them."""
+def track(issue: dict) -> tuple[str, str, set | None, set | None, str | None]:
+    """The issue's first direction as (from module, to module, importing files, imported files, lang family);
+    None = any file / any language. The file sets are HEAD paths, as the detector restricted them."""
     d = issue["directions"][0]
     fs = set(issue["files"])
+    lang = d.get("lang")
     if issue["kind"] == "misplaced":
-        return (d["from"], d["to"], fs, None) if d["from"] == issue["modules"][0] else (d["from"], d["to"], None, fs)
+        return (d["from"], d["to"], fs, None, lang) if d["from"] == issue["modules"][0] else (d["from"], d["to"], None, fs, lang)
     if issue["kind"] == "scattered":
-        return d["from"], d["to"], fs, fs
-    return d["from"], d["to"], None, None
+        return d["from"], d["to"], fs, fs, lang
+    return d["from"], d["to"], None, None, lang
 
 
-def count(t: tuple, cross: list[tuple[str, str, str, str]]) -> int:
-    """Imports of a track among (src module, dst module, src HEAD path, dst HEAD path) rows."""
-    a, b, src, dst = t
-    return sum(1 for ma, mb, hs, hd in cross if ma == a and mb == b and (src is None or hs in src) and (dst is None or hd in dst))
+def count(t: tuple, cross: list[tuple[str, str, str | None, str | None, str]]) -> int:
+    """Imports of a track among (src module, dst module, src HEAD path, dst HEAD path, lang family) rows."""
+    a, b, src, dst, lang = t
+    return sum(1 for ma, mb, hs, hd, fam in cross
+               if ma == a and mb == b and (lang is None or fam == lang)
+               and (src is None or hs in src) and (dst is None or hd in dst))
 
 
 def status(series: list[int], dates: list[int], head_date: int) -> dict:
@@ -180,10 +183,10 @@ def run(ctx) -> None:
     if not ctx.drift_months:
         return
     cl = ctx.clustering
-    keyer = ModuleKeyer(cl.module_of)
+    keyer = ModuleKeyer(cl.module_of, getattr(cl, "declared_roots", None))
     plan_ = plan(ctx.repo, ctx.sha, ctx.date, ctx.drift_months)
     tracks = [track(i) for i in ctx.issues]
-    main_tracks = [(i["directions"][1]["from"], i["directions"][1]["to"], None, None)
+    main_tracks = [(i["directions"][1]["from"], i["directions"][1]["to"], None, None, i["directions"][1].get("lang"))
                    if i["kind"] == "back" and len(i["directions"]) > 1 else None for i in ctx.issues]
     n = len(plan_)
     snaps: list[dict] = [{}] * n
@@ -213,9 +216,9 @@ def run(ctx) -> None:
                 mod[p] = m
         prev_sha = sha
         detect_pairs, report_pairs = import_pairs(facts, edges)
-        cross = [(mod[s], mod[d], ident.get(s), ident.get(d)) for s, d in detect_pairs
+        cross = [(mod[s], mod[d], ident.get(s), ident.get(d), language_family(s)) for s, d in detect_pairs
                  if mod[s] and mod[d] and mod[s] != mod[d]]
-        by = Counter((a, b) for a, b, _, _ in cross)
+        by = Counter((a, b) for a, b, _, _, _ in cross)
         gby = Counter((mod[s], mod[d]) for s, d in report_pairs if mod[s] and mod[d] and mod[s] != mod[d])
         bys[k], graph_bys[k] = by, gby
         for j, t in enumerate(tracks):

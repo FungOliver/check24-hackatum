@@ -1,0 +1,66 @@
+/* The "Ask" chat: a drawer on the issue page, a column in the code tour. */
+.ask-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  margin: -12px 0 30px; padding: 11px 22px; border-radius: 999px; background: var(--tile); color: var(--ink);
+  font-size: 15px; font-weight: 500; transition: background 0.2s;
+}
+.tour-btn + .ask-btn { margin-left: 10px; }
+.ask-btn:hover { background: #e8e8ed; }
+.ask-btn:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.35); outline-offset: 2px; }
+
+.chat-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 90; width: min(440px, 100vw); background: #fff;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.14); display: flex; animation: chat-in 0.22s ease-out both;
+}
+@keyframes chat-in { from { transform: translateX(24px); opacity: 0; } }
+
+.chat { display: flex; flex-direction: column; min-height: 0; min-width: 0; flex: 1; background: #fff; }
+.chat-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; border-bottom: 1px solid var(--line); }
+.chat-head h2 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }
+.chat-clear { all: unset; cursor: pointer; font-size: 13px; color: var(--soft); padding: 4px 10px; border-radius: 999px; }
+.chat-clear:hover { background: var(--tile); color: var(--ink); }
+
+.chat-list { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.chat-empty { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.chat-empty p { margin: 0 0 4px; font-size: 14px; }
+.chat-starter {
+  all: unset; cursor: pointer; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--blue);
+}
+.chat-starter:hover { background: #f0f6ff; border-color: #cfe2fb; }
+
+.cmsg { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.cmsg.user { align-self: flex-end; max-width: 85%; background: var(--blue); color: #fff; padding: 8px 13px; border-radius: 16px 16px 4px 16px; white-space: pre-wrap; }
+.cmsg.bot { align-self: stretch; }
+.cmsg.bot p { margin: 0 0 8px; }
+.cmsg.bot ul, .cmsg.bot ol { margin: 0 0 8px; padding-left: 20px; }
+.cmsg.bot li { margin: 2px 0; }
+.cmsg code { font: 12.5px ui-monospace, 'SF Mono', Menlo, monospace; background: var(--tile); padding: 1px 5px; border-radius: 5px; }
+.chat-read { font-size: 12px !important; color: var(--soft); cursor: help; }
+.chat-status { font-size: 13px; color: var(--soft); animation: chat-pulse 1.4s ease-in-out infinite; }
+@keyframes chat-pulse { 50% { opacity: 0.45; } }
+.chat-error { color: var(--red); font-size: 13px; }
+
+.chat-form { border-top: 1px solid var(--line); padding: 10px 12px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.chat-ctx { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--soft); }
+.chat-form textarea {
+  resize: none; font: inherit; font-size: 14px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; outline: none; min-height: 40px; max-height: 160px;
+}
+.chat-form textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15); }
+.chat-send { all: unset; cursor: pointer; padding: 9px 16px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 500; }
+.chat-send:disabled { opacity: 0.4; cursor: default; }
+.chat-send.stop { background: var(--ink); }
+
+/* in the code tour: a third column */
+.tour-ask { all: unset; cursor: pointer; font-size: 14px; padding: 7px 14px; border-radius: 999px; background: var(--tile); font-weight: 500; }
+.tour-ask:hover { background: #e8e8ed; }
+.tour-ask.on { background: var(--blue); color: #fff; }
+.tour-main.ask { grid-template-columns: 220px minmax(0, 1fr) 360px; }
+.tour-main.ask .chat { border-left: 1px solid var(--line); }
+@media (max-width: 1000px) {
+  .tour-main.ask { grid-template-columns: minmax(0, 1fr) 340px; }
+  .tour-main.ask .tour-files { display: none; }
+}
+@media (max-width: 800px) {
+  .tour-main.ask { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .tour-main.ask .chat { border-left: 0; border-top: 1px solid var(--line); }
+}

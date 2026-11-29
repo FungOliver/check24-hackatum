@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 118,
+    "comment": "This line couples Framework/Api to the System custom entity class, against the layering. Replace the instanceof check with a published interface method."
+   }
+  ]
+ }
+}

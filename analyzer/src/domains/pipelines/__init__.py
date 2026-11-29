@@ -58,9 +58,11 @@ class Context:
     clustering: Any = None
     # detect / judge
     candidates: list[dict] = field(default_factory=list)
+    overflow: list[dict] = field(default_factory=list)  # consensus candidates past PER_KIND, reviewed if < TOP survive
     issues: list[dict] = field(default_factory=list)
     discarded: list[dict] = field(default_factory=list)  # candidates the reviewer discarded after reading the code
     llm_stats: dict = field(default_factory=dict)
+    expand_stats: dict = field(default_factory=dict)  # counts from extended search when < TOP findings survived
     # drift
     drift: dict = field(default_factory=dict)
     out_path: Path | None = None

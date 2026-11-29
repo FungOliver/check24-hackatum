@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 27,
+    "comment": "Line 27 injects the Api ACL validator into a DAL class, against the layering. Define a DAL-side validator interface and inject that instead."
+   }
+  ]
+ }
+}

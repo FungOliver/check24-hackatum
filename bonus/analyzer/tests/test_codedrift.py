@@ -10,7 +10,14 @@ from pathlib import Path
 
 from codedrift.config import BoundaryRule, ModuleRule, RepoConfig
 from codedrift.hotspots import _hypergeom_p_ge
-from codedrift.judge import Claim, SnapshotExcerpt, verify_claim, verify_commits
+from codedrift.judge import (
+    SYSTEM_DRIFT,
+    SYSTEM_VERDICT,
+    Claim,
+    SnapshotExcerpt,
+    verify_claim,
+    verify_commits,
+)
 from codedrift.pipeline import run_bonus_analysis
 from codedrift.report import write_outputs
 from codedrift.snapshot import detect_ai
@@ -471,3 +478,52 @@ def test_llm_claim_and_commit_grounding():
 
     allowed = ["abc1234567890fedcba", "def9876543210abcdef"]
     assert verify_commits(["abc1234", "deadbeef", "short", "DEF98765"], allowed) == ["abc1234567", "def9876543"]
+
+
+def test_llm_prompts_require_ste():
+    for prompt in (SYSTEM_DRIFT, SYSTEM_VERDICT):
+        assert "ASD-STE100 Simplified Technical English" in prompt
+        assert "active voice" in prompt
+        assert "max 25 words" in prompt
+        assert "max 20 words" in prompt
+
+
+def test_median_churn_excludes_non_code_commits():
+    from codedrift.airisk import _cohort_metrics
+    from codedrift.transition import TransitionCommit, _build_monthly_trajectory
+
+    def _tc(idx: int, prod_a: int = 0, test_a: int = 0) -> TransitionCommit:
+        return TransitionCommit(
+            idx=idx,
+            sha=f"{idx:040x}",
+            author="Alice",
+            email="alice@example.com",
+            time=1746057600 + idx * 86400,  # 2025-05-01+
+            date=f"2025-05-{idx + 1:02d}",
+            month="2025-05",
+            subject="change",
+            bugfix=False,
+            ai=False,
+            ai_tool=None,
+            ai_signal=None,
+            in_post_cutoff=True,
+            prod_added=prod_a,
+            prod_deleted=0,
+            test_added=test_a,
+            test_deleted=0,
+            touches_prod=prod_a > 0,
+            touches_test=test_a > 0,
+            after_prod_files=["a.ts"] if prod_a > 0 else [],
+            after_modules=["m"] if prod_a > 0 else [],
+        )
+
+    # 3 out-of-scope commits (0 churn) + 2 code-touching commits (10 prod lines, 20 test lines)
+    commits = [_tc(0), _tc(1), _tc(2), _tc(3, prod_a=10), _tc(4, test_a=20)]
+    rows, _summary = _build_monthly_trajectory(commits, "2025-03", 1746057600, 1748649600)
+    assert len(rows) == 1
+    assert rows[0]["commits"] == 5
+    assert rows[0]["median_churn"] == 15.0
+
+    cohort = _cohort_metrics(commits, set(), set())
+    assert cohort["commits"] == 5
+    assert cohort["median_churn"] == 15.0

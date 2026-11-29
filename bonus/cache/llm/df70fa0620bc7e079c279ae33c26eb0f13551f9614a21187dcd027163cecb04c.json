@@ -1,0 +1,44 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2231,
+ "output_tokens": 1612,
+ "cost_usd": 0.001148,
+ "output": {
+  "intent": "modular_extraction",
+  "drift_assessment": "beneficial",
+  "summary": "The new sw-login module adds five files and no net new dependency cycles. Its recovery and validation views get services through named injection, which keeps coupling explicit.",
+  "cited_commits": [
+   "24fea0bf7d",
+   "c0043ac234",
+   "a23bdda349",
+   "1ebbb72368"
+  ],
+  "claims": [
+   {
+    "claim": "The sw-login page imports the shared LoginConfig type from the core login service.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-login/page/index/index.ts",
+    "start": 6,
+    "end": 6,
+    "quote": "import type { LoginConfig } from '../../../../core/service/login.service';"
+   },
+   {
+    "claim": "The sw-login-recovery-recovery view declares its user recovery service as an injected dependency.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-login/view/sw-login-recovery-recovery/index.ts",
+    "start": 16,
+    "end": 16,
+    "quote": "inject: ['userRecoveryService'],"
+   },
+   {
+    "claim": "The sw-login-recovery view declares its validation service as an injected dependency.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-login/view/sw-login-recovery/index.ts",
+    "start": 18,
+    "end": 18,
+    "quote": "inject: ['validationApiService'],"
+   }
+  ]
+ }
+}

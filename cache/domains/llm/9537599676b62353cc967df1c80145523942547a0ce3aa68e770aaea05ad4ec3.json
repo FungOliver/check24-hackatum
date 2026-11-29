@@ -1,0 +1,88 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/Language/LanguageDefinition.php",
+    "line": 184,
+    "quote": "(new OneToManyAssociationField('actionButtonTranslations', ActionButtonTranslationDefinition::class, 'language_id'))->addFlags(new CascadeDelete()),",
+    "shows": "The System Language definition links to App translation tables, which the App feature owns, as a standard one-to-many association."
+   },
+   {
+    "file": "src/Core/System/CustomEntity/Xml/Config/ConfigXmlElement.php",
+    "line": 12,
+    "quote": "abstract class ConfigXmlElement extends XmlElement",
+    "shows": "A System class extends the App manifest XmlElement base class, so this import is inheritance from the shared manifest parser."
+   },
+   {
+    "file": "src/Core/System/CustomField/Aggregate/CustomFieldSet/CustomFieldSetDefinition.php",
+    "line": 76,
+    "quote": "new ManyToOneAssociationField('app', 'app_id', AppDefinition::class),",
+    "shows": "A custom field set records which app created it, through a foreign key to the app definition."
+   },
+   {
+    "file": "src/Core/System/Consent/Event/ConsentAcceptedEvent.php",
+    "line": 27,
+    "quote": "public function getWebhookPayload(?AppEntity $app = null): array",
+    "shows": "The consent event type-hints AppEntity to build the webhook payload for the app that sends it."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/File/SalesChannelFileCacheInvalidator.php",
+    "line": 50,
+    "quote": "AppActivatedEvent::class => 'invalidateDiscovery',",
+    "shows": "The cache invalidator listens to app lifecycle events, which is a normal event subscription."
+   }
+  ],
+  "reason": "The back imports are feature wiring: App translations and app-owned foreign keys attach to System entities, and System extends the App manifest base class. This is how the platform extends its entities, so the mutual import is by design, not a layering fault.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "System and App import each other by design, not a violation",
+  "explanation": "The System module uses App classes for translations, foreign keys, events and manifest base classes. The App feature extends System entities, so this mutual use is expected.",
+  "suggested_fix": "Keep the current App links; no shared interface is needed for AppEntity or XmlElement.",
+  "analysis": {
+   "summary": "Framework/App and System import each other, which the counts show as 50 and 52 imports. The code shows that the System side mostly holds app-related wiring: translation associations on LanguageEntity and LanguageDefinition, app foreign keys on custom field sets and custom entities, and app lifecycle events. The App side imports System entities such as SalesChannelContext and CustomFieldType. Both sides are part of the same platform core.",
+   "expected_direction": "The main direction (Framework/App importing System) is the larger flow and matches the App feature building on core entities. The back direction is the smaller flow, but the code shows it is needed for the App feature to extend System entities, so it is not a layering fault.",
+   "targets": [
+    {
+     "target": "AppEntity",
+     "assessment": "inherent_to_design",
+     "reason": "System consent events type-hint AppEntity to build the webhook payload for the app. The App entity is the identity that these events describe.",
+     "change": "Keep it, because the consent events need the app entity."
+    },
+    {
+     "target": "XmlElement",
+     "assessment": "inherent_to_design",
+     "reason": "System custom entity XML classes extend the App manifest XmlElement base class. This reuses the shared manifest parser.",
+     "change": "Keep it, because the subclasses depend on the base class."
+    },
+    {
+     "target": "AppDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "System custom entity and custom field set definitions reference AppDefinition in foreign keys to record which app owns a row.",
+     "change": "Keep it, because the foreign keys point at the app table."
+    },
+    {
+     "target": "XmlParserUtils",
+     "assessment": "easy_to_move",
+     "reason": "System XML field classes call static parsing helpers from the App manifest package. These are small utility calls.",
+     "change": "Keep it unless the manifest helpers move to a shared package later."
+    },
+    {
+     "target": "SourceResolver",
+     "assessment": "inherent_to_design",
+     "reason": "System lifecycle and snippet services use SourceResolver to find where an app source lives.",
+     "change": "Keep it, because the services need the app source location."
+    }
+   ],
+   "start_with": "src/Core/System/Language/LanguageDefinition.php",
+   "steps": [
+    "Keep the current App links, because they match how apps extend System entities.",
+    "Review new imports only if a System class starts using App internals outside these links.",
+    "Monitor the cycle in future analysis runs, without changing the code now."
+   ],
+   "done_when": "No change is made; the analysis is recorded as intended coupling.",
+   "worth_it": "No change is worth it now, because the coupling matches the platform design. It avoids extra interfaces that add no value.",
+   "caveats": "The facts do not show whether the App imports of System are all necessary. The count alone does not prove the design is ideal, but the code shows the purpose of the links."
+  }
+ }
+}

@@ -1,4 +1,4 @@
-import { day, num, pct } from './data'
+import { cutoffLabel, day, num, pct } from './data'
 import { METRIC, POLARITY_BG, POLARITY_COLOR, POLARITY_HINT, POLARITY_LABEL, VERDICT_META } from './palette'
 import type { CodeRef, DriftData, DriftStory, HotspotItem, Polarity, RateMetric, ScorecardMetric } from './types'
 
@@ -276,11 +276,12 @@ function Rate(props: { label: string; ai: RateMetric; other: RateMetric }) {
 /** AI-marked commits after the cutoff against unmarked commits of the same months (codedrift's airisk). */
 function AiCard(props: { data: DriftData }) {
   const ai = props.data.ai_risk
+  const sinceLabel = cutoffLabel(props.data.meta.cutoff)
   if (!ai || ai.ai.commits === 0)
     return (
       <section className="card">
         <h2>Commits marked as AI-written</h2>
-        <p className="muted">No commit since March 2025 names an AI tool (co-author line, agent account or attribution line), so there is nothing to compare.</p>
+        <p className="muted">No commit since {sinceLabel} names an AI tool (co-author line, agent account or attribution line), so there is nothing to compare.</p>
       </section>
     )
   const sf = ai.same_file_controlled
@@ -298,7 +299,7 @@ function AiCard(props: { data: DriftData }) {
         </span>
       </div>
       <p>
-        <b>{pct(ai.ai_share_matched)}</b> of the commits{win.active ? ` from ${day(win.since)}` : ' since March 2025'} name an AI tool ({num(ai.ai.commits)} of{' '}
+        <b>{pct(ai.ai_share_matched)}</b> of the commits{win.active ? ` from ${day(win.since)}` : ` since ${sinceLabel}`} name an AI tool ({num(ai.ai.commits)} of{' '}
         {num(ai.matched_window_total_commits)}). They are compared with the other commits of the same months.
       </p>
       <div className="cd-rates">

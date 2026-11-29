@@ -1,0 +1,55 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 86,
+    "comment": "Constructor injects the internal SalesChannelContextPersister class from System. Inject a published contract type instead of this concrete class."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 468,
+    "comment": "Reads the PERMISSIONS constant of the internal SalesChannelContextService class. Move this constant to a published contract used by Framework/Api."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 87,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 403,
+    "comment": "Creates the internal SalesChannelContextServiceParameters class with new. Use a published factory or interface instead of building this System class here."
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 456,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 45,
+    "comment": ""
+   },
+   {
+    "id": "c7",
+    "relevant": true,
+    "line": 414,
+    "comment": "Type-hints the internal SalesChannelContext class from System. Use a published contract type for this parameter instead."
+   },
+   {
+    "id": "c8",
+    "relevant": true,
+    "line": 296,
+    "comment": "Type-hints the internal SalesChannelEntity class in a private method. Pass only the needed values, or use a published contract type."
+   }
+  ]
+ }
+}

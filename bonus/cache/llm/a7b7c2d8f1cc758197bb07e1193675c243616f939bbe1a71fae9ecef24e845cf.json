@@ -1,0 +1,44 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 5681,
+ "output_tokens": 2303,
+ "cost_usd": 0.001908,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "acceptable_tradeoff",
+  "summary": "The after snapshot adds a per-session map of managed users to UserCacheSession. The drift story reports five co-changes with server/services, which creates a hidden coupling. The caching change is an acceptable trade-off, but the coupling needs review.",
+  "cited_commits": [
+   "26cb6b333b",
+   "61d3391393",
+   "b3ffffbaed",
+   "90b3f7e6fa"
+  ],
+  "claims": [
+   {
+    "claim": "Username lookups first check the managed users map for the same realm.",
+    "snapshot": "after",
+    "file": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/UserCacheSession.java",
+    "start": 309,
+    "end": 310,
+    "quote": "ManagedUser managed = managedUsers.get(userId);"
+   },
+   {
+    "claim": "A username query is cached only when the managed user matches the lookup key.",
+    "snapshot": "after",
+    "file": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/UserCacheSession.java",
+    "start": 315,
+    "end": 316,
+    "quote": "if (username.equalsIgnoreCase(managedUser.getUsername())) {"
+   },
+   {
+    "claim": "Query caching requires a UserAdapter, so users without cache support get no query entry.",
+    "snapshot": "after",
+    "file": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/UserCacheSession.java",
+    "start": 349,
+    "end": 350,
+    "quote": "if (user instanceof UserAdapter) {"
+   }
+  ]
+ }
+}

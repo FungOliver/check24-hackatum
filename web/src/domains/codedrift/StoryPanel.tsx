@@ -1,4 +1,4 @@
-import { base, day } from './data'
+import { base, cutoffLabel, day } from './data'
 import { KIND_LABEL, POLARITY_BG, POLARITY_COLOR, POLARITY_HINT, POLARITY_LABEL } from './palette'
 import type { CodeRef, DriftMeta, DriftStory, Polarity } from './types'
 
@@ -135,7 +135,7 @@ export function StoryPanel(props: {
 
           <div className="cd-block">
             <h4>
-              Commits since March 2025 ({st.total_attributing_commits}
+              Commits since {cutoffLabel(meta.cutoff)} ({st.total_attributing_commits}
               {st.ai_attributing_commits > 0 ? `, ${st.ai_attributing_commits} AI-marked` : ''})
             </h4>
             {st.commits.length === 0 && <p className="muted">No commit after the cutoff changed these lines.</p>}

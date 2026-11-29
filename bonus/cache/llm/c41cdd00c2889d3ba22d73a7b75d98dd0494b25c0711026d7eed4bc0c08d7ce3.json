@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 1910,
+ "output_tokens": 1965,
+ "cost_usd": 0.001307,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "A new module adds webhook settings pages to the administration. The module adds six references and no net-new cycles. Recent feature commits extend the webhook list and its modals.",
+  "cited_commits": [
+   "470e9fe474",
+   "97a9ae7c98",
+   "85069046fa"
+  ],
+  "claims": [
+   {
+    "claim": "The module registers the webhook list page as a lazy-loaded component.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-settings-webhook/index.ts",
+    "start": 9,
+    "end": 9,
+    "quote": "Shopware.Component.register('sw-settings-webhook-list', () => import('./page/sw-settings-webhook-list'));"
+   },
+   {
+    "claim": "The deliveries modal injects the repositoryFactory service for data access.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-settings-webhook/component/sw-settings-webhook-deliveries-modal/index.ts",
+    "start": 19,
+    "end": 22,
+    "quote": "'repositoryFactory',"
+   },
+   {
+    "claim": "The roles modal injects the repositoryFactory service for data access.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-settings-webhook/component/sw-settings-webhook-roles-modal/index.ts",
+    "start": 18,
+    "end": 18,
+    "quote": "inject: ['repositoryFactory'],"
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 34,
+    "comment": "Line 34 injects the Api class AclCriteriaValidator into the DAL facade, against the layering. Define a DAL-side validator interface and let the Api module implement it."
+   }
+  ]
+ }
+}

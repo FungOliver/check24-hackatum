@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 16,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 30,
+    "comment": "Framework/Api depends on the internal System class StructEncoder here. Expose a published encoder interface in System and inject that instead."
+   }
+  ]
+ }
+}

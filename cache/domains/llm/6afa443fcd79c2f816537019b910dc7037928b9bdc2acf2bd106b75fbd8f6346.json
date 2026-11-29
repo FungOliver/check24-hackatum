@@ -1,0 +1,49 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 40,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 60,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 73,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 52,
+    "comment": ""
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 74,
+    "comment": ""
+   },
+   {
+    "id": "q1",
+    "relevant": false,
+    "line": 5,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": false,
+    "line": 52,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -24,6 +24,7 @@ IMPORT = re.compile(r"import\s+(static\s+)?([\w.]+?)(\.\*)?\s*;")
 
 class JavaPlugin(LanguagePlugin):
     name, version, extensions = "java", 3, (".java",)
+    aux_names = ("pom.xml", "build.gradle", "build.gradle.kts")
 
     def parse(self, path: str, text: str) -> FileFacts:
         caps = _ts.captures("java", Q, text.encode())

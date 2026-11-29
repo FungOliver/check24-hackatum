@@ -103,7 +103,7 @@ def run(ctx) -> None:
         k = _pair(e.src, e.dst)
         imports[k] = max(imports[k], min(1.0, e.weight))
         importers[e.dst].add(e.src)
-        if e.kind != "public" and "api-surface" not in ctx.facts[e.dst].tags and not API_SURFACE.search(e.dst):
+        if e.kind not in ("public", "type") and "api-surface" not in ctx.facts[e.dst].tags and not API_SURFACE.search(e.dst):
             reach_in[k] = max(reach_in[k], min(1.0, e.weight))
     ctx.imports = dict(imports)
     ctx.fan_in = {p: len(s) for p, s in importers.items()}

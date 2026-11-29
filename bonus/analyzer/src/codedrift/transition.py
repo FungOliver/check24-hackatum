@@ -58,6 +58,10 @@ class TransitionCommit:
     file_bugfix_rework_30d: dict[str, bool] = field(default_factory=dict)
 
     @property
+    def touches_code(self) -> bool:
+        return self.touches_prod or self.touches_test
+
+    @property
     def total_churn(self) -> int:
         return self.prod_added + self.prod_deleted + self.test_added + self.test_deleted
 
@@ -401,11 +405,12 @@ def _build_monthly_trajectory(
         ai_n = sum(1 for c in cs if c.ai)
         bug_n = sum(1 for c in cs if c.bugfix)
         prod_cs = [c for c in cs if c.touches_prod]
+        code_cs = [c for c in cs if c.touches_code]
         test_touch_n = sum(1 for c in prod_cs if c.touches_test)
         elig = [c for c in cs if c.rework_eligible]
         rw_n = sum(1 for c in elig if c.any_rework_30d)
         bug_rw_n = sum(1 for c in elig if c.bugfix_rework_30d)
-        churns = [c.total_churn for c in cs]
+        churns = [c.total_churn for c in code_cs]
         rows.append(
             {
                 "month": month,

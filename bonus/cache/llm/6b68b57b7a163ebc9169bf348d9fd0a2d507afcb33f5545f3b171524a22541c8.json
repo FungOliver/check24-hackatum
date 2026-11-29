@@ -1,0 +1,36 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 1381,
+ "output_tokens": 1960,
+ "cost_usd": 0.001434,
+ "output": {
+  "intent": "planned_refactoring",
+  "drift_assessment": "concerning",
+  "summary": "Eight commits from September to November 2026 changed connection types in connections-node and connections. The facts show 26 co-changes between backend/connections and frontend/connections, but no net new references. The coupling is hidden, so a change in one package may affect the other without a clear signal.",
+  "cited_commits": [
+   "1d8824ac2e",
+   "8db8a60eb3",
+   "0a8bcab357",
+   "88e6a101e6"
+  ],
+  "claims": [
+   {
+    "claim": "The connections-node service imports lookup helpers from a local lookup module.",
+    "snapshot": "after",
+    "file": "packages/connections-node/src/DefaultConnectionsService.ts",
+    "start": 30,
+    "end": 30,
+    "quote": "import { getConnectionType, lookupIdentityFromQuery } from './lookup';"
+   },
+   {
+    "claim": "The connections package defines ConnectionAuthMethodSchema as a local type in createConnectionType.ts.",
+    "snapshot": "after",
+    "file": "packages/connections/src/system/createConnectionType.ts",
+    "start": 27,
+    "end": 27,
+    "quote": "type ConnectionAuthMethodSchema<"
+   }
+  ]
+ }
+}

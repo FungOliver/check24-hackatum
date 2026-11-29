@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 13,
+    "comment": "This import couples the Framework/Mcp layer to System. CurrencyCollection is used only in a docblock. Remove the import and the generic type."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 13,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 29,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Elasticsearch/Product/SearchKeywordReplacement.php",
+    "line": 15,
+    "quote": "class SearchKeywordReplacement extends SearchKeywordUpdater",
+    "shows": "The Elasticsearch module extends a Product service to replace its keyword logic."
+   },
+   {
+    "file": "src/Elasticsearch/Product/ProductSearchBuilder.php",
+    "line": 16,
+    "quote": "class ProductSearchBuilder implements ProductSearchBuilderInterface",
+    "shows": "The Elasticsearch module implements a Product interface as a decorator."
+   },
+   {
+    "file": "src/Elasticsearch/Product/ProductUpdater.php",
+    "line": 30,
+    "quote": "ProductIndexerEvent::class => 'update',",
+    "shows": "The Elasticsearch module subscribes to Product events, the intended event hook."
+   },
+   {
+    "file": "src/Elasticsearch/Framework/DataAbstractionLayer/ElasticsearchTokenizer.php",
+    "line": 26,
+    "quote": "final class ElasticsearchTokenizer implements TokenizerInterface",
+    "shows": "The Elasticsearch module implements a DAL interface, the expected layering."
+   },
+   {
+    "file": "src/Elasticsearch/Admin/Indexer/ProductAdminSearchIndexer.php",
+    "line": 565,
+    "quote": "'SELECT LOWER(HEX(id)) FROM product WHERE parent_id IN (:ids) AND version_id = :versionId LIMIT ' . ProductIndexer::UPDATE_IDS_CHUNK_SIZE,",
+    "shows": "The Elasticsearch indexer reads one constant from the Product indexer, a small and narrow dependency."
+   }
+  ],
+  "reason": "The imports run from the integration and domain modules down to the framework layer. The reverse direction has no imports in the facts. The Product classes that Elasticsearch imports are used for decoration and events, a normal extension pattern.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Elasticsearch and Product use the DAL in the expected direction",
+  "explanation": "Elasticsearch and Content/Product import the Data Abstraction Layer, the framework layer. The few Elasticsearch imports of Product classes extend or decorate Product services.",
+  "suggested_fix": "No change is needed; keep the Elasticsearch decorators and event hooks on Product classes.",
+  "analysis": {
+   "summary": "The Elasticsearch module and the Content/Product module both import classes from the Data Abstraction Layer (DAL), the framework layer. This is the expected direction. The Elasticsearch module also imports a few Product classes, which it uses to extend or decorate Product services and to listen to Product events. No Product file imports Elasticsearch in the facts.",
+   "expected_direction": "Domain and integration modules depend on the framework DAL. The DAL does not depend on them. The facts show only this direction for the DAL links.",
+   "targets": [
+    {
+     "target": "IterableQuery",
+     "assessment": "inherent_to_design",
+     "reason": "Admin indexers return IterableQuery from getIterator. It is a published DAL API used to read data in batches.",
+     "change": "Keep it."
+    },
+    {
+     "target": "EntityWrittenContainerEvent",
+     "assessment": "inherent_to_design",
+     "reason": "Admin indexers and the admin search registry receive this event from the DAL write cycle.",
+     "change": "Keep it."
+    },
+    {
+     "target": "IteratorFactory",
+     "assessment": "inherent_to_design",
+     "reason": "Admin indexers inject the factory to create iterators over DAL data. It is a DAL service.",
+     "change": "Keep it."
+    },
+    {
+     "target": "IdSearchResult",
+     "assessment": "inherent_to_design",
+     "reason": "The Elasticsearch searchers return IdSearchResult, the DAL search result type.",
+     "change": "Keep it."
+    },
+    {
+     "target": "EntityWriteResult",
+     "assessment": "inherent_to_design",
+     "reason": "Elasticsearch product and custom field updaters read write results from the DAL.",
+     "change": "Keep it."
+    },
+    {
+     "target": "AbstractTokenFilter",
+     "assessment": "inherent_to_design",
+     "reason": "The Elasticsearch tokenizer and product search query builder read a default constant from the DAL token filter.",
+     "change": "Keep it."
+    },
+    {
+     "target": "ProductIndexer",
+     "assessment": "easy_to_move",
+     "reason": "The Elasticsearch admin indexer reads one constant, UPDATE_IDS_CHUNK_SIZE, from the Product indexer. This is a small, narrow dependency.",
+     "change": "Keep it, or move the constant to a shared place if the coupling grows."
+    },
+    {
+     "target": "SearchKeywordUpdater",
+     "assessment": "inherent_to_design",
+     "reason": "SearchKeywordReplacement extends SearchKeywordUpdater to replace its behaviour. This is a decorator pattern.",
+     "change": "Keep it."
+    },
+    {
+     "target": "ProductSearchBuilderInterface",
+     "assessment": "inherent_to_design",
+     "reason": "ProductSearchBuilder implements the interface as a decorator. The Elasticsearch module extends the Product search API.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Elasticsearch/Product/SearchKeywordReplacement.php",
+   "steps": [
+    "Make no change to the listed DAL and Product imports.",
+    "Review the constant use in ProductAdminSearchIndexer if the Product indexer changes.",
+    "Keep decorators in Elasticsearch implementing the Product interfaces."
+   ],
+   "done_when": "No change is needed. Elasticsearch and Product still depend on the DAL, and the DAL does not depend on them.",
+   "worth_it": "No change is needed. The current layering is clear and matches how the framework extends domain services.",
+   "caveats": "The facts count imports, not behaviour. The claim says the indexers must know product entities. The code shows the Product imports are for decoration, events and one constant, not entities. The claim's verdict and fix still hold."
+  }
+ }
+}

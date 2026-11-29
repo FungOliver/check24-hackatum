@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 70,
+    "comment": "Line 70 couples the DAL exception to the Api layer's ErrorResponseFactory, against the layering. Move the response building out of the DAL, or hide it behind an interface."
+   }
+  ]
+ }
+}
