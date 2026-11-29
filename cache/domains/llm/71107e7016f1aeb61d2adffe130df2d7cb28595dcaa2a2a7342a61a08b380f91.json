@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 34,
+    "comment": "Line 34 calls the Checkout class EmailIdnConverter inside the DataAbstractionLayer. Move the encode logic to a Framework namespace, then import it here."
+   }
+  ]
+ }
+}

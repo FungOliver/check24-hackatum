@@ -54,5 +54,16 @@ def plugins():
         typer.echo(f"framework  {p.name}@{p.version}  on {', '.join(p.languages)}")
 
 
+@app.command()
+def tour(name: str, model: str = typer.Option("claude-haiku-5-5", help="LLM model for the comments"),
+         budget: float = typer.Option(1.0, help="LLM budget in USD"),
+         offline: bool = typer.Option(False, help="no LLM calls; cached comments are still used")):
+    """Add the code tours (files, highlighted lines, short comments) to an existing report, without a full run."""
+    from .pipelines.annotate import backfill
+
+    backfill(name, model=model, budget=budget, offline=offline, log=typer.echo)
+
+
+
 if __name__ == "__main__":
     app()

@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 218,
+    "comment": "This line reads OIDC config in the managers module. Read the backchannel logout URL through the LoginProtocol SPI instead."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 384,
+    "comment": "This line uses an OIDC constant in the managers module. Move LOGIN_PROTOCOL to a neutral class that both modules import."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 113,
+    "comment": "This line uses an OIDC utility class in the managers module. Move formatAsUriHost to a general utility class."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 218,
+    "comment": ""
+   }
+  ]
+ }
+}

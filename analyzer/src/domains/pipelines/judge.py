@@ -153,15 +153,24 @@ def snippets(issue: dict, repo, tree: dict[str, str]) -> list[dict]:
         lines = data.decode("utf-8", "replace").splitlines()
         name = s["dst"].rsplit("/", 1)[-1].rsplit(".", 1)[0]
         imp = lines[s["line"] - 1].strip()[:160] if 0 < s["line"] <= len(lines) else ""
-        uses = []
-        word = re.compile(rf"\b{re.escape(name)}\b")
-        for k, line in enumerate(lines, start=1):
-            t = line.strip()
-            if k != s["line"] and word.search(t) and not t.startswith(("use ", "import ", "from ", "*", "//", "#")):
-                uses.append(f"{k}: {t[:160]}")
-                if len(uses) == 2:
-                    break
+        uses = [f"{k}: {lines[k - 1].strip()[:160]}" for k in usage_lines(lines, name, s["line"])]
         out.append({"file": s["src"], "imports": name, "import_line": f"{s['line']}: {imp}" if imp else "", "used_at": uses})
+    return out
+
+
+NOT_USES = ("use ", "import ", "from ", "*", "//", "#")  # import statements and comments
+
+
+def usage_lines(lines: list[str], name: str, skip_line: int = 0, limit: int = 2) -> list[int]:
+    """Numbers (from 1) of the first `limit` lines that use `name` as a word, outside import statements and comments."""
+    word = re.compile(rf"\b{re.escape(name)}\b")
+    out = []
+    for k, line in enumerate(lines, start=1):
+        t = line.strip()
+        if k != skip_line and word.search(t) and not t.startswith(NOT_USES):
+            out.append(k)
+            if len(out) == limit:
+                break
     return out
 
 

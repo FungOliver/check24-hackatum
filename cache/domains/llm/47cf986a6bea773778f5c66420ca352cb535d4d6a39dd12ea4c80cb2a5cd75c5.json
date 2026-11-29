@@ -1,0 +1,103 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 45,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 53,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 35,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 41,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 55,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 57,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c7",
+    "relevant": true,
+    "line": 59,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c8",
+    "relevant": true,
+    "line": 37,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c9",
+    "relevant": true,
+    "line": 39,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c10",
+    "relevant": true,
+    "line": 61,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c11",
+    "relevant": true,
+    "line": 63,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c12",
+    "relevant": true,
+    "line": 65,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c13",
+    "relevant": true,
+    "line": 51,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c14",
+    "relevant": true,
+    "line": 49,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "c15",
+    "relevant": true,
+    "line": 47,
+    "comment": "This constant couples Framework/Event to the Checkout class. Register the event from the Checkout bundle instead."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 45,
+    "comment": ""
+   }
+  ]
+ }
+}

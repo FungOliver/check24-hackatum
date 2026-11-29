@@ -1,0 +1,114 @@
+/* Code tour (issue detail): a popup that shows one file of the problem at a time, the whole file from GitHub, with the
+   problem lines highlighted and the model's comments under them. The code panel looks like the code card on the
+   "How it works" page. */
+
+.tour-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  margin: -12px 0 30px; padding: 11px 22px; border-radius: 999px; background: var(--blue); color: #fff;
+  font-size: 15px; font-weight: 500; transition: background 0.2s;
+}
+.tour-btn:hover { background: #0077ed; }
+.tour-btn:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.35); outline-offset: 2px; }
+
+.tour-back {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px;
+  background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: tour-fade 0.2s ease-out both;
+}
+@keyframes tour-fade { from { opacity: 0; } }
+.tour {
+  width: min(1240px, 100%); height: min(900px, 100%); display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3); outline: none;
+  animation: rise 0.3s ease-out both;
+}
+
+/* head: the issue, the file, its comments */
+.tour-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 22px 14px; border-bottom: 1px solid var(--line); }
+.tour-title { min-width: 0; }
+.tour-issue { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); }
+.tour-issue .rank { width: 22px; height: 22px; font-size: 12px; }
+.tour-head h2 { margin: 0; font: 600 15px/1.35 ui-monospace, 'SF Mono', Menlo, monospace; word-break: break-all; }
+.tour-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; }
+.badge.start { background: #e3f6e8; color: #1b7a36; }
+.tour-lines { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 4px; }
+.tour-lines button {
+  all: unset; cursor: pointer; padding: 3px 9px; border-radius: 999px; background: #ffe5e7; color: #c1001a;
+  font: 500 11px ui-monospace, 'SF Mono', Menlo, monospace;
+}
+.tour-lines button:hover { background: #ffd1d6; }
+.tour-actions { flex: none; display: flex; align-items: center; gap: 10px; }
+.tour-gh { font-size: 14px; padding: 7px 14px; border-radius: 999px; background: var(--tile); font-weight: 500; }
+.tour-gh:hover { background: #e8e8ed; text-decoration: none; }
+.tour-x {
+  all: unset; cursor: pointer; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--tile); color: var(--soft); font-size: 20px; line-height: 1;
+}
+.tour-x:hover { background: #e8e8ed; color: var(--ink); }
+
+/* body: the files of the problem, then the code */
+.tour-main { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 0; }
+.tour-files { overflow: auto; padding: 10px; border-right: 1px solid var(--line); background: #fafafc; display: flex; flex-direction: column; gap: 2px; }
+.tour-files button {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px;
+  padding: 8px 10px; border-radius: 10px;
+}
+.tour-files button:hover { background: var(--tile); }
+.tour-files button.on { background: #e5f0ff; }
+.tf-name { font: 12px ui-monospace, 'SF Mono', Menlo, monospace; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-meta { grid-column: 1; font-size: 11px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-count {
+  grid-column: 2; grid-row: 1 / span 2; align-self: center; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+  border-radius: 999px; background: #ffe5e7; color: #c1001a; font-size: 11px; font-weight: 600; display: grid; place-items: center;
+}
+
+.tour-code {
+  position: relative; overflow: auto; padding: 10px 0 48px; background: #1d1d1f; color: #e5e5ea;
+  font: 12.5px/1.65 ui-monospace, 'SF Mono', Menlo, monospace; tab-size: 4; outline: none;
+}
+.tl { display: grid; grid-template-columns: 56px minmax(0, 1fr); padding-right: 18px; }
+.tno { text-align: right; padding-right: 16px; color: #636366; user-select: none; }
+.ttx { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tl.hot { background: rgba(255, 69, 58, 0.22); box-shadow: inset 3px 0 #ff453a; }
+.tl.quoted { background: rgba(10, 132, 255, 0.22); box-shadow: inset 3px 0 #0a84ff; }
+.tl.start { background: rgba(48, 209, 88, 0.2); box-shadow: inset 3px 0 #30d158; }
+.tl.hot .tno, .tl.quoted .tno, .tl.start .tno { color: #e5e5ea; }
+.tgap { padding: 2px 0 2px 40px; color: #636366; }
+.tstatus {
+  margin: 0 18px 10px 56px; padding: 8px 12px; border-radius: 10px; background: #2c2c2e; color: #98989d;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Inter, system-ui, sans-serif;
+}
+.tstatus a { color: #64d2ff; }
+
+/* a comment under a line */
+.tnote {
+  margin: 6px 18px 10px 56px; padding: 10px 14px 12px; border-radius: 12px; background: #fff; color: var(--ink);
+  border-left: 4px solid #ff453a; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter, system-ui, sans-serif;
+}
+.tnote.review { border-left-color: #0a84ff; }
+.tnote.plan { border-left-color: #30d158; }
+.tnote-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12px; color: var(--soft); }
+.tby { font-weight: 600; color: var(--ink); }
+.tnote-head code { font: 12px ui-monospace, 'SF Mono', Menlo, monospace; background: var(--tile); padding: 1px 6px; border-radius: 6px; color: var(--ink); }
+.tnote .assess-badge.inherent_to_design { background: var(--tile); }
+.tnote p { margin: 0; }
+
+/* foot */
+.tour-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 22px; border-top: 1px solid var(--line); font-size: 13px; color: var(--soft); }
+.tour-foot button { all: unset; cursor: pointer; padding: 8px 18px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 500; }
+.tour-foot button:hover:not(:disabled) { background: #0077ed; }
+.tour-foot button:disabled { background: var(--tile); color: #aeaeb2; cursor: default; }
+.tour-foot button:focus-visible, .tour-files button:focus-visible, .tour-lines button:focus-visible, .tour-x:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.35); outline-offset: 1px;
+}
+
+@media (max-width: 800px) {
+  .tour-back { padding: 0; }
+  .tour { width: 100%; height: 100%; border-radius: 0; }
+  .tour-main { grid-template-columns: minmax(0, 1fr); }
+  .tour-files, .tour-keys, .tour-issue { display: none; }
+  .tour-head { padding: 14px 16px 12px; }
+  .tour-head h2 { font-size: 13px; }
+  .tl { grid-template-columns: 44px minmax(0, 1fr); }
+  .tnote, .tstatus { margin-left: 12px; margin-right: 12px; }
+}

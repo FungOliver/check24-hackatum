@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 1250,
+    "comment": "This line creates an Api sync exception in core DAL code, against the layering. Move SyncOperation to the DataAbstractionLayer module."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 1346,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -460,6 +460,7 @@ export function HowItWorks(props: { repos: IndexEntry[] }) {
 
       <Step n={7} title="Get a plan for each problem." visual={<Plan />}>
         <p>You get the five most important problems. Each one has the file to change first, the steps, and a check that tells you when the work is complete.</p>
+        <p>You can step through each file with a problem line. The page highlights the line and shows a short comment from the model under it.</p>
       </Step>
 
       {s && example && (

@@ -1,0 +1,49 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 54,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 43,
+    "comment": "Line 43 couples the authentication module to the OIDC protocol class for a constant. Move LOGIN_PROTOCOL to a neutral class that both modules import."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 31,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 44,
+    "comment": ""
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 35,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 33,
+    "comment": ""
+   },
+   {
+    "id": "q1",
+    "relevant": false,
+    "line": 33,
+    "comment": ""
+   }
+  ]
+ }
+}

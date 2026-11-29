@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 50,
+    "comment": "This line uses AddressTypeEnum from the bundle entity folder, which the layering does not expect. Move AddressTypeEnum to Core/Domain/BusinessEntity/ValueObject and update this import."
+   }
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 133,
+    "comment": "This line uses a constant from the OIDC protocol class, against the layering. Move REDIRECT_URI_PARAM to a neutral class."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 129,
+    "comment": ""
+   }
+  ]
+ }
+}

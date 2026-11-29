@@ -1,0 +1,61 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 45,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 30,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 82,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 131,
+    "comment": ""
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 110,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 95,
+    "comment": ""
+   },
+   {
+    "id": "c7",
+    "relevant": false,
+    "line": 108,
+    "comment": ""
+   },
+   {
+    "id": "c8",
+    "relevant": true,
+    "line": 112,
+    "comment": "Adapter uses the bundle enum AddressTypeEnum, which Domain also uses. Move AddressTypeEnum to Core/Domain/BusinessEntity/ValueObject and update this import."
+   },
+   {
+    "id": "c9",
+    "relevant": false,
+    "line": 33,
+    "comment": ""
+   }
+  ]
+ }
+}

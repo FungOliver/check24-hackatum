@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 24,
+    "comment": "The Domain query result couples to the bundle enum, against the layering. Move BusinessEntityStatus to the Domain ValueObject folder and update this import."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 11,
+    "comment": ""
+   }
+  ]
+ }
+}

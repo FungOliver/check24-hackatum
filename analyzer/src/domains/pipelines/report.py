@@ -90,7 +90,7 @@ def run(ctx) -> None:
             "rank": rank, "id": i["id"], "kind": i["kind"], "title": i.get("title") or i["id"], "modules": i["modules"],
             "verdict": i.get("verdict"), "judged": i["judged"], "summary": i["summary"],
             "explanation": i.get("explanation"), "suggested_fix": i.get("suggested_fix"), "detail": i.get("detail"),
-            "review": i.get("review"),
+            "review": i.get("review"), "tour": i.get("tour") or [],
             "directions": i["directions"], "evidence": i["evidence"],
             "totals": {"files": len(i["files"]), "loc": sum(loc_mod.values()),
                        "by_module": [{"module": m, "files": n_mod[m], "loc": loc_mod[m]} for m, _ in n_mod.most_common()]},

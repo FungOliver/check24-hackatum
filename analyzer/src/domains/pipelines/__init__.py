@@ -6,6 +6,7 @@ couple  → import edges (plugin resolvers) + co-change pairs → one weighted c
 cluster → domains: Louvain communities on the coupling graph; folder modules from paths
 detect  → candidates where domains and folders disagree (deterministic, ranked)
 judge   → LLM verdict per candidate from the facts; a reviewer agent reads the code to confirm/revise/discard; top 5
+annotate → code tour per top issue: the files with problem lines, the lines to highlight, a short LLM comment on each
 report  → JSON for the web page
 
 Each stage is a module with `run(ctx)`; a stage reads only fields earlier stages set.
@@ -61,12 +62,12 @@ class Context:
 
 
 def stages():
-    from . import cluster, couple, detect, ingest, judge, parse, report
+    from . import annotate, cluster, couple, detect, ingest, judge, parse, report
 
-    return [ingest, parse, couple, cluster, detect, judge, report]
+    return [ingest, parse, couple, cluster, detect, judge, annotate, report]
 
 
-STAGE_NAMES = ["ingest", "parse", "couple", "cluster", "detect", "judge", "report"]
+STAGE_NAMES = ["ingest", "parse", "couple", "cluster", "detect", "judge", "annotate", "report"]
 
 
 def run(ctx: Context, on_stage: Callable[[str], None] | None = None) -> Context:

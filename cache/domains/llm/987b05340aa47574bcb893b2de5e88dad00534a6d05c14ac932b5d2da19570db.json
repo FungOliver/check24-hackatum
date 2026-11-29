@@ -1,0 +1,61 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 9,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 74,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 66,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 34,
+    "comment": ""
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 114,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 66,
+    "comment": ""
+   },
+   {
+    "id": "c7",
+    "relevant": false,
+    "line": 176,
+    "comment": ""
+   },
+   {
+    "id": "c8",
+    "relevant": true,
+    "line": 52,
+    "comment": "This use of AddressTypeEnum relies on the bundle folder. The Domain layer should own this enum. Move AddressTypeEnum to Core/Domain/BusinessEntity/ValueObject."
+   },
+   {
+    "id": "c9",
+    "relevant": false,
+    "line": 37,
+    "comment": ""
+   }
+  ]
+ }
+}

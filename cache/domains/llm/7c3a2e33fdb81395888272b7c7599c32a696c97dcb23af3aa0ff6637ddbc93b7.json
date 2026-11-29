@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 88,
+    "comment": "Line 88 uses a constant of protocol class AuthorizationEndpointBase, against the layering. Move APP_INITIATED_FLOW to a neutral class used by both modules."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 88,
+    "comment": ""
+   }
+  ]
+ }
+}

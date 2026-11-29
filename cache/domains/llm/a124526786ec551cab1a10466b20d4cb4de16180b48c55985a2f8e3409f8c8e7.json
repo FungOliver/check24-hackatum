@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 227,
+    "comment": "Line 227 creates a SamlClient in a generic manager, against the layering. Move this SAML step to a protocol hook."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 230,
+    "comment": "Line 230 writes a SAML attribute in a generic manager, against the layering. Move this write into the SAML protocol code."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 226,
+    "comment": "Line 226 checks for SAML in a generic manager, against the layering. Move this check into the protocol hook."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 226,
+    "comment": ""
+   }
+  ]
+ }
+}

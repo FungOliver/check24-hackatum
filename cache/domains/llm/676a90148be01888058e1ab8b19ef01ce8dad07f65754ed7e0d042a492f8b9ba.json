@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 226,
+    "comment": "The manager calls a protocol helper to find the locale mapper. Move this helper to a neutral class in a shared module."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 215,
+    "comment": "This line uses an OIDC constant in a manager. Move LOGIN_PROTOCOL to a neutral class in the shared module."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 575,
+    "comment": "This line uses an OIDC mapper name in a manager. Move AUDIENCE_RESOLVE to a neutral class in the shared module."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 577,
+    "comment": "The manager uses an OIDC mapper type ID. Move PROVIDER_ID to a neutral class in the shared module."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 215,
+    "comment": ""
+   }
+  ]
+ }
+}

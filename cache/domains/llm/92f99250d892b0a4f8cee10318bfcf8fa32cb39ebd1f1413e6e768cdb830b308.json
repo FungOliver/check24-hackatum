@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 115,
+    "comment": "This line uses a protocol constant in authentication code, against the layering. Move REDIRECT_URI_PARAM to a neutral class that both modules import."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 109,
+    "comment": ""
+   }
+  ]
+ }
+}

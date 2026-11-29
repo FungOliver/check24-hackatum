@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 53,
+    "comment": "Line 53 calls the Checkout class TaxRuleFingerprint from the cache layer. Inject a cache key part provider that Checkout implements."
+   }
+  ]
+ }
+}

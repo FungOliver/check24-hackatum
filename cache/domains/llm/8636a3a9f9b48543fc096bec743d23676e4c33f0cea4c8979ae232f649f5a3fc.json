@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 228,
+    "comment": "This line calls the protocol class RestartLoginCookie from managers, against the layering. Move the expire-cookie logic to a neutral class."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 228,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 20,
+    "comment": "Line couples a Domain value object to the bundle Entity enum, against the layering. Move BusinessEntityStatus to Core/Domain/BusinessEntity/ValueObject and update this import."
+   }
+  ]
+ }
+}

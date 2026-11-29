@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 12,
+    "comment": "Line 12 makes a System class extend XmlElement from Framework/App, against the layering. Move XmlElement to a neutral Framework XML namespace."
+   }
+  ]
+ }
+}

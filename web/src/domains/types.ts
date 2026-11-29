@@ -23,6 +23,11 @@ export interface TargetAssessment {
   reason: string
   change: string
 }
+export const ASSESS: Record<TargetAssessment['assessment'], string> = {
+  easy_to_move: 'Easy to move',
+  needs_refactoring: 'Needs refactoring',
+  inherent_to_design: 'Inherent to the design',
+}
 export interface DetailAnswer {
   summary: string
   expected_direction: string
@@ -40,6 +45,32 @@ export interface Review {
   reason: string
   evidence: { file: string; line: number; quote: string; shows: string }[]
   first_verdict: string | null
+}
+
+/** A highlighted line of a tour file. `text` is the line at the analysed commit, shown if the whole file cannot be loaded. */
+export interface TourMark {
+  line: number
+  kind: 'import' | 'use' | 'evidence' | 'start'
+  text: string
+  target?: string
+}
+/** A comment under a problem line: by the model (one for each imported class that is part of the problem), the
+ *  reviewer (a checked quote) or the plan (its first step, or the assessment of a class when no model answer is available). */
+export interface TourNote {
+  line: number
+  text: string
+  by: 'model' | 'review' | 'plan'
+  target?: string
+  assessment?: TargetAssessment['assessment']
+}
+/** One stop of the code tour: a file with problem lines. */
+export interface TourFile {
+  path: string
+  module: string
+  start?: boolean
+  checked?: boolean
+  marks: TourMark[]
+  notes: TourNote[]
 }
 
 export interface ModuleGraph {
@@ -64,6 +95,8 @@ export interface Issue {
   suggested_fix: string | null
   detail: DetailAnswer | null
   review?: Review | null
+  /** The step-through popup: the files with problem lines (missing in reports written before the annotate stage). */
+  tour?: TourFile[]
   directions: Direction[]
   evidence: Evidence[]
   totals: { files: number; loc: number; by_module: { module: string; files: number; loc: number }[] }

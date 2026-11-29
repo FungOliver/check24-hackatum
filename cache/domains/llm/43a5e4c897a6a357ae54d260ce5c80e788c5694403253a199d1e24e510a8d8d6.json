@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 17,
+    "comment": "This class extends XmlElement, a generic XML helper stored in Framework/App. Move XmlElement to a neutral Framework XML namespace. Update this import."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 139,
+    "comment": "This line calls XmlParserUtils, a generic helper stored in Framework/App. Move XmlParserUtils next to XmlParser in Framework/Util. Update the import."
+   }
+  ]
+ }
+}

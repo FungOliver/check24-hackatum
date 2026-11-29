@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 69,
+    "comment": "Line couples the serializer to the Checkout CartPrice struct. Build the CartPrice struct in Checkout code. Return plain data from this serializer."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 60,
+    "comment": "Line couples the serializer to the Checkout CalculatedTax struct. Build CalculatedTax objects in Checkout code, not here."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 73,
+    "comment": "Line couples the serializer to the Checkout CalculatedTaxCollection struct. Build this collection in Checkout code, not here."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 52,
+    "comment": "Line couples the serializer to the Checkout TaxRule struct. Build TaxRule objects in Checkout code, not here."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 74,
+    "comment": "Line couples the serializer to the Checkout TaxRuleCollection struct. Build this collection in Checkout code, not here."
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 51,
+    "comment": "Line 51 couples the DAL field serializer to the Api source class AdminApiSource. Use a DAL-level source type or an interface instead, moved to the DAL module."
+   }
+  ]
+ }
+}

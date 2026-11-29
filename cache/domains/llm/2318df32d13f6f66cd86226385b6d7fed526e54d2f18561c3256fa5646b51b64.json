@@ -1,0 +1,49 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 171,
+    "comment": "Line 171 defines an OIDC mapper in the util package, against the layering. Move MtlsHoKProtocolMapper to the OIDC mappers package."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 171,
+    "comment": "Line 171 makes util implement an OIDC mapper interface, against the layering. Move MtlsHoKProtocolMapper to the OIDC mappers package."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 172,
+    "comment": "Line 172 makes util implement an OIDC response mapper interface, against the layering. Move MtlsHoKProtocolMapper to the OIDC mappers package."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 172,
+    "comment": "Line 172 makes util implement an OIDC ID token mapper interface, against the layering. Move MtlsHoKProtocolMapper to the OIDC mappers package."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 172,
+    "comment": "Line 172 makes util implement a token introspection mapper interface, against the layering. Move MtlsHoKProtocolMapper to the OIDC mappers package."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 172,
+    "comment": "Line 172 makes util implement a user info mapper interface, against the layering. Move MtlsHoKProtocolMapper to the OIDC mappers package."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 171,
+    "comment": ""
+   }
+  ]
+ }
+}

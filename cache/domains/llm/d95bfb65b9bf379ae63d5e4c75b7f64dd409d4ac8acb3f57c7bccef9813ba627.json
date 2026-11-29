@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 12,
+    "comment": "Line 12 makes a System class extend an App manifest class, against the layering. Move XmlElement to a neutral Framework XML namespace."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 12,
+    "comment": ""
+   }
+  ]
+ }
+}

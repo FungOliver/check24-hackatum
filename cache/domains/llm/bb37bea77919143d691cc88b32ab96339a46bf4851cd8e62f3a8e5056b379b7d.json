@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 235,
+    "comment": "Line 235 names the Checkout CalculatedPrice struct in the generator. Move the price field serializers into Checkout."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 230,
+    "comment": "Line 230 couples the generator to the Checkout CartPrice struct. Define the tax state constant in the Framework and use it here."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 240,
+    "comment": ""
+   }
+  ]
+ }
+}

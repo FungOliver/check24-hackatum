@@ -1,9 +1,9 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type MouseEvent } from 'react'
+import { CodeTour } from './CodeTour'
 import { CouplingGraph } from './CouplingGraph'
-import type { Direction, Issue, IssueFile, Report, Target } from './types'
+import { ASSESS, type Direction, type Issue, type IssueFile, type Report, type Target } from './types'
 
 const VERDICT: Record<string, string> = { likely_violation: 'Likely violation', unclear: 'Unclear', intended: 'Intended', none: 'Not judged' }
-const ASSESS: Record<string, string> = { easy_to_move: 'Easy to move', needs_refactoring: 'Needs refactoring', inherent_to_design: 'Inherent to the design' }
 const n = (v: number) => v.toLocaleString()
 const base = (p: string) => p.split('/').pop() ?? p
 
@@ -20,6 +20,12 @@ export function Detail(props: { report: Report; issue: Issue; initialView?: 'mod
   const v = i.verdict ?? 'none'
   const focus: Direction = i.directions.find((x) => x.role === 'back') ?? i.directions[0]
   const targetByName = useMemo(() => new Map(i.directions.flatMap((x) => x.targets).map((t) => [t.name, t] as [string, Target])), [i])
+  // the code tour: the files with problem lines, one at a time in a popup
+  const tour = i.tour ?? []
+  const tourIndex = useMemo(() => new Map((i.tour ?? []).map((f, k) => [f.path, k] as [string, number])), [i])
+  const [tourAt, setTourAt] = useState<{ file: number; line?: number } | null>(null)
+  const moveTour = useCallback((k: number) => setTourAt({ file: k }), [])
+  const closeTour = useCallback(() => setTourAt(null), [])
 
   const files = useMemo(() => {
     const out = [...i.files]
@@ -37,11 +43,20 @@ export function Detail(props: { report: Report; issue: Issue; initialView?: 'mod
       {sort.key === key ? (sort.desc ? ' ▾' : ' ▴') : ''}
     </th>
   )
-  const fileLink = (p: string, line?: number, label?: string) => (
-    <a href={blob(p, line)} target="_blank" rel="noreferrer" title={p}>
-      {label ?? base(p)}
-    </a>
-  )
+  const fileLink = (p: string, line?: number, label?: string) => {
+    const k = tourIndex.get(p)
+    // a plain click shows a file of the tour in the popup; Ctrl/⌘-click (or the middle button) opens it on GitHub
+    const show = (e: MouseEvent) => {
+      if (k === undefined || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      setTourAt({ file: k, line })
+    }
+    return (
+      <a href={blob(p, line)} target="_blank" rel="noreferrer" title={k === undefined ? p : `${p}\nClick: show it in the code tour · Ctrl/⌘-click: open it on GitHub`} onClick={show}>
+        {label ?? base(p)}
+      </a>
+    )
+  }
 
   return (
     <div className="detail">
@@ -57,6 +72,11 @@ export function Detail(props: { report: Report; issue: Issue; initialView?: 'mod
         {r && r.decision !== 'unverified' && <span className="badge checked">✓ Checked in code</span>}
       </div>
       <p className="facts-line">{i.summary}</p>
+      {tour.length > 0 && (
+        <button className="tour-btn" onClick={() => setTourAt({ file: 0 })}>
+          Step through the code · {tour.length} {tour.length === 1 ? 'file' : 'files'}
+        </button>
+      )}
 
       {r && r.evidence.length > 0 && (
         <section className="card review">
@@ -271,6 +291,9 @@ export function Detail(props: { report: Report; issue: Issue; initialView?: 'mod
           </table>
         </div>
       </section>
+      {tourAt && tour[tourAt.file] && (
+        <CodeTour report={report} issue={i} at={tourAt.file} line={tourAt.line} blob={blob} onMove={moveTour} onClose={closeTour} />
+      )}
     </div>
   )
 }

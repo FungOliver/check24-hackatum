@@ -1,0 +1,55 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 306,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 526,
+    "comment": "Line 526 reads the OIDC backchannel logout URL in a generic manager. Add a protocol-neutral reader, for example through the LoginProtocol SPI."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 1277,
+    "comment": "Line 1277 uses an OIDC constant in a generic manager. Move the prompt constants to a neutral class."
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 760,
+    "comment": ""
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 1778,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 1777,
+    "comment": ""
+   },
+   {
+    "id": "c7",
+    "relevant": false,
+    "line": 135,
+    "comment": ""
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 1277,
+    "comment": ""
+   }
+  ]
+ }
+}

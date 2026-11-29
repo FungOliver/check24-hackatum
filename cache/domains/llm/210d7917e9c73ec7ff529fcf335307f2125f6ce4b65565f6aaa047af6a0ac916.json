@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 201,
+    "comment": "Uses OIDC constant LOGIN_PROTOCOL, a protocol detail, in authentication. Move the constant to a neutral class."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 56,
+    "comment": ""
+   }
+  ]
+ }
+}

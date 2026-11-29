@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 111,
+    "comment": "Couples authentication to the OIDC protocol class for a constant. Move LOGIN_HINT_PARAM to a neutral class that both modules import."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 111,
+    "comment": ""
+   }
+  ]
+ }
+}

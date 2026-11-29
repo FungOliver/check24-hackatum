@@ -14,6 +14,7 @@ const STAGE: Record<string, string> = {
   cluster: 'Find the domains',
   detect: 'Find the candidate problems',
   judge: 'Judge each problem and check it in the code',
+  annotate: 'Comment the problem lines in each file',
   report: 'Write the report',
 }
 

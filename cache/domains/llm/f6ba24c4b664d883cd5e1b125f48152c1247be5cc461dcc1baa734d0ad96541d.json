@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 68,
+    "comment": "Line 68 creates PriceFormatter with new inside a legacy class. Get PriceFormatter from the container instead of creating it directly."
+   }
+  ]
+ }
+}

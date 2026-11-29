@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 339,
+    "comment": "ProtocolMapperUtils.isEnabled is called from util, but ProtocolMapperUtils imports OIDC mappers back. Move the OIDC mappers out of util."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 332,
+    "comment": "OIDCLoginProtocol.LOGIN_PROTOCOL is a constant that needs a neutral home. Use a shared constant in a neutral class."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 321,
+    "comment": "TokenManager.getAccess is a static call from util into protocol, and TokenManager imports util back. Move the used static methods to a neutral class."
+   }
+  ]
+ }
+}

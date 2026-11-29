@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 82,
+    "comment": "Line creates PriceFormatter with new. Legacy class depends on the Adapter layer. Get PriceFormatter from the container instead."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 6,
+    "comment": ""
+   }
+  ]
+ }
+}
