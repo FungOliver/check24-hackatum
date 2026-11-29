@@ -1,4 +1,7 @@
-"""Self-contained tree-sitter parsing and dependency resolution for Java and TypeScript/TSX."""
+"""Self-contained tree-sitter parsing and dependency resolution for Java and TypeScript/TSX.
+
+Other languages come from the caller as LanguageHooks (RepoConfig.language_hooks): the hook reads imports and resolves
+them, and `measure` fills in functions, complexity and types from the GRAMMARS table."""
 
 from __future__ import annotations
 
@@ -45,6 +48,7 @@ class ParsedFile:
     types: list[TypeDecl] = field(default_factory=list)
     imports: list[Import] = field(default_factory=list)
     refs: dict[str, int] = field(default_factory=dict)
+    facts: object = None  # a LanguageHook's own data for its resolve step
 
     @property
     def decisions(self) -> int:
@@ -293,6 +297,109 @@ def parse_file(path: str, source: bytes) -> ParsedFile | None:
     if path.endswith((".ts", ".tsx")):
         return parse_ts(path, source)
     return None
+
+
+# ---------------------------------------------------------------- Other languages (supplied by the caller)
+
+
+class LanguageHook:
+    """A language codedrift does not parse itself. `parse` returns a ParsedFile (keep what `resolve` needs in
+    `facts`) or None; `resolve` turns the files of this language into edges. `aux_names` are the basenames of other
+    files `resolve` needs (e.g. go.mod), handed over as path -> text."""
+
+    name: str = ""
+    aux_names: tuple[str, ...] = ()
+
+    def handles(self, path: str) -> bool:
+        return False
+
+    def parse(self, path: str, source: bytes) -> ParsedFile | None:
+        return None
+
+    def resolve(self, files: dict[str, ParsedFile], aux: dict[str, str]) -> list[Edge]:
+        return []
+
+
+@dataclass(frozen=True)
+class Grammar:
+    """Node kinds of a tree-sitter grammar for function metrics. Kinds the installed grammar lacks are ignored."""
+
+    functions: tuple[str, ...]
+    types: tuple[str, ...]
+    decisions: tuple[str, ...]  # each node is one decision point
+    binary_ops: tuple[str, ...] = ()  # operators of binary_expression that branch
+
+
+GRAMMARS = {
+    "python": Grammar(
+        functions=("function_definition",),
+        types=("class_definition",),
+        decisions=("if_statement", "elif_clause", "for_statement", "while_statement", "except_clause",
+                   "conditional_expression", "case_clause", "for_in_clause", "if_clause", "boolean_operator"),
+    ),
+    "php": Grammar(
+        functions=("function_definition", "method_declaration", "anonymous_function", "arrow_function"),
+        types=("class_declaration", "interface_declaration", "trait_declaration", "enum_declaration"),
+        decisions=("if_statement", "else_if_clause", "for_statement", "foreach_statement", "while_statement",
+                   "do_statement", "catch_clause", "conditional_expression", "case_statement",
+                   "match_conditional_expression"),
+        binary_ops=("&&", "||", "??", "and", "or"),
+    ),
+}
+
+_grammar_queries: dict[str, str] = {}
+
+
+def _grammar_query(lang: str) -> str:
+    if lang not in _grammar_queries:
+        g, language = GRAMMARS[lang], tslp.get_language(lang)
+        parts = []
+        for cap, kinds in (("fn", g.functions), ("type", g.types), ("decision", g.decisions)):
+            known = [k for k in kinds if language.id_for_node_kind(k, True)]
+            if known:
+                parts.append("[" + " ".join(f"({k})" for k in known) + f"] @{cap}")
+        if g.binary_ops and language.id_for_node_kind("binary_expression", True):
+            parts.append("(binary_expression) @binop")
+        _grammar_queries[lang] = "\n".join(parts)
+    return _grammar_queries[lang]
+
+
+def _owner(node: ts.Node | None, kinds: set[str]) -> str:
+    """Dotted names of the type declarations around a node, outermost first."""
+    parts = []
+    while node is not None:
+        if node.type in kinds and (name := node.child_by_field_name("name")) is not None:
+            parts.append(_text(name))
+        node = node.parent
+    return ".".join(reversed(parts))
+
+
+def measure(pf: ParsedFile, lang: str, source: bytes) -> ParsedFile:
+    """Fill in the functions (with cyclomatic complexity) and type declarations of a file whose tree-sitter grammar
+    `lang` is in GRAMMARS; other files keep only their size and imports."""
+    g = GRAMMARS.get(lang)
+    if g is None:
+        return pf
+    caps = _captures(lang, _grammar_query(lang), _parser(lang).parse(source).root_node)
+    kinds = set(g.types)
+    for node in sorted(caps.get("type", []), key=lambda n: n.start_byte):
+        name = node.child_by_field_name("name")
+        if name is not None:
+            outer = _owner(node.parent, kinds)
+            pf.types.append(TypeDecl(f"{outer}.{_text(name)}" if outer else _text(name),
+                                     node.start_point[0] + 1, node.end_point[0] + 1, top_level=not outer))
+    fn_nodes = sorted(caps.get("fn", []), key=lambda n: n.start_byte)
+    decisions = list(caps.get("decision", []))
+    for node in caps.get("binop", []):
+        op = node.child_by_field_name("operator")
+        if op is not None and _text(op).lower() in g.binary_ops:
+            decisions.append(node)
+    for node, c in zip(fn_nodes, attribute_decisions(fn_nodes, decisions)):
+        name = node.child_by_field_name("name")
+        base, owner = _text(name) if name is not None else "<anonymous>", _owner(node.parent, kinds)
+        pf.functions.append(Function(f"{owner}.{base}" if owner else base, node.start_point[0] + 1,
+                                     node.end_point[0] + 1, 1 + c))
+    return pf
 
 
 # ---------------------------------------------------------------- Resolution

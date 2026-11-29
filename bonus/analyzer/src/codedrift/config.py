@@ -5,9 +5,13 @@ from __future__ import annotations
 import re
 from functools import cached_property
 from pathlib import Path, PurePosixPath
+from typing import TYPE_CHECKING
 
 import yaml
 from pydantic import BaseModel, ConfigDict
+
+if TYPE_CHECKING:
+    from .parse import LanguageHook
 
 BONUS_ROOT = Path(__file__).resolve().parents[3]
 REPOS_DIR = BONUS_ROOT / "repos"
@@ -79,6 +83,10 @@ class RepoConfig(BaseModel):
         if not any(p.full_match(g) for g in self.include):
             return False
         return not any(p.full_match(g) for g in self.exclude)
+
+    def language_hooks(self) -> list[LanguageHook]:
+        """Languages beyond Java and TypeScript, parsed and resolved by the caller (none for a YAML config)."""
+        return []
 
     def module_of(self, path: str) -> tuple[str, str, str | None]:
         """Return (module id, side, sub-package) for a path."""

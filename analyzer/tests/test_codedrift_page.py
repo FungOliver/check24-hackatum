@@ -67,7 +67,7 @@ def test_derived_config_uses_folder_modules_and_scope(repo, monkeypatch):
 
 
 def test_too_little_code_or_no_history_is_a_clear_error(repo, tmp_path):
-    with pytest.raises(RuntimeError, match="Java and TypeScript"):
+    with pytest.raises(RuntimeError, match="Java, TypeScript, PHP and Python"):
         beforeafter.config_for("shop-test-no-yaml", repo)  # 5 files < MIN_FILES
     young = tmp_path / "young"
     young.mkdir()
@@ -89,6 +89,66 @@ def test_run_writes_page_data(repo, tmp_path, monkeypatch):
     assert mods["java/returns"] == "added" and mods["java/billing"] == "persisting"
     assert d["ai_risk"]["ai"]["commits"] == 1
     assert d["verdict"]["source"] == "deterministic"
+
+
+def _py(imports: list[str], branches: int = 1) -> str:
+    imp = "\n".join(imports)
+    ifs = "\n".join(f"    if x == {k}:\n        t += {k}" for k in range(branches))
+    return f"{imp}\n\n\ndef f(x):\n    t = 0\n{ifs}\n    return t\n"
+
+
+def test_python_repo_is_compared_through_the_domain_plugin(tmp_path, monkeypatch):
+    """Python is read by the domain analysis' plugin: folder modules, resolved imports and function complexity."""
+    monkeypatch.setattr(beforeafter, "MIN_FILES", 1)
+    r = tmp_path / "pyshop"
+    r.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(r)], check=True)
+    _commit(r, {"shop/billing/invoice.py": _py([], 3), "shop/billing/tax.py": _py(["from .invoice import f"]),
+                "shop/shipping/parcel.py": _py([], 2), "shop/shipping/route.py": _py(["from shop.shipping import parcel"])},
+            "feat: shop", "2024-05-01T10:00:00Z")
+    for k, day in enumerate(["2024-07-01", "2024-09-01", "2024-11-01"], 1):
+        _commit(r, {"shop/billing/invoice.py": _py([], 3 + k)}, "fix: invoice rounding", f"{day}T10:00:00Z")
+    _commit(r, {"shop/shipping/route.py": _py(["from shop.shipping import parcel", "from shop.billing.invoice import f"], 4),
+                "shop/returns/refund.py": _py(["import shop.billing.invoice"])},
+            "feat: route pricing and refunds", "2025-05-01T10:00:00Z")
+
+    cfg = beforeafter.config_for("pyshop-test-no-yaml", r)
+    assert cfg.module_of("shop/billing/invoice.py") == ("python/billing", "python", None)
+    assert [h.name for h in cfg.language_hooks()] == ["php", "python"]
+    out = beforeafter.run("pyshop-test-no-yaml", r, llm=False, out_root=tmp_path / "out", log=lambda m: None)
+    d = json.loads((out / "drift.json").read_text())
+    assert d["meta"]["scope"] == {"config": "auto", "languages": ["Python"], "sides": ["python"]}
+    mods = {m["id"]: m["status"] for m in d["graph_diff"]["modules"]}
+    assert mods["python/returns"] == "added" and mods["python/billing"] == "persisting"
+    edges = {(e["source"], e["target"]): e["status"] for e in d["graph_diff"]["module_edges"]}
+    assert edges[("python/shipping", "python/billing")] == "added" and edges[("python/returns", "python/billing")] == "added"
+
+
+def test_php_and_python_function_complexity():
+    php, py = (beforeafter.PluginLanguage(p) for p in beforeafter._plugin_languages())
+    pf = php.parse("src/Billing/Invoice.php", b"""<?php
+namespace Shop\\Billing;
+use Shop\\Shipping\\Parcel;
+class Invoice {
+    public function total($a, $b) {
+        if ($a && $b) { return 1; } elseif ($b ?? null) { return 2; }
+        foreach ($a as $x) { $y = $x ? 1 : 2; }
+        return match($a) { 1 => 'a', default => 'c' };
+    }
+}
+""")
+    assert pf.lang == "php" and pf.facts.imports == ["Shop\\Shipping\\Parcel"]
+    assert [(t.name, t.top_level) for t in pf.types] == [("Invoice", True)]
+    assert [(f.name, f.ccn) for f in pf.functions] == [("Invoice.total", 8)]  # if && elseif ?? foreach ?: match-arm
+    pf = py.parse("shop/invoice.py", b"""class Invoice:
+    def total(self, xs):
+        if xs and self.ok:
+            return [y for y in xs if y]
+        match xs:
+            case 1: pass
+            case _: pass
+""")
+    assert [(f.name, f.ccn) for f in pf.functions] == [("Invoice.total", 7)]  # if and for-in if-clause case case
 
 
 def test_invalid_name_is_refused(repo, tmp_path):

@@ -4,9 +4,10 @@ Not the same as pipelines/drift.py, which follows each domain problem through mo
 Runs only on request (the page's "Code drift" tab, or `domains codedrift <name>`), never as part of `domains run`.
 
 A repository with a hand-written codedrift config (bonus/repos/<name>.yaml) uses it. Any other repository gets one
-derived from its paths: the Java and TypeScript production files (the languages codedrift parses; the same test,
-vendored and generated rules as the domain analysis), grouped into the folder modules of the domain analysis
-(cluster.module_keys), one side per language.
+derived from its paths: the production files (the same test, vendored and generated rules as the domain analysis) of
+every language codedrift parses itself (Java, TypeScript) or reads through a domain-analysis language plugin (PHP,
+Python, and any installed plugin), grouped into the folder modules of the domain analysis (cluster.module_keys), one
+side per language.
 
 Output: web/public/domains-data/codedrift/<name>/drift.json, plus src/before and src/after with the files the page shows.
 """
@@ -21,31 +22,73 @@ import re
 import subprocess
 import time
 from calendar import timegm
+from functools import cache
 from pathlib import Path
 from typing import Callable
 
 from codedrift import gitio
 from codedrift.config import REPOS_DIR, RepoConfig, load_config
+from codedrift.parse import Edge as DriftEdge, LanguageHook, ParsedFile, measure
 from codedrift.pipeline import run_bonus_analysis
 from codedrift.report import write_outputs
 
-from . import git
+from . import git, plugins
 from .core import OUT_DIR, VENDORED, in_scope
+from .plugins.base import LanguagePlugin
 from .pipelines.cluster import module_keys
 
 OUT = OUT_DIR / "codedrift"
 CUTOFF = "2025-03-01"
 WINDOW_MONTHS = 12  # codedrift compares the 12 months before each snapshot
 STAGES = ["history", "before", "after", "compare", "judge", "write"]
-SIDE = {".java": "java", ".ts": "typescript", ".tsx": "typescript"}
-LANGUAGE = {"java": "Java", "typescript": "TypeScript"}
-MIN_FILES = 30  # fewer Java/TypeScript files than this: nothing worth comparing
+NATIVE = {".java": "java", ".ts": "typescript", ".tsx": "typescript"}  # parsed by codedrift itself
+LANGUAGE = {"java": "Java", "typescript": "TypeScript", "php": "PHP", "python": "Python"}
+MIN_FILES = 30  # fewer source files than this: nothing worth comparing
 MAX_TSCONFIGS = 400
 NAME = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
 
+@cache
+def _plugin_languages() -> tuple[LanguagePlugin, ...]:
+    """The domain-analysis language plugins for languages codedrift does not parse itself."""
+    langs, _ = plugins.load()
+    return tuple(p for p in langs if p.name not in NATIVE.values())
+
+
+def _side(path: str) -> str | None:
+    side = NATIVE.get(posixpath.splitext(path)[1])
+    return side or next((p.name for p in _plugin_languages() if p.handles(path)), None)
+
+
+def _languages_text() -> str:
+    names = [LANGUAGE.get(s, s.capitalize()) for s in dict.fromkeys([*NATIVE.values(), *(p.name for p in _plugin_languages())])]
+    return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]
+
+
 def _code(path: str) -> bool:
-    return posixpath.splitext(path)[1] in SIDE and in_scope(path)
+    return _side(path) is not None and in_scope(path)
+
+
+class PluginLanguage(LanguageHook):
+    """A domain-analysis language plugin as a codedrift language: the plugin reads and resolves the imports,
+    codedrift's grammar table (codedrift.parse.GRAMMARS) adds functions, complexity and types."""
+
+    def __init__(self, plugin: LanguagePlugin):
+        self.plugin, self.name, self.aux_names = plugin, plugin.name, plugin.aux_names
+
+    def handles(self, path: str) -> bool:
+        return self.plugin.handles(path)
+
+    def parse(self, path: str, source: bytes) -> ParsedFile | None:
+        try:
+            facts = self.plugin.parse(path, source.decode("utf-8", "replace"))
+            return measure(ParsedFile(path=path, lang=self.name, loc=facts.loc, facts=facts), self.name, source)
+        except Exception:  # one unparsable file must not stop the comparison
+            return None
+
+    def resolve(self, files: dict[str, ParsedFile], aux: dict[str, str]) -> list[DriftEdge]:
+        facts = {p: f.facts for p, f in files.items()}
+        return [DriftEdge(e.src, e.dst, e.line, e.kind) for e in self.plugin.resolve(facts, aux)]
 
 
 class AutoConfig(RepoConfig):
@@ -56,8 +99,11 @@ class AutoConfig(RepoConfig):
     def in_scope(self, path: str) -> bool:
         return _code(path)
 
+    def language_hooks(self) -> list[LanguageHook]:
+        return [PluginLanguage(p) for p in _plugin_languages()]
+
     def module_of(self, path: str) -> tuple[str, str, str | None]:
-        side = SIDE.get(posixpath.splitext(path)[1])
+        side = _side(path)
         key = self.module_map.get(path)
         if side is None or key is None:
             return "other/" + path.split("/", 1)[0], "other", None
@@ -127,7 +173,7 @@ def config_for(name: str, repo: Path, cutoff: str = CUTOFF) -> RepoConfig:
     files = {sha: gitio.ls_files(repo, sha) for sha in (before, head)}
     paths = sorted({p for ps in files.values() for p in ps if _code(p)})
     if len(paths) < MIN_FILES:
-        raise RuntimeError("Code drift reads Java and TypeScript code. This repository has too little of it to compare.")
+        raise RuntimeError(f"Code drift reads {_languages_text()} code. This repository has too little of it to compare.")
     tsconfigs = sorted({p for ps in files.values() for p in ps if posixpath.basename(p) == "tsconfig.json" and not VENDORED.search(p)})
     return AutoConfig(
         name=name,
@@ -174,7 +220,7 @@ def _add_scope(out: Path, cfg: RepoConfig) -> None:
     sides = sorted({m["side"] for m in data["graph_diff"]["modules"] if m["side"] != "other"})
     data["meta"]["scope"] = {
         "config": "auto" if isinstance(cfg, AutoConfig) else "file",
-        "languages": sorted({LANGUAGE[s] for s in sides if s in LANGUAGE}) if isinstance(cfg, AutoConfig) else [],
+        "languages": sorted({LANGUAGE.get(s, s.capitalize()) for s in sides}) if isinstance(cfg, AutoConfig) else [],
         "sides": sides,
     }
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")

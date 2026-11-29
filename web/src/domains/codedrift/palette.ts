@@ -82,6 +82,8 @@ export const METRIC: Record<string, { label: string; hint: string }> = {
 export const SIDE_LABEL: Record<string, string> = {
   java: 'Java',
   typescript: 'TypeScript',
+  php: 'PHP',
+  python: 'Python',
   server: 'Server',
   client: 'Client',
   backend: 'Backend',

@@ -336,7 +336,7 @@ export function CodeDrift(props: { repo: string; repos: string[] }) {
               {meta.after.sha.slice(0, 8)}
             </a>{' '}
             of {day(meta.after.commit_date)} ({num(meta.after.files)} files)
-            {meta.scope?.config === 'auto' && meta.scope.languages.length > 0 && <span> · {meta.scope.languages.join(' and ')} code only, grouped by folder</span>}
+            {meta.scope?.config === 'auto' && meta.scope.languages.length > 0 && <span> · {new Intl.ListFormat('en', { type: 'conjunction' }).format(meta.scope.languages)} code only, grouped by folder</span>}
           </p>
         )}
 
