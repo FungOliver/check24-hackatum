@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Domains — 3-Minute Technical Pitch</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body { font-family: "Adwaita Sans", sans-serif; color: #1d1d1f; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .mono { font-family: "JetBrainsMono NF", "JetBrainsMono Nerd Font", monospace; }
+  .slide { position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page; }
+  .slide:last-child { break-after: auto; }
+
+  /* ---------- dark slides ---------- */
+  .dark { background: radial-gradient(ellipse 760px 560px at 1000px 230px, #0f3769 0%, #0d2546 35%, #0b1424 70%, #090c12 100%); color: #fff; }
+  .tag { position: absolute; left: 76px; display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: #8cc4ff; background: #072242; border: 1px solid #1f4f86; border-radius: 999px; padding: 6px 13px; }
+  .dark .foot { border-top-color: #1f2633; color: #8e98a8; }
+  .dark .foot b { color: #c7cdd8; }
+
+  /* ---------- light slides ---------- */
+  .eyebrow { position: absolute; top: 52px; left: 72px; font-size: 12.5px; font-weight: 800; letter-spacing: .1em; color: #0071e3; }
+  .pageno { position: absolute; top: 51px; right: 72px; font-size: 12.5px; color: #6e6e73; letter-spacing: .04em; }
+  .light h1 { position: absolute; top: 80px; left: 70px; font-size: 45px; font-weight: 800; letter-spacing: -.02em; }
+  .light .sub { position: absolute; top: 142px; left: 72px; font-size: 20px; color: #6e6e73; }
+
+  .foot { position: absolute; left: 72px; right: 72px; top: 650px; border-top: 1px solid #e5e5ea; padding-top: 15px; display: flex; justify-content: space-between; font-size: 12.5px; color: #6e6e73; }
+  .foot b { color: #1d1d1f; font-weight: 700; }
+
+  /* ---------- slide 1 ---------- */
+  .s1 .tag { top: 148px; }
+  .s1 h1 { position: absolute; top: 192px; left: 72px; font-size: 92px; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+  .s1 .claim { position: absolute; top: 318px; left: 76px; width: 620px; font-size: 34px; line-height: 1.3; font-weight: 500; color: #e8eef7; letter-spacing: -.01em; }
+  .s1 .claim em { font-style: normal; color: #6cb6ff; }
+  .s1 .art { position: absolute; left: 800px; top: 110px; width: 420px; height: 440px; }
+  .s1 .foot { top: 640px; }
+
+  /* ---------- slide 2 ---------- */
+  .steps { position: absolute; top: 212px; left: 72px; right: 72px; display: grid; grid-template-columns: 1fr 30px 1fr 30px 1fr; align-items: stretch; }
+  .step { background: #f5f5f7; border: 1px solid #e5e5ea; border-radius: 18px; padding: 26px 26px 24px; height: 250px; display: flex; flex-direction: column; }
+  .step.hl { background: #f0f7ff; border-color: #9cc8f5; }
+  .step .n { font-size: 15px; font-weight: 800; color: #0071e3; }
+  .step h3 { font-size: 26px; font-weight: 800; letter-spacing: -.015em; margin-top: 10px; }
+  .step p { font-size: 17px; line-height: 1.45; color: #3a3a3c; margin-top: 12px; }
+  .step .pill { margin-top: auto; align-self: flex-start; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; }
+  .pill.g { background: #e3f5e8; color: #187232; }
+  .pill.b { background: #ddeeff; color: #0051a8; }
+  .steps .a { display: flex; align-items: center; justify-content: center; font-size: 22px; color: #86868b; }
+  .strip { position: absolute; top: 488px; left: 72px; right: 72px; height: 116px; background: #0d1626; border-radius: 18px; color: #fff; display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; padding: 0 34px; gap: 34px; }
+  .strip .div { background: #2c3a52; height: 64px; }
+  .strip .big { font-size: 26px; font-weight: 800; color: #6cb6ff; letter-spacing: -.01em; }
+  .strip .small { font-size: 15px; color: #c7cdd8; margin-top: 4px; }
+
+  /* ---------- slide 3 ---------- */
+  .nums { position: absolute; top: 212px; left: 72px; right: 72px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; }
+  .tile { background: #f5f5f7; border: 1px solid #e5e5ea; border-radius: 20px; padding: 30px 30px 28px; height: 250px; }
+  .tile.blue { background: #0071e3; border-color: #0071e3; color: #fff; }
+  .tile .num { font-size: 60px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  .tile h3 { font-size: 21px; font-weight: 700; margin-top: 24px; line-height: 1.25; }
+  .tile p { font-size: 16px; line-height: 1.45; color: #6e6e73; margin-top: 10px; }
+  .tile.blue p { color: #e6f0fc; }
+  .why { position: absolute; top: 488px; left: 72px; right: 72px; height: 116px; border: 1px solid #e5e5ea; border-radius: 18px; display: grid; grid-template-columns: 150px 1fr 1fr 1fr; align-items: center; padding: 0 30px; gap: 24px; }
+  .why .k { font-size: 15px; font-weight: 800; color: #0071e3; letter-spacing: .02em; }
+  .why .c b { display: block; font-size: 16px; font-weight: 700; }
+  .why .c span { display: block; font-size: 14px; color: #6e6e73; margin-top: 3px; line-height: 1.35; }
+
+
+  /* ---------- reproducibility slide ---------- */
+  .cols { position: absolute; top: 200px; left: 72px; right: 72px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .col { border-radius: 18px; padding: 20px 22px 8px; height: 424px; background: #f5f5f7; border: 1px solid #e5e5ea; }
+  .col.dk { background: #0d1626; border-color: #0d1626; color: #fff; }
+  .col .ph { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .col .ph.g { background: #e3f5e8; color: #187232; }
+  .col .ph.b { background: #ddeeff; color: #0051a8; }
+  .col .ph.w { background: #fff; color: #0d1626; }
+  .col h3 { font-size: 20px; font-weight: 800; margin: 10px 0 12px; letter-spacing: -.01em; }
+  .item { display: grid; grid-template-columns: 26px 1fr; gap: 0 10px; margin-bottom: 14px; }
+  .item .i { width: 24px; height: 24px; border-radius: 50%; background: #0071e3; color: #fff; font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .item b { display: block; font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .item span { display: block; font-size: 13.5px; line-height: 1.38; color: #6e6e73; margin-top: 2px; }
+  .col.dk .item span { color: #aab3c2; }
+
+  /* ---------- slide 4 ---------- */
+  .s4 .tag { top: 118px; }
+  .s4 h1 { position: absolute; top: 166px; left: 74px; font-size: 76px; font-weight: 800; letter-spacing: -.035em; line-height: 1.03; }
+  .s4 .lead { position: absolute; top: 340px; left: 76px; font-size: 30px; line-height: 1.3; color: #e8eef7; width: 700px; }
+  .s4 .cards { position: absolute; top: 494px; left: 76px; right: 76px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .s4 .card { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.13); border-radius: 18px; padding: 22px 24px; height: 120px; }
+  .s4 .card h3 { font-size: 20px; font-weight: 700; }
+  .s4 .card h3 span { color: #6cb6ff; margin-right: 4px; }
+  .s4 .card p { font-size: 15px; color: #aab3c2; margin-top: 8px; line-height: 1.4; }
+  .s4 .foot { top: 639px; }
+</style>
+</head>
+<body>
+
+<!-- 1 · TITLE -->
+<section class="slide dark s1">
+  <div class="tag">CHECK24 × HACKATUM 2026 · 3-MINUTE PITCH</div>
+  <h1>Domains</h1>
+  <div class="claim">Find where code coupling and folder structure disagree, and <em>prove it in the code</em>.</div>
+  <svg class="art" viewBox="0 0 420 440">
+    <circle cx="210" cy="220" r="170" fill="none" stroke="#2a5d96" stroke-width="1.2" stroke-dasharray="5 6" opacity=".55"/>
+    <circle cx="290" cy="140" r="88" fill="rgba(80,150,230,.05)" stroke="#2f5f96" stroke-width="1.2"/>
+    <circle cx="130" cy="310" r="88" fill="rgba(80,150,230,.05)" stroke="#2f5f96" stroke-width="1.2"/>
+    <text x="290" y="70" fill="#7f95b3" font-size="13" text-anchor="middle" font-family="Adwaita Sans">Core Layer</text>
+    <text x="130" y="420" fill="#7f95b3" font-size="13" text-anchor="middle" font-family="Adwaita Sans">Code Domain</text>
+    <path d="M 75 218 Q 210 110 280 102" fill="none" stroke="#2d6fbf" stroke-width="1.6" opacity=".7"/>
+    <path d="M 120 294 Q 220 200 297 155" fill="none" stroke="#3b82d6" stroke-width="2.2"/>
+    <path d="M 168 322 Q 270 260 345 180" fill="none" stroke="#2d6fbf" stroke-width="1.6" opacity=".7"/>
+    <path d="M 152 300 Q 250 260 305 175" fill="none" stroke="#d9667f" stroke-width="2.2" stroke-dasharray="6 5"/>
+    <text x="236" y="292" fill="#d9667f" font-size="13" font-family="Adwaita Sans">Back-dependency</text>
+    <circle cx="75" cy="218" r="5" fill="#4a8fe0"/>
+    <circle cx="280" cy="102" r="5" fill="#4a8fe0"/>
+    <circle cx="120" cy="294" r="7" fill="#3b82d6"/>
+    <circle cx="297" cy="155" r="7" fill="#b9c8dc"/>
+    <circle cx="345" cy="180" r="5.5" fill="#4a8fe0"/>
+    <circle cx="168" cy="322" r="5.5" fill="#4a8fe0"/>
+    <circle cx="152" cy="300" r="8" fill="#c9506e"/>
+    <circle cx="305" cy="175" r="8" fill="#c9506e"/>
+  </svg>
+  <div class="foot"><div>Challenge: Visualise and judge a codebase</div><div>Tested on Artemis · Shopware · Keycloak · PrestaShop · Backstage · n8n · Turnierplaner</div></div>
+</section>
+
+<!-- 2 · HOW IT WORKS -->
+<section class="slide light">
+  <div class="eyebrow">01 · HOW IT WORKS</div>
+  <div class="pageno mono">02 / 05</div>
+  <h1>Algorithms Find It. An Agent Proves It.</h1>
+  <div class="sub">The LLM sits on top of facts, not instead of them.</div>
+  <div class="steps">
+    <div class="step">
+      <div class="n">1</div>
+      <h3>Detect &amp; Rank</h3>
+      <p>Import graph + git history find every suspicious dependency and rank it by impact.</p>
+      <span class="pill g">No LLM</span>
+    </div>
+    <div class="a">→</div>
+    <div class="step hl">
+      <div class="n">2</div>
+      <h3>Verify in Code</h3>
+      <p>An agent reads the code, must quote real lines, and drops false positives.</p>
+      <span class="pill b">Agent · until the top 5 is certain</span>
+    </div>
+    <div class="a">→</div>
+    <div class="step">
+      <div class="n">3</div>
+      <h3>Report &amp; Track</h3>
+      <p>Top 5 fixes with code links, graphs, and 24-month drift.</p>
+      <span class="pill g">No LLM</span>
+    </div>
+  </div>
+  <div class="strip">
+    <div><div class="big">~24 candidates, not 14,000+ files</div><div class="small">LLM reviews only top-ranked candidates · $0.37–$2.33 / repo</div></div>
+    <div class="div"></div>
+    <div><div class="big">4 languages + 6 frameworks</div><div class="small">Java · PHP · TypeScript · Python — one plugin file each</div></div>
+  </div>
+  <div class="foot"><div><b>Domains</b> · How It Works</div><div>7 of 9 pipeline stages use no LLM</div></div>
+</section>
+
+<!-- 3 · REPRODUCIBILITY BY DESIGN -->
+<section class="slide light">
+  <div class="eyebrow">02 · REPRODUCIBILITY</div>
+  <div class="pageno mono">03 / 05</div>
+  <h1>Reproducible by Design, Not by Luck</h1>
+  <div class="sub">The model's temperature cannot be set, so every source of drift is removed around it.</div>
+  <div class="cols">
+    <div class="col">
+      <span class="ph g">No LLM</span>
+      <h3>Same Candidates</h3>
+      <div class="item"><div class="i">1</div><div><b>History anchored at HEAD</b><span>The 2-year window starts at the commit date, never today.</span></div></div>
+      <div class="item"><div class="i">2</div><div><b>Sorted, integer-indexed graph</b><span>No Python hash-seed drift between processes.</span></div></div>
+      <div class="item"><div class="i">3</div><div><b>10-seed Louvain consensus</b><span>A candidate survives only if ≥ 6 of 10 seeds agree.</span></div></div>
+      <div class="item"><div class="i">4</div><div><b>Noise removed, hubs damped</b><span>Bot and mass commits skipped; one popular file cannot flip domains.</span></div></div>
+    </div>
+    <div class="col">
+      <span class="ph b">Constrained LLM</span>
+      <h3>Same Decisions</h3>
+      <div class="item"><div class="i">5</div><div><b>LLM never ranks</b><span>Impact from facts only; ties broken by sorted keys.</span></div></div>
+      <div class="item"><div class="i">6</div><div><b>Every candidate is reviewed</b><span>No blind first pass filters anything out.</span></div></div>
+      <div class="item"><div class="i">7</div><div><b>Quotes verified in code</b><span>Each quote must match the real line at the commit.</span></div></div>
+      <div class="item"><div class="i">8</div><div><b>Code decides, not the model</b><span>Keep or discard follows from per-class ratings.</span></div></div>
+    </div>
+    <div class="col dk">
+      <span class="ph w">Over Time</span>
+      <h3>Same Across Commits</h3>
+      <div class="item"><div class="i">9</div><div><b>Content-addressed cache</b><span>Same commit → identical report at $0.00.</span></div></div>
+      <div class="item"><div class="i">10</div><div><b>Prompts hold no commit id</b><span>Unrelated commits reuse the review of an untouched candidate.</span></div></div>
+      <div class="item"><div class="i">11</div><div><b>Parse cache per git blob</b><span>An unchanged file always gives the same facts.</span></div></div>
+      <div class="item"><div class="i">12</div><div><b>Drift on a fixed baseline</b><span>24-month replays use HEAD's module definitions.</span></div></div>
+    </div>
+  </div>
+  <div class="foot"><div><b>Domains</b> · Reproducibility by Design</div><div>Details: docs/stability.md</div></div>
+</section>
+
+<!-- 4 · MEASURED PROOF -->
+<section class="slide light">
+  <div class="eyebrow">03 · MEASURED PROOF</div>
+  <div class="pageno mono">04 / 05</div>
+  <h1>Same Commit, Same Report</h1>
+  <div class="sub">Cached reruns are identical. Even with an empty cache, 3 fresh runs per repo agree:</div>
+  <div class="nums">
+    <div class="tile blue">
+      <div class="num mono">66/66</div>
+      <h3>Identical candidates</h3>
+      <p>Same files, import counts, and impact scores in every run.</p>
+    </div>
+    <div class="tile">
+      <div class="num mono">91%</div>
+      <h3>Same keep / discard</h3>
+      <p>Any two fresh runs agree on 91% of decisions (86% all three).</p>
+    </div>
+    <div class="tile">
+      <div class="num mono">9/9</div>
+      <h3>Same order</h3>
+      <p>Findings two runs share always appear in the same rank.</p>
+    </div>
+  </div>
+  <div class="why">
+    <div class="k">ACROSS<br>COMMITS</div>
+    <div class="c"><b>4 of 5 top findings stay</b><span>HEAD vs 150–200 commits earlier (Keycloak, Shopware)</span></div>
+    <div class="c"><b>8 of 8 module cycles kept</b><span>In every commit-to-commit comparison</span></div>
+    <div class="c"><b>Artemis: 4 of 5 in every run</b><span>Same top findings in all 3 fresh runs</span></div>
+  </div>
+  <div class="foot"><div><b>Domains</b> · Measured Proof</div><div>Fresh cost: $0.37–$2.33 per repo · Cached reruns: $0.00</div></div>
+</section>
+
+<!-- 4 · LIVE DEMO -->
+<section class="slide dark s4">
+  <div class="tag">04 · LIVE DEMO</div>
+  <h1>Let's see it on real<br>codebases.</h1>
+  <div class="lead">From raw repository to 5 verified, actionable architectural fixes.</div>
+  <div class="cards">
+    <div class="card"><h3><span>01</span> Top 5 by Impact</h3><p>The most important fixes first, not 500 warnings.</p></div>
+    <div class="card"><h3><span>02</span> Verified Code &amp; Graphs</h3><p>Every finding links to its graph and the exact lines.</p></div>
+    <div class="card"><h3><span>03</span> 24-Month Drift</h3><p>Is each problem growing or shrinking?</p></div>
+  </div>
+  <div class="foot"><div><b>Domains</b> · CHECK24 × hackaTUM 2026</div><div>Switching to Live Demo</div></div>
+</section>
+
+</body>
+</html>
