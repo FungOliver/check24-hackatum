@@ -2,6 +2,14 @@
 
 Built for the CHECK24 challenge "Visualise and judge a codebase" at hackaTUM 2026.
 
+```bash
+scripts/start.sh            # backend + frontend: open http://localhost:5173/domains.html
+scripts/start.sh restart    # or stop | status; logs in .run/
+```
+
+Needs uv, Node.js and git; the first start installs the dependencies. Copy `.env.example` to `.env` and set
+`LLM_API_KEY` for new analyses (the committed reports work without it). Details: [Run it](#run-it).
+
 The tool finds the few places in a large repository where the code's real structure and its folder structure
 disagree, ranks them by how much they cost, and has an AI reviewer check each one in the code before it is shown.
 
