@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Protocol code imports admin permission and resource classes",
+  "explanation": "Protocol code imports 13 times from admin, mostly AdminPermissions and AdminPermissionEvaluator. Admin imports protocol 25 times, which is normal. The facts do not show if the back imports are needed for token exchange.",
+  "suggested_fix": "Review AdminPermissions use in V1TokenExchangeProvider and DelegationScopeType, and move shared permission checks behind an interface in the protocol module."
+ }
+}

@@ -8,7 +8,7 @@ const LOOP = 12000
 const T = { appear: [0, 1100], draw: [1100, 3000], move: [3200, 5000], mark: [5200, 6200], fade: [11000, 11800] }
 const STAGES = [
   { label: 'Files sit in folders', from: 0, to: 1100 },
-  { label: 'Imports connect them', from: 1100, to: 3200 },
+  { label: 'Commits and imports connect them', from: 1100, to: 3200 },
   { label: 'Connected files form domains', from: 3200, to: 5200 },
   { label: 'Two files are in the wrong folder', from: 5200, to: 11800 },
 ]

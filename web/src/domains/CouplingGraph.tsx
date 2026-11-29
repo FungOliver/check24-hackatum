@@ -3,45 +3,89 @@ import { useEffect, useRef, useState } from 'react'
 import type { FileGraph, ModuleGraph } from './types'
 
 // Red marks the problem; grey is context. Edges are directed (importer -> imported); width = import statements.
+// Compare mode (module view): the edges against the main direction of their module pair (the smaller direction at
+// HEAD) and the problem's own edges show their change since an older snapshot: red = more imports, green = fewer,
+// dashed = none left, each with its +n / −n, so the colour is never the only cue. Growth in the main direction is
+// normal as the code grows: those edges stay grey, their numbers are in the tooltip.
 const RED = '#c62828'
 const GREY = '#8a96a3'
+const MORE = '#dc3c3d'
+const LESS = '#0aac23'
 const n = (v: number) => v.toLocaleString()
 const base = (p: string) => p.split('/').pop() ?? p
 
-export function CouplingGraph(props: { view: 'modules' | 'files'; modules: ModuleGraph; files: FileGraph; fileUrl: (p: string) => string | undefined }) {
-  const { view, modules, files, fileUrl } = props
+export function CouplingGraph(props: {
+  view: 'modules' | 'files'
+  modules: ModuleGraph
+  files: FileGraph
+  fileUrl: (p: string) => string | undefined
+  /** Snapshot index to compare the module graph with, and its label (e.g. "Nov 2025"). */
+  compare?: { index: number; label: string } | null
+}) {
+  const { view, modules, files, fileUrl, compare } = props
   const ref = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<string | null>(null)
 
   useEffect(() => {
     if (!ref.current) return
     const els: cytoscape.ElementDefinition[] = []
+    const cmp = view === 'modules' && compare ? compare : null
     if (view === 'modules') {
       const maxLoc = Math.max(1, ...modules.nodes.map((m) => m.loc))
-      const maxImp = Math.max(1, ...modules.edges.map((e) => e.imports))
+      const then = (series: number[] | undefined, now: number) => (cmp && series ? (series[cmp.index] ?? now) : now)
+      const nowOf = new Map(modules.edges.map((e) => [`${e.from}>${e.to}`, e.imports]))
+      const against = (from: string, to: string, imports: number) => imports < (nowOf.get(`${to}>${from}`) ?? 0)
+      const change = (delta: number) => (delta > 0 ? 'more' : delta < 0 ? 'less' : 'same')
+      const maxImp = Math.max(1, ...modules.edges.map((e) => Math.max(e.imports, then(e.series, e.imports))))
       for (const m of modules.nodes)
         els.push({
           data: {
             id: m.id,
             label: m.id,
             size: 28 + 52 * Math.sqrt(m.loc / maxLoc),
-            hl: m.highlight ? 1 : 0,
+            hl: m.highlight ? (cmp ? 3 : 1) : 0,
             tip: `${m.id}: ${n(m.files)} files, ${n(m.loc)} lines of code`,
           },
         })
-      for (const e of modules.edges)
+      for (const e of modules.edges) {
+        const was = then(e.series, e.imports)
+        const delta = e.imports - was
+        const shown = cmp && (e.highlight || against(e.from, e.to, e.imports))
         els.push({
           data: {
             id: `${e.from}>${e.to}`,
             source: e.from,
             target: e.to,
             w: 1 + 9 * Math.sqrt(e.imports / maxImp),
-            hl: e.highlight ? 1 : 0,
+            hl: cmp ? 0 : e.highlight ? 1 : 0,
+            ch: !cmp ? '' : shown ? change(delta) : 'main',
             dash: 0,
-            label: e.highlight ? `${n(e.imports)} imports` : '',
-            tip: `${e.from} → ${e.to}: ${n(e.imports)} import statements in ${n(e.files)} files`,
+            label: cmp ? (shown && delta ? `${delta > 0 ? '+' : '−'}${n(Math.abs(delta))}` : '') : e.highlight ? `${n(e.imports)} imports` : '',
+            tip: cmp
+              ? `${e.from} → ${e.to}: ${n(was)} import statements in ${cmp.label}, ${n(e.imports)} now`
+              : `${e.from} → ${e.to}: ${n(e.imports)} import statements in ${n(e.files)} files`,
           },
         })
+      }
+      for (const e of cmp ? (modules.removed ?? []) : []) {
+        if (!cmp) break
+        const was = e.series[cmp.index] ?? 0
+        if (!was) continue
+        const shown = e.highlight || (nowOf.get(`${e.to}>${e.from}`) ?? 0) > 0  // it went against an edge that is still there
+        els.push({
+          data: {
+            id: `${e.from}>${e.to}`,
+            source: e.from,
+            target: e.to,
+            w: 1 + 9 * Math.sqrt(was / maxImp),
+            hl: 0,
+            ch: shown ? 'less' : 'main',
+            dash: 1,
+            label: shown ? `−${n(was)}` : '',
+            tip: `${e.from} → ${e.to}: ${n(was)} import statements in ${cmp.label}, none now`,
+          },
+        })
+      }
     } else {
       // fixed layout: one block per module, side by side; inside a block a grid, linked (red) files first
       const byMod = new Map<string, typeof files.nodes>()
@@ -143,6 +187,11 @@ export function CouplingGraph(props: { view: 'modules' | 'files'; modules: Modul
         { selector: 'edge[dash = 1]', style: { 'line-style': 'dashed' } },
         { selector: 'edge[hl = 1]', style: { 'line-color': RED, 'target-arrow-color': RED, opacity: 0.95, color: RED, 'z-index': 10 } },
         { selector: 'edge[hl = 2]', style: { 'line-color': '#9aa6b2', 'target-arrow-color': '#9aa6b2', opacity: 0.5 } },
+        { selector: 'node[hl = 3]', style: { 'background-color': '#e8e8ed', 'border-color': '#1d1d1f', 'border-width': 3 } },
+        { selector: 'edge[ch = "main"]', style: { opacity: 0.22 } },
+        { selector: 'edge[ch = "same"]', style: { 'line-color': '#6e6e73', 'target-arrow-color': '#6e6e73', opacity: 0.6 } },
+        { selector: 'edge[ch = "more"]', style: { 'line-color': MORE, 'target-arrow-color': MORE, opacity: 0.9, color: '#1d1d1f', 'z-index': 10 } },
+        { selector: 'edge[ch = "less"]', style: { 'line-color': LESS, 'target-arrow-color': LESS, opacity: 0.9, color: '#1d1d1f', 'z-index': 10 } },
       ],
       layout:
         view === 'modules'
@@ -157,7 +206,7 @@ export function CouplingGraph(props: { view: 'modules' | 'files'; modules: Modul
       if (url) window.open(url, '_blank', 'noreferrer')
     })
     return () => cy.destroy()
-  }, [view, modules, files, fileUrl])
+  }, [view, modules, files, fileUrl, compare])
 
   return (
     <div className="graph-wrap">

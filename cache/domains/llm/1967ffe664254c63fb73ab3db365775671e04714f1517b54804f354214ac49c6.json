@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "User storage code spans federation, storage, JPA and server-spi by design",
+  "explanation": "Federation providers (LDAP, Kerberos, SSSD, Ipatuura) import server-spi and model/storage types such as ComponentModel and UserStorageProvider. The imports run toward the shared SPI, which is the normal layering for a plugin design.",
+  "suggested_fix": "Make no change; optionally document that these modules form one user storage feature."
+ }
+}

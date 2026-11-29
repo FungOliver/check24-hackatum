@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Incremental MS Graph module builds on two other modules through their public APIs",
+  "explanation": "The msgraph-incremental module imports only the public index files of the msgraph and incremental-ingestion modules. It is a small combining module, and the imports run in one direction.",
+  "suggested_fix": "Keep the imports on the public index files of catalog-backend-module-msgraph and catalog-backend-module-incremental-ingestion; no code change is needed."
+ }
+}

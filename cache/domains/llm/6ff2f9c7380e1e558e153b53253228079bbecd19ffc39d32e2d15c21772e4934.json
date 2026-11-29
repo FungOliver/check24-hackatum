@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 5,
+    "comment": "This import makes the data layer depend on Api. Move SyncOperation to the data layer Write namespace. Keep an alias in Api."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 5,
+    "comment": ""
+   }
+  ]
+ }
+}

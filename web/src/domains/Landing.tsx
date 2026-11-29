@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './landing.css'
+import { Footer } from './Footer'
 import { Nav } from './Nav'
 
 export interface IndexEntry { name: string; sha: string; url?: string; date?: number; issues: number }
@@ -15,6 +16,7 @@ const STAGE: Record<string, string> = {
   detect: 'Find the candidate problems',
   judge: 'Judge each problem and check it in the code',
   annotate: 'Comment the problem lines in each file',
+  drift: 'Trace each problem back through the history',
   report: 'Write the report',
 }
 
@@ -76,9 +78,7 @@ export function Landing(props: { repos: IndexEntry[] }) {
 
   return (
     <div className="landing">
-      <Nav page="home">
-        {props.repos.length > 0 && <a href="#repos">Analysed repositories</a>}
-      </Nav>
+      <Nav page="home" />
 
       <section className="hero">
         <p className="eyebrow">Architecture review for any GitHub repository</p>
@@ -134,7 +134,7 @@ export function Landing(props: { repos: IndexEntry[] }) {
         <div className="ltile">
           <span className="num">1</span>
           <h3>Imports and history</h3>
-          <p>The analysis reads every import and two years of commits. Files that depend on each other form domains.</p>
+          <p>The analysis reads every import and two years of commits. Files that change together form domains.</p>
         </div>
         <div className="ltile">
           <span className="num">2</span>
@@ -168,7 +168,7 @@ export function Landing(props: { repos: IndexEntry[] }) {
         </section>
       )}
 
-      <footer className="lfoot">Static analysis of imports and git history, judged by an LLM and checked against the code.</footer>
+      <Footer />
     </div>
   )
 }

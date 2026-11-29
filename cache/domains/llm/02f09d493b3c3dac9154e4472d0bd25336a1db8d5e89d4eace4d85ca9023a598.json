@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 86,
+    "comment": "Line 86 couples the util package to the OIDC protocol class, against the layering. Replace the OIDCLoginProtocol constant with a neutral string in a shared class."
+   }
+  ]
+ }
+}

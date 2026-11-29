@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Attachment handlers in Adapter implement Domain contracts as designed",
+  "explanation": "The Adapter/Attachment handlers import Domain/Attachment commands, queries, exceptions and interfaces. This is the normal layering. Domain/Attachment imports only one File exception, so the reverse coupling is small.",
+  "suggested_fix": "Keep the structure; optionally move CannotUnlinkAttachmentException or CannotUnlinkFileException so related attachment exceptions stay in one module."
+ }
+}

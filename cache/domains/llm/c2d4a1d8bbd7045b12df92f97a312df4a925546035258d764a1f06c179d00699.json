@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "SAML 1.1 parser and writer files in saml-core use saml-core-api types",
+  "explanation": "Five files in saml-core, such as SAML11ParserUtil and SAML11AssertionWriter, import 94 times from saml-core-api. No import goes back. The direction is normal: the implementation uses the API types.",
+  "suggested_fix": "Optional: move SAML11ParserUtil, SAML11AssertionWriter and SAML11RequestWriter to saml-core-api only if the team wants the SAML 1.1 code together."
+ }
+}

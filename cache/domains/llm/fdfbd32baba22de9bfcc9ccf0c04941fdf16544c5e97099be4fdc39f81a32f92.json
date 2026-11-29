@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Config feature files in several modules form one normal layered group",
+  "explanation": "ConfigResource, jUserConfig and Defaults import the Config entities and repositories from db. This is the normal layering: resources, model and startup use db. No import goes against this direction.",
+  "suggested_fix": "Keep the structure; optionally move ConfigResource, jUserConfig and Defaults next to each other if one config module is wanted."
+ }
+}

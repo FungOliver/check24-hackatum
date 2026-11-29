@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 24,
+    "comment": "Line 24 injects a System sales channel registry into a data layer class. Move this dependency behind a data layer interface."
+   }
+  ]
+ }
+}

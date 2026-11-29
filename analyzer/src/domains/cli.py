@@ -18,18 +18,35 @@ def run(name: str, path: Path = typer.Option(None, help="git clone (default: wor
         budget: float = typer.Option(5.0, help="LLM budget in USD for this run"),
         model: str = typer.Option("claude-haiku-5-5", help="LLM model (cheap Haiku by default)"),
         detail_model: str = typer.Option("", help="model for the detailed analysis of the top 5 (default: --model)"),
+        overview_model: str = typer.Option("claude-sonnet-5-5", help="model for the first-pass verdict of every candidate"),
         review: bool = typer.Option(True, help="let a reviewer agent read the code to confirm, revise or discard the top candidates"),
         review_model: str = typer.Option("claude-sonnet-5-5", help="model for the reviewer agent"),
         offline: bool = typer.Option(False, help="no LLM calls; cached verdicts are still used"),
+        drift_months: int = typer.Option(24, help="monthly snapshots for the drift history (0 = no drift)"),
         plugin: list[str] = typer.Option(None, help="restrict to these plugins (repeatable)")):
     ctx = Context(name=name, repo=(path or ROOT / "work" / name).resolve(), since=since, budget=budget, model=model,
-                  detail_model=detail_model, review=review, review_model=review_model, offline=offline, plugins=plugin or None)
+                  detail_model=detail_model, overview_model=overview_model, review=review, review_model=review_model, offline=offline, plugins=plugin or None,
+                  drift_months=drift_months)
     run_pipeline(ctx)
     for i in ctx.issues:
         rev = (i.get("review") or {}).get("decision", "")
-        typer.echo(f"{i['id']:<14} {i.get('verdict') or 'not judged':<17} {rev:<10} {i.get('title')}")
+        trend = (i.get("drift") or {}).get("status") or ""
+        typer.echo(f"{i['id']:<14} {i.get('verdict') or 'not judged':<17} {rev:<10} {trend:<10} {i.get('title')}")
     for d in ctx.discarded:
-        typer.echo(f"{d['id']:<14} {'discarded':<17} {'':<10} {d['title']}")
+        typer.echo(f"{d['id']:<14} {'discarded':<17} {'':<10} {'':<10} {d['title']}")
+
+
+@app.command("codedrift")
+def codedrift_cmd(name: str, path: Path = typer.Option(None, help="git clone (default: work/<name>)"),
+              llm: bool = typer.Option(True, help="let an LLM write the verdict and judge the top drift stories"),
+              budget: float = typer.Option(1.0, help="LLM budget in USD for this run"),
+              model: str = typer.Option("claude-haiku-5-5", help="LLM model"),
+              offline: bool = typer.Option(False, help="no LLM calls; cached answers are still used")):
+    """Compare the repository before and after March 2025 (code drift). The page runs this when its tab is opened."""
+    from . import beforeafter
+
+    out = beforeafter.run(name, (path or ROOT / "work" / name).resolve(), llm=llm, budget=budget, model=model, offline=offline)
+    typer.echo(f"wrote {out}")
 
 
 @app.command()
@@ -62,7 +79,6 @@ def tour(name: str, model: str = typer.Option("claude-haiku-5-5", help="LLM mode
     from .pipelines.annotate import backfill
 
     backfill(name, model=model, budget=budget, offline=offline, log=typer.echo)
-
 
 
 if __name__ == "__main__":

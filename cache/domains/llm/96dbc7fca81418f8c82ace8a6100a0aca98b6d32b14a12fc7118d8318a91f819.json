@@ -1,0 +1,52 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/test-utils/src/testUtils/appWrappers.tsx",
+    "line": 25,
+    "quote": "import { themes, UnifiedThemeProvider } from '@backstage/theme';",
+    "shows": "The test helper imports from the public theme package, not from internal files."
+   },
+   {
+    "file": "packages/test-utils/src/testUtils/appWrappers.tsx",
+    "line": 170,
+    "quote": "<UnifiedThemeProvider theme={themes.light}>",
+    "shows": "The test wrapper needs a theme provider to render components, so the use is natural."
+   },
+   {
+    "file": "plugins/mui-to-bui/src/components/BuiThemerPage/convertMuiToBuiTheme.ts",
+    "line": 18,
+    "quote": "import { BackstagePaletteAdditions } from '@backstage/theme';",
+    "shows": "The converter imports only a type from the public theme package."
+   }
+  ],
+  "reason": "Both imports use the package name '@backstage/theme', which is the public entry point. Each use is small and fits the purpose of the importing file.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Theme tools and test helpers use the public theme API",
+  "explanation": "Two files import once each from the published theme package. One uses a type, the other uses the light theme and a provider. This is normal use of a public API, not hidden coupling.",
+  "suggested_fix": "Keep the current structure; do not move convertMuiToBuiTheme.ts or appWrappers.tsx.",
+  "analysis": {
+   "summary": "The mui-to-bui plugin and the test-utils package each import once from the public theme package. The direction is the expected one: consumers depend on the theme package. The 'scattered' group is a result of shared theme use, not a layering problem.",
+   "expected_direction": "Plugins and test helpers depend on the theme package through its public index. The theme package must not depend on them.",
+   "targets": [
+    {
+     "target": "index",
+     "assessment": "inherent_to_design",
+     "reason": "It is the published entry point of the theme package. convertMuiToBuiTheme.ts imports a type, and appWrappers.tsx imports themes and UnifiedThemeProvider.",
+     "change": "Keep it; consumers must use this public API."
+    }
+   ],
+   "start_with": "packages/test-utils/src/testUtils/appWrappers.tsx",
+   "steps": [
+    "Keep the import of themes and UnifiedThemeProvider in appWrappers.tsx.",
+    "Keep the type import of BackstagePaletteAdditions in convertMuiToBuiTheme.ts.",
+    "Make no file moves."
+   ],
+   "done_when": "No change is needed; both imports stay on the public '@backstage/theme' entry point.",
+   "worth_it": "No work is needed. A move would add churn and give no clear benefit.",
+   "caveats": "The facts do not show why the 64 files change together. That co-change may come from theme work in general, and it does not show a wrong dependency."
+  }
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "classes/checkout/CheckoutSession.php",
+    "line": 142,
+    "quote": "if ($this->deliveryOptions instanceof DeliveryOptionsProvider) {",
+    "shows": "Legacy code checks a concrete adapter class; this is the weak point."
+   },
+   {
+    "file": "src/Adapter/Shipment/DeliveryOptionsProvider.php",
+    "line": 21,
+    "quote": "class DeliveryOptionsProvider extends DeliveryOptionsFinderCore",
+    "shows": "The adapter class extends a legacy class, so the two modules depend on each other."
+   },
+   {
+    "file": "classes/PaymentModule.php",
+    "line": 1528,
+    "quote": "$orderShipmentCreator = $this->get(OrderShipmentCreator::class);",
+    "shows": "Legacy code gets the adapter service from the container, which is a normal loose link."
+   }
+  ],
+  "reason": "The legacy files depend on the adapter through a small interface and container calls. The adapter must depend on legacy Order, Carrier and DeliveryOptionsFinderCore, so the cycle is inherent to this migration stage.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Legacy classes call Shipment adapter services; the cycle is mild",
+  "explanation": "Legacy checkout and payment code uses the Shipment adapter through an interface and the service container. The adapter extends and uses legacy classes. This is the normal legacy-to-adapter pattern. Only the instanceof check on a concrete class is weak.",
+  "suggested_fix": "Keep the link; optionally add getProductsByCarrier to DeliveryOptionsInterface and remove the instanceof check in CheckoutSession.",
+  "analysis": {
+   "summary": "Legacy classes (CheckoutSession, DeliveryOptionsFinder, PaymentModule) import six names from Adapter/Shipment. The adapter imports 19 names from legacy classes, such as Order, OrderDetail and Carrier. The adapter direction is the expected one. The back direction is small and mostly goes through an interface or the service container.",
+   "expected_direction": "The adapter depends on legacy entities (classes). Legacy code should only call the adapter through a stable interface or the container.",
+   "targets": [
+    {
+     "target": "DeliveryOptionsInterface",
+     "assessment": "easy_to_move",
+     "reason": "CheckoutSession types its constructor with it, and DeliveryOptionsFinderCore implements it. A legacy class implements an interface that lives in the adapter.",
+     "change": "Move it to the classes/checkout folder, or keep it as a published API."
+    },
+    {
+     "target": "DeliveryOptionsProvider",
+     "assessment": "needs_refactoring",
+     "reason": "CheckoutSession checks instanceof DeliveryOptionsProvider to call getProductsByCarrier. The provider also extends DeliveryOptionsFinderCore, so the two depend on each other.",
+     "change": "Add getProductsByCarrier to the interface and remove the instanceof check."
+    },
+    {
+     "target": "OrderShipmentCreator",
+     "assessment": "inherent_to_design",
+     "reason": "PaymentModule gets it from the container with $this->get(OrderShipmentCreator::class). This is the normal way legacy code calls new services.",
+     "change": "Keep it."
+    },
+    {
+     "target": "OrderShipmentService",
+     "assessment": "inherent_to_design",
+     "reason": "PaymentModule gets it from the container. The order flow must create shipments.",
+     "change": "Keep it."
+    },
+    {
+     "target": "ShipmentShippingCostUpdater",
+     "assessment": "inherent_to_design",
+     "reason": "PaymentModule gets it from the container to update shipping cost.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "classes/checkout/CheckoutSession.php",
+   "steps": [
+    "Add getProductsByCarrier to DeliveryOptionsInterface.",
+    "Implement it in DeliveryOptionsFinderCore with an empty array result.",
+    "Remove the instanceof DeliveryOptionsProvider check in CheckoutSession.",
+    "Remove the DeliveryOptionsProvider import from CheckoutSession."
+   ],
+   "done_when": "CheckoutSession no longer imports DeliveryOptionsProvider and uses only DeliveryOptionsInterface.",
+   "worth_it": "The checkout code becomes simpler and no longer knows a concrete adapter class. The gain is small.",
+   "caveats": "The facts do not show whether DeliveryOptionsInterface is a public API that modules use. PaymentModule container calls should stay."
+  }
+ }
+}

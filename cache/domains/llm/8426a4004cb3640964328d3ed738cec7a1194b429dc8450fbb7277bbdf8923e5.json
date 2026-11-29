@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Code and ItemLists nodes share one coupled group across three modules",
+  "explanation": "The facts show only one import: ItemLists uses JsTaskRunnerSandbox from Code. The facts give no link to the Python task runner, so they do not show a clear layering problem.",
+  "suggested_fix": "Review whether JsTaskRunnerSandbox belongs in a shared module that both Code and ItemLists can import."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Exercise and course files use shared-ui and foundation helpers as expected",
+  "explanation": "Exercise and course files import generic helpers from shared-ui and foundation, such as table-view and deep-clone.util. These imports run from feature modules to shared layers. This is the normal layering.",
+  "suggested_fix": "Make no change; optionally move the team files and the course-group.component.ts files into one module if they change together."
+ }
+}

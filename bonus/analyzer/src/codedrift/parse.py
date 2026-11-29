@@ -376,13 +376,20 @@ class TsResolver:
         self.aliases: list[tuple[str, list[str]]] = []
         for cfg_path, content in sorted(tsconfigs.items()):
             try:
-                opts = _load_jsonc(content).get("compilerOptions", {})
-            except (json.JSONDecodeError, ValueError):
+                opts = _load_jsonc(content).get("compilerOptions") or {}
+            except (json.JSONDecodeError, ValueError, AttributeError):
                 continue
-            base = posixpath.normpath(posixpath.join(posixpath.dirname(cfg_path), opts.get("baseUrl", ".")))
-            for pattern, targets in opts.get("paths", {}).items():
+            if not isinstance(opts, dict):
+                continue
+            # baseUrl / paths may be null or malformed in real-world tsconfigs: skip what is not a string mapping
+            base_url = opts.get("baseUrl") if isinstance(opts.get("baseUrl"), str) else "."
+            base = posixpath.normpath(posixpath.join(posixpath.dirname(cfg_path), base_url))
+            paths = opts.get("paths") if isinstance(opts.get("paths"), dict) else {}
+            for pattern, targets in paths.items():
+                if not isinstance(targets, list):
+                    continue
                 self.aliases.append(
-                    (pattern, [posixpath.normpath(posixpath.join(base, t)) for t in targets])
+                    (pattern, [posixpath.normpath(posixpath.join(base, t)) for t in targets if isinstance(t, str)])
                 )
         self.aliases.sort(key=lambda a: -len(a[0]))
         self.packages: dict[str, str] = {}

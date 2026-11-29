@@ -1,5 +1,10 @@
 """Stage 4: domains. Louvain communities (fixed seed) on the coupling graph; communities above MAX_CLUSTER files are
-split once more. Also derives each file's folder module from its path, which the detectors compare against."""
+split once more. Also derives each file's folder module from its path, which the detectors compare against.
+
+Radar's history-only domains (Louvain on the co-change of active files, tuned per repository) were tried here on
+2026-11-29 and dropped: on the files they cover they predict later co-change better, but they cover only 9-23 % of
+the files, are less stable between halves of the history, and gave fewer findings, none confirmed by the reviewer.
+"""
 
 from __future__ import annotations
 
@@ -10,8 +15,8 @@ from dataclasses import dataclass, field
 import networkx as nx
 
 SEED = 42
-MAX_CLUSTER = 400
-MIN_CLUSTER = 5
+MAX_CLUSTER = 400  # split larger communities once more
+MIN_CLUSTER = 5  # communities smaller than this are not domains
 # container folders that never name a domain themselves
 GENERIC = {
     "src", "source", "sources", "main", "java", "kotlin", "scala", "groovy", "webapp", "app", "apps", "lib", "libs",
@@ -20,17 +25,116 @@ GENERIC = {
 }
 
 
+def _dir_tokens(path: str) -> list[str]:
+    return [t for t in posixpath.dirname(path).split("/") if t]
+
+
+def _noise(dirs: dict[str, list[str]]) -> set[str]:
+    """Tokens found in most paths (package roots such as org/keycloak): never a module name."""
+    freq = Counter(t for ts in dirs.values() for t in set(ts))
+    return {t for t, n in freq.items() if n > 0.4 * len(dirs)}
+
+
+def _first_token(ts: list[str], noise: set[str]) -> int:
+    i = next((k for k, t in enumerate(ts) if t.lower() not in GENERIC and t not in noise), None)
+    return i if i is not None else max(0, len(ts) - 1)
+
+
+# build-layout folders that say nothing about what a folder is; never used to qualify a module name
+LAYOUT = {"src", "source", "sources", "main", "java", "kotlin", "scala", "groovy", "webapp", "resources", "lib", "libs", "js", "ts"}
+FAMILY = {".java": "jvm", ".kt": "jvm", ".kts": "jvm", ".scala": "jvm", ".groovy": "jvm", ".php": "php", ".py": "py", ".go": "go",
+          **{e: "js" for e in (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts", ".vue", ".svelte")}}
+
+
+def _family(path: str) -> str:
+    return FAMILY.get(posixpath.splitext(path)[1].lower(), "other")
+
+
+def _qualify(keys: dict[str, str], prefix: dict[str, str], noise: set[str]) -> dict[tuple[str, str], str]:
+    """Unique names for same-named folders in different places. Two `util` folders of the same language (Keycloak's
+    common/.../util and services/.../util) are unrelated packages: one module for both would show imports between
+    them as a cycle that does not exist. They get the nearest folder above them that tells them apart (common/util,
+    services/util), skipping build-layout folders (src, main, java), folders all of them share, and package roots
+    (org/keycloak) unless nothing else is left. If that is still ambiguous: the path without layout folders and
+    package roots, or else the full path. Same-named folders that each hold a different language stay one module:
+    they are the server and the client side of one feature (Artemis' Java exam/ and Angular exam/), which cannot
+    import each other. Returns (name, folder) -> new name."""
+    folders: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
+    for p, k in keys.items():
+        if p in prefix:
+            folders[k][prefix[p]][_family(p)] += 1
+    rename = {}
+    for k, pres in sorted(folders.items()):
+        if len(pres) < 2:
+            continue
+        langs = [c.most_common(1)[0][0] for c in pres.values()]
+        if len(set(langs)) == len(langs):
+            continue  # one folder per language
+        drop = k.count("/") + 1
+        above = {pre: pre.split("/")[:-drop] for pre in pres}
+        shared = set.intersection(*(set(ts) for ts in above.values()))
+        quals = {}
+        for pre, ts in above.items():
+            ts = [t for t in ts if t not in shared and t.lower() not in LAYOUT]
+            quals[pre] = [t for t in ts if t not in noise] or ts
+        for q in range(1, 4):
+            names = {pre: "/".join(qs[-q:] + [k]) for pre, qs in quals.items()}
+            if len(set(names.values())) == len(names):
+                break
+        else:
+            names = {pre: "/".join(t for t in pre.split("/") if t not in noise and t.lower() not in LAYOUT) or pre for pre in pres}
+            if len(set(names.values())) < len(names):
+                names = {pre: pre for pre in pres}
+        rename.update({(k, pre): n for pre, n in names.items()})
+    return rename
+
+
+class ModuleKeyer:
+    """The folder module an arbitrary path (e.g. one from an older commit) would get under the modules of a given
+    analysis: the same first meaningful token, the same splits one level deeper and the same qualified names for
+    same-named folders (a path in a folder the analysis has gets that folder's module); None if that module does not
+    exist in the analysis (the folder was renamed or removed since)."""
+
+    def __init__(self, module_of: dict[str, str]):
+        self.module_of = module_of
+        self.modules = set(module_of.values())
+        self.noise = _noise({p: _dir_tokens(p) for p in module_of})
+        self.split = {"/".join(m.split("/")[:k]) for m in self.modules for k in range(1, m.count("/") + 1)}
+        self.by_folder: dict[str, str] = {}
+        self.renamed: set[str] = set()  # plain names that were qualified: never returned without a folder match
+        for p, m in module_of.items():
+            raw, folder = self._raw(_dir_tokens(p))
+            if folder:
+                self.by_folder.setdefault(folder, m)
+                if raw != m:
+                    self.renamed.add(raw)
+
+    def _raw(self, ts: list[str]) -> tuple[str, str]:
+        if not ts:
+            return "(root)", ""
+        i, n = _first_token(ts, self.noise), 1
+        while "/".join(ts[i : i + n]) in self.split and len(ts) > i + n:
+            n += 1
+        return "/".join(ts[i : i + n]), "/".join(ts[: i + n])
+
+    def key(self, path: str) -> str | None:
+        return self.module_of[path] if path in self.module_of else self.derive(path)
+
+    def derive(self, path: str) -> str | None:
+        k, folder = self._raw(_dir_tokens(path))
+        if folder in self.by_folder:
+            return self.by_folder[folder]
+        return k if k in self.modules and k not in self.renamed else None
+
+
 def module_keys(paths: list[str], max_share: float = 0.12) -> dict[str, str]:
     """Folder module per file: start at the first directory that is neither a generic container nor a token found in
     most paths (package roots such as org/keycloak), e.g. `Checkout` in src/Core/Checkout/Cart. A module holding more
-    than `max_share` of all files with at least three subfolders is split one level deeper (Checkout/Cart), repeatedly."""
-    dirs = {p: [t for t in posixpath.dirname(p).split("/") if t] for p in paths}
-    freq = Counter(t for ts in dirs.values() for t in set(ts))
-    noise = {t for t, n in freq.items() if n > 0.4 * len(paths)}
-    depth = {}  # file -> (index of first meaningful token, number of tokens used)
-    for p, ts in dirs.items():
-        i = next((k for k, t in enumerate(ts) if t.lower() not in GENERIC and t not in noise), None)
-        depth[p] = (i, 1) if i is not None else (max(0, len(ts) - 1), 1)
+    than `max_share` of all files with at least three subfolders is split one level deeper (Checkout/Cart), repeatedly.
+    Same-named folders of one language get unique names (see _qualify)."""
+    dirs = {p: _dir_tokens(p) for p in paths}
+    noise = _noise(dirs)
+    depth = {p: (_first_token(ts, noise), 1) for p, ts in dirs.items()}  # file -> (first meaningful token, tokens used)
 
     def key(p):
         i, n = depth[p]
@@ -53,7 +157,10 @@ def module_keys(paths: list[str], max_share: float = 0.12) -> dict[str, str]:
                 changed = True
         if not changed:
             break
-    return {p: key(p) for p in paths}
+    keys = {p: key(p) for p in paths}
+    prefix = {p: "/".join(dirs[p][: sum(depth[p])]) for p in paths if dirs[p]}
+    rename = _qualify(keys, prefix, noise)
+    return {p: rename.get((k, prefix.get(p, "")), k) for p, k in keys.items()}
 
 
 @dataclass
@@ -63,9 +170,10 @@ class Clustering:
     clusters: dict[int, list[str]]
     module_of: dict[str, str]
     hubs: set[str] = field(default_factory=set)
+    info: dict = field(default_factory=dict)  # mode, files in the clustered graph
 
 
-def _louvain(g: nx.Graph) -> list[list[str]]:
+def _louvain(g: nx.Graph, resolution: float = 1.0, seed: int = SEED) -> list[list[str]]:
     # Louvain iterates over sets of nodes; with string nodes their order depends on the per-process hash seed, so
     # run it on integer labels (sorted paths) to get the same communities in every run.
     names = sorted(g.nodes)
@@ -74,27 +182,30 @@ def _louvain(g: nx.Graph) -> list[list[str]]:
     h.add_nodes_from(range(len(names)))
     h.add_weighted_edges_from(sorted((idx[a], idx[b], d["weight"]) if idx[a] < idx[b] else (idx[b], idx[a], d["weight"])
                                      for a, b, d in g.edges(data=True)))
-    comms = nx.community.louvain_communities(h, weight="weight", seed=SEED)
+    comms = nx.community.louvain_communities(h, weight="weight", resolution=resolution, seed=seed)
     return sorted((sorted(names[i] for i in c) for c in comms), key=lambda c: (-len(c), c[0]))
 
 
-def cluster(g: nx.Graph, hubs: set[str] = frozenset()) -> Clustering:
-    files = list(g.nodes)
+def _result(g: nx.Graph, comms: list[list[str]], hubs: set[str], info: dict, module_of: dict[str, str] | None = None) -> Clustering:
+    """Domains of >= MIN_CLUSTER files; folder modules for every file of the full graph, whose neighbour weights the
+    detectors read (also to files outside the clustered part)."""
+    comms = sorted((c for c in comms if len(c) >= MIN_CLUSTER), key=lambda c: (-len(c), c[0]))
+    clusters = {i: c for i, c in enumerate(comms)}
+    cluster_of = {p: i for i, c in clusters.items() for p in c}
+    return Clustering(g, cluster_of, clusters, module_of or module_keys(list(g.nodes)), hubs, info)
+
+
+def cluster(g: nx.Graph, hubs: set[str] = frozenset(), seed: int = SEED, module_of: dict[str, str] | None = None) -> Clustering:
+    """`seed` is Louvain's; the detectors rerun this with other seeds (see detect.SEEDS) and keep what most agree on."""
     linked = g.subgraph([n for n in g if g.degree(n) > 0]).copy()
     out: list[list[str]] = []
-    for c in _louvain(linked):
+    for c in _louvain(linked, seed=seed):
         if len(c) > MAX_CLUSTER:  # one more level for very large communities
-            sub = _louvain(linked.subgraph(c).copy())
+            sub = _louvain(linked.subgraph(c).copy(), seed=seed)
             out += sub if len(sub) > 1 else [c]
         else:
             out.append(c)
-    out = sorted(out, key=lambda c: (-len(c), c[0]))
-    clusters, cluster_of = {}, {}
-    for i, c in enumerate(x for x in out if len(x) >= MIN_CLUSTER):
-        clusters[i] = c
-        for p in c:
-            cluster_of[p] = i
-    return Clustering(g, cluster_of, clusters, module_keys(files), hubs)
+    return _result(g, out, hubs, {"mode": "static", "files": linked.number_of_nodes(), "seed": seed}, module_of)
 
 
 def module_shares(members: list[str], module_of: dict[str, str]) -> list[tuple[str, float]]:

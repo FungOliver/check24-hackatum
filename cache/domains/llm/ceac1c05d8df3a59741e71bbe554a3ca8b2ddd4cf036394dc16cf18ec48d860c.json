@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 11,
+    "comment": "Line 11 makes programming depend on localvc, against the layering. Remove this import. Use the full class name in the Javadoc link."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 11,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 108,
+    "comment": "This exercise service field couples exercise to a quiz repository, against the layering. Move quiz-specific calls behind a generic hook implemented by quiz."
+   }
+  ]
+ }
+}

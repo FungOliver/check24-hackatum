@@ -1,0 +1,39 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2287,
+ "output_tokens": 1251,
+ "cost_usd": 0.001115,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "A new scripts/generate-public-api module of 49 files was added with zero net-new cross-module references and no existing references exposed. The excerpts show it split into focused rule, read, and model areas, each file tagged with an sw-package owner. No attributing commits were listed, so the assessment rests on the structure and the file headers.",
+  "cited_commits": [],
+  "claims": [
+   {
+    "claim": "The new block break-check rules file declares its owning package in its header comment.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-public-api/break-check/rules/block-rules.ts",
+    "start": 2,
+    "end": 2,
+    "quote": "@sw-package framework"
+   },
+   {
+    "claim": "The component registry reader is scoped to finding the Component.register, extend, and override calls.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-public-api/read/component-registry.ts",
+    "start": 4,
+    "end": 4,
+    "quote": "Finds the `Component.register`, `Component.extend` and `Component.override` calls"
+   },
+   {
+    "claim": "The block rules import their facts from a sibling facts module rather than reaching into other areas.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-public-api/break-check/rules/block-rules.ts",
+    "start": 11,
+    "end": 11,
+    "quote": "import { sourceLabel } from '../facts/block-facts';"
+   }
+  ]
+ }
+}

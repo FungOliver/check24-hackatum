@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 72,
+    "comment": "Line couples the exercise DTO to quiz-only code by an instanceof check. Move this branch to a generic hook that quiz implements."
+   }
+  ]
+ }
+}

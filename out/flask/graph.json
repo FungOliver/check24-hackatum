@@ -1,0 +1,2112 @@
+{
+ "modules": [
+  {
+   "id": "python/__init__",
+   "name": "__init__",
+   "side": "python",
+   "files": 1,
+   "loc": 39,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 1,
+   "fan_out": 10,
+   "pain": 0.0,
+   "purpose": "Package entry point re-exporting the public API: app class, helpers, globals, signals."
+  },
+  {
+   "id": "python/__main__",
+   "name": "__main__",
+   "side": "python",
+   "files": 1,
+   "loc": 2,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 0,
+   "fan_out": 1,
+   "pain": 0.0,
+   "purpose": "Allows running the command-line interface via python -m."
+  },
+  {
+   "id": "python/app",
+   "name": "app",
+   "side": "python",
+   "files": 1,
+   "loc": 1280,
+   "commits": 11,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 6,
+   "fan_out": 12,
+   "pain": 32.77,
+   "purpose": "Central WSGI application class handling requests, contexts, errors, and dispatch to views."
+  },
+  {
+   "id": "python/blueprints",
+   "name": "blueprints",
+   "side": "python",
+   "files": 1,
+   "loc": 94,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 2,
+   "fan_out": 5,
+   "pain": 0.0,
+   "purpose": "Blueprint subclass adding file-serving and request-aware behavior on top of sans-IO base."
+  },
+  {
+   "id": "python/cli",
+   "name": "cli",
+   "side": "python",
+   "files": 1,
+   "loc": 825,
+   "commits": 4,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 4,
+   "fan_out": 4,
+   "pain": 3.75,
+   "purpose": "Command-line tooling: locating apps, run/shell commands, click groups and parameter types."
+  },
+  {
+   "id": "python/config",
+   "name": "config",
+   "side": "python",
+   "files": 1,
+   "loc": 282,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 1,
+   "fan_out": 1,
+   "pain": 0.0,
+   "purpose": "Dictionary-based configuration loading from files, objects, environment variables, and prefixes."
+  },
+  {
+   "id": "python/ctx",
+   "name": "ctx",
+   "side": "python",
+   "files": 1,
+   "loc": 393,
+   "commits": 5,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 4,
+   "fan_out": 7,
+   "pain": 8.54,
+   "purpose": "Application and request context objects, push/pop lifecycle, and per-context g storage."
+  },
+  {
+   "id": "python/debughelpers",
+   "name": "debughelpers",
+   "side": "python",
+   "files": 1,
+   "loc": 146,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 3,
+   "fan_out": 4,
+   "pain": 0.0,
+   "purpose": "Debug-mode exceptions and diagnostics for common mistakes like missing form files or redirects."
+  },
+  {
+   "id": "python/globals",
+   "name": "globals",
+   "side": "python",
+   "files": 1,
+   "loc": 56,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 12,
+   "fan_out": 4,
+   "pain": 0.0,
+   "purpose": "Context-local proxies such as current_app, g, request, and session."
+  },
+  {
+   "id": "python/helpers",
+   "name": "helpers",
+   "side": "python",
+   "files": 1,
+   "loc": 510,
+   "commits": 5,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 7,
+   "fan_out": 3,
+   "pain": 8.54,
+   "purpose": "Utility functions: url_for, redirects, file sending, flashing messages, streaming, error collection."
+  },
+  {
+   "id": "python/json",
+   "name": "json",
+   "side": "python",
+   "files": 3,
+   "loc": 512,
+   "commits": 1,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 3,
+   "fan_out": 3,
+   "pain": 0.0,
+   "purpose": "JSON provider interface plus tagged serializer for sessions handling bytes, dates, UUIDs, markup."
+  },
+  {
+   "id": "python/logging",
+   "name": "logging",
+   "side": "python",
+   "files": 1,
+   "loc": 53,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 0,
+   "fan_out": 2,
+   "pain": 0.0,
+   "purpose": "Default logger setup and handler configuration for the application."
+  },
+  {
+   "id": "python/sansio",
+   "name": "sansio",
+   "side": "python",
+   "files": 3,
+   "loc": 1776,
+   "commits": 6,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 7,
+   "fan_out": 0,
+   "pain": 4.27,
+   "purpose": "I/O-independent core of app, blueprints, and shared scaffold for routing and registration."
+  },
+  {
+   "id": "python/sessions",
+   "name": "sessions",
+   "side": "python",
+   "files": 1,
+   "loc": 279,
+   "commits": 4,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 4,
+   "fan_out": 3,
+   "pain": 5.58,
+   "purpose": "Session interface and default signed-cookie session implementation."
+  },
+  {
+   "id": "python/signals",
+   "name": "signals",
+   "side": "python",
+   "files": 1,
+   "loc": 13,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 5,
+   "fan_out": 0,
+   "pain": 0.0,
+   "purpose": "Defines named signals emitted during request and template lifecycle events."
+  },
+  {
+   "id": "python/templating",
+   "name": "templating",
+   "side": "python",
+   "files": 1,
+   "loc": 164,
+   "commits": 1,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 2,
+   "fan_out": 6,
+   "pain": 0.0,
+   "purpose": "Jinja environment and loader that resolve templates across app and blueprints; render helpers."
+  },
+  {
+   "id": "python/testing",
+   "name": "testing",
+   "side": "python",
+   "files": 1,
+   "loc": 231,
+   "commits": 1,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 1,
+   "fan_out": 3,
+   "pain": 1.0,
+   "purpose": "Test client, environment builder, and CLI runner for testing applications."
+  },
+  {
+   "id": "python/typing",
+   "name": "typing",
+   "side": "python",
+   "files": 1,
+   "loc": 63,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 3,
+   "fan_out": 0,
+   "pain": 0.0,
+   "purpose": "Type aliases for view return values, callbacks, and handler signatures."
+  },
+  {
+   "id": "python/views",
+   "name": "views",
+   "side": "python",
+   "files": 1,
+   "loc": 117,
+   "commits": 1,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 0,
+   "fan_out": 2,
+   "pain": 0.0,
+   "purpose": "Class-based views, including dispatch by HTTP method."
+  },
+  {
+   "id": "python/wrappers",
+   "name": "wrappers",
+   "side": "python",
+   "files": 1,
+   "loc": 174,
+   "commits": 1,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 9,
+   "fan_out": 4,
+   "pain": 0.0,
+   "purpose": "Request and response classes extending Werkzeug with framework-specific attributes."
+  }
+ ],
+ "module_edges": [
+  {
+   "source": "python/__init__",
+   "target": "python/app",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/__init__",
+   "target": "python/blueprints",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/__init__",
+   "target": "python/config",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/__init__",
+   "target": "python/ctx",
+   "weight": 4,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/__init__",
+   "target": "python/globals",
+   "weight": 4,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/__init__",
+   "target": "python/helpers",
+   "weight": 10,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/__init__",
+   "target": "python/json",
+   "weight": 2,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/__init__",
+   "target": "python/signals",
+   "weight": 10,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/__init__",
+   "target": "python/templating",
+   "weight": 4,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/__init__",
+   "target": "python/wrappers",
+   "weight": 2,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/__main__",
+   "target": "python/cli",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/cli",
+   "weight": 1,
+   "cycle": true,
+   "cut": true,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/ctx",
+   "weight": 1,
+   "cycle": true,
+   "cut": true,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/debughelpers",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/globals",
+   "weight": 5,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/helpers",
+   "weight": 5,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/sansio",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/sessions",
+   "weight": 2,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/signals",
+   "weight": 5,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/templating",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/testing",
+   "weight": 5,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/typing",
+   "weight": 2,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/app",
+   "target": "python/wrappers",
+   "weight": 2,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/blueprints",
+   "target": "python/cli",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/blueprints",
+   "target": "python/globals",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/blueprints",
+   "target": "python/helpers",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/blueprints",
+   "target": "python/sansio",
+   "weight": 3,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/blueprints",
+   "target": "python/wrappers",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/cli",
+   "target": "python/__init__",
+   "weight": 2,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/cli",
+   "target": "python/app",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/cli",
+   "target": "python/globals",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/cli",
+   "target": "python/helpers",
+   "weight": 2,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/config",
+   "target": "python/sansio",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/ctx",
+   "target": "python/app",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/ctx",
+   "target": "python/globals",
+   "weight": 1,
+   "cycle": true,
+   "cut": true,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/ctx",
+   "target": "python/helpers",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/ctx",
+   "target": "python/sessions",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/ctx",
+   "target": "python/signals",
+   "weight": 2,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/ctx",
+   "target": "python/typing",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/ctx",
+   "target": "python/wrappers",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/debughelpers",
+   "target": "python/blueprints",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/debughelpers",
+   "target": "python/globals",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/debughelpers",
+   "target": "python/sansio",
+   "weight": 2,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/debughelpers",
+   "target": "python/wrappers",
+   "weight": 1,
+   "cycle": true,
+   "cut": true,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/globals",
+   "target": "python/app",
+   "weight": 1,
+   "cycle": true,
+   "cut": true,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/globals",
+   "target": "python/ctx",
+   "weight": 2,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/globals",
+   "target": "python/sessions",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/globals",
+   "target": "python/wrappers",
+   "weight": 1,
+   "cycle": true,
+   "cut": true,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/helpers",
+   "target": "python/globals",
+   "weight": 5,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/helpers",
+   "target": "python/signals",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/helpers",
+   "target": "python/wrappers",
+   "weight": 1,
+   "cycle": true,
+   "cut": true,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/json",
+   "target": "python/globals",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/json",
+   "target": "python/sansio",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/json",
+   "target": "python/wrappers",
+   "weight": 1,
+   "cycle": true,
+   "cut": true,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/logging",
+   "target": "python/globals",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/logging",
+   "target": "python/sansio",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/sessions",
+   "target": "python/app",
+   "weight": 1,
+   "cycle": true,
+   "cut": true,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/sessions",
+   "target": "python/json",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/sessions",
+   "target": "python/wrappers",
+   "weight": 2,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/templating",
+   "target": "python/ctx",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/templating",
+   "target": "python/debughelpers",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/templating",
+   "target": "python/globals",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/templating",
+   "target": "python/helpers",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/templating",
+   "target": "python/sansio",
+   "weight": 2,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/templating",
+   "target": "python/signals",
+   "weight": 2,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/testing",
+   "target": "python/app",
+   "weight": 1,
+   "cycle": true,
+   "cut": true,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/testing",
+   "target": "python/cli",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/testing",
+   "target": "python/sessions",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/views",
+   "target": "python/globals",
+   "weight": 2,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/views",
+   "target": "python/typing",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/wrappers",
+   "target": "python/debughelpers",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/wrappers",
+   "target": "python/globals",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/wrappers",
+   "target": "python/helpers",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "python/wrappers",
+   "target": "python/json",
+   "weight": 1,
+   "cycle": true,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  }
+ ],
+ "files": [
+  {
+   "path": "src/flask/__init__.py",
+   "module": "python/__init__",
+   "sub": null,
+   "layer": null,
+   "loc": 39,
+   "decisions": 0,
+   "max_ccn": 0,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/__main__.py",
+   "module": "python/__main__",
+   "sub": null,
+   "layer": null,
+   "loc": 2,
+   "decisions": 0,
+   "max_ccn": 0,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/app.py",
+   "module": "python/app",
+   "sub": null,
+   "layer": null,
+   "loc": 1280,
+   "decisions": 128,
+   "max_ccn": 16,
+   "commits": 11,
+   "bugfixes": 5,
+   "authors": 2,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/blueprints.py",
+   "module": "python/blueprints",
+   "sub": null,
+   "layer": null,
+   "loc": 94,
+   "decisions": 5,
+   "max_ccn": 3,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/cli.py",
+   "module": "python/cli",
+   "sub": null,
+   "layer": null,
+   "loc": 825,
+   "decisions": 127,
+   "max_ccn": 18,
+   "commits": 4,
+   "bugfixes": 0,
+   "authors": 1,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/config.py",
+   "module": "python/config",
+   "sub": null,
+   "layer": null,
+   "loc": 282,
+   "decisions": 28,
+   "max_ccn": 7,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/ctx.py",
+   "module": "python/ctx",
+   "sub": null,
+   "layer": null,
+   "loc": 393,
+   "decisions": 26,
+   "max_ccn": 7,
+   "commits": 5,
+   "bugfixes": 0,
+   "authors": 1,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/debughelpers.py",
+   "module": "python/debughelpers",
+   "sub": null,
+   "layer": null,
+   "loc": 146,
+   "decisions": 24,
+   "max_ccn": 13,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/globals.py",
+   "module": "python/globals",
+   "sub": null,
+   "layer": null,
+   "loc": 56,
+   "decisions": 1,
+   "max_ccn": 2,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/helpers.py",
+   "module": "python/helpers",
+   "sub": null,
+   "layer": null,
+   "loc": 510,
+   "decisions": 26,
+   "max_ccn": 9,
+   "commits": 5,
+   "bugfixes": 0,
+   "authors": 1,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/json/__init__.py",
+   "module": "python/json",
+   "sub": null,
+   "layer": null,
+   "loc": 122,
+   "decisions": 4,
+   "max_ccn": 2,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/json/provider.py",
+   "module": "python/json",
+   "sub": null,
+   "layer": null,
+   "loc": 163,
+   "decisions": 14,
+   "max_ccn": 7,
+   "commits": 1,
+   "bugfixes": 0,
+   "authors": 1,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/json/tag.py",
+   "module": "python/json",
+   "sub": null,
+   "layer": null,
+   "loc": 227,
+   "decisions": 18,
+   "max_ccn": 5,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/logging.py",
+   "module": "python/logging",
+   "sub": null,
+   "layer": null,
+   "loc": 53,
+   "decisions": 8,
+   "max_ccn": 5,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/sansio/app.py",
+   "module": "python/sansio",
+   "sub": null,
+   "layer": null,
+   "loc": 679,
+   "decisions": 48,
+   "max_ccn": 13,
+   "commits": 5,
+   "bugfixes": 2,
+   "authors": 1,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/sansio/blueprints.py",
+   "module": "python/sansio",
+   "sub": null,
+   "layer": null,
+   "loc": 557,
+   "decisions": 49,
+   "max_ccn": 23,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/sansio/scaffold.py",
+   "module": "python/sansio",
+   "sub": null,
+   "layer": null,
+   "loc": 540,
+   "decisions": 26,
+   "max_ccn": 10,
+   "commits": 1,
+   "bugfixes": 0,
+   "authors": 1,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/sessions.py",
+   "module": "python/sessions",
+   "sub": null,
+   "layer": null,
+   "loc": 279,
+   "decisions": 13,
+   "max_ccn": 5,
+   "commits": 4,
+   "bugfixes": 0,
+   "authors": 1,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/signals.py",
+   "module": "python/signals",
+   "sub": null,
+   "layer": null,
+   "loc": 13,
+   "decisions": 0,
+   "max_ccn": 0,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/templating.py",
+   "module": "python/templating",
+   "sub": null,
+   "layer": null,
+   "loc": 164,
+   "decisions": 16,
+   "max_ccn": 5,
+   "commits": 1,
+   "bugfixes": 0,
+   "authors": 1,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/testing.py",
+   "module": "python/testing",
+   "sub": null,
+   "layer": null,
+   "loc": 231,
+   "decisions": 26,
+   "max_ccn": 12,
+   "commits": 1,
+   "bugfixes": 1,
+   "authors": 1,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/typing.py",
+   "module": "python/typing",
+   "sub": null,
+   "layer": null,
+   "loc": 63,
+   "decisions": 0,
+   "max_ccn": 0,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/views.py",
+   "module": "python/views",
+   "sub": null,
+   "layer": "presentation",
+   "loc": 117,
+   "decisions": 11,
+   "max_ccn": 7,
+   "commits": 1,
+   "bugfixes": 0,
+   "authors": 1,
+   "ai_commits": 0
+  },
+  {
+   "path": "src/flask/wrappers.py",
+   "module": "python/wrappers",
+   "sub": null,
+   "layer": null,
+   "loc": 174,
+   "decisions": 18,
+   "max_ccn": 5,
+   "commits": 1,
+   "bugfixes": 0,
+   "authors": 1,
+   "ai_commits": 0
+  }
+ ],
+ "file_edges": [
+  [
+   0,
+   2,
+   2
+  ],
+  [
+   0,
+   3,
+   3
+  ],
+  [
+   0,
+   5,
+   4
+  ],
+  [
+   0,
+   6,
+   5
+  ],
+  [
+   0,
+   6,
+   6
+  ],
+  [
+   0,
+   6,
+   7
+  ],
+  [
+   0,
+   6,
+   8
+  ],
+  [
+   0,
+   8,
+   9
+  ],
+  [
+   0,
+   8,
+   10
+  ],
+  [
+   0,
+   8,
+   11
+  ],
+  [
+   0,
+   8,
+   12
+  ],
+  [
+   0,
+   9,
+   13
+  ],
+  [
+   0,
+   9,
+   14
+  ],
+  [
+   0,
+   9,
+   15
+  ],
+  [
+   0,
+   9,
+   16
+  ],
+  [
+   0,
+   9,
+   17
+  ],
+  [
+   0,
+   9,
+   18
+  ],
+  [
+   0,
+   9,
+   19
+  ],
+  [
+   0,
+   9,
+   20
+  ],
+  [
+   0,
+   9,
+   21
+  ],
+  [
+   0,
+   9,
+   22
+  ],
+  [
+   0,
+   10,
+   1
+  ],
+  [
+   0,
+   10,
+   23
+  ],
+  [
+   0,
+   18,
+   24
+  ],
+  [
+   0,
+   18,
+   25
+  ],
+  [
+   0,
+   18,
+   26
+  ],
+  [
+   0,
+   18,
+   27
+  ],
+  [
+   0,
+   18,
+   28
+  ],
+  [
+   0,
+   18,
+   29
+  ],
+  [
+   0,
+   18,
+   30
+  ],
+  [
+   0,
+   18,
+   31
+  ],
+  [
+   0,
+   18,
+   32
+  ],
+  [
+   0,
+   18,
+   33
+  ],
+  [
+   0,
+   19,
+   34
+  ],
+  [
+   0,
+   19,
+   35
+  ],
+  [
+   0,
+   19,
+   36
+  ],
+  [
+   0,
+   19,
+   37
+  ],
+  [
+   0,
+   23,
+   38
+  ],
+  [
+   0,
+   23,
+   39
+  ],
+  [
+   1,
+   4,
+   1
+  ],
+  [
+   2,
+   4,
+   30
+  ],
+  [
+   2,
+   6,
+   32
+  ],
+  [
+   2,
+   7,
+   590
+  ],
+  [
+   2,
+   8,
+   33
+  ],
+  [
+   2,
+   8,
+   34
+  ],
+  [
+   2,
+   8,
+   35
+  ],
+  [
+   2,
+   8,
+   36
+  ],
+  [
+   2,
+   8,
+   37
+  ],
+  [
+   2,
+   9,
+   38
+  ],
+  [
+   2,
+   9,
+   39
+  ],
+  [
+   2,
+   9,
+   40
+  ],
+  [
+   2,
+   9,
+   41
+  ],
+  [
+   2,
+   9,
+   42
+  ],
+  [
+   2,
+   14,
+   43
+  ],
+  [
+   2,
+   17,
+   44
+  ],
+  [
+   2,
+   17,
+   45
+  ],
+  [
+   2,
+   18,
+   46
+  ],
+  [
+   2,
+   18,
+   47
+  ],
+  [
+   2,
+   18,
+   48
+  ],
+  [
+   2,
+   18,
+   49
+  ],
+  [
+   2,
+   18,
+   50
+  ],
+  [
+   2,
+   19,
+   51
+  ],
+  [
+   2,
+   20,
+   59
+  ],
+  [
+   2,
+   20,
+   60
+  ],
+  [
+   2,
+   20,
+   819
+  ],
+  [
+   2,
+   20,
+   837
+  ],
+  [
+   2,
+   20,
+   1616
+  ],
+  [
+   2,
+   21,
+   31
+  ],
+  [
+   2,
+   21,
+   61
+  ],
+  [
+   2,
+   23,
+   52
+  ],
+  [
+   2,
+   23,
+   53
+  ],
+  [
+   3,
+   4,
+   7
+  ],
+  [
+   3,
+   8,
+   8
+  ],
+  [
+   3,
+   9,
+   9
+  ],
+  [
+   3,
+   15,
+   10
+  ],
+  [
+   3,
+   15,
+   11
+  ],
+  [
+   3,
+   16,
+   12
+  ],
+  [
+   3,
+   23,
+   15
+  ],
+  [
+   4,
+   0,
+   45
+  ],
+  [
+   4,
+   0,
+   124
+  ],
+  [
+   4,
+   2,
+   34
+  ],
+  [
+   4,
+   8,
+   23
+  ],
+  [
+   4,
+   9,
+   24
+  ],
+  [
+   4,
+   9,
+   25
+  ],
+  [
+   5,
+   14,
+   14
+  ],
+  [
+   6,
+   2,
+   21
+  ],
+  [
+   6,
+   8,
+   12
+  ],
+  [
+   6,
+   9,
+   13
+  ],
+  [
+   6,
+   17,
+   22
+  ],
+  [
+   6,
+   18,
+   14
+  ],
+  [
+   6,
+   18,
+   15
+  ],
+  [
+   6,
+   21,
+   11
+  ],
+  [
+   6,
+   23,
+   23
+  ],
+  [
+   7,
+   3,
+   8
+  ],
+  [
+   7,
+   8,
+   9
+  ],
+  [
+   7,
+   14,
+   10
+  ],
+  [
+   7,
+   16,
+   13
+  ],
+  [
+   7,
+   23,
+   14
+  ],
+  [
+   8,
+   2,
+   9
+  ],
+  [
+   8,
+   6,
+   10
+  ],
+  [
+   8,
+   6,
+   11
+  ],
+  [
+   8,
+   17,
+   12
+  ],
+  [
+   8,
+   23,
+   13
+  ],
+  [
+   9,
+   8,
+   17
+  ],
+  [
+   9,
+   8,
+   18
+  ],
+  [
+   9,
+   8,
+   19
+  ],
+  [
+   9,
+   8,
+   20
+  ],
+  [
+   9,
+   8,
+   21
+  ],
+  [
+   9,
+   18,
+   22
+  ],
+  [
+   9,
+   23,
+   25
+  ],
+  [
+   10,
+   8,
+   6
+  ],
+  [
+   10,
+   11,
+   7
+  ],
+  [
+   10,
+   23,
+   10
+  ],
+  [
+   11,
+   14,
+   16
+  ],
+  [
+   12,
+   10,
+   56
+  ],
+  [
+   12,
+   10,
+   57
+  ],
+  [
+   13,
+   8,
+   9
+  ],
+  [
+   13,
+   14,
+   12
+  ],
+  [
+   14,
+   15,
+   42
+  ],
+  [
+   14,
+   16,
+   32
+  ],
+  [
+   14,
+   16,
+   33
+  ],
+  [
+   14,
+   16,
+   34
+  ],
+  [
+   14,
+   16,
+   35
+  ],
+  [
+   15,
+   14,
+   15
+  ],
+  [
+   15,
+   16,
+   9
+  ],
+  [
+   15,
+   16,
+   10
+  ],
+  [
+   15,
+   16,
+   11
+  ],
+  [
+   15,
+   16,
+   12
+  ],
+  [
+   17,
+   2,
+   19
+  ],
+  [
+   17,
+   12,
+   14
+  ],
+  [
+   17,
+   23,
+   20
+  ],
+  [
+   17,
+   23,
+   21
+  ],
+  [
+   19,
+   6,
+   10
+  ],
+  [
+   19,
+   7,
+   80
+  ],
+  [
+   19,
+   8,
+   11
+  ],
+  [
+   19,
+   9,
+   12
+  ],
+  [
+   19,
+   14,
+   17
+  ],
+  [
+   19,
+   16,
+   18
+  ],
+  [
+   19,
+   18,
+   13
+  ],
+  [
+   19,
+   18,
+   14
+  ],
+  [
+   20,
+   2,
+   24
+  ],
+  [
+   20,
+   4,
+   17
+  ],
+  [
+   20,
+   17,
+   18
+  ],
+  [
+   22,
+   8,
+   6
+  ],
+  [
+   22,
+   8,
+   7
+  ],
+  [
+   22,
+   21,
+   5
+  ],
+  [
+   23,
+   7,
+   208
+  ],
+  [
+   23,
+   8,
+   11
+  ],
+  [
+   23,
+   9,
+   12
+  ],
+  [
+   23,
+   10,
+   10
+  ]
+ ]
+}

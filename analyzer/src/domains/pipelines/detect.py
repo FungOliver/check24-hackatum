@@ -9,6 +9,16 @@ Every number a reader sees is a count of import statements in one direction (one
 line, i.e. one source file importing one target file), never an undirected or transitive count. Each candidate
 carries its import sites (file, line, imported file), so the LLM only works with verified facts.
 Files that framework plugins tagged "infrastructure" (configuration, wiring) are never part of a candidate.
+
+Candidates of all kinds are ranked by one impact score (see `impact`): the files at either end of the imports the
+issue is about, each weighted by how often it changed in the history window, discounted for imports of published API.
+
+Consensus over Louvain seeds: misplaced and scattered candidates depend on the domains, and Louvain's result depends
+on its seed and on the numbering of the files (adding one file renumbers them), so one seed makes about 2 of the top
+5 change from one commit to the next. The detectors therefore run on the clustering of each of the SEEDS; a candidate
+is kept when at least MIN_AGREE of the runs find it (same kind, file sets with Jaccard >= SAME_FILES), and the run
+that is the median by impact provides its data. Back dependencies do not depend on the seed and are found in every
+run. Measured before this change: top 5 at HEAD vs 150 commits earlier 3/5 with one seed, 4/5 with the consensus.
 """
 
 from __future__ import annotations
@@ -18,7 +28,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
 from ..core import API_SURFACE, Edge
-from .cluster import module_shares, weight_by_module
+from .cluster import SEED, cluster, module_shares, weight_by_module
 from .couple import commits_for
 
 MISPLACED_TO = 0.6
@@ -30,6 +40,10 @@ MAX_TARGETS = 25
 MAX_SITES = 80
 MAX_EVIDENCE = 8
 PER_KIND = 8
+SEEDS = (SEED, 1, 2, 3, 4, 5, 6, 7, 8, 9)  # Louvain seeds the detectors run on
+MIN_AGREE = 0.6  # share of the runs that must find a candidate
+SAME_FILES = 0.5  # Jaccard of two candidates' files above which they are the same candidate
+API_WEIGHT = 0.25  # an import of a published API file counts a quarter of an import of an internal file
 
 
 def name_of(path: str) -> str:
@@ -37,16 +51,37 @@ def name_of(path: str) -> str:
     return posixpath.basename(path).rsplit(".", 1)[0]
 
 
+def home_domains(module_of: dict[str, str], cluster_of: dict[str, int]) -> dict[str, int]:
+    """module -> the domain most of its clustered files belong to (modules without clustered files have none)."""
+    files_of: dict[str, list[str]] = defaultdict(list)
+    for p, m in module_of.items():
+        files_of[m].append(p)
+    home = {}
+    for m, ps in files_of.items():
+        cs = Counter(cluster_of[p] for p in ps if p in cluster_of)
+        if cs:
+            home[m] = sorted(cs.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+    return home
+
+
+def across_domains(a: str, b: str, home: dict[str, int]) -> bool:
+    """Whether the back detector checks this module pair: the (alphabetically) first module has a home domain and the
+    other module's differs."""
+    a, b = sorted((a, b))
+    return home.get(a) is not None and home.get(a) != home.get(b)
+
+
 @dataclass
 class Detector:
     ctx: object
+    clustering: object = None  # default: ctx.clustering
     skip: set[str] = field(default_factory=set)
     surface: set[str] = field(default_factory=set)
     by_mods: dict[tuple[str, str], list[Edge]] = field(default_factory=dict)  # (src module, dst module) -> edges
 
     def __post_init__(self):
         ctx = self.ctx
-        self.cl = ctx.clustering
+        self.cl = self.clustering or ctx.clustering
         self.mod = self.cl.module_of
         self.skip = {p for p, f in ctx.facts.items() if "infrastructure" in f.tags}
         self.surface = {p for p, f in ctx.facts.items() if "api-surface" in f.tags or API_SURFACE.search(p)}
@@ -76,6 +111,7 @@ class Detector:
             "targets": [{"file": t, "name": name_of(t), "imports": len(v), "public_api": t in self.surface,
                          "from_files": sorted({e.src for e in v})[:8]} for t, v in targets[:MAX_TARGETS]],
             "sites": [{"src": e.src, "line": e.line, "dst": e.dst} for t, v in targets for e in sorted(v, key=lambda e: e.src)][:MAX_SITES],
+            "_ends": {p for e in es for p in (e.src, e.dst)},  # all files at either end (sites are capped); see impact()
         }
 
     def evidence(self, flows: list[dict]) -> list[dict]:
@@ -155,17 +191,10 @@ class Detector:
 
     def back(self) -> list[dict]:
         """Module pairs that import each other; the smaller direction is reported against the main one."""
-        home: dict[str, int] = {}
-        files_of: dict[str, list[str]] = defaultdict(list)
-        for p, m in self.mod.items():
-            files_of[m].append(p)
-        for m, ps in files_of.items():
-            cs = Counter(self.cl.cluster_of[p] for p in ps if p in self.cl.cluster_of)
-            if cs:
-                home[m] = sorted(cs.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+        home = home_domains(self.mod, self.cl.cluster_of)
         out = []
         for a, b in sorted({tuple(sorted(k)) for k in self.by_mods}):
-            if home.get(a) is None or home.get(a) == home.get(b):
+            if not across_domains(a, b, home):
                 continue  # same domain: mutual use inside one domain is not a boundary problem
             ab, ba = self.flow(a, b), self.flow(b, a)
             main, back = (ab, ba) if ab["imports"] >= ba["imports"] else (ba, ab)
@@ -181,19 +210,84 @@ class Detector:
             })
         return out
 
-    def candidates(self) -> list[dict]:
-        """Top PER_KIND of each kind, each with a kind-normalised score (1.0 = strongest of its kind)."""
-        out = []
-        for kind_list in (self.misplaced(), self.scattered(), self.back()):
-            kind_list.sort(key=lambda i: (-i["score"], i["title"]))
-            top = kind_list[:PER_KIND]
-            best = top[0]["score"] if top else 1
-            for i in top:
-                i["norm_score"] = round(i["score"] / best, 3) if best else 0.0
-            out += top
-        for n, i in enumerate(sorted(out, key=lambda i: (-i["norm_score"], i["kind"], i["title"]))):
-            i["id"] = f"{i['kind']}-{n + 1}"
+    def impact(self, issue: dict) -> dict:
+        """How much fixing the issue matters, comparable across kinds: every file at either end of the issue's imports
+        counts 1 plus 1 per commit that changed it in the history window; the sum is scaled by the share of imports that
+        reach internal (not published API) files, an API import counting API_WEIGHT. The issue's imports are the ones
+        the page highlights: all directions, except the expected 'main' direction of a back dependency."""
+        flows = [d for d in issue["directions"] if d.get("role") != "main"]
+        ends = set().union(*(d["_ends"] for d in flows)) if flows else set()
+        imports = sum(d["imports"] for d in flows)
+        internal = sum(d["into_internal_files"] for d in flows)
+        changes = sum(self.ctx.cochange.changes.get(p, 0) for p in ends)
+        share = (internal + API_WEIGHT * (imports - internal)) / imports if imports else 0.0
+        window = (self.ctx.since or "").replace(".", " ").replace("_", " ") or "the analysed history"
+        reason = (f"{imports} import{'s' if imports != 1 else ''} connect {len(ends)} files, which changed "
+                  f"{changes} time{'s' if changes != 1 else ''} in {window}")
+        if imports and internal < imports:
+            reason += f"; {round(100 * internal / imports)}% reach internal classes"
+        return {"score": round((len(ends) + changes) * share, 1), "files": len(ends), "changes": changes,
+                "imports": imports, "internal": internal, "reason": reason}
+
+    def found(self) -> list[dict]:
+        """Every candidate of every kind, with its impact."""
+        out = self.misplaced() + self.scattered() + self.back()
+        for i in out:
+            i["impact"] = self.impact(i)
+        for i in out:
+            for d in i["directions"]:
+                d.pop("_ends", None)
         return out
+
+    def candidates(self) -> list[dict]:
+        return rank(self.found())
+
+
+def rank(found: list[dict]) -> list[dict]:
+    """Top PER_KIND of each kind by the kind's own strength (`score`; `norm_score` 1.0 = strongest of its kind),
+    then all of them ranked by impact; ids follow that order."""
+    out = []
+    for kind in ("misplaced", "scattered", "back"):
+        kind_list = sorted((i for i in found if i["kind"] == kind), key=lambda i: (-i["score"], i["title"]))
+        top = kind_list[:PER_KIND]
+        best = top[0]["score"] if top else 1
+        for i in top:
+            i["norm_score"] = round(i["score"] / best, 3) if best else 0.0
+        out += top
+    out.sort(key=lambda i: (-i["impact"]["score"], -i["norm_score"], i["kind"], i["title"]))
+    for n, i in enumerate(out):
+        i["id"] = f"{i['kind']}-{n + 1}"
+    return out
+
+
+def _jaccard(a: set, b: set) -> float:
+    return len(a & b) / len(a | b) if a | b else 1.0
+
+
+def consensus(runs: list[list[dict]], min_agree: float = MIN_AGREE) -> list[dict]:
+    """The candidates at least `min_agree` of the runs find. Within one kind, a run's candidate joins the first group
+    (in the order groups were made) whose first files it overlaps by >= SAME_FILES and that has none of this run yet.
+    Each kept group is represented by its median member by impact (ties: the earlier run), so every number shown
+    comes from one real run. `agree` is the share of runs that found it."""
+    groups: list[dict] = []
+    for r, cands in enumerate(runs):
+        for c in sorted(cands, key=lambda c: (-c["score"], c["title"])):
+            fs = set(c["files"])
+            g = next((g for g in groups if g["kind"] == c["kind"] and r not in g["runs"] and _jaccard(g["files"], fs) >= SAME_FILES), None)
+            if g is None:
+                g = {"kind": c["kind"], "files": fs, "runs": set(), "members": []}
+                groups.append(g)
+            g["runs"].add(r)
+            g["members"].append((r, c))
+    out = []
+    for g in groups:
+        if len(g["runs"]) < min_agree * len(runs):
+            continue
+        members = sorted(g["members"], key=lambda m: (m[1]["impact"]["score"], m[0]))
+        rep = dict(members[(len(members) - 1) // 2][1])
+        rep["agree"] = round(len(g["runs"]) / len(runs), 2)
+        out.append(rep)
+    return out
 
 
 def summary(issue: dict) -> str:
@@ -210,8 +304,14 @@ def summary(issue: dict) -> str:
 
 def run(ctx) -> None:
     det = Detector(ctx)
-    ctx.candidates = det.candidates()
+    runs = [det.found()]
+    for seed in SEEDS:
+        if seed != ctx.clustering.info.get("seed", SEED):
+            cl = cluster(ctx.graph, ctx.hubs, seed=seed, module_of=ctx.clustering.module_of)
+            runs.append(Detector(ctx, clustering=cl).found())
+    ctx.candidates = rank(consensus(runs))
     for c in ctx.candidates:
         c["summary"] = summary(c)
     kinds = Counter(c["kind"] for c in ctx.candidates)
-    ctx.log(f"[detect] {len(ctx.candidates)} candidates {dict(kinds)} ({len(det.skip)} infrastructure files excluded)")
+    ctx.log(f"[detect] {len(ctx.candidates)} candidates {dict(kinds)}, kept by {len(runs)} Louvain seeds agreeing >= {MIN_AGREE:.0%} "
+            f"({len(det.skip)} infrastructure files excluded)")

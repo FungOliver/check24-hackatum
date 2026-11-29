@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "SQL Manager handlers implement SqlManagement domain contracts across modules",
+  "explanation": "The Adapter/SqlManager handlers import domain exceptions, queries and handler interfaces from Domain/SqlManagement. This is the normal direction: the adapter implements the domain. No import runs against the layering.",
+  "suggested_fix": "Keep the structure; optionally document that Domain/SqlManagement, Adapter/SqlManager and Export form one feature."
+ }
+}

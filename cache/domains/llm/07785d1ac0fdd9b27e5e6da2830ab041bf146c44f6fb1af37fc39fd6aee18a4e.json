@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/endpoints/AuthorizationEndpoint.java",
+    "line": 225,
+    "quote": "session.clientPolicy().triggerOnEvent(new AuthorizationRequestContext(parsedResponseType, request, redirectUri, params, authenticationSession));",
+    "shows": "The protocol endpoint creates a context and calls the policy engine. This is a hook call."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/clientpolicy/context/CIBAContext.java",
+    "line": 12,
+    "quote": "public interface CIBAContext extends ScopeParameterContext, ClientModelContext {",
+    "shows": "Protocol-specific contexts extend generic clientpolicy context interfaces."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/clientpolicy/executor/SecureCibaAuthenticationRequestSigningAlgorithmExecutor.java",
+    "line": 146,
+    "quote": "return FapiConstant.ALLOWED_ALGORITHMS.contains(sigAlg);",
+    "shows": "A protocol executor uses a constant from the clientpolicy executor package. This is a small shared-constant smell."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oid4vc/issuance/keybinding/AttestationValidatorUtil.java",
+    "line": 41,
+    "quote": "import static org.keycloak.services.clientpolicy.executor.FapiConstant.ALLOWED_ALGORITHMS;",
+    "shows": "A non-policy utility imports a constant from the clientpolicy package."
+   }
+  ],
+  "reason": "The protocol-to-clientpolicy imports are mostly \"new XContext(...)\" calls passed to triggerOnEvent, or protocol context classes that implement clientpolicy interfaces. This is the normal hook pattern, not a layering fault.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Protocol endpoints and client policy depend on each other by design",
+  "explanation": "Protocol endpoints create context objects and send them to the client policy engine. Policy executors read protocol types to check them. Both directions follow from the hook design. Only the shared FapiConstant is a small smell.",
+  "suggested_fix": "Keep the design; optionally move FapiConstant.ALLOWED_ALGORITHMS to a neutral shared class used by oid4vc and CIBA code.",
+  "analysis": {
+   "summary": "Protocol code and client policy code import each other. Protocol endpoints and grant types create context objects and send them to the policy engine. Policy executors and conditions read protocol types such as TokenManager and AuthorizationEndpointRequest to check requests. This two-way link is how the hook feature works.",
+   "expected_direction": "Protocol code calls client policy through context objects. Policy executors read protocol data to enforce rules. Both directions are expected for this feature.",
+   "targets": [
+    {
+     "target": "FapiConstant",
+     "assessment": "easy_to_move",
+     "reason": "AttestationValidatorUtil and the CIBA signing executor use only ALLOWED_ALGORITHMS. It is a plain constant, not policy logic.",
+     "change": "Move ALLOWED_ALGORITHMS to a neutral shared class and update the three importers."
+    },
+    {
+     "target": "AuthorizationRequestContext",
+     "assessment": "inherent_to_design",
+     "reason": "AuthorizationEndpoint creates it and passes it to triggerOnEvent. This is the policy hook call.",
+     "change": "Keep it; the endpoint must create the context."
+    },
+    {
+     "target": "ClientModelContext",
+     "assessment": "inherent_to_design",
+     "reason": "CIBAContext and PushedAuthorizationRequestContext implement this generic interface so policies can read the client in a uniform way.",
+     "change": "Keep it; it is a shared contract."
+    },
+    {
+     "target": "PreAuthorizationRequestContext",
+     "assessment": "inherent_to_design",
+     "reason": "The CIMD condition and executor cast the event context to this type to read request parameters.",
+     "change": "Keep it; this is normal event handling."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/services/clientpolicy/executor/FapiConstant.java",
+   "steps": [
+    "Create a neutral class for the allowed signing algorithms.",
+    "Move ALLOWED_ALGORITHMS from FapiConstant to the new class.",
+    "Update AttestationValidatorUtil to import the new class.",
+    "Update SecureCibaAuthenticationRequestSigningAlgorithmExecutor and its factory to use the new class.",
+    "Keep all context imports unchanged."
+   ],
+   "done_when": "AttestationValidatorUtil and the CIBA executor files no longer import FapiConstant from the clientpolicy executor package.",
+   "worth_it": "A small gain: non-policy code no longer depends on the policy package for a constant. The main design needs no change.",
+   "caveats": "The facts do not show how FapiConstant is used inside the clientpolicy package. The context imports should stay as they are."
+  }
+ }
+}

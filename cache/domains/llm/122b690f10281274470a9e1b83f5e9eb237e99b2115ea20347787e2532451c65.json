@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 12,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 17,
+    "comment": "The exercise module calls the quiz service here. Exercise should not call quiz services. Remove this import and use a generic hook instead."
+   }
+  ]
+ }
+}

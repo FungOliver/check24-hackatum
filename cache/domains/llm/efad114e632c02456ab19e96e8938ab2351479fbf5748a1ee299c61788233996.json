@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Client type feature is split across SPI, implementation and representation modules",
+  "explanation": "The clienttype module implements interfaces from server-spi-private and uses representations from core. Imports run from implementation to interface to data class. This is the normal layering for a provider-based feature.",
+  "suggested_fix": "Keep the layout; optionally document that ClientType, ClientTypeProvider and ClientTypeRepresentation belong to one feature across three modules."
+ }
+}

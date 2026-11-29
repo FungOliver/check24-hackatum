@@ -1,0 +1,52 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/nodes-base/credentials/AzureStorageSharedKeyApi.credentials.ts",
+    "line": 18,
+    "quote": "} from '../nodes/Microsoft/Storage/GenericFunctions';",
+    "shows": "The credential imports from the Storage node folder. This is the only coupling."
+   },
+   {
+    "file": "packages/nodes-base/credentials/AzureStorageSharedKeyApi.credentials.ts",
+    "line": 14,
+    "quote": "\tgetCanonicalizedHeadersString,",
+    "shows": "The credential reuses the signing helpers, so its signature matches the node's."
+   },
+   {
+    "file": "packages/nodes-base/credentials/DatabricksApi.credentials.ts",
+    "line": 8,
+    "quote": "import { DATABRICKS_PARTNER_USER_AGENT } from '../nodes/Databricks/constants';",
+    "shows": "Other credentials also import from their node folder. This is a normal pattern in this package."
+   }
+  ],
+  "reason": "The credential signs requests with the same helpers as the Storage node. Other credentials also import from their own node folders, so the claim is right.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Azure Storage credential uses signing helpers from its own node",
+  "explanation": "The Azure Storage shared key credential imports signing helpers from the Azure Storage node. The credential signs requests for that node, so it needs the same code. Other credentials in the folder also import from nodes.",
+  "suggested_fix": "Keep the import; optionally move the signing helpers to a shared file if other code needs them.",
+  "analysis": {
+   "summary": "AzureStorageSharedKeyApi.credentials.ts imports four items from the Storage node GenericFunctions file: two canonicalization functions, HeaderConstants and XMsVersion. The credential signs requests with a shared key, so it needs the same helpers as the node. There is one import, and the node does not import the credential back.",
+   "expected_direction": "A credential may use code from its own node folder. The node folder does not depend on the credential file, and this is correct.",
+   "targets": [
+    {
+     "target": "GenericFunctions",
+     "assessment": "inherent_to_design",
+     "reason": "The credential builds the shared key signature. It must use the same canonicalization code as the Storage node, or the signatures can differ.",
+     "change": "Keep it; move the signing helpers to a neutral shared file only if more code needs them."
+    }
+   ],
+   "start_with": "packages/nodes-base/credentials/AzureStorageSharedKeyApi.credentials.ts",
+   "steps": [
+    "Keep the import in AzureStorageSharedKeyApi.credentials.ts as it is.",
+    "Optionally, move the signing helpers out of GenericFunctions into a small shared helper file.",
+    "Then update both the node and the credential to import from that file."
+   ],
+   "done_when": "No change is needed. If you move the helpers, the credential no longer imports from the Microsoft Storage node folder.",
+   "worth_it": "A change gives little benefit. A shared helper file only makes the dependency clearer for maintainers.",
+   "caveats": "The facts show only one import, and the file was read only in part (lines 1-150). Other credentials import from node folders too, so this is a package pattern."
+  }
+ }
+}

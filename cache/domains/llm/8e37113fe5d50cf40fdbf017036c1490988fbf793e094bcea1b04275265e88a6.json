@@ -1,0 +1,75 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/frontend/@n8n/composables/src/useToast.ts",
+    "line": 1,
+    "quote": "import { VIEWS } from '@n8n/frontend-constants/views';",
+    "shows": "The composables package, not editor-ui, uses the views constants."
+   },
+   {
+    "file": "packages/modules/self-healing/frontend/src/views/SelfHealingConfigView.vue",
+    "line": 28,
+    "quote": "} from '@n8n/frontend-constants/self-healing';",
+    "shows": "The self-healing module package imports the self-healing constants."
+   },
+   {
+    "file": "packages/modules/apps/frontend/src/views/AppsListView.vue",
+    "line": 7,
+    "quote": "import { DEBOUNCE_TIME } from '@n8n/frontend-constants/durations';",
+    "shows": "A module package outside editor-ui uses the durations constants."
+   },
+   {
+    "file": "packages/frontend/editor-ui/src/app/constants/durations.ts",
+    "line": 72,
+    "quote": "// `DEBOUNCE_TIME` moved to `@n8n/frontend-constants/durations` so a module outside the",
+    "shows": "The move to the shared package was done on purpose, for modules outside editor-ui."
+   },
+   {
+    "file": "packages/frontend/@n8n/frontend-constants/README.md",
+    "line": 4,
+    "quote": "multiple front-end packages need without depending on the `editor-ui` app.",
+    "shows": "The package purpose is to share constants without a dependency on editor-ui."
+   }
+  ],
+  "reason": "The facts counted only editor-ui imports, but a search shows many other packages import the same files. Moving them into editor-ui would force those packages to depend on the app.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Shared constants are correctly placed in frontend-constants",
+  "explanation": "The three files are shared by other front-end packages, not only by editor-ui. Module packages and the composables package import them. The constants package exists so these packages do not depend on editor-ui.",
+  "suggested_fix": "Keep durations, self-healing and views in the frontend-constants package.",
+  "analysis": {
+   "summary": "The constants package holds durations, self-healing and views. The first pass saw only editor-ui import them. The code shows that the composables package and many module packages also import them. The package exists to avoid a dependency on editor-ui.",
+   "expected_direction": "Editor-ui and the module packages import from @n8n/frontend-constants. The constants package imports nothing from editor-ui. This is the correct direction.",
+   "targets": [
+    {
+     "target": "durations",
+     "assessment": "inherent_to_design",
+     "reason": "Many module packages (apps, mcp, promotions, api-keys) import DEBOUNCE_TIME. Editor-ui re-exports it.",
+     "change": "Keep it in @n8n/frontend-constants."
+    },
+    {
+     "target": "self-healing",
+     "assessment": "inherent_to_design",
+     "reason": "The self-healing module and the inbox module import these constants, as does editor-ui.",
+     "change": "Keep it in @n8n/frontend-constants."
+    },
+    {
+     "target": "views",
+     "assessment": "inherent_to_design",
+     "reason": "The composables package useToast.ts imports VIEWS. The README names VIEWS as the main shared constant.",
+     "change": "Keep it in @n8n/frontend-constants."
+    }
+   ],
+   "start_with": "packages/frontend/@n8n/frontend-constants/src/views.ts",
+   "steps": [
+    "Make no move of the three constants files.",
+    "Keep the editor-ui re-export in the durations file for old imports."
+   ],
+   "done_when": "No change is needed. The constants stay in the shared package and the package imports nothing from editor-ui.",
+   "worth_it": "A move would add a dependency from module packages to editor-ui. Keeping the files avoids this.",
+   "caveats": "The analysis counted only imports in the editor-ui direction. It did not count imports from other packages, which are the reason for the placement."
+  }
+ }
+}

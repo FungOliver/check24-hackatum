@@ -1,0 +1,69 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/userprofile/validator/BlankAttributeValidator.java",
+    "line": 37,
+    "quote": "public class BlankAttributeValidator implements SimpleValidator {",
+    "shows": "A userprofile validator implements an SPI interface. The dependency points to server-spi."
+   },
+   {
+    "file": "server-spi-private/src/main/java/org/keycloak/validate/validators/EmailValidator.java",
+    "line": 40,
+    "quote": "public class EmailValidator extends AbstractStringValidator implements ConfiguredProvider {",
+    "shows": "A server-spi-private validator extends and implements SPI types from server-spi."
+   },
+   {
+    "file": "server-spi/src/main/java/org/keycloak/validate/SimpleValidator.java",
+    "line": 28,
+    "quote": "public interface SimpleValidator extends Validator, ValidatorFactory {",
+    "shows": "The SPI defines the contract that the implementations use."
+   },
+   {
+    "file": "server-spi/src/main/java/org/keycloak/validate/ValidatorConfig.java",
+    "line": 32,
+    "quote": "public class ValidatorConfig {",
+    "shows": "ValidatorConfig is a shared SPI base class used by both implementing modules."
+   }
+  ],
+  "reason": "Validators implement SimpleValidator and ConfiguredProvider from server-spi. User profile code uses UPConfig types from core. The facts show no import from server-spi or core back into these modules.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "User profile and validation code follows normal SPI layering",
+  "explanation": "The userprofile and server-spi-private modules implement validators and providers. They import the contracts from server-spi and the config representations from core. All imports run toward the lower layers.",
+  "suggested_fix": "Keep the layers as they are; optionally document ValidatorConfig, ValidationContext and UPConfig as the shared base.",
+  "analysis": {
+   "summary": "Validator implementations live in userprofile and server-spi-private. They depend on the validation contracts in server-spi and on the UPConfig representations in core. The direction is from implementation to contract. This is the normal layering. The group is spread over four modules, but no import goes the wrong way.",
+   "expected_direction": "Implementation modules (userprofile, server-spi-private) depend on server-spi contracts and core representations. This is the intended direction.",
+   "targets": [
+    {
+     "target": "ValidatorConfig",
+     "assessment": "inherent_to_design",
+     "reason": "Every validator builds or reads a ValidatorConfig. It is the shared configuration type of the validation SPI.",
+     "change": "Keep it in server-spi."
+    },
+    {
+     "target": "SimpleValidator",
+     "assessment": "inherent_to_design",
+     "reason": "Validators in userprofile and server-spi-private implement this interface, for example BlankAttributeValidator.",
+     "change": "Keep it in server-spi."
+    },
+    {
+     "target": "UPConfig",
+     "assessment": "inherent_to_design",
+     "reason": "It is a published representation class in core. Providers parse and read it.",
+     "change": "Keep it in core."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/userprofile/validator/BlankAttributeValidator.java",
+   "steps": [
+    "Make no code change for the imports.",
+    "Optionally add a short package note about the shared validation base types."
+   ],
+   "done_when": "No change is needed. The imports still point from implementation modules to server-spi and core.",
+   "worth_it": "A change gives little value. The current layering is clear to developers.",
+   "caveats": "The facts do not show the build dependencies. The claim about module-level cycles is not checked."
+  }
+ }
+}

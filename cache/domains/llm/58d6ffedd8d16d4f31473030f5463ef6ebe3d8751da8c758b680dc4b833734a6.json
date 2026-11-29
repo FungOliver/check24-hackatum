@@ -1,0 +1,64 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Adapter/SqlManager/CommandHandler/DeleteSqlRequestHandler.php",
+    "line": 24,
+    "quote": "final class DeleteSqlRequestHandler implements DeleteSqlRequestHandlerInterface",
+    "shows": "The adapter class implements a domain interface, so the dependency goes from adapter to domain."
+   },
+   {
+    "file": "src/Adapter/SqlManager/CommandHandler/DeleteSqlRequestHandler.php",
+    "line": 38,
+    "quote": "$entity = new RequestSql($entityId);",
+    "shows": "The handler uses the legacy RequestSql class for persistence. This is adapter work and belongs outside the domain."
+   },
+   {
+    "file": "src/Adapter/SqlManager/CommandHandler/DeleteSqlRequestHandler.php",
+    "line": 45,
+    "quote": "throw new CannotDeleteSqlRequestException(sprintf('Could not delete SqlRequest with id %s', var_export($entityId, true)), CannotDeleteSqlRequestException::CANNOT_SINGLE_DELETE);",
+    "shows": "The adapter throws domain exceptions, which is the expected use of the domain contract."
+   }
+  ],
+  "reason": "Each handler implements a domain interface and does the persistence work with the legacy RequestSql class. The domain folder has no Adapter imports, so the direction is correct.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "SqlManager adapter handlers implement SqlManagement domain contracts",
+  "explanation": "The adapter handlers implement domain handler interfaces and use domain exceptions and value objects. The domain does not import the adapter. This is the normal layering for an adapter.",
+  "suggested_fix": "Keep the structure; do not move the handlers into the Domain/SqlManagement folder.",
+  "analysis": {
+   "summary": "Eight handler files in Adapter/SqlManager import 33 times from Domain/SqlManagement. They implement domain handler interfaces and use domain queries, exceptions and value objects. The domain does not import the adapter. This is the normal ports-and-adapters direction.",
+   "expected_direction": "Adapter/SqlManager depends on Domain/SqlManagement. The domain defines the contracts and the adapter implements them with the legacy RequestSql class.",
+   "targets": [
+    {
+     "target": "SqlRequestException",
+     "assessment": "inherent_to_design",
+     "reason": "Handlers catch PrestaShopException and rethrow it as this domain exception. The adapter must know the domain error type.",
+     "change": "Keep it, because the domain defines the error contract."
+    },
+    {
+     "target": "AddSqlRequestHandlerInterface",
+     "assessment": "inherent_to_design",
+     "reason": "The adapter handler implements this interface. It is the port that the domain defines.",
+     "change": "Keep it, because an adapter must implement the domain interface."
+    },
+    {
+     "target": "SqlRequestId",
+     "assessment": "inherent_to_design",
+     "reason": "Handlers create this value object from the legacy entity id to return a domain result.",
+     "change": "Keep it, because it is a domain value object."
+    }
+   ],
+   "start_with": "src/Adapter/SqlManager/CommandHandler/DeleteSqlRequestHandler.php",
+   "steps": [
+    "Keep the handler classes in Adapter/SqlManager.",
+    "Keep the interfaces in Domain/SqlManagement.",
+    "Do not add imports from Domain/SqlManagement to Adapter/SqlManager."
+   ],
+   "done_when": "No change is needed. Domain/SqlManagement still has no import from the Adapter namespace.",
+   "worth_it": "No change gives the best result. A move would mix the legacy RequestSql code into the domain.",
+   "caveats": "The facts show only import counts and the files read. They do not show how the container binds the handlers."
+  }
+ }
+}

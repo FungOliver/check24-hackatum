@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 124,
+    "comment": "Line 124 is an instanceof check on QuizExercise, so quiz logic sits in the exercise service. Move this check to a generic hook that quiz implements."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 127,
+    "comment": ""
+   }
+  ]
+ }
+}

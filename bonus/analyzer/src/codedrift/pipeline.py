@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 from . import gitio
 from .airisk import compute_ai_risk
@@ -49,7 +50,10 @@ def run_bonus_analysis(
     after_rev: str | None = None,
     repo_dir: Path | None = None,
     log=print,
+    on_stage: Callable[[str], None] | None = None,
 ) -> BonusAnalysis:
+    """`on_stage` is told when each step starts: before, after, compare."""
+    stage = on_stage or (lambda _name: None)
     repo = cfg.resolve_clone_dir(repo_dir)
     if not repo.exists():
         raise RuntimeError(f"Repository clone not found at {repo}. Run `codedrift clone {cfg.name}` first.")
@@ -68,7 +72,9 @@ def run_bonus_analysis(
             f"pre-March-2025 churn/back-test coverage may be partial."
         )
 
+    stage("before")
     before = analyze_snapshot(cfg, repo, before_sha, log=log)
+    stage("after")
     after = analyze_snapshot(cfg, repo, after_sha, log=log)
 
     b_other = _other_share(before)
@@ -79,6 +85,7 @@ def run_bonus_analysis(
             f"Directory layout may have changed between snapshots."
         )
 
+    stage("compare")
     transition = load_transition_history(repo, cfg, before, after, cutoff_iso)
     log(
         f"[{cfg.name}] transition {len(transition.commits)} commits "

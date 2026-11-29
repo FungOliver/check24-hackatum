@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "ClientPolicyVote sits in server-spi-private but only clientpolicy uses it",
+  "explanation": "Thirteen files in clientpolicy import ClientPolicyVote. No file in server-spi-private imports clientpolicy. The class and its two sibling files belong to the clientpolicy domain, not the shared SPI module.",
+  "suggested_fix": "Move ClientPolicyVote and the two other misplaced files from server-spi-private into the clientpolicy module."
+ }
+}

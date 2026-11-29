@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2582,
+ "output_tokens": 1380,
+ "cost_usd": 0.001218,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "A new sw-settings-services module with 17 files was added with zero net-new dependency cycles, so the drift is additive rather than tangling existing code. Service state is modeled as an explicit typed union and mapped to a status lookup in the service card component. The dashboard banner is marked deprecated for removal in v6.8.0, which shows the new module is being maintained as its UI evolves.",
+  "cited_commits": [
+   "7d1258d8f5",
+   "08b5b0de94",
+   "b70e3b98c8"
+  ],
+  "claims": [
+   {
+    "claim": "The service card maps each service state to its display color and label through a typed lookup object.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-settings-services/component/sw-settings-services-service-card/index.ts",
+    "start": 10,
+    "end": 10,
+    "quote": "const STATUS_BY_STATE: Record<ServiceState, { color: string; label: string }> = {"
+   },
+   {
+    "claim": "The ServiceState type is defined as an explicit union of three values in the service module.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-settings-services/service/shopware-services.service.ts",
+    "start": 14,
+    "end": 14,
+    "quote": "export type ServiceState = 'active' | 'pending_permissions' | 'inactive';"
+   },
+   {
+    "claim": "The dashboard banner component is marked deprecated, with removal planned for v6.8.0.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-settings-services/component/sw-settings-services-dashboard-banner/index.ts",
+    "start": 5,
+    "end": 5,
+    "quote": "@deprecated tag:v6.8.0 - Will be removed, the services banner is no longer shown on the dashboard."
+   }
+  ]
+ }
+}

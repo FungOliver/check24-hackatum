@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Admin and authorization depend on each other by design",
+  "explanation": "The authorization services run inside the admin API, so they import AdminEventBuilder and AdminPermissionEvaluator. The admin permission classes reuse DefaultEvaluationContext and ClientModelIdentity to run permission checks. Each side needs the other.",
+  "suggested_fix": "Keep the design; if needed, move DefaultEvaluationContext and ClientModelIdentity to a shared package that both modules use."
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 187,
+    "comment": "Line 187 catches a localvc exception type in programming code. Define a programming exception type and let localvc throw it."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 65,
+    "comment": "Line 65 injects localvc GitService into programming. Define a Git operations interface in programming and let GitService implement it."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 184,
+    "comment": "Line 184 creates a localvc URI class in programming. Use VcsRepositoryUri from programming instead of the localvc subtype."
+   }
+  ]
+ }
+}

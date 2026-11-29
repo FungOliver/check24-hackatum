@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 12,
+    "comment": "Entities extends XmlElement from Framework/App, a generic class. Move XmlElement to a shared Framework XML namespace. Update the import on line 5."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 12,
+    "comment": ""
+   }
+  ]
+ }
+}

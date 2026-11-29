@@ -1,0 +1,90 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/authentication/DefaultAuthenticationFlow.java",
+    "line": 111,
+    "quote": "authSession.setClientNote(OIDCLoginProtocol.LOGIN_HINT_PARAM, attemptedUsername);",
+    "shows": "The generic authentication flow uses an OIDC constant."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/authentication/actiontoken/ActionTokenContext.java",
+    "line": 126,
+    "quote": "authSession.setProtocol(OIDCLoginProtocol.LOGIN_PROTOCOL);",
+    "shows": "Generic action token context fixes the protocol to OIDC."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/authentication/authenticators/util/AcrStore.java",
+    "line": 83,
+    "quote": "if (client == null || SamlProtocol.LOGIN_PROTOCOL.equals(client.getProtocol())) {",
+    "shows": "A generic authentication utility checks for SAML."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/authentication/authenticators/util/AcrStore.java",
+    "line": 86,
+    "quote": "List<String> acrValues = AcrUtils.getAcrValues(null, null, client);",
+    "shows": "AcrStore calls protocol AcrUtils, while AcrUtils imports LoAUtil from authentication."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/authentication/authenticators/client/X509ClientAuthenticator.java",
+    "line": 105,
+    "quote": "OIDCAdvancedConfigWrapper clientCfg = OIDCAdvancedConfigWrapper.fromClientModel(client);",
+    "shows": "A client authenticator reads OIDC client settings. This part is inherent."
+   }
+  ],
+  "reason": "Client authenticators are OIDC-specific, so their imports are fine. But DefaultAuthenticationFlow, ActionTokenContext and AcrStore are generic and still import OIDC or SAML classes. AcrStore and AcrUtils also form a small loop.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Authentication code depends on OIDC and SAML protocol classes, and protocol depends back",
+  "explanation": "The two modules import each other almost equally (32 and 33). Protocol code using authentication is normal. But generic authentication code that uses OIDC constants, SAML constants and OIDC helpers goes against the layering. Part of the link is fixable.",
+  "suggested_fix": "Move shared constants and ACR helpers (AcrUtils, LoAUtil) to a neutral package, and keep OIDC-only imports in client authenticators.",
+  "analysis": {
+   "summary": "The authentication and protocol modules import each other: 32 imports from authentication to protocol and 33 the other way. The protocol-to-authentication direction is expected, because endpoints start login flows. The reverse direction is smaller but real: generic flow code reads OIDC and SAML constants. Together with AcrStore, AcrUtils and LoAUtil, this makes a cycle that is hard to change.",
+   "expected_direction": "Protocol code should depend on authentication. Generic authentication code should not know OIDC or SAML details. Only OIDC-specific client authenticators may import OIDC classes.",
+   "targets": [
+    {
+     "target": "OIDCLoginProtocol",
+     "assessment": "needs_refactoring",
+     "reason": "DefaultAuthenticationFlow uses OIDCLoginProtocol.LOGIN_HINT_PARAM. ActionTokenContext uses LOGIN_PROTOCOL and REDIRECT_URI_PARAM. These are generic classes that use OIDC constants.",
+     "change": "Move the shared constants to a neutral class or pass the values in from the protocol code."
+    },
+    {
+     "target": "RedirectUtils",
+     "assessment": "needs_refactoring",
+     "reason": "Three action token handlers call RedirectUtils.verifyRedirectUri. This is protocol logic used inside authentication.",
+     "change": "Expose the redirect URI check through a small interface that authentication can call."
+    },
+    {
+     "target": "AcrUtils",
+     "assessment": "needs_refactoring",
+     "reason": "AcrStore uses AcrUtils.getAcrValues and SamlProtocol.LOGIN_PROTOCOL, while AcrUtils itself imports LoAUtil from authentication. This makes a small loop.",
+     "change": "Move AcrUtils and LoAUtil together into one neutral package."
+    },
+    {
+     "target": "OIDCAdvancedConfigWrapper",
+     "assessment": "inherent_to_design",
+     "reason": "JWTClientValidator and X509ClientAuthenticator read OIDC client settings. These are OIDC client authenticators, so they must know OIDC.",
+     "change": "Keep it, because these authenticators are OIDC-specific."
+    },
+    {
+     "target": "TokenManager",
+     "assessment": "inherent_to_design",
+     "reason": "AuthenticationProcessor calls TokenManager.attachAuthenticationSession at the end of a login. This is where the flow hands over to token creation.",
+     "change": "Keep it, because the hand-over to token creation is needed."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/authentication/authenticators/util/AcrStore.java",
+   "steps": [
+    "Remove the SamlProtocol import from AcrStore and compare the protocol name with a neutral constant.",
+    "Move AcrUtils and LoAUtil to one neutral package.",
+    "Replace OIDCLoginProtocol constants in DefaultAuthenticationFlow and ActionTokenContext with neutral constants.",
+    "Wrap RedirectUtils.verifyRedirectUri behind a small interface for the action token handlers.",
+    "Keep OIDC imports only in client authenticator classes."
+   ],
+   "done_when": "DefaultAuthenticationFlow, ActionTokenContext, AcrStore and the action token handlers no longer import org.keycloak.protocol classes.",
+   "worth_it": "Authentication code becomes independent of the protocol. Developers who add a new protocol change fewer files.",
+   "caveats": "Client authenticators and TokenManager use will stay, because they are OIDC-specific. The cycle will not fully disappear. All classes are in one services module, so the cycle does not break a build. Only the facts above were used."
+  }
+ }
+}

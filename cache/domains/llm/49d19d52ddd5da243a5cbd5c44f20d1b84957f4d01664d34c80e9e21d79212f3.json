@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 31,
+    "comment": "Line 31 makes the data layer depend on System's SystemConfigService. Pass the needed config values through a small data layer interface."
+   }
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "System entities and sales channel context depend on Checkout classes",
+  "explanation": "Checkout imports System 550 times, which is the expected direction. System imports Checkout 152 times, mostly entity and definition links, such as OrderDefinition and CustomerDefinition. SalesChannelContext also uses cart classes. Facts do not show which links are required.",
+  "suggested_fix": "Review SalesChannelContext and SalesChannelContextFactory and move their Checkout dependencies behind interfaces or into the Checkout module."
+ }
+}

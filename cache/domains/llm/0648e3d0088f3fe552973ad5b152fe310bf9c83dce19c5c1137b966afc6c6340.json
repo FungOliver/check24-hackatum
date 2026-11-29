@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 59,
+    "comment": "Line 59 checks the System class NumberRangeField by name in generic data layer code. Use a data layer interface instead."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 59,
+    "comment": ""
+   }
+  ]
+ }
+}

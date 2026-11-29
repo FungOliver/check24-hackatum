@@ -1,0 +1,103 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/exercise/result/result.utils.ts",
+    "line": 4,
+    "quote": "import { isProgrammingExerciseStudentParticipation, isResultPreliminary } from 'app/programming/shared/utils/programming-exercise.utils';",
+    "shows": "Generic exercise result code depends on programming helper functions."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/result/result.utils.ts",
+    "line": 6,
+    "quote": "import { ProgrammingSubmission } from 'app/programming/shared/entities/programming-submission.model';",
+    "shows": "Exercise utils know a concrete submission subtype from programming."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/exercise-headers/exercise-header-actions/exercise-header-actions.component.ts",
+    "line": 36,
+    "quote": "import { StartPracticeModeButtonComponent } from 'app/course/overview/exercise-details/start-practice-mode-button/start-practice-mode-button.component';",
+    "shows": "Exercise header imports a button that lives in course overview."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/course-exercises/course-exercise.service.ts",
+    "line": 1,
+    "quote": "import { ParticipationWebsocketService } from 'app/course/shared/services/participation-websocket.service';",
+    "shows": "An exercise service depends on a websocket service in course."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/exercise-headers/exercise-headers-information/result-history-dropdown/result-history-dropdown.component.ts",
+    "line": 41,
+    "quote": "import { participationChildRouteSegments } from 'app/course/overview/exercise-details/participation-child-route';",
+    "shows": "Exercise component imports route constants from course, while course also imports exercise."
+   }
+  ],
+  "reason": "The grep shows generic exercise files (result.utils, result.service, exercise-header-actions, course-exercise.service) import programming and course files. Those reverse imports go against the layering. The claim's fix names a wrong target and omits the real moves.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Exercise module depends back on programming and course code, forming cycles",
+  "explanation": "Course and programming import exercise models and services, which is the correct direction. But exercise result code imports programming types, and exercise header code imports course overview components. These reverse imports create two cycles.",
+  "suggested_fix": "Move the request-feedback and start-practice buttons and participation-child-route into exercise, and decouple result.utils from programming types.",
+  "analysis": {
+   "summary": "Course and programming code import exercise models, services and utils. That direction is correct. But exercise also imports from programming (17 statements) and course (11 statements). This creates two cycles, so the three modules cannot change or move independently.",
+   "expected_direction": "Exercise is the base module. Course and programming depend on exercise. Exercise must not import from course or programming.",
+   "targets": [
+    {
+     "target": "request-feedback-button.component",
+     "assessment": "easy_to_move",
+     "reason": "Exercise header files import this component and its constant DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT, but the file lives in course overview.",
+     "change": "Move the component and its constant into the exercise module."
+    },
+    {
+     "target": "start-practice-mode-button.component",
+     "assessment": "easy_to_move",
+     "reason": "Exercise header actions and programming participation actions use it. It also imports CourseExerciseService from exercise.",
+     "change": "Move the component into the exercise module."
+    },
+    {
+     "target": "participation-child-route",
+     "assessment": "easy_to_move",
+     "reason": "Exercise files import only route segments, and course also imports exercise, which makes a cycle.",
+     "change": "Move the file into exercise and import it from course."
+    },
+    {
+     "target": "participation-websocket.service",
+     "assessment": "needs_refactoring",
+     "reason": "Exercise's course-exercise.service and updating-result.component use it, while it lives in course shared services.",
+     "change": "Move the service into the exercise participation folder."
+    },
+    {
+     "target": "programming-submission.model",
+     "assessment": "needs_refactoring",
+     "reason": "Exercise result.utils, result.service and exercise.utils use this subtype. Generic code should not know a concrete subtype.",
+     "change": "Use the base Submission type or a type guard that programming provides."
+    },
+    {
+     "target": "programming-exercise.utils",
+     "assessment": "needs_refactoring",
+     "reason": "result.component, result.service and result.utils call programming helpers such as isResultPreliminary.",
+     "change": "Move generic helpers to exercise and keep programming-only helpers in programming."
+    },
+    {
+     "target": "programming-submission.service",
+     "assessment": "inherent_to_design",
+     "reason": "updating-result.component shows live programming build results, so it needs this service.",
+     "change": "Keep it, or move updating-result.component into programming."
+    }
+   ],
+   "start_with": "src/main/webapp/app/course/overview/exercise-details/participation-child-route.ts",
+   "steps": [
+    "Move participation-child-route into the exercise module and update the imports in course.",
+    "Move request-feedback-button.component and start-practice-mode-button.component into exercise header folders.",
+    "Move participation-websocket.service into the exercise participation folder.",
+    "Move generic helpers from programming-exercise.utils into exercise utils.",
+    "Replace ProgrammingSubmission in result.utils with the base Submission type.",
+    "Move updating-result.component into programming if it needs ProgrammingSubmissionService."
+   ],
+   "done_when": "No file in the exercise module imports from app/course or app/programming, except agreed programming-specific components.",
+   "worth_it": "Developers can change course and programming screens without touching the base exercise code. Cycles are removed.",
+   "caveats": "I read only part of the grep output (45 more hits not shown). Spec files also import course and programming, so they can stay. Some programming UI inside exercise screens may be accepted by design."
+  }
+ }
+}

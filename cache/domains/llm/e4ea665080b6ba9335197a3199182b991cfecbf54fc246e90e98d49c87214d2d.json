@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Competition model classes use shared enums in the normal direction",
+  "explanation": "The model classes jUserCompetition and jDirectorCompetitionAdd import enums such as CompetitionMode and SexFilter. Model classes normally use enums. The one import of jUserCompetition by jDirectorCompetitionAdd is small.",
+  "suggested_fix": "No change is necessary; optionally keep jDirectorCompetitionAdd and jUserCompetition together if the team wants one competition module."
+ }
+}

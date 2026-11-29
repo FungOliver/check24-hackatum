@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Grid-only form types sit in the general PrestaShopBundle/Form module",
+  "explanation": "SearchAndResetType, YesAndNoChoiceType and ReorderPositionsButtonType are imported 88 times by 57 Grid files. The Form module does not import Grid. These types seem to belong to Grid.",
+  "suggested_fix": "Move SearchAndResetType, YesAndNoChoiceType and ReorderPositionsButtonType into the Grid module, or into a shared form module."
+ }
+}

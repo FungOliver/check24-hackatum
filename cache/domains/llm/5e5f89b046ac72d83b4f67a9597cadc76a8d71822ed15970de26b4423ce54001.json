@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Adapter/Shipment/CommandHandler/EditShipmentHandler.php",
+    "line": 33,
+    "quote": "private readonly CarrierRepository $carrierRepository,",
+    "shows": "Shipment handler depends on the concrete Carrier adapter repository."
+   },
+   {
+    "file": "src/Adapter/Shipment/QueryHandler/GetOrderShipmentsHandler.php",
+    "line": 27,
+    "quote": "private readonly CarrierRepository $carrierRepository,",
+    "shows": "A query handler also uses the concrete repository."
+   },
+   {
+    "file": "src/Adapter/Carrier/CommandHandler/AddCarrierHandler.php",
+    "line": 26,
+    "quote": "class AddCarrierHandler implements AddCarrierHandlerInterface",
+    "shows": "Adapter implements a Domain interface, which is the expected direction."
+   },
+   {
+    "file": "src/Adapter/Carrier/ShippingCost/Calculator/BaseRangeCostCalculator.php",
+    "line": 16,
+    "quote": "class BaseRangeCostCalculator implements ShippingCostCalculatorInterface",
+    "shows": "Adapter calculators implement the Domain contract."
+   }
+  ],
+  "reason": "The imports go from Adapter to Domain, and no Domain Carrier file imports Adapter code. The only soft spot is the Adapter-to-Adapter use of CarrierRepository in Shipment code.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Carrier and Shipment follow normal Domain and Adapter layering",
+  "explanation": "Adapter code implements Domain interfaces and throws Domain exceptions. This is the planned layering. Shipment depends on Carrier in one direction only. One small point is that Shipment handlers use the concrete CarrierRepository.",
+  "suggested_fix": "Keep the layers; optionally add a Domain Carrier interface and use it in the Adapter/Shipment handlers instead of CarrierRepository.",
+  "analysis": {
+   "summary": "Adapter/Carrier and Adapter/Shipment implement Domain interfaces, throw Domain exceptions and use Domain value objects. This is the normal layering. Adapter/Shipment also uses Carrier code in one direction. One small point is that Shipment handlers use the concrete CarrierRepository from Adapter/Carrier.",
+   "expected_direction": "Adapter code depends on Domain code. Shipment may depend on Carrier, but Carrier must not depend on Shipment. The facts show this is the case.",
+   "targets": [
+    {
+     "target": "CarrierRepository",
+     "assessment": "easy_to_move",
+     "reason": "Four Shipment files use the concrete Adapter class. They take it in the constructor, so it is simple to replace.",
+     "change": "Add a Domain Carrier repository interface and use it in the four Shipment files."
+    },
+    {
+     "target": "CarrierId",
+     "assessment": "inherent_to_design",
+     "reason": "It is a Domain value object. Adapters in both modules use it as a return type and a parameter.",
+     "change": "Keep it; Adapter code must know Domain value objects."
+    },
+    {
+     "target": "ShippingCostCalculatorInterface",
+     "assessment": "inherent_to_design",
+     "reason": "It is a published Domain contract. Carrier calculators implement it and Shipment code calls it.",
+     "change": "Keep it as the shared contract."
+    },
+    {
+     "target": "ShipmentNotFoundException",
+     "assessment": "inherent_to_design",
+     "reason": "Shipment handlers throw this Domain exception. This is the expected direction.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Adapter/Shipment/CommandHandler/SwitchShipmentCarrierHandler.php",
+   "steps": [
+    "Define a small Carrier repository interface in the Domain/Carrier module.",
+    "Make CarrierRepository implement this interface.",
+    "Change SwitchShipmentCarrierHandler to use the interface.",
+    "Change EditShipmentHandler, GetOrderShipmentsHandler and GetShipmentForViewingHandler the same way.",
+    "Change OrderShipmentService to use the interface."
+   ],
+   "done_when": "No file in Adapter/Shipment imports Adapter\\Carrier\\Repository\\CarrierRepository.",
+   "worth_it": "Shipment code no longer depends on a concrete Carrier class. This change is small and optional.",
+   "caveats": "The facts do not show if the other two modules also use shared Carrier lookups. The split by layer is a project convention, so keep it."
+  }
+ }
+}

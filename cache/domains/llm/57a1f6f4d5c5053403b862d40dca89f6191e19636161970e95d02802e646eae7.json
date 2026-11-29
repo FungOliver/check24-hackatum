@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "User model classes wrap db entities in a normal layered structure",
+  "explanation": "The jUser classes in model/user and model/user/group import db entities such as Match, Team and Group to build user views. This is the normal direction. Only SetRepository imports jUserSet, one small reverse link.",
+  "suggested_fix": "Optionally change SetRepository to return the Set entity, and let jUserSet convert it, to remove the one db import of jUserSet."
+ }
+}

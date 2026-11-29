@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "System code depends on Framework/App classes while App also uses System",
+  "explanation": "System imports 50 times from Framework/App, such as AppEntity, XmlElement and AppDefinition. The App module is the higher layer, so System should not know its classes. The two modules now depend on each other.",
+  "suggested_fix": "Move shared XML classes like XmlElement out of Framework/App and make System use events or interfaces instead of AppEntity and AppDefinition."
+ }
+}

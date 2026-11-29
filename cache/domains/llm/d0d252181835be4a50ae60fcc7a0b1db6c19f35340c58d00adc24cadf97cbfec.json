@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "TaxRulesGroupController correctly uses its Domain/TaxRulesGroup commands, queries and exceptions",
+  "explanation": "TaxRulesGroupController imports 19 classes from Domain/TaxRulesGroup. The domain does not import the controller. A controller normally depends on the domain it serves, so this layering is correct.",
+  "suggested_fix": "Make no change to TaxRulesGroupController; keep the one-way dependency from the controller to the domain."
+ }
+}

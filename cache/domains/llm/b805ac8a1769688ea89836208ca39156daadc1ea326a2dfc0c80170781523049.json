@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/resources/CourtResource.java",
+    "line": 22,
+    "quote": "return courtRepositiory.findAll().stream().map(jUserCourt::new).toList();",
+    "shows": "The resource reads db entities and converts them to a DTO for the REST response."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/director/jDirectorTournamentAdd.java",
+    "line": 17,
+    "quote": "public Tournament toDB() {",
+    "shows": "The DTO maps to a db entity, so it must import Tournament."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/director/jDirectorTournamentAdd.java",
+    "line": 6,
+    "quote": "public class jDirectorTournamentAdd extends jUserTournament {",
+    "shows": "The director model extends the user model by inheritance, a clear and intended link."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserCourt.java",
+    "line": 3,
+    "quote": "import de.secretj12.turnierplaner.db.entities.Court;",
+    "shows": "The user model also depends on the db entity, in the same direction."
+   }
+  ],
+  "reason": "The code shows layered use: resources inject repositories and return DTOs, and DTOs convert db entities. The claim of intended layering is right, so no violation exists.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Resources, models and db entities follow normal REST layering",
+  "explanation": "REST resources use repositories, entities and DTO models. DTO classes map to and from db entities. All imports run from the outer layer to the inner layer. No reverse import appears in the facts.",
+  "suggested_fix": "Keep the structure; optionally group Court and Tournament classes by feature in a later cleanup.",
+  "analysis": {
+   "summary": "Resource classes use db repositories and entities. DTO classes in model/user and model/director map to and from db entities. The director models extend the user models. All imports run from outer layers to the db layer, as in a normal REST service.",
+   "expected_direction": "resources -> model -> db is the intended direction. The db module must not import resources or model classes, and the facts show no such import.",
+   "targets": [
+    {
+     "target": "Tournament",
+     "assessment": "inherent_to_design",
+     "reason": "The DTOs jDirectorTournamentAdd and jDirectorTournamentUpdate convert to and from the Tournament entity. Resources load it by name.",
+     "change": "Keep it, because DTO mapping needs the entity."
+    },
+    {
+     "target": "CourtRepositiory",
+     "assessment": "inherent_to_design",
+     "reason": "CourtResource injects it to read and store courts. This is the normal job of a resource.",
+     "change": "Keep it; optionally fix the spelling of the name later."
+    },
+    {
+     "target": "jUserTournament",
+     "assessment": "inherent_to_design",
+     "reason": "jDirectorTournamentAdd extends it to add the visible field. The link is deliberate inheritance.",
+     "change": "Keep it."
+    },
+    {
+     "target": "jUserCourt",
+     "assessment": "inherent_to_design",
+     "reason": "Resources use it as request and response type for court endpoints.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/main/java/de/secretj12/turnierplaner/resources/CourtResource.java",
+   "steps": [
+    "Keep the current layering of resources, model and db.",
+    "Optionally group Court classes in one feature package.",
+    "Optionally group Tournament classes in one feature package.",
+    "Optionally replace the wildcard imports in BackupResource with explicit imports."
+   ],
+   "done_when": "No change is needed. If you regroup, db classes must still not import resources or model classes.",
+   "worth_it": "Little gain from a change. A feature grouping only helps developers who often edit court or tournament code together.",
+   "caveats": "The facts show only import counts and a few files. BackupResource uses wildcard imports, so the exact use of Timeslot is not visible."
+  }
+ }
+}

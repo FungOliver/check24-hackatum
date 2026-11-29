@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 12,
+    "comment": "Line 12 makes the System XML class extend XmlElement from Framework/App, against the layering. Move XmlElement to a shared Framework XML namespace, then update the imports."
+   }
+  ]
+ }
+}

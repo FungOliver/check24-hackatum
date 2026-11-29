@@ -1,0 +1,57 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/services/clientpolicy/executor/PKCEEnforcerExecutor.java",
+    "line": 34,
+    "quote": "import org.keycloak.protocol.oidc.endpoints.request.AuthorizationEndpointRequest;",
+    "shows": "A neighbouring executor imports the same protocol request class."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/clientpolicy/context/AbstractTokenResponseContext.java",
+    "line": 3,
+    "quote": "import org.keycloak.protocol.oidc.TokenManager;",
+    "shows": "Other token response contexts also import TokenManager, so this is the module pattern."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/clientpolicy/context/TokenRequestContext.java",
+    "line": 23,
+    "quote": "import org.keycloak.protocol.oidc.utils.OAuth2CodeParser;",
+    "shows": "Another context imports OAuth2CodeParser as well."
+   }
+  ],
+  "reason": "Many other clientpolicy executors and contexts import the same OIDC classes. The module is a policy framework that must know the protocol types it checks.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Client policy executors and contexts use OIDC classes by design",
+  "explanation": "The client policy module holds many executors and contexts. Many of them use OIDC classes. SecureParContentsExecutor and TokenResponseContext follow the same pattern as their neighbours. Moving them would break the module's structure.",
+  "suggested_fix": "Keep SecureParContentsExecutor and TokenResponseContext in the clientpolicy module; do not move them.",
+  "analysis": {
+   "summary": "SecureParContentsExecutor and TokenResponseContext are in the clientpolicy module. They import OIDC classes. Many other executors and contexts in the same module do the same. The clientpolicy module is a policy framework, so it must know the protocol types it checks.",
+   "expected_direction": "Clientpolicy depends on protocol classes. The protocol code calls the policy framework through context classes such as TokenResponseContext. Both directions are normal here.",
+   "targets": [
+    {
+     "target": "TokenManager",
+     "assessment": "inherent_to_design",
+     "reason": "Token response contexts carry the AccessTokenResponseBuilder. Many sibling contexts import TokenManager in the same way.",
+     "change": "Keep it: the context must carry the token response."
+    },
+    {
+     "target": "AuthzEndpointParParser",
+     "assessment": "inherent_to_design",
+     "reason": "SecureParContentsExecutor checks the content of a pushed authorization request. It must read the stored request object.",
+     "change": "Keep it: the executor checks PAR content by design."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/services/clientpolicy/executor/SecureParContentsExecutor.java",
+   "steps": [
+    "Make no move of SecureParContentsExecutor.",
+    "Make no move of TokenResponseContext."
+   ],
+   "done_when": "No change is needed. Both files stay in the clientpolicy module.",
+   "worth_it": "A move would split the executors across modules and break the plug-in structure. It would help nobody.",
+   "caveats": "The facts show only two files. The protocol-to-clientpolicy import of TokenResponseContext is a normal call into the policy framework."
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 63,
+    "comment": "This field couples programming to the localvc GitService class. Define a Git operations interface in programming, and inject that interface instead."
+   }
+  ]
+ }
+}

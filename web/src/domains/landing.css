@@ -63,18 +63,7 @@
 
 .recent { max-width: 980px; margin: 0 auto; padding: 20px 22px 100px; }
 .recent h2 { font-size: 40px; letter-spacing: -0.02em; margin: 0 0 26px; text-align: center; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-.rcard {
-  display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: 18px;
-  background: #fff; border: 1px solid #e5e5ea; color: var(--ink) !important;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.rcard:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.09); }
-.rcard strong { font-size: 21px; letter-spacing: -0.01em; }
-.rcard span { color: var(--soft); font-size: 14px; }
-.rcard .count { margin-top: 10px; color: var(--blue); font-size: 15px; }
 
-.lfoot { text-align: center; padding: 30px 22px 50px; font-size: 12px; color: var(--soft); border-top: 1px solid #e5e5ea; max-width: 980px; margin: 0 auto; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes pulse { 50% { transform: scale(1.5); opacity: 0.5; } }

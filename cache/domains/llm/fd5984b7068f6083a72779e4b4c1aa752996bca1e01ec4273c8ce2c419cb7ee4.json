@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 168,
+    "comment": "Line 168 catches a localvc exception, so programming depends on localvc. Catch a programming-owned exception type instead."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 160,
+    "comment": "Line 160 returns LocalVCRepositoryUri, so programming depends on a localvc type. Return VcsRepositoryUri instead, and create the localvc subtype in localvc."
+   }
+  ]
+ }
+}

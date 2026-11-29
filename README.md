@@ -1,236 +1,183 @@
-# Code Quality Radar
+# Domains: where the code's real domains and its folder structure disagree
 
-A web dashboard that scores the **structural** quality of a large polyglot monorepo, unit by unit, and shows how those
-scores move over time. One recursive **level** view runs at every zoom level: the repository is split into units
-(services, frontends, libraries), each unit that is worth it is split into its parts (feature modules, layers, ...),
-and so on, as deep as is meaningful. Every level is ranked, and every problem is counted once at the finest level and
-rolled up through all levels above it. Built for the CHECK24 challenge at hackaTUM 2026.
+Built for the CHECK24 challenge "Visualise and judge a codebase" at hackaTUM 2026.
+
+The tool clusters the files of a repository into domains from how they actually depend on each other (import
+statements and files that change together in git), compares those domains with the folder modules, and reports the
+few places where the two disagree: files in the wrong module, one domain scattered over several modules, and modules
+that import each other against their main direction. Everything up to a ranked list of candidates is deterministic.
+An LLM then judges those candidates from the counted facts, and a reviewer agent reads the code at the analysed
+commit to confirm, correct or discard each one, quoting lines that are checked against the real file. The page shows
+the 5 highest-impact findings that survive, with a map of the codebase, the graph, the import lines and links to
+the code on GitHub. How each stage extracts its result and what keeps the result stable:
+[`docs/stability.md`](docs/stability.md).
+
+## What a finding looks like
+
+Shopware, commit `ec8b7141`, rank 1 in `web/public/domains-data/shopware.json` (issue `back-4`):
+
+> **System uses generic XML helpers from Framework/App; other imports are intended** (likely violation; the
+> reviewer read the code and narrowed the first pass's claim)
+>
+> System → Framework/App: 50 imports of 27 files (AppEntity, XmlElement, AppDefinition, ...) from 30 files. The main
+> direction, Framework/App → System, has 52 imports from 27 files.
+>
+> Why #1: 50 imports connect 57 files, which changed 126 times in 2 years; 94% reach internal classes.
+>
+> Fix: Move XmlElement and XmlParserUtils to a shared Framework XML namespace, and keep the other imports.
+>
+> Evidence checked against the code (2 of 5 quotes):
+> - `src/Core/System/CustomEntity/Xml/Entities.php:12` `class Entities extends XmlElement`
+> - `src/Core/System/CustomEntity/Xml/Field/Field.php:39` `$values = XmlParserUtils::parseAttributes($element);`
+>
+> Trend: growing, 32 imports two years ago, 50 now.
+
+The detail view adds a per-class assessment (easy to move / needs refactoring / inherent to the design: here
+`AppDefinition` is kept because apps own those records), a step plan with a checkable end state ("no file in System
+imports ... XmlElement or ... XmlParserUtils"), the module and file graphs, every import line, and the commits whose
+import lines are still there (git blame).
+
+## How it works
+
+One `Context` passes through nine stages (`analyzer/src/domains/pipelines/`, each stage's docstring has the
+details). Only `judge` and `annotate` use an LLM, and neither decides what is a candidate or the order.
+
+| Stage | What it does | LLM |
+|---|---|---|
+| `ingest` | git tree at HEAD, commit log of the history window (default 2 years, counted back from the HEAD commit's date), remote URL | no |
+| `parse` | language plugins (Java, PHP, TypeScript, Python) read imports per file; framework plugins (Spring, Symfony/Shopware, Angular, NestJS, React, Django) tag wiring files such as configuration, DI and migrations. Only production code: tests, vendored, generated and example code are out of scope. Cached per git blob | no |
+| `couple` | import edges plus co-change pairs (at least 3 shared commits; bot commits and commits touching more than 40 files skipped) into one weighted graph; edges of the most imported 1 % of files are damped so ubiquitous types do not glue every domain together | no |
+| `cluster` | Louvain communities with a fixed seed (42) = domains; folder modules derived from paths, same-named folders of one language get unique names (`common/util`, `services/util`) | no |
+| `detect` | candidates where domains and modules disagree: `misplaced`, `scattered`, `back`. Each carries its import sites (file, line, imported file). Run on the domains of 10 Louvain seeds; a candidate is kept when at least 6 of the 10 runs find it. Top 8 per kind, then all ranked by impact (see Actionability below) | no |
+| `judge` | 1. first pass, Sonnet (`claude-sonnet-5-5`), every candidate, from the counted facts. 2. reviewer agent, Sonnet, every candidate, reads the code | yes |
+| `annotate` | code tour per finding: the files with the problem lines and a short comment each (cheap model, `claude-haiku-5-5`) | yes |
+| `drift` | each finding and the repository's layering at the last main-line commit of each of the last 24 months, with HEAD's module and domain definitions; git blame of the import lines | no |
+| `report` | `web/public/domains-data/<repo>.json` and `index.json` for the page | no |
+
+### What the LLM sees
+
+- **First pass (Sonnet), all candidates.** Only the counted facts of one candidate: its kind and rule, the modules,
+  and per direction the number of import statements, importing and imported files, and the imported classes with
+  their counts. No code. It returns a verdict (`likely_violation` / `unclear` / `intended`), a title, a short
+  explanation and a one-line fix. It filters nothing: its verdict is the claim the reviewer tests.
+- **Reviewer (Sonnet), every candidate, highest impact first.** The same facts, the first-pass claim, the real import
+  lines and up to two usage lines per imported class, plus three read-only tools over the git objects of the analysed
+  commit (`read_file` at most 150 lines per call, `grep` at most 40 hits, `list_dir`; at most 8 turns). It must
+  decide confirm / revise / discard with 2 to 6 quoted lines. Each quote is checked against the real line at that
+  commit; a decision without any verified quote is marked unverified, and a candidate it judges "intended" (with
+  verified quotes) is discarded.
+- **Checks on every answer.** Classes and files the LLM names that are not in the facts (or in the reviewer's
+  verified evidence) are dropped, so the page never shows a name that is not in the code. Prompts and schemas:
+  `analyzer/src/domains/pipelines/judge.py`.
+
+### Numbers from the generated data
+
+Candidates found by `detect`, reviewed in code, discarded by the reviewer, and the LLM cost of the run of
+2026-11-29 that produced the committed data (every answer new, except 14 of Artemis' first-pass answers, which an
+earlier run that day had cached). Cost is computed by the client from token counts and list prices in
+`analyzer/src/domains/llm.py`, because the proxy returns no cost. Code tour comments (Haiku) add at most $0.12.
+
+| Repo | Source files | Candidates | Reviewed | Discarded | Shown | First pass (Sonnet) | Reviewer (Sonnet) |
+|---|---|---|---|---|---|---|---|
+| artemis | 7,416 | 24 | 24 | 12 | 5 | $0.08 (10 new calls) | $2.25 (64 calls) |
+| shopware | 9,648 | 19 | 19 | 14 | 5 | $0.23 (19 calls) | $1.46 (43 calls) |
+| keycloak | 6,302 | 23 | 23 | 19 | 4 | $0.25 (23 calls) | $1.74 (51 calls) |
+| prestashop | 7,624 | 24 | 24 | 22 | 2 | $0.24 (24 calls) | $1.58 (51 calls) |
+| backstage | 5,560 | 9 | 9 | 8 | 1 | $0.05 (9 calls) | $0.42 (22 calls) |
+| n8n | 14,612 | 14 | 14 | 13 | 1 | $0.07 (14 calls) | $0.66 (34 calls) |
+| turnierplaner | 133 | 7 | 7 | 7 | 0 | $0.04 (7 calls) | $0.33 (16 calls) |
+
+The reviewer discards most of what it reads (95 of 120 candidates): the detectors are deliberately wide, and the
+code read decides. A repository with few findings is not a failed run: on Backstage, n8n and Turnierplaner the
+reviewer found the candidates' coupling intended. Discarded candidates and the reviewer's reason are kept in the
+JSON (`discarded`) and listed on the page as a tooltip on "N more candidates discarded after reading the code".
+
+## How it meets the judging criteria
+
+- **Actionability.** At most 5 findings per repository, ordered by impact only: (files + changes) × share, where
+  `files` are the files at either end of the offending imports, `changes` the commits that changed them in the
+  history window, and `share` the fraction of imports that reach internal (not published API) classes
+  (`Detector.impact` in `detect.py`). A big tangle in code people actually change comes first; each finding says why
+  ("Why #1: 50 imports connect 57 files, which changed 126 times in 2 years" on Shopware). The verdict is a badge and does not
+  change the order. "Intended" coupling is never shown. Each finding has a one-line fix; the detail adds a first file
+  to change, steps and a checkable "done when".
+- **Traceability.** Every number is a count of import statements in one direction, and each one is backed by its
+  import sites (file, line). The detail view shows the module graph, the file graph and every import line, linked
+  to `github.com/<repo>/blob/<sha>/<file>#L<line>`. The reviewer's quotes are verified against the analysed commit.
+- **Understandability.** The page states each finding in one sentence with the direction that goes against the main
+  one; the module graph shows the finding's modules and their most coupled neighbours. The LLM is prompted to
+  write ASD-STE100 Simplified Technical English and to avoid internal metric names. "How it works" (`?page=how`)
+  explains the method on the page.
+- **Robustness.** Everything before `judge` is deterministic: separate processes give identical candidates, and the
+  history window is anchored at the HEAD commit, so a rerun on another day reads the same input. The candidates come
+  from a consensus over 10 Louvain seeds; between HEAD and 150 or 200 commits earlier, 4 of the top 5 stay on
+  Keycloak and Shopware (3 of 5 with one seed). The order is impact only, never the LLM's verdict. LLM answers are
+  cached by a hash of model, prompt and schema in `cache/domains/llm/` (committed), so a rerun on the same commit
+  gives the same findings at no cost. Every measure and measurement: [`docs/stability.md`](docs/stability.md).
+- **Efficiency.** The LLM does not search for problems: it only judges the at most 24 candidates the detectors
+  produce, from facts computed without it, and reads only the code those candidates point to. The cheap model writes
+  the code tour comments. `--budget` caps the spending of each model per run. The `drift` stage uses no LLM.
+
+"The LLM sits on top of facts, not instead of them": a candidate the deterministic stages did not produce cannot
+appear, and a claim that the code does not support is revised or discarded.
 
 ## Run it
 
+Requirements: Python 3.13+ with [uv](https://docs.astral.sh/uv/), Node.js, git.
+
 ```bash
-cp .env.example .env              # add the team key (LLM grouping and naming of units)
+cp .env.example .env                       # set LLM_API_KEY to the team key (read from the repository root)
 cd analyzer && uv sync && cd ..
-cd web && npm install && npm run build:compat && cd ..   # or `npm run build` on a CPU with SSE4.1
-scripts/radar-server.sh start     # http://localhost:8080  (stop | restart | status; log: radar-data/server.log)
+cd web && npm install && npm run build && cd ..   # or `npm run build:compat` on a CPU without SSE4.1
+cd analyzer && uv run domains serve        # http://127.0.0.1:8090 (opens /domains.html)
 ```
 
-Open the dashboard, pick a repository in the header or add one with **+ GitHub repo** (any public
-`https://github.com/owner/repo`). Adding clones the full history and analyses the current commit first,
-then about one commit per month across the whole range, then the rest (daily for the last 3 months, weekly before),
-so the charts fill in progressively. Artemis is preloaded.
+The page lists the analysed repositories. "New analysis" takes any public GitHub link: the server clones two years
+of history into `work/<name>` and runs the pipeline, showing the current stage (LLM budget per analysis from the
+page: `DOMAINS_BUDGET_USD`, default 3). `--host` and `--port` change the address.
 
-CLI (same engine, from `analyzer/`): `uv run radar add <github-url>`, `radar run <name> --path <clone>`,
-`radar work <name>`, `radar rescore <name>`, `radar serve`. Settings: `RADAR_HISTORY_YEARS` (default 0 = full history),
-`RADAR_LLM_BUDGET` (USD per server run, default 30), `RADAR_MODEL` (default `claude-opus-5-5`), `RADAR_PORT`.
+CLI, from `analyzer/`:
 
-**Pausing the code structure analysis** (snapshots, splits, LLM, rescores) for all repositories:
-`uv run radar structure pause|resume`, `POST /api/structure {"paused": true}`, or the link in a repository's status
-banner. Git history is still mined while paused, so the change coupling view works; queued jobs continue on resume.
-
-**More history for an existing clone:** `uv run radar deepen <repo>` fetches the full history of a shallow clone
-(or `--since YYYY-MM-DD`) and queues re-mining; no extra code structure snapshots are planned.
-
-**Scope:** hidden folders and files (anything starting with a dot: `.github`, `.claude`, `.agents`, `.storybook`,
-`.eslintrc.js` ...), vendored code and minified bundles are never analysed. After a scope rule changes,
-`uv run radar prune <repo>` removes the files that are now out of scope from the stored snapshots and queues a rescore.
-
-CI hook: `POST /api/r/<repo>/hooks/merge {"sha": "..."}` queues a merge commit ahead of any backfill work.
-
-## What the LLM does (and does not)
-
-Deterministic analysis produces every fact, edge, finding and score. The LLM only **splits a scope into units, names
-the level and judges depth**: for one scope it gets the folder tree (counts, lines, languages), the candidate services
-from build manifests and deployment files, a summary of the import graph between folders, where the scope sits in the
-hierarchy, the previous split and human edits, never file contents. It returns the units (name, purpose, globs), a
-label for the level ("Services", "Feature modules", "Layers", ...) and, per unit, whether a further split is
-meaningful. It runs three times; the majority split is kept (its agreement is shown as confidence) and each unit's
-depth decision is a majority of the three runs as well. Every answer is validated (each file in exactly one unit,
-directory-prefix globs, unit-count bounds; out of bounds it is asked once more) and cached in `cache/radar-llm/`.
-
-**When the LLM runs.** A structural trigger (a build or deployment file or a top folder added or removed, more than
-10% of lines unassigned) re-asks it only if the current split no longer fits the files (more than 5% unassigned, or a
-sizeable new service folder); otherwise the split is kept. The repository level is split with the first snapshot;
-below it, only the twelve biggest scopes that are split further get an LLM split (`llm.refine_top`), the rest use the
-folder structure. **Re-run LLM split** asks again for any level. An LLM split is never replaced by a folder split
-when the LLM fails or the budget is used up.
-
-**How deep.** For every unit, in this order: a human **stop here** / **go deeper** edit; the deterministic floor (less
-than 8 KLOC of production code, fewer than 3 parts with at least 0.3 KLOC, or more than 4 levels deep: stop); the
-ceiling (60 KLOC or more: split); the LLM's judgement; otherwise split from 20 KLOC. So the LLM only judges the middle
-band. The table and the unit drawer show each decision with its source and reason. Thresholds are in
-`analyzer/src/radar/views/level.yaml`.
-
-## Using the dashboard
-
-- **Header:** on the left the repository picker as the start of the path (repo › unit › part; ⌂ goes back to the top
-  level; "+ Add GitHub repo…" is the last entry of the picker), in the centre the *Code structure / Teams & authors*
-  switch, on the right the commit picker (latest, a date, or search by sha, message or author), the time range (last
-  month, last year, full history, custom) and ⚙ settings. History is always shown with today's split applied to
-  every past commit, so the lines stay comparable.
-- **Problems | Graph** (main card, Problems first). *Problems* groups the problems between the units of the level by
-  category (cycles, layer/rule violations, coupling, duplication, change coupling), shows which one dominates (a
-  share bar of penalty points, one row per category with its kinds) and expands a category into its problems, with
-  the edges or files involved and links into the code. *Graph* shows the dependency graph (size = KLOC, colour =
-  score, edge style = type, red = inside a cycle, *cut* = cheapest edge to remove) next to the list of dependency
-  problems (cycles, too many relationships, rule and layer violations): by default every affected unit is ringed in
-  red; picking one problem highlights only its units and dependencies, optionally hiding all other edges.
-- **Clicking a unit** in the graph or in *Problems over time* opens the same page: its own level if it is split
-  further, otherwise its **unit page**, which shows only the *Problems* widget with that unit's problems (findings in
-  its files and its problems with other units), with links into the code.
-- **Problems over time** (relative or absolute, rank position or problem points; the highest rank = most problems, on top;
-  every unit labelled, highlighted ones in colour, the worst highlighted by default; hover shows the commit, clicking
-  the background jumps to that commit, clicking a line or label opens that unit; the legend's "other units" menu adds a highlight,
-  clicking a coloured name removes it).
-- **Change coupling** tab: a weighted graph between all code files for the last week, month or year before the
-  selected commit, or all time (the whole history). Every commit adds 1 between each pair of files it touches. Left out: bot commits, commits with more
-  than N code files (selectable 5–200, default 50) and, optionally, commits whose message starts like a refactoring
-  (refactor, rename, move, migrate, clean up, bump, upgrade, reformat, lint ...); the info line lists what was left out.
-  Test code is always ignored here (tests, test utilities, fixtures, mocks, benchmarks, test runner configs, e2e) as
-  are generated code, tool configuration (`eslint.config.mjs`, `vite.config.ts`, lint rules ...) and hidden folders; in n8n tests are about half of all code files. File pairs are weighted by Jaccard similarity (shared commits / commits that touch
-  either file; pairs need at least 2 shared commits to group), so a file that changes with everything is close to
-  nothing in particular. Grouping is selectable: *average linkage* (merge the two groups whose file pairs are on
-  average most similar, as long as that average reaches the threshold, so one strong pair cannot chain two large
-  groups together; computed in the browser) or *Louvain* communities (dense inside, sparse outside; resolution slider,
-  fixed seed; computed on the server: `GET /api/r/<repo>/cochange/louvain`);
-  edges between nodes show the max, average or sum (switch) of the pair similarities across them, as width.
-  The *activity* slider hides nodes changed in fewer commits than set (distinct commits touching any of the node's
-  files, so a commit that changes several files of one group counts once). Clicking a node lists its files and the
-  nodes it changes together with.
-  All nodes are shown (fcose layout; names of single files appear when zooming in). It needs only the mined git
-  history, so it also works while the code structure analysis is paused, and it counts any common source language
-  (Rust, C/C++, Swift, ...), not just the five the structure analysis parses.
-  Data: `GET /api/r/<repo>/cochange?period=week|month|year|all`; grouping and aggregation run in the browser.
-- **Domain violations** tab: where the domains the change history shows and the folder structure disagree. It is
-  built on the change-coupling graph, not on the import graph (`analyzer/src/radar/violations.py`):
-  - *Window:* the newest 10 % of the human (non-bot) commits before the selected commit, at least 200. The filters
-    are those of the change-coupling tab, with refactor-like commits skipped and at most 50 code files per commit.
-  - *Domains:* Louvain communities on the Jaccard-weighted graph (pairs with ≥ 2 shared commits), tuned per
-    repository. The activity threshold starts at 2 commits and rises until at most 1,500 files remain. The resolution
-    is the one from a fixed list whose domain count (communities of ≥ 3 files) comes closest to one domain per
-    20 active files, clamped to 4–80.
-  - *Results on the repos here:* flask 3, microservices-demo 3, turnierplaner 9, keycloak 42, shopware 56, artemis 60,
-    n8n 69 (activity ≥ 3) and rust 74 (activity ≥ 9).
-  - *Folders:* the first meaningful directory of each path, split deeper when large (`domains.cluster.module_keys`).
-  - *Candidates,* up to 8 per kind:
-    - *misplaced files* live in one folder but change almost only with files of another folder, which dominates
-      their domain;
-    - a *scattered domain* is spread over three or more folders;
-    - *entangled folders* belong to different domains but still change together in many commits.
-  - *Verdicts:* an LLM (Opus, about $0.40 per repository and commit) judges each candidate from the counted facts and
-    the subjects of the shared commits. Its answer is likely violation, unclear or intended, plus a title, an
-    explanation and a fix. Answers are cached in `cache/domains/llm`.
-  - *Detail view:* the files as a graph boxed by folder, with cross-folder links in red. It also lists the shared
-    commits, the strongest file pairs and the files.
-  - *API:* `GET /api/r/<repo>/violations?snapshot=&llm=true`. Without `llm`, only cached verdicts are used. The page
-    loads that fast version first, then asks for the missing verdicts.
-- **Code structure / Teams & authors** tabs in the header. *Teams & authors* is a placeholder (TODO in
-  `web/src/radar/PeopleView.tsx`) for an analysis on the team and author level.
-- **⚙ Settings** (far right of the header) opens a popup with two tabs for the current level:
-  **Discovered units** and **Scoring weights**.
-- **Discovered units:** paths and purpose of each unit; rename, move a folder, add, merge, set kind/layer/purpose, add
-  an explicit dependency (architect review), re-run the LLM split, edit history with revert, split versions with
-  lineage (same / split / merge / new / retired).
-- **Scoring weights:** category weights, k, language normalisation, forbidden-direction rules, and **calibration**:
-  rank units the way engineers would, see Spearman's ρ against the current ranking and apply suggested weights (a
-  deterministic hill-climb on ρ from the current weights, so a suggestion never agrees less than today's weights).
-- Every edit needs an author and a reason, is versioned, can be reverted, and triggers a rescore of all history from
-  stored facts (no re-scan). There is no access control between editors, as decided in the plan.
-
-## How the plan maps to the code
-
-| Plan | Code |
-|---|---|
-| View = scope + partitioner + edge extractors + analyser set + scoring config | one recursive `analyzer/src/radar/views/level.yaml` (`child: self`), stored versioned in `view_def`; scope = level path |
-| Levels: depth judged per unit, floor/ceiling, human stop/deeper | `pipeline.depth_decision`, `pipeline.score_level`, override kinds `stop` / `deeper` |
-| Snapshot scheduler: day (last 3 months), week (3–24 months), month (older), every merge | `history.plan_snapshots`, `pipeline.add_merge` |
-| Extractors, analyse once per file | `extract.py`: lizard (complexity, all languages), tree-sitter imports (TS/JS, Python, Java/Kotlin, Go, PHP; C# by regex), contracts, manifests, duplication fingerprints |
-| Content-hash cache, incremental history | git blob id is the cache key (`file_version`); a snapshot only extracts unseen blobs |
-| File facts store | `db.py`: the plan's tables (`snapshot`, `file_version`, `snapshot_file`, `file_metric`, `file_edge`, `finding`, `view_def`, `partition`, `unit`, `unit_lineage`, `unit_score`) plus `override`, `audit`, `job`, `git_commit`, `git_change` |
-| Edge types: import, build, API, messaging, shared DB, manual | `resolve.py`; heuristic edges carry a confidence; manual edges from `radar-edges.yaml` in the repo or `repos/<name>.edges.yaml` |
-| Partitioner steps 1–3, majority of 3 LLM runs, cache by structural input | `partition.py` |
-| Structural trigger, previous split as hint, human overrides, lineage (same/split/merge/new/retired) | `partition.ensure_partition`, `partition.lineage`, `override` table |
-| Re-projection of history | every past commit is scored with today's split (`unit_score.mode` = `reprojected`) |
-| Graph problems on one common graph: cycles (Tarjan SCC, cheapest cut), hubs, unstable foundations, forbidden directions, layer rules | `graph.py` |
-| File-level problems C4–C8 | `findings.py` |
-| Absolute / relative score, cross-unit split, roll-up, test and generated sub-scores, language normalisation | `scoring.py` |
-| API + web dashboard, one View page | `api.py`, `web/radar.html`, `web/src/radar/` |
-| Versioned, revertible edits with author and reason, no access control | `POST /api/override`, `/api/override/{id}/revert`, `PUT /api/config/{view}`, `/api/config/{view}/revert/{v}`, `audit` |
-
-### Scoring
-
-```
-P_u = Σ_c w_c · s_{u,c}          absolute: penalty points
-R_u = P_u / (KLOC_u + k)         relative: points per 1,000 normalised lines, k = 2
+```bash
+git clone --shallow-since=2024-11-29 https://github.com/shopware/shopware ../work/shopware
+uv run domains run shopware                # writes web/public/domains-data/shopware.json and index.json
+uv run domains run shopware --offline      # no LLM calls; cached answers are still used
+uv run domains run myrepo --path /some/clone --budget 2 --no-review --drift-months 0
+uv run domains plugins                     # list the language and framework plugins
+uv run pytest tests/test_domains.py
 ```
 
-Severities are count-like (≈1 per typical instance). Cycles and change coupling are split equally across the units
-involved; duplication is split between the two files' units; hubs, coupling and rule violations count fully against
-their unit. A unit's score includes the graph problems of every level inside it (found once at the finest level and
-rolled up through all levels above). Tests and
-generated code are scored separately (a unit of test code only is scored entirely in its test sub-score). The highest rank (N of N) =
-most structural debt, rank 1 = least.
+Other `run` options: `--since` (history window, default `2.years` before the HEAD commit), `--overview-model`
+(first pass), `--review-model`, `--model` (code tour), `--detail-model`, `--plugin` (repeatable). Without a key, only cached answers are used and uncached candidates stay unjudged.
 
-## Status against the roadmap
+Frontend development: `cd web && npm run dev`, then open `/domains.html` on the printed address. Vite proxies
+`/api/domains` to `domains serve` on port 8090.
 
-| Phase | Software | Gate (needs people) |
-|---|---|---|
-| 0 Pilot setup | categories C1–C9 fixed in code; repo size is collected with every snapshot | agree pilots per language |
-| 1 Analyser evaluation | polyglot layer: lizard + tree-sitter + own duplication fingerprints + own git mining; per-language resolvers | run the external candidates on pilots and fill the coverage matrix |
-| 2 Core pipeline | done: scheduler, extractors, facts store, content-hash cache, job queue, multi-repo worker | |
-| 3 Partitioning and graph | done: discovery (build files + LLM), five edge types + manual edges, cycles, validation, overrides, lineage | **architects confirm the graph** (manual edges and rules are in the UI) |
-| 4 Scoring and calibration | done: weights, k, language factors, percentile thresholds, calibration against an expert ranking | engineers provide their rankings |
-| 5 History and dashboard | done: progressive backfill, one recursive level view, GitHub links | CTO review, rollout |
+Further plugins can be added from any installed package through the `domains.plugins` entry point group
+(`analyzer/src/domains/plugins/__init__.py`).
 
-## Deliberate differences from the plan
+## Repositories analysed
 
-- **SQLite instead of Postgres** (`radar-data/<repo>.sqlite`): same tables, portable types, one file per repository.
-- **Duplication** uses our own line-window fingerprints (polyglot, cached per file) instead of jscpd/PMD CPD.
-- **Dead modules (C7)** are reported for TS/JS, Python and Java/Kotlin only; Go, PHP and C# resolve at package or
-  namespace level, where "nothing imports this file" is not meaningful.
-- **No lineage view.** The plan's optional toggle to show history with the split as it was at each commit was
-  dropped; history is always re-projected onto today's split. Split versions and how units were split or merged
-  are still listed under Settings → Discovered units.
-- **Language line factors** (jvm 0.75, C# 0.8, Go 0.85, PHP 0.95, others 1.0) are placeholders until calibration.
-- **No server-side refusal fallback**: the hackathon proxy rejects that beta; a refused or invalid LLM answer falls
-  back to the deterministic split instead. Some proxy backends reject structured outputs; those calls are retried with
-  plain JSON validated against the same schema.
+| Repo | Commit | Languages (source files) | Domains | Modules | Findings shown |
+|---|---|---|---|---|---|
+| [ls1intum/Artemis](https://github.com/ls1intum/Artemis) | `d8fc4519` (2026-11-27) | Java 4,323, TypeScript 3,029, Python 64 | 86 | 54 | 5 |
+| [shopware/shopware](https://github.com/shopware/shopware) | `ec8b7141` (2026-11-28) | PHP 7,453, TypeScript 2,195 | 127 | 98 | 5 |
+| [keycloak/keycloak](https://github.com/keycloak/keycloak) | `94ec569e` (2026-11-27) | Java 5,435, TypeScript 866, Python 1 | 90 | 99 | 4 |
+| [prestashop/prestashop](https://github.com/prestashop/prestashop) | `10f52f09` (2026-11-27) | PHP 6,732, TypeScript 892 | 86 | 301 | 2 |
+| [backstage/backstage](https://github.com/backstage/backstage) | `3e7b88dd` (2026-11-27) | TypeScript 5,560 | 54 | 260 | 1 |
+| [n8n-io/n8n](https://github.com/n8n-io/n8n) | `5de543b0` (2026-11-28) | TypeScript 14,543, Python 69 | 330 | 438 | 1 |
+| [jonastahl/Turnierplaner](https://github.com/jonastahl/Turnierplaner) | `9021811d` (2026-07-17) | Java 92, TypeScript 41 | 7 | 18 | 0 |
 
-## Capacity
+## Bonus challenge: better or worse after AI?
 
-Measured on this machine (4-core AMD Phenom II):
+`bonus/` (codedrift) compares each repository before and after March 2025 with equal 12-month windows: dependency
+cycles, boundary leaks and API adoption per KLOC, back-tested against later bugfix commits, and the rework of
+AI-attributed commits against time-matched others. See [`bonus/README.md`](bonus/README.md). In the main page it is
+the "Code drift" tab of each repository (`?repo=<name>&page=codedrift`), run on request by `domains serve` or by
+hand with `uv run domains codedrift <name>`.
 
-| Repo | Size | First snapshot | Later snapshots | Rescore |
-|---|---|---|---|---|
-| GoogleCloudPlatform/microservices-demo | 184 files in scope, 5 languages, 2,678 commits | 3 s | < 1 s each; 138 snapshots (2018–2026) in 16 s total | 138 snapshots in 2.5 s |
-| ls1intum/Artemis (Java + TypeScript, modular monolith) | 12,557 files in scope, 3,620 commits in two years, 36 units (LLM) | 155 s incl. the LLM split | 27–92 s each (1–4k changed files between sampled commits) | ~10 s per snapshot |
-| grafana/grafana (Go + TypeScript) | 20,619 files in scope, 2.9M lines (incl. tests and generated), 20,918 commits since 2025, 116 units, ~311k file edges | 166 s (4 workers) | 30–35 s each (300–400 changed files per day) | ~7 s per snapshot |
+## Other tools in this repo
 
-**Recursive levels on Artemis** (95 analysed commits, measured on this machine): a rescore of all history visits about
-about 5,100 level scopes for all 183 sampled commits (~28 per commit) and takes 271 s, about 1.5 s per commit, against about 2.6 s for the earlier fixed two-level version. Moving to levels
-cost no LLM calls for history (the existing splits still fit); labelling the root and refining the twelve biggest
-scopes cost about $3.30 (36 calls). Artemis ends up with up to five levels, e.g. repository › webapp › course-lecture ›
-course › manage.
-
-The plan estimated 30–60 min for the first snapshot and 5–10 min for later ones at 2M lines; measured times are well
-inside that. A full sampled backfill of ~220 snapshots at Grafana size is roughly 2 hours on this machine, and a
-rescore of all of them about 25 minutes. The facts store is ~400 MB for Grafana, most of it duplication fingerprints
-stored with each file version; moving them into their own table is the first thing to do if storage matters.
-API responses on Grafana: view 1–4 s (unit graph built from file edges on request), series and meta < 0.1 s.
-
-## Known limitations
-
-- **"Stop here" lowers a unit's score.** Problems between a unit's parts (cycles, layer violations, hubs) only exist when
-  the unit is split, so stopping a unit removes them from its score; file-level problems still count. Every stop is a
-  versioned edit with author and reason and shows up in the unit's depth decision, so it cannot happen silently.
-- The LLM keeps the names of the previous split where it can, so a folder fallback's catch-all unit ("other") can
-  survive as a group name in a later LLM split; rename it (versioned) if it bothers.
-
-- Units come from build files, the folder structure and the LLM. Without the LLM, a large app without inner build
-  files is split by folders only (a unit above 20% of all lines and 20k lines is split along its folder structure).
-- The facts store keeps duplication fingerprints with each file version (~400 MB for Grafana); moving them to their
-  own table is the first step if storage matters.
-- There is no login. The server listens on all interfaces (port 8080) so other machines on the network can open it;
-  set `RADAR_HOST=127.0.0.1` to keep it local.
-- `vite build` and `oxlint` need a CPU with SSE4.1 (WebAssembly SIMD). On older CPUs `npm run build:compat` builds
-  the same dashboard with esbuild after `tsc -b` type-checks it.
+- **Code Quality Radar** (`analyzer/src/radar/`, `web/src/radar/`, `uv run radar ...`): an earlier dashboard that
+  scores the structural quality of a monorepo unit by unit over time. Not the submission; its documentation moved to
+  [`analyzer/src/radar/README.md`](analyzer/src/radar/README.md).

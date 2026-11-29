@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 262,
+    "comment": "This line couples programming to the localvc subtype, against the layering. Use VcsRepositoryUri or a localvc factory instead."
+   }
+  ]
+ }
+}

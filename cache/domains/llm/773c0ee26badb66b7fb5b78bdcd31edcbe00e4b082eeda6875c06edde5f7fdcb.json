@@ -1,0 +1,54 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/nodes-base/nodes/ItemLists/V3/helpers/utils.ts",
+    "line": 45,
+    "quote": "const sandbox = new JsTaskRunnerSandbox(mode, this, chunkSize, { items });",
+    "shows": "ItemLists uses the sandbox only to run user sort code."
+   },
+   {
+    "file": "packages/nodes-base/nodes/AiTransform/AiTransform.node.ts",
+    "line": 13,
+    "quote": "import { JsTaskRunnerSandbox } from '../Code/JsTaskRunnerSandbox';",
+    "shows": "AiTransform imports the same helper from Code."
+   },
+   {
+    "file": "packages/nodes-base/nodes/Transform/Sort/utils.ts",
+    "line": 4,
+    "quote": "import { JsTaskRunnerSandbox } from '../../Code/JsTaskRunnerSandbox';",
+    "shows": "The Sort node also imports it, so it is a shared helper."
+   }
+  ],
+  "reason": "The code shows one import used to run user sort code. Other nodes also import the same class, so it works as a shared helper that sits in the Code folder. No link to the Python runner appears.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "ItemLists reuses the Code node sandbox helper",
+  "explanation": "ItemLists imports a sandbox helper from the Code node folder to run user sort code. Several nodes do the same. The coupling is small and normal. A shared folder would be tidier but is not urgent.",
+  "suggested_fix": "Optionally move JsTaskRunnerSandbox to a shared nodes-base utility folder and update the Code, AiTransform, ItemLists and Sort imports.",
+  "analysis": {
+   "summary": "ItemLists V3 imports JsTaskRunnerSandbox from the Code node folder. It uses the class to run user sort code in the JS task runner. AiTransform and Transform/Sort do the same. The class acts as a shared helper that lives in the Code folder.",
+   "expected_direction": "Nodes that run user code depend on the sandbox helper. The Code node owns it, so ItemLists importing from Code is the expected direction. A neutral shared folder would be cleaner.",
+   "targets": [
+    {
+     "target": "JsTaskRunnerSandbox",
+     "assessment": "easy_to_move",
+     "reason": "The class is used with a simple constructor and a runCode call by four nodes. It has no link to the Code node UI.",
+     "change": "Move it to a shared nodes-base utility folder and update the imports."
+    }
+   ],
+   "start_with": "packages/nodes-base/nodes/Code/JsTaskRunnerSandbox.ts",
+   "steps": [
+    "Create a shared folder for code-sandbox helpers in nodes-base.",
+    "Move JsTaskRunnerSandbox to the new folder.",
+    "Update imports in Code.node.ts and AiTransform.node.ts.",
+    "Update imports in ItemLists V3 utils.ts and Transform Sort utils.ts.",
+    "Move the JsTaskRunnerSandbox test file with the class."
+   ],
+   "done_when": "No node outside the Code folder imports from the Code folder for the sandbox class.",
+   "worth_it": "The move makes ownership clear for maintainers. The gain is small, so the work is optional.",
+   "caveats": "The facts show no import link to the Python task runner. The group of 80 files may come from files that change together, not from imports."
+  }
+ }
+}

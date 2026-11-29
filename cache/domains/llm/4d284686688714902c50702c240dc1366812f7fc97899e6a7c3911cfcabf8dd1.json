@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 11,
+    "comment": "Line 11 couples the exercise import dialog to quiz paging. Replace it with a generic paging hook from exercise."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 29,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 30,
+    "comment": "Line 30 couples the exercise import dialog to the quiz service. Call a generic exercise import hook instead."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 31,
+    "comment": "Line 31 couples the exercise import dialog to a quiz UI component. Load the preview through a generic exercise hook."
+   }
+  ]
+ }
+}

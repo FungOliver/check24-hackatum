@@ -1,0 +1,90 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/scope/DelegationScopeType.java",
+    "line": 77,
+    "quote": "AdminPermissionEvaluator evaluator = AdminPermissions.evaluator(session, realm, realm, targetUser);",
+    "shows": "The scope type asks the permission evaluator whether an admin may delegate. This is a real permission rule."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/tokenexchange/V1TokenExchangeProvider.java",
+    "line": 154,
+    "quote": "if (!AdminPermissions.evaluator(session, realm, auth).users().canImpersonate(requestedUser, client)) {",
+    "shows": "Token exchange needs the impersonation permission from the admin permission model."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/tokenexchange/AbstractTokenExchangeProvider.java",
+    "line": 184,
+    "quote": "if (!AdminPermissions.management(session, realm).idps().canExchangeTo(client, providerModel)) {",
+    "shows": "Token exchange uses the management permissions for identity providers."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oauth2/cimd/provider/AbstractPersistentClientIdMetadataDocumentProvider.java",
+    "line": 235,
+    "quote": "ClientResource.updateClientServiceAccount(session, clientModel, clientRep.isServiceAccountsEnabled());",
+    "shows": "A protocol provider calls a static helper on an admin REST resource. This is a real leak."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/mappers/AdminApiAudienceMapper.java",
+    "line": 59,
+    "quote": "return AdminRoot.realmsUrl(session.getContext().getUri(UrlType.FRONTEND).getBaseUriBuilder())",
+    "shows": "The mapper uses AdminRoot only to build a URL."
+   }
+  ],
+  "reason": "The code shows AdminPermissions is the permission API for token exchange and scope checks, so those imports are needed. UserVerifiableCredentialResource is an admin sub-resource placed in a protocol package. Two static helper calls are small leaks.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Protocol code uses admin permission checks; two imports are real leaks",
+  "explanation": "Most protocol-to-admin imports use fine-grained admin permissions for token exchange and delegation scopes. This is how Keycloak enforces these rules. Two imports are weaker: a static call to ClientResource and a use of AdminRoot for a URL.",
+  "suggested_fix": "Move updateClientServiceAccount out of ClientResource into a shared service, and keep AdminPermissions imports as they are.",
+  "analysis": {
+   "summary": "Protocol code imports admin classes 13 times. Most imports use AdminPermissions and AdminPermissionEvaluator. Token exchange and delegation scopes use them to check fine-grained permissions. Admin imports protocol 25 times, which is the normal direction. Only a few back imports are weak.",
+   "expected_direction": "Admin depends on protocol (admin screens use token and mapper classes). Protocol may use the permission model. Protocol should not call admin REST resources.",
+   "targets": [
+    {
+     "target": "AdminPermissions",
+     "assessment": "inherent_to_design",
+     "reason": "Token exchange and delegation scopes call it to check impersonation, delegation and exchange permissions. This is the permission API.",
+     "change": "Keep it. Optionally move the permission API out of the admin resources package."
+    },
+    {
+     "target": "AdminPermissionEvaluator",
+     "assessment": "inherent_to_design",
+     "reason": "Scope types use it as the result of AdminPermissions.evaluator. UserVerifiableCredentialResource takes it as a constructor argument.",
+     "change": "Keep it with AdminPermissions."
+    },
+    {
+     "target": "ClientResource",
+     "assessment": "easy_to_move",
+     "reason": "The CIMD provider only calls the static method updateClientServiceAccount on an admin REST resource.",
+     "change": "Move updateClientServiceAccount to a shared service class."
+    },
+    {
+     "target": "AdminRoot",
+     "assessment": "easy_to_move",
+     "reason": "AdminApiAudienceMapper uses it only for the static realmsUrl helper.",
+     "change": "Move the URL helper to a neutral utility class."
+    },
+    {
+     "target": "UserResource",
+     "assessment": "needs_refactoring",
+     "reason": "UserVerifiableCredentialResource uses UserResource.SendEmailParams. This resource is an admin sub-resource that sits in a protocol package.",
+     "change": "Move SendEmailParams to a shared class, or move the resource to the admin package."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/protocol/oauth2/cimd/provider/AbstractPersistentClientIdMetadataDocumentProvider.java",
+   "steps": [
+    "Move updateClientServiceAccount from ClientResource to a shared service class.",
+    "Update AbstractPersistentClientIdMetadataDocumentProvider to call the new service.",
+    "Move the realmsUrl helper from AdminRoot to a neutral utility class.",
+    "Update AdminApiAudienceMapper to use the new utility.",
+    "Move SendEmailParams out of UserResource into a shared class."
+   ],
+   "done_when": "AbstractPersistentClientIdMetadataDocumentProvider, AdminApiAudienceMapper and UserVerifiableCredentialResource no longer import ClientResource, AdminRoot or UserResource.",
+   "worth_it": "The protocol package stops depending on admin REST resources. Developers see a clear boundary, with little work.",
+   "caveats": "The AdminPermissions imports should stay. They carry real security rules. The facts do not show if Keycloak plans to move the permission API to a neutral package."
+  }
+ }
+}

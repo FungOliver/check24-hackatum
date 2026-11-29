@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 29,
+    "comment": "Constructor parameter uses the System class SalesChannelRepository in generic data layer code. Use a data layer repository interface instead."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 30,
+    "comment": "Constructor parameter uses the System class SalesChannelContext in generic data layer code. Use a data layer context interface instead."
+   }
+  ]
+ }
+}

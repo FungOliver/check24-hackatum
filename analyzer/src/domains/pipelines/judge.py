@@ -1,8 +1,9 @@
 """Stage 6: LLM judgement on verified facts only.
 
-1. Overview, for every candidate: verdict, short title, a 1-2 sentence explanation and a one-line fix. The LLM sees
-   only the counted import facts per direction (which files import which, how often), never guessed context.
-2. Review, for the best candidates (up to MAX_REVIEWS, until TOP survive): an agent with read-only tools over the
+1. Overview, for every candidate (ctx.overview_model, Sonnet): verdict, short title, a 1-2 sentence explanation and
+   a one-line fix. The LLM sees only the counted import facts per direction (which files import which, how often),
+   never guessed context. It decides nothing on its own: its verdict is the claim the reviewer tests.
+2. Review, for every candidate, highest impact first: an agent with read-only tools over the
    analysed commit (read_file, grep, list_dir) tests the first-pass claim against the code and decides confirm /
    revise / discard, quoting the lines that decide it; quotes are checked against the real lines. It also writes the
    detailed analysis below. With review off (or if a review fails) the plain detail pass runs instead.
@@ -30,7 +31,6 @@ from .review_tools import SPECS as TOOL_SPECS, Tools
 PARALLEL = 8
 TOP = 5
 MAX_SNIPPET_SITES = 40
-MAX_REVIEWS = 10  # candidates the reviewer may read code for, to end up with TOP that survive
 REVIEW_TURNS = 8
 
 KIND_RULE = {
@@ -206,12 +206,23 @@ def _ask(llm: Llm, system: str, user: str, schema, log, ident: str):
     return None
 
 
-ORDER = {"likely_violation": 0, "unclear": 1, None: 1, "intended": 2}
+
+
+def _impact(i: dict) -> float:
+    return (i.get("impact") or {}).get("score", 0.0)
+
+
+def to_review(issues: list[dict]) -> list[dict]:
+    """The candidates the reviewer reads code for: all of them, the highest impact first. The first-pass verdict (no
+    code seen) filters nothing: it varied between fresh runs and hid some of the highest-impact candidates."""
+    return sorted(issues, key=lambda i: (-_impact(i), i["id"]))
 
 
 def top(issues: list[dict], n: int = TOP) -> list[dict]:
-    keep = [i for i in issues if i.get("verdict") != "intended"]
-    keep.sort(key=lambda i: (ORDER[i.get("verdict")], -i["norm_score"], i["id"]))
+    """The page's order: by impact only, a deterministic number, so a verdict that flips between runs does not move
+    an issue; the verdict is shown as a badge. 'intended' ones are not issues."""
+    keep = [i for i in issues if i.get("verdict") != "intended" and not i.get("discarded")]
+    keep.sort(key=lambda i: (-_impact(i), i["id"]))
     return keep[:n]
 
 
@@ -260,8 +271,8 @@ equally hard to remove. Make the plan concrete: the first file to change, the st
 
 
 def run(ctx) -> None:
-    llm = Llm(model=ctx.model, budget_usd=ctx.budget, offline=ctx.offline)
-    detail_llm = llm if not ctx.detail_model or ctx.detail_model == ctx.model else Llm(model=ctx.detail_model, budget_usd=ctx.budget, offline=ctx.offline)
+    llm = Llm(model=ctx.overview_model or ctx.model, budget_usd=ctx.budget, offline=ctx.offline)
+    detail_llm = llm if not ctx.detail_model or ctx.detail_model == llm.model else Llm(model=ctx.detail_model, budget_usd=ctx.budget, offline=ctx.offline)
     review_llm = Llm(model=ctx.review_model or ctx.model, budget_usd=ctx.budget, offline=ctx.offline) if ctx.review else None
     if llm.client is None:
         ctx.log("[judge] no LLM key (or --offline): only cached answers are used")
@@ -287,7 +298,7 @@ def run(ctx) -> None:
         with ThreadPoolExecutor(PARALLEL) as ex:
             list(ex.map(detail, ctx.issues))
     else:
-        # 2. the reviewer reads the code for the best candidates: confirm, revise or discard; it also writes the detail
+        # 2. the reviewer reads the code for every candidate: confirm, revise or discard; it also writes the detail
         tools = Tools(ctx.repo, ctx.sha, ctx.tree)
 
         def review_one(i):
@@ -307,7 +318,8 @@ def run(ctx) -> None:
             else:
                 apply_review(i, r, tools)
 
-        kept = select(top(ctx.candidates, MAX_REVIEWS), review_one)
+        pool = to_review(ctx.candidates)
+        kept = select(pool, review_one, want=len(pool))
         ctx.discarded = [{"id": i["id"], "title": i.get("title") or i["id"], "reason": i["review"]["reason"]}
                          for i in ctx.candidates if i.get("discarded")]
         ctx.issues = top(kept)

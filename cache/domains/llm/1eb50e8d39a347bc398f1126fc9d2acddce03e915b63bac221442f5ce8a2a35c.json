@@ -1,0 +1,58 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/frontend-internal/src/apis/OpaqueApiRef.ts",
+    "line": 17,
+    "quote": "import type { ApiRef } from '@backstage/frontend-plugin-api';",
+    "shows": "The back import is a type-only import of a public ref type, used to define the opaque wrapper."
+   },
+   {
+    "file": "packages/frontend-internal/src/apis/createTranslatedMessagesSource.ts",
+    "line": 17,
+    "quote": "import type {",
+    "shows": "The import of public API types is type-only, so it has no runtime dependency."
+   },
+   {
+    "file": "packages/frontend-internal/src/routing/AppRouteSwitch.tsx",
+    "line": 25,
+    "quote": "import type {",
+    "shows": "This import also brings only types (AppHistoryApi, RouteResolutionMatch)."
+   },
+   {
+    "file": "packages/frontend-plugin-api/src/routing/RouteRef.ts",
+    "line": 17,
+    "quote": "import { OpaqueRouteRef } from '@internal/frontend';",
+    "shows": "The public package uses the internal package for opaque ref implementation, the main direction."
+   }
+  ],
+  "reason": "The back imports are type-only (import type) uses of public types such as ApiRef and TranslationApi. The internal package builds Opaque wrappers around these public types. The code does not show a layering fault.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "frontend-internal and frontend-plugin-api use each other through public entry points",
+  "explanation": "The internal package only imports public types from frontend-plugin-api. The public package imports runtime helpers from the internal package. The cycle follows the design, because the internal package wraps the public refs.",
+  "suggested_fix": "Keep the imports; keep frontend-internal imports from frontend-plugin-api as type-only imports.",
+  "analysis": {
+   "summary": "frontend-plugin-api imports runtime helpers (OpaqueRouteRef, useAppHistoryLocation, matchPath) from frontend-internal. frontend-internal imports public types from frontend-plugin-api to describe the opaque wrappers. The two packages form a cycle, but the back direction is mostly types.",
+   "expected_direction": "frontend-plugin-api uses frontend-internal for its implementation (main direction). frontend-internal refers to public types only for typing. This is the normal layering for opaque types.",
+   "targets": [
+    {
+     "target": "index",
+     "assessment": "inherent_to_design",
+     "reason": "The internal Opaque* wrappers must name the public types, such as ApiRef, RouteRef and ExternalRouteRef, that they wrap.",
+     "change": "Keep it; use only import type where possible."
+    }
+   ],
+   "start_with": "packages/frontend-internal/src/apis/OpaqueApiRef.ts",
+   "steps": [
+    "Check that all imports from frontend-plugin-api in frontend-internal use import type.",
+    "Change any value import to a type-only import.",
+    "Add a lint rule to block value imports from frontend-plugin-api in frontend-internal."
+   ],
+   "done_when": "Every import of @backstage/frontend-plugin-api in frontend-internal is type-only.",
+   "worth_it": "A lint rule keeps the cycle harmless at runtime. A full split gives little gain for maintainers.",
+   "caveats": "I did not check every file. Some files, such as AppRouteSwitch.test.tsx, may import values, but tests are less important. A real package-level cycle remains."
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 230,
+    "comment": "The core endpoint uses the account DTO OIDCCodeExchangeDTO. Move PublicUserJwtResource to the account module."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 149,
+    "comment": "The core endpoint catches the account exception UserNotActivatedException. Move PublicUserJwtResource to the account module."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 78,
+    "comment": "The core endpoint injects the account service SAML2Service. Move PublicUserJwtResource to the account module."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 76,
+    "comment": "The core endpoint injects the account service ArtemisSuccessfulLoginService. Move PublicUserJwtResource to the account module."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 72,
+    "comment": "The core endpoint injects the account service OIDCExchangeCodeService. Move PublicUserJwtResource to the account module."
+   }
+  ]
+ }
+}

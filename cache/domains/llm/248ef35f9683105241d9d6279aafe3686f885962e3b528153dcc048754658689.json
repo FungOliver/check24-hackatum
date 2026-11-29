@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 104,
+    "comment": "The constructor takes GitService from localvc, against the layering. Define a Git operations interface in programming and inject it."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 108,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 154,
+    "comment": "The return type LocalVCRepositoryUri couples programming to localvc. Return VcsRepositoryUri from the getter instead."
+   }
+  ]
+ }
+}

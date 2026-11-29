@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "classes/Cart.php",
+    "line": 202,
+    "quote": "$this->configuration = ServiceLocator::get('\\\\PrestaShop\\\\PrestaShop\\\\Core\\\\ConfigurationInterface');",
+    "shows": "Legacy Cart uses the Adapter ServiceLocator to get a service from the new container."
+   },
+   {
+    "file": "src/Adapter/ServiceLocator.php",
+    "line": 16,
+    "quote": "class ServiceLocator",
+    "shows": "ServiceLocator is a bridge class in the Adapter layer."
+   },
+   {
+    "file": "src/Adapter/SymfonyContainer.php",
+    "line": 18,
+    "quote": "final class SymfonyContainer",
+    "shows": "SymfonyContainer gives legacy code access to the Symfony container."
+   },
+   {
+    "file": "src/Adapter/ContainerFinder.php",
+    "line": 17,
+    "quote": "class ContainerFinder",
+    "shows": "ContainerFinder is a bridge class that also needs the legacy Context."
+   }
+  ],
+  "reason": "The code shows legacy classes use ServiceLocator, ContainerFinder and SymfonyContainer only to get services from the new container. The Adapter wraps legacy classes in the larger direction.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Legacy classes and Adapter import each other as a planned bridge",
+  "explanation": "Legacy classes use Adapter classes to reach Symfony services. The Adapter uses legacy classes such as Context and Db to wrap them. This two-way link is the normal bridge between old and new code.",
+  "suggested_fix": "Keep the bridge; later replace ServiceLocator calls in Cart and Carrier with injected services.",
+  "analysis": {
+   "summary": "Legacy classes in classes and the Adapter module import each other. The Adapter wraps legacy classes such as Context, Db, Shop and Language (50 imports). Legacy classes call back to SymfonyContainer, ContainerFinder and ServiceLocator (43 imports) to reach new services. This is the planned bridge between old and new code.",
+   "expected_direction": "Adapter depends on classes, because it wraps legacy code. The back direction is the legacy code that reaches new services through the bridge classes. It is normal in a migration.",
+   "targets": [
+    {
+     "target": "ServiceLocator",
+     "assessment": "needs_refactoring",
+     "reason": "Cart and Carrier call ServiceLocator::get with a service name inside the code. This hides dependencies.",
+     "change": "Inject the services through constructors when the legacy class allows it."
+    },
+    {
+     "target": "ContainerFinder",
+     "assessment": "inherent_to_design",
+     "reason": "Carrier and Cart create ContainerFinder with Context::getContext(). It is the bridge to find the right container.",
+     "change": "Keep it as the bridge."
+    },
+    {
+     "target": "SymfonyContainer",
+     "assessment": "inherent_to_design",
+     "reason": "Context and Employee call SymfonyContainer::getInstance() to get the Symfony container.",
+     "change": "Keep it."
+    },
+    {
+     "target": "StockManager",
+     "assessment": "easy_to_move",
+     "reason": "PaymentModule and OrderHistory create StockManager directly with new.",
+     "change": "Use an injected stock service when the code is next changed."
+    }
+   ],
+   "start_with": "classes/Cart.php",
+   "steps": [
+    "Keep the bridge classes SymfonyContainer and ContainerFinder as they are.",
+    "Replace ServiceLocator::get in Cart constructor with optional injected services.",
+    "Replace ServiceLocator::get in Carrier with an injected tax calculator.",
+    "Create StockManager through a service in PaymentModule and OrderHistory."
+   ],
+   "done_when": "No change is required. Optionally, Cart and Carrier no longer import ServiceLocator.",
+   "worth_it": "The gain is small. Developers see fewer hidden dependencies in Cart and Carrier.",
+   "caveats": "Facts do not show how much old code depends on the ServiceLocator behavior. A full removal can break old module code."
+  }
+ }
+}

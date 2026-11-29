@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/OIDCLoginProtocolService.java",
+    "line": 96,
+    "quote": "return baseUriBuilder.path(RealmsResource.class).path(\"{realm}/protocol/\" + OIDCLoginProtocol.LOGIN_PROTOCOL);",
+    "shows": "RealmsResource is used only to build a URL path, which is a normal use."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/AuthorizationEndpointBase.java",
+    "line": 112,
+    "quote": "AuthenticationProcessor processor = createProcessor(authSession, flowId, LoginActionsService.AUTHENTICATE_PATH);",
+    "shows": "Protocol code uses a path constant from a resource class."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/TokenManager.java",
+    "line": 1743,
+    "quote": "var idp = IdentityBrokerService.getIdentityProvider(session, model.getAlias());",
+    "shows": "Token code calls a static lookup in a JAX-RS resource, which is shared logic in the wrong place."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/resources/LogoutSessionCodeChecks.java",
+    "line": 39,
+    "quote": "public class LogoutSessionCodeChecks extends SessionCodeChecks {",
+    "shows": "These check classes live in resources but LogoutEndpoint in protocol uses them."
+   }
+  ],
+  "reason": "Most protocol-to-resources uses are URL builders and constants, which are normal. But SessionCodeChecks and the static getIdentityProvider helper are shared logic, and the two directions are nearly equal (20 and 21).",
+  "decision": "revise",
+  "verdict": "unclear",
+  "title": "Protocol and resources form a cycle; a few shared helpers sit in the wrong place",
+  "explanation": "Protocol code uses resource classes for URL paths, path constants and static lookups. Resources code uses protocol classes for the login flow. Most of this is normal for a login server. But some shared helpers sit in resources and make a true cycle.",
+  "suggested_fix": "Move SessionCodeChecks, LogoutSessionCodeChecks and the static helpers of IdentityBrokerService to a neutral package.",
+  "analysis": {
+   "summary": "The protocol and resources folders import each other. Protocol code uses resource classes for URL paths, path constants and static lookups. Resources code such as LoginActionsService and IdentityBrokerService uses protocol classes for the login flow. The cycle makes the two folders hard to separate.",
+   "expected_direction": "Resources (the JAX-RS entry points) should depend on protocol code. Protocol code should not depend on resource classes, except for simple URL constants.",
+   "targets": [
+    {
+     "target": "RealmsResource",
+     "assessment": "inherent_to_design",
+     "reason": "Protocol services use RealmsResource.class only to build the base URL path of a protocol.",
+     "change": "Keep it, or move URL building to a small helper."
+    },
+    {
+     "target": "LoginActionsService",
+     "assessment": "easy_to_move",
+     "reason": "Protocol code uses only AUTHENTICATE_PATH and the static actionTokenProcessor method.",
+     "change": "Move the path constant and the URL helper to a small neutral class."
+    },
+    {
+     "target": "IdentityBrokerService",
+     "assessment": "needs_refactoring",
+     "reason": "TokenManager and the grant types call the static getIdentityProvider method, which is shared logic and not endpoint logic.",
+     "change": "Move getIdentityProvider to a helper class outside the resources folder."
+    },
+    {
+     "target": "SessionCodeChecks",
+     "assessment": "needs_refactoring",
+     "reason": "LogoutEndpoint in protocol uses SessionCodeChecks and LogoutSessionCodeChecks, and these classes use protocol classes in return.",
+     "change": "Move both classes next to the protocol code or to a neutral package."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/services/resources/IdentityBrokerService.java",
+   "steps": [
+    "Move the static getIdentityProvider methods of IdentityBrokerService to a new helper class.",
+    "Update TokenManager, JWTAuthorizationGrantType and AbstractTokenExchangeProvider to use the helper.",
+    "Move SessionCodeChecks and LogoutSessionCodeChecks out of the resources folder.",
+    "Move AUTHENTICATE_PATH and actionTokenProcessor from LoginActionsService to a neutral class.",
+    "Keep the RealmsResource imports for URL building."
+   ],
+   "done_when": "TokenManager, LogoutEndpoint and AuthorizationEndpointBase no longer import IdentityBrokerService, SessionCodeChecks, LogoutSessionCodeChecks or LoginActionsService.",
+   "worth_it": "The cycle becomes smaller and developers can change the login flow with less risk. The gain is moderate.",
+   "caveats": "I did not read every importing file. The RealmsResource and ServerMetadataResource imports for URLs are normal and should stay."
+  }
+ }
+}

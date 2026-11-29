@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/nodes-base/nodes/S3/S3.node.ts",
+    "line": 14,
+    "quote": "import { s3ApiRequestREST, s3ApiRequestSOAP, s3ApiRequestSOAPAllItems } from './GenericFunctions';",
+    "shows": "The node has its own local request helpers in the S3 folder."
+   },
+   {
+    "file": "packages/nodes-base/nodes/S3/S3.node.ts",
+    "line": 16,
+    "quote": "import { bucketFields, bucketOperations } from '../Aws/S3/V1/BucketDescription';",
+    "shows": "The node reuses the field descriptions of the AWS S3 V1 node."
+   },
+   {
+    "file": "packages/nodes-base/nodes/S3/S3.node.ts",
+    "line": 46,
+    "quote": "\"This node is for services that use the S3 standard, e.g. Minio or Digital Ocean Spaces. For AWS S3 use the 'AWS S3' node.\",",
+    "shows": "This node is a different product for S3-compatible services, not the AWS node."
+   },
+   {
+    "file": "packages/nodes-base/nodes/S3/S3.node.ts",
+    "line": 39,
+    "quote": "name: 's3',",
+    "shows": "The node uses its own 's3' credentials, not AWS credentials."
+   }
+  ],
+  "reason": "S3.node.ts has its own GenericFunctions, its own 's3' credentials and its own icon. It imports only shared UI descriptions and one helper from Aws/S3, so moving it would merge two separate nodes.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "S3 node reuses AWS S3 field descriptions; it is a separate node",
+  "explanation": "The S3 node is a different node for S3-compatible services such as Minio. It has its own credentials, icon and request helpers. It reuses the AWS S3 field descriptions on purpose. The file is not in the wrong folder.",
+  "suggested_fix": "Keep S3.node.ts in the S3 folder; optionally move the shared descriptions to a common folder.",
+  "analysis": {
+   "summary": "S3.node.ts is a separate node for S3-compatible services. It imports the field descriptions of the AWS S3 V1 node (Bucket, File, Folder) and the objectKeyPath helper. The Aws folder does not import from S3. The reuse avoids copied code. It does not show a wrong folder.",
+   "expected_direction": "The generic S3 node may depend on shared AWS S3 descriptions. The AWS node must not depend on the generic S3 node. This matches the facts.",
+   "targets": [
+    {
+     "target": "BucketDescription",
+     "assessment": "easy_to_move",
+     "reason": "S3.node.ts imports bucketFields and bucketOperations to build its own UI. This is reuse of data, not a sign of a wrong location.",
+     "change": "Keep it; optionally move it to a shared folder."
+    },
+    {
+     "target": "FileDescription",
+     "assessment": "easy_to_move",
+     "reason": "S3.node.ts imports fileFields and fileOperations as UI definitions for the same S3 operations.",
+     "change": "Keep it; optionally move it to a shared folder."
+    },
+    {
+     "target": "FolderDescription",
+     "assessment": "easy_to_move",
+     "reason": "S3.node.ts imports folderFields and folderOperations as UI definitions for the same S3 operations.",
+     "change": "Keep it; optionally move it to a shared folder."
+    },
+    {
+     "target": "utils",
+     "assessment": "easy_to_move",
+     "reason": "S3.node.ts imports objectKeyPath, a small helper that is not specific to AWS.",
+     "change": "Keep it; optionally move it to a shared S3 helper file."
+    }
+   ],
+   "start_with": "packages/nodes-base/nodes/S3/S3.node.ts",
+   "steps": [
+    "Keep S3.node.ts in the S3 folder.",
+    "Optionally create a shared folder for the S3 field descriptions.",
+    "If you create it, move BucketDescription, FileDescription and FolderDescription there.",
+    "Update the imports in S3.node.ts and the AWS S3 V1 node."
+   ],
+   "done_when": "No change is needed. If you do the optional refactor, S3.node.ts no longer imports from the Aws/S3/V1 folder.",
+   "worth_it": "The optional move makes the shared code easier to find for developers. It is a low-value change.",
+   "caveats": "The facts show only one importing file. I did not check whether the AWS S3 V1 node uses the same descriptions, so I cannot say how much code is shared."
+  }
+ }
+}

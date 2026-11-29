@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 3,
+    "comment": "This static import brings the localvc HashUtils class into programming, against the layering. Move HashUtils to a shared utility package that programming can use."
+   }
+  ]
+ }
+}

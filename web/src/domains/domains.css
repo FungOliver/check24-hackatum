@@ -51,6 +51,15 @@ h1 { margin: 0; font-size: clamp(36px, 5vw, 56px); line-height: 1.07; font-weigh
 .err, .empty { background: var(--tile); border-radius: 18px; padding: 22px 26px; text-align: center; color: var(--soft); }
 .muted { color: var(--soft); font-size: 14px; margin: 0 0 10px; }
 
+/* report pages: a short header, so the content starts near the top */
+.phead.compact { padding-top: 28px; }
+.compact .repotabs { margin-bottom: 20px; }
+.compact .eyebrow { margin-bottom: 4px; font-size: 15px; }
+.compact h1 { font-size: clamp(28px, 3.5vw, 38px); }
+.compact .sub { margin-top: 8px; font-size: 16px; }
+.compact ~ .igroup, .compact ~ .empty { margin-top: 28px; }
+.compact ~ .igroup + .igroup { margin-top: 10px; }
+
 /* issue list */
 .issues { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
 .issues > li { background: #fff; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; transition: box-shadow 0.25s, transform 0.25s; }
@@ -73,6 +82,7 @@ h1 { margin: 0; font-size: clamp(36px, 5vw, 56px); line-height: 1.07; font-weigh
 .body p { margin: 0 0 12px; font-size: 17px; line-height: 1.5; color: #333336; }
 .summary { font-weight: 600; color: var(--ink) !important; }
 .fix { background: var(--tile); border-radius: 14px; padding: 14px 18px; }
+.body p.why { font-size: 14px; color: var(--soft); }
 .more { display: inline-block; margin-top: 6px; font-size: 17px; }
 
 /* issue detail */
@@ -124,6 +134,12 @@ tr.focus td:last-child { border-radius: 0 10px 10px 0; }
 .seg { display: inline-flex; background: #e8e8ed; border-radius: 999px; padding: 3px; }
 .seg button { all: unset; cursor: pointer; padding: 5px 16px; font-size: 13px; border-radius: 999px; color: var(--ink); transition: background 0.2s; }
 .seg button.on { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); font-weight: 500; }
+.seg a { padding: 5px 16px; font-size: 13px; border-radius: 999px; color: var(--ink); transition: background 0.2s; }
+.seg a:hover { text-decoration: none; background: rgba(255, 255, 255, 0.5); }
+.seg a.on { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); font-weight: 500; }
+/* switch between the analyses of one repository (RepoTabs), above the page title */
+.repotabs { margin: 0 0 28px; }
+.repotabs a { padding: 7px 20px; font-size: 15px; }
 .legend { font-size: 13px; color: var(--soft); margin: 4px 0 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .sw { display: inline-block; width: 12px; height: 12px; border-radius: 4px; }
 .sw.red { background: #f4b4b4; border: 2px solid #c62828; }
@@ -132,11 +148,108 @@ tr.focus td:last-child { border-radius: 0 10px 10px 0; }
 .graph { height: 540px; border-radius: 16px; background: #fff; }
 .graph-tip { font-size: 13px; color: var(--soft); margin-top: 10px; min-height: 18px; }
 
+/* drift: trend chips, sparklines, repository tiles, issue history, resolved pairs. One accent colour for data; states
+   carry an arrow and a word, never colour alone. */
+.trend { padding: 3px 10px; border-radius: 999px; font-weight: 500; background: var(--tile); color: var(--soft); white-space: nowrap; }
+.trend.new, .trend.growing { background: #ffe5e7; color: #c1001a; }
+.trend.shrinking { background: #e3f6e8; color: #1b7a36; }
+.spark { flex: none; display: block; overflow: visible; }
+.head .spark { margin-right: 4px; }
+.igroup + .igroup { margin-top: 10px; }
+.gtitle { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; margin: 34px 0 14px 4px; }
+.gtitle span { font-size: 15px; font-weight: 400; color: var(--soft); margin-left: 6px; }
+.drift-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: -12px 0 8px; }
+.dtile { background: var(--tile); border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; }
+.tlabel { font-size: 13px; color: var(--soft); }
+.tvalue { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.tdelta { font-size: 13px; font-weight: 500; }
+.tdelta.bad { color: #c1001a; }
+.tdelta.good { color: #006c10; }
+.tdelta.same { color: var(--soft); }
+.dtile .spark { margin: 4px 0 2px; }
+.tsub { font-size: 13px; color: var(--soft); line-height: 1.4; }
+.dnote { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--soft); }
+.history .card-head h2 { margin-bottom: 8px; }
+.history .card-head .trend { font-size: 13px; }
+.history h3 { font-size: 17px; font-weight: 600; margin: 24px 0 6px; }
+.hchart { position: relative; margin: 10px 0 4px; background: #fff; border-radius: 16px; padding: 14px 10px 6px; }
+.hchart svg { display: block; width: 100%; height: auto; outline: none; border-radius: 10px; }
+.hchart svg:focus-visible { box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.35); }
+.hchart .tick { font-size: 11px; fill: #6e6e73; font-variant-numeric: tabular-nums; }
+.hchart .endlabel { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.htip {
+  position: absolute; top: 4px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  display: flex; flex-direction: column; gap: 1px; padding: 7px 11px; border-radius: 10px;
+  background: #fff; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.14); font-size: 12px; color: var(--soft);
+}
+.htip strong { font-size: 15px; color: var(--ink); }
+.hnote { font-size: 13px !important; color: var(--soft); margin: 8px 0 0 !important; }
+.linkish { all: unset; cursor: pointer; color: var(--blue); }
+.linkish:hover { text-decoration: underline; }
+.htable { max-height: 260px; margin-top: 10px; }
+.origin { background: #fff; border-radius: 14px; overflow: hidden; }
+.origin td, .origin th { padding-left: 14px; }
+.origin .pr { font-size: 12px; color: var(--soft); }
+.origin .when { white-space: nowrap; color: var(--soft); }
+.resolved { margin-top: 56px; }
+.resolved h2 { font-size: 28px; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 6px; }
+.sub2 { margin: 0 0 18px; color: var(--soft); font-size: 17px; }
+.resolved ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.resolved li { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 18px; }
+.resolved li > div { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.resolved li strong { font-size: 17px; }
+.resolved .muted { margin: 0; }
+.sw.more { background: #dc3c3d; }
+.sw.less { background: #0aac23; }
+.card-head .cmp { margin-left: auto; }
+.legend.plain { display: block; line-height: 1.8; }
+.legend.plain .sw { vertical-align: -1px; margin: 0 3px 0 5px; }
+
+/* repository cards (start page and "Analysed repositories") */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.rcard {
+  display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: 18px;
+  background: #fff; border: 1px solid #e5e5ea; color: var(--ink) !important;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.rcard:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.09); }
+.rcard strong { font-size: 21px; letter-spacing: -0.01em; }
+.rcard span { color: var(--soft); font-size: 14px; }
+.rcard .count { margin-top: 10px; color: var(--blue); font-size: 15px; }
+.rcard { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; text-decoration: none !important; }
+.repo-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; margin-top: 44px; }
+.repo-grid .rcard { min-height: 150px; padding: 26px; border-radius: 22px; }
+.rcard.newcard { background: var(--tile); border: 2px dashed #d2d2d7; justify-content: center; align-items: center; text-align: center; }
+.rcard.newcard:hover { border-color: var(--blue); }
+.rcard .plus { font-size: 34px; line-height: 1; color: var(--blue) !important; font-weight: 300; }
+
+/* footer on every page */
+.sitefoot {
+  max-width: 1080px; margin: 0 auto; padding: 26px 22px 40px; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--soft);
+}
+.footlinks { display: flex; gap: 20px; }
+.footlinks a { color: var(--ink); opacity: 0.8; }
+.footlinks a:hover { opacity: 1; }
+
 @media (max-width: 800px) {
   .two { grid-template-columns: 1fr; }
+  .drift-strip { grid-template-columns: 1fr; }
+  .head .spark { display: none; }
+  .card-head { flex-wrap: wrap; }
   .body { padding: 0 22px 22px; }
   .head { padding: 18px; gap: 12px; }
   .details-btn { display: none; }
   .card { padding: 22px; }
   .phead { padding-top: 48px; }
+  .phead.compact { padding-top: 20px; }
 }
+
+/* repo map (RepoMap): the largest folders and their imports; not shown on a page at present */
+.repomap { margin: 0 0 30px; }
+.repomap .gtitle { margin-top: 0; }
+.repomap .muted { margin: 0 0 8px 4px; }
+.repomap .graph-wrap { border: 1px solid var(--line); border-radius: 22px; padding: 8px 14px 12px; }
+.mapgraph { height: 520px; }
+.maplink { all: unset; cursor: pointer; color: var(--blue); margin-right: 12px; }
+.maplink:hover { text-decoration: underline; }

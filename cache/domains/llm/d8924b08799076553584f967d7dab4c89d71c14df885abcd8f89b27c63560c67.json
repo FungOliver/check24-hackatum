@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Engine integration code spans three packages through public entry points",
+  "explanation": "The cli package and the compatibility package import only the public index of @n8n/engine. The cli package also imports the public index of the compatibility package. All imports go in the expected direction.",
+  "suggested_fix": "Keep the imports through the public index files; no change is needed in @n8n/engine, cli or @n8n/node-engine-compatibility."
+ }
+}

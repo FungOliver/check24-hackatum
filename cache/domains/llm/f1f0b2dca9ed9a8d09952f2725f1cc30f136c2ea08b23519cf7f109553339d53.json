@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 80,
+    "comment": "Line 80 uses QuizBatch in an exercise service, so exercise depends on quiz. Add a generic hook and move the batch logic to quiz."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 80,
+    "comment": "Line 80 passes a QuizExercise into the exercise lifecycle, which breaks the layering. Replace the parameter with a generic exercise type."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 81,
+    "comment": "Line 81 compares a quiz mode in an exercise service, so exercise knows quiz rules. Move this check to a quiz hook."
+   }
+  ]
+ }
+}

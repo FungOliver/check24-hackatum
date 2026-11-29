@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 90,
+    "comment": "This generic form uses an OIDC constant, which goes against the layering. Move LOGIN_HINT_PARAM to a neutral class and import it there."
+   }
+  ]
+ }
+}

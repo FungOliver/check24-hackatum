@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Theme tools and test helpers use the public theme API",
+  "explanation": "The mui-to-bui and test-utils modules each import once from the published index of the theme module. This is normal use of a public API, so the code is not scattered by mistake.",
+  "suggested_fix": "Keep the current structure; if the team wants, group convertMuiToBuiTheme.ts and appWrappers.tsx near the theme module."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "CMS adapter handlers implement the CmsPage and CmsPageCategory domain contracts",
+  "explanation": "Adapter/CMS imports handler interfaces, queries, and exceptions from both domain modules. This is the normal layering: the adapter implements the domain contracts. The small import from CmsPage to CmsPageCategory is also normal.",
+  "suggested_fix": "Keep the structure; optionally group CmsPage and CmsPageCategory code together if the team wants one CMS module."
+ }
+}

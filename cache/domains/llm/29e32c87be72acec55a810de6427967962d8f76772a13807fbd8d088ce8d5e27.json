@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 387,
+    "comment": "This line creates a resources class in protocol code, against the layering. Move LogoutSessionCodeChecks to a neutral package."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 387,
+    "comment": "This line uses a resources class in protocol code, against the layering. Move SessionCodeChecks to a neutral package."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 101,
+    "comment": ""
+   }
+  ]
+ }
+}

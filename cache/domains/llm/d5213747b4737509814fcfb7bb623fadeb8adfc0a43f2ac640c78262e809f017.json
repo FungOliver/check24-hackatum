@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 71,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 69,
+    "comment": "Field injects GitService directly, coupling programming to localvc. Define a Git operations interface in programming. Let GitService implement it."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 210,
+    "comment": "Method parameter uses localvc-specific URI type, coupling programming to localvc. Use VcsRepositoryUri instead and create the localvc subtype in localvc."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 67,
+    "comment": "Optional field couples programming to localvc interface. Move the interface to programming. Remove the Javadoc import in VersionControlException."
+   }
+  ]
+ }
+}

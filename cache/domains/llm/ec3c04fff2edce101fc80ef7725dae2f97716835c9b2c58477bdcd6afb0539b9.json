@@ -1,0 +1,76 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Checkout/Payment/DataAbstractionLayer/PaymentMethodValidator.php",
+    "line": 35,
+    "quote": "PreWriteValidationEvent::class => 'validate',",
+    "shows": "The Checkout validator subscribes to the generic framework write event."
+   },
+   {
+    "file": "src/Core/Checkout/Payment/DataAbstractionLayer/PaymentMethodValidator.php",
+    "line": 41,
+    "quote": "foreach ($this->writeOutcome->touchedRows($event->getCommandsForEntity(PaymentMethodDefinition::ENTITY_NAME), ['plugin_id']) as $paymentMethod) {",
+    "shows": "The domain rule is in Checkout. The framework only gives the event and the row helper."
+   },
+   {
+    "file": "src/Core/System/Language/LanguageValidator.php",
+    "line": 53,
+    "quote": "PostWriteValidationEvent::class => 'postValidate',",
+    "shows": "The System validator also uses the framework event as an extension point."
+   },
+   {
+    "file": "src/Core/Checkout/Promotion/Validator/PromotionValidator.php",
+    "line": 90,
+    "quote": "private function validatePromotion(OutcomeRow $promotion): ConstraintViolationList",
+    "shows": "OutcomeRow is a framework data object used by domain validation."
+   }
+  ],
+  "reason": "The validators subscribe to PreWriteValidationEvent and use WriteOutcome and OutcomeRow from the framework. No framework code imports the domain validators.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Validators use DataAbstractionLayer write events as designed",
+  "explanation": "Checkout and System validators subscribe to DataAbstractionLayer write events and use its helper classes. Domain code hooks into the generic write process. The imports run from domain to framework, which is the expected direction.",
+  "suggested_fix": "Keep the structure; make no change to the validators or the DataAbstractionLayer validation classes.",
+  "analysis": {
+   "summary": "Validators in Checkout and System import event and helper classes from the DataAbstractionLayer. They subscribe to PreWriteValidationEvent or PostWriteValidationEvent and then apply domain rules. The direction is domain to framework. The framework does not know the domain validators.",
+   "expected_direction": "Domain modules (Checkout, System) depend on the DataAbstractionLayer. The framework offers the write events and the domain code subscribes to them.",
+   "targets": [
+    {
+     "target": "PreWriteValidationEvent",
+     "assessment": "inherent_to_design",
+     "reason": "Every validator subscribes to this event to check data before a write. It is the extension point of the write process.",
+     "change": "Keep it; it is a published API."
+    },
+    {
+     "target": "WriteOutcome",
+     "assessment": "inherent_to_design",
+     "reason": "Validators receive it in the constructor and call touchedRows to read the changed rows.",
+     "change": "Keep it as the shared framework helper."
+    },
+    {
+     "target": "OutcomeRow",
+     "assessment": "inherent_to_design",
+     "reason": "It is the row type that validator methods receive, for example in DocumentBaseConfigValidator and PromotionValidator.",
+     "change": "Keep it as the shared framework type."
+    },
+    {
+     "target": "EntityDeleteEvent",
+     "assessment": "inherent_to_design",
+     "reason": "EntityDeleteEventHelper in System wraps this framework event. It must know the event type.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/Checkout/Payment/DataAbstractionLayer/PaymentMethodValidator.php",
+   "steps": [
+    "Make no code change to the validators.",
+    "Keep the validation event classes in the DataAbstractionLayer.",
+    "Tell the team that these imports are expected."
+   ],
+   "done_when": "No change is needed. The imports stay and run only from domain modules to the DataAbstractionLayer.",
+   "worth_it": "A change gives no benefit. Moving the classes would hide the real layering and break the published API.",
+   "caveats": "The facts show only import counts and a few usages. The co-change grouping may reflect shared history, not a design problem. WriteOutcome is not marked as published API, yet many modules use it."
+  }
+ }
+}

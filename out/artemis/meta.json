@@ -1,0 +1,194 @@
+{
+ "repo": "artemis",
+ "url": "https://github.com/ls1intum/Artemis",
+ "sha": "d8fc4519563de28366e80edd77d2020a2c7a5157",
+ "commit_date": "2026-11-27",
+ "window": {
+  "since": "2025-11-27",
+  "until": "2026-11-27",
+  "months": 12
+ },
+ "generator": "codejudge 0.1.0",
+ "counts": {
+  "files": 6653,
+  "loc": 538021,
+  "modules": 70,
+  "file_edges": 36833,
+  "module_edges": 772,
+  "commits": 1898,
+  "skipped_bulk_commits": 291,
+  "skipped_bot_commits": 0,
+  "bugfix_commits": 463,
+  "ai_marked_commits": 85,
+  "findings": 618,
+  "issues": 403
+ },
+ "architecture": {
+  "java": {
+   "modules": 35,
+   "module_dependencies": 412,
+   "largest_cycle": 33,
+   "largest_cycle_modules": [
+    "java/(root files)",
+    "java/account",
+    "java/admin",
+    "java/aiworker",
+    "java/assessment",
+    "java/athena",
+    "java/atlas",
+    "java/buildagent",
+    "java/calendar",
+    "java/communication",
+    "java/config",
+    "java/core",
+    "java/course",
+    "java/deimos",
+    "java/exam",
+    "java/exercise",
+    "java/fileupload",
+    "java/globalsearch",
+    "java/hyperion",
+    "java/iris",
+    "java/jenkins",
+    "java/lecture",
+    "java/localci",
+    "java/localvc",
+    "java/lti",
+    "java/modeling",
+    "java/notification",
+    "java/plagiarism",
+    "java/programming",
+    "java/quiz",
+    "java/text",
+    "java/tutorialgroup",
+    "java/videosource"
+   ],
+   "mutual_pairs": 152,
+   "foundation": [
+    "java/core"
+   ]
+  },
+  "typescript": {
+   "modules": 35,
+   "module_dependencies": 360,
+   "largest_cycle": 33,
+   "largest_cycle_modules": [
+    "typescript/(root files)",
+    "typescript/account",
+    "typescript/admin",
+    "typescript/aiworker",
+    "typescript/assessment",
+    "typescript/atlas",
+    "typescript/calendar",
+    "typescript/communication",
+    "typescript/core",
+    "typescript/course",
+    "typescript/editor",
+    "typescript/exam",
+    "typescript/exercise",
+    "typescript/fileupload",
+    "typescript/foundation",
+    "typescript/hyperion",
+    "typescript/iris",
+    "typescript/lecture",
+    "typescript/localci",
+    "typescript/localvc",
+    "typescript/logos",
+    "typescript/lti",
+    "typescript/modeling",
+    "typescript/notification",
+    "typescript/plagiarism",
+    "typescript/presentation",
+    "typescript/programming",
+    "typescript/quiz",
+    "typescript/shared",
+    "typescript/sharing",
+    "typescript/text",
+    "typescript/tutorialgroup",
+    "typescript/videosource"
+   ],
+   "mutual_pairs": 116,
+   "foundation": [
+    "typescript/core",
+    "typescript/foundation"
+   ]
+  }
+ },
+ "detected": {
+  "excluded": {
+   "dir:test": 2556,
+   "test": 1602,
+   "generated header": 440,
+   "dir:scripts/docs": 154,
+   "dir:resources": 116,
+   "story": 46,
+   "dir:documentation": 43,
+   "dir:.github": 21,
+   "dir:example": 18,
+   "tooling": 14,
+   "dir:.storybook": 14,
+   "dir:build": 6,
+   "dir:i18n": 4,
+   "dir:demo": 4,
+   "dir:external": 2,
+   "dir:testing": 1,
+   "dir:scripts": 1,
+   "declaration": 1,
+   "dir:assets": 1
+  },
+  "languages": {
+   "java": {
+    "files": 4291,
+    "loc": 305109
+   },
+   "javascript": {
+    "files": 28,
+    "loc": 2776
+   },
+   "typescript": {
+    "files": 2334,
+    "loc": 230136
+   }
+  },
+  "modules": "auto",
+  "sides": {
+   "java": {
+    "languages": [
+     "java"
+    ],
+    "files": 4291,
+    "loc": 305109,
+    "trunk": "src/main/java/de/tum/cit/aet/artemis",
+    "modules": 35
+   },
+   "typescript": {
+    "languages": [
+     "javascript",
+     "typescript"
+    ],
+    "files": 2362,
+    "loc": 232912,
+    "trunk": "src/main/webapp/app",
+    "modules": 35
+   }
+  },
+  "layers": {
+   "java": [
+    "presentation",
+    "application",
+    "persistence",
+    "domain"
+   ]
+  }
+ },
+ "llm": {
+  "model": "claude-opus-5-5",
+  "calls": 12,
+  "input_tokens": 58478,
+  "output_tokens": 12109,
+  "cost_usd": 0.4974,
+  "refusals": 0,
+  "claims_total": 39,
+  "claims_verified": 39
+ }
+}

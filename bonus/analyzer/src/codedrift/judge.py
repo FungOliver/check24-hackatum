@@ -22,7 +22,7 @@ MODEL = "claude-opus-5-5"
 PRICE_PER_MTOK = {
     "claude-opus-5-5": (4.0, 20.0),
     "claude-sonnet-5-5": (2.0, 10.0),
-    "claude-haiku-5-5": (0.12, 0.59),
+    "claude-haiku-5-5": (0.10, 0.50),
 }
 MAX_EXCERPT_LINES = 260
 
@@ -493,8 +493,8 @@ async def _run_judge_async(b: BonusAnalysis, judge: CachedJudge) -> tuple[dict[s
     return intents, verdict_out
 
 
-def run_bonus_judge(b: BonusAnalysis, budget: float = 10.0, offline: bool = False) -> dict:
-    judge = CachedJudge(budget_usd=budget, offline=offline)
+def run_bonus_judge(b: BonusAnalysis, budget: float = 10.0, offline: bool = False, model: str = MODEL) -> dict:
+    judge = CachedJudge(budget_usd=budget, model=model, offline=offline)
     intents, verdict_out = asyncio.run(_run_judge_async(b, judge))
     s = judge.stats
     claims_total = sum(len(x["claims"]) for x in intents.values())

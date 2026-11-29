@@ -1,0 +1,63 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/SalesChannel/SuccessResponse.php",
+    "line": 12,
+    "quote": "class SuccessResponse extends StoreApiResponse",
+    "shows": "The class is a generic Store API response with no checkout logic."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/SuccessResponse.php",
+    "line": 11,
+    "quote": "#[Package('framework')]",
+    "shows": "The class belongs to the framework package, not to Checkout."
+   },
+   {
+    "file": "src/Core/Content/Newsletter/SalesChannel/NewsletterConfirmRoute.php",
+    "line": 28,
+    "quote": "use Shopware\\Core\\System\\SalesChannel\\SuccessResponse;",
+    "shows": "Newsletter also uses SuccessResponse, so it is not only a Checkout class."
+   },
+   {
+    "file": "src/Core/Content/Product/SalesChannel/Review/ProductReviewSaveRoute.php",
+    "line": 29,
+    "quote": "use Shopware\\Core\\System\\SalesChannel\\NoContentResponse;",
+    "shows": "Product review also uses NoContentResponse."
+   }
+  ],
+  "reason": "SuccessResponse extends StoreApiResponse, has no checkout logic, and Content modules (Newsletter, Product review) import it too. It is a shared framework-level class.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Generic Store API responses correctly live in System SalesChannel",
+  "explanation": "SuccessResponse and NoContentResponse are generic Store API response types. Checkout, Newsletter and Product routes all use them. They belong to the shared sales channel layer in System, so the coupling is intended.",
+  "suggested_fix": "Keep SuccessResponse and NoContentResponse in System; do not move them into Checkout.",
+  "analysis": {
+   "summary": "Checkout routes import SuccessResponse and NoContentResponse from System. These classes are generic Store API responses. They hold no checkout logic. Other modules, such as Newsletter and Product, import them too.",
+   "expected_direction": "Domain modules such as Checkout depend on the shared System sales channel layer. System must not depend on Checkout. This is the current direction.",
+   "targets": [
+    {
+     "target": "SuccessResponse",
+     "assessment": "inherent_to_design",
+     "reason": "It extends StoreApiResponse and returns a fixed success flag. Newsletter routes also import it.",
+     "change": "Keep it in System, next to StoreApiResponse."
+    },
+    {
+     "target": "NoContentResponse",
+     "assessment": "inherent_to_design",
+     "reason": "It is a generic empty response. Newsletter and Product review routes also import it.",
+     "change": "Keep it in System, next to StoreApiResponse."
+    }
+   ],
+   "start_with": "src/Core/System/SalesChannel/SuccessResponse.php",
+   "steps": [
+    "Keep both classes in the System SalesChannel folder.",
+    "Do not add imports from System to Checkout."
+   ],
+   "done_when": "No change is needed. System has no import from Checkout.",
+   "worth_it": "Moving the classes would make Newsletter and Product depend on Checkout. That is a worse layering.",
+   "caveats": "The facts count only Checkout and System. I found the Content imports with a search, and the list may be incomplete."
+  }
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Content/MailTemplate/Service/MailDataSimulator.php",
+    "line": 149,
+    "quote": "if (!is_a($eventClass, MailAware::class, true)) {",
+    "shows": "The class works on mail-aware flow events, which is mail domain logic."
+   },
+   {
+    "file": "src/Core/Content/MailTemplate/Service/MailDataSimulator.php",
+    "line": 122,
+    "quote": "private readonly BusinessEventCollector $businessEventCollector,",
+    "shows": "The class depends on the flow event collector, not only on the DAL."
+   },
+   {
+    "file": "src/Core/Content/MailTemplate/Service/MailDataSimulator.php",
+    "line": 123,
+    "quote": "private readonly DefinitionInstanceRegistry $definitionRegistry,",
+    "shows": "The DAL is used as a service to look up entity definitions."
+   },
+   {
+    "file": "src/Core/Content/MailTemplate/Service/MailTemplateService.php",
+    "line": 37,
+    "quote": "private readonly MailDataSimulator $mailDataSimulator,",
+    "shows": "MailTemplateService uses the simulator, so it is part of the mail module."
+   }
+  ],
+  "reason": "The file uses mail and flow concepts (BusinessEventCollector, MailAware, mail events). The DAL imports only support a field-type switch. No DAL code imports MailTemplate.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "MailDataSimulator correctly stays in MailTemplate and uses the DAL",
+  "explanation": "MailDataSimulator builds sample data for mail templates. It reads entity and field classes to make fake values. The imports follow the normal direction, from a domain service to the framework layer. The file is mail logic, so it must not move.",
+  "suggested_fix": "Keep MailDataSimulator in Content/MailTemplate; optionally move the field-to-value switch into a small helper class.",
+  "analysis": {
+   "summary": "MailDataSimulator creates fake data for mail template previews. It imports 64 DAL classes, mostly Field types, to choose a fake value for each field. The direction is from a domain service to the framework layer. The DAL does not import MailTemplate.",
+   "expected_direction": "Content/MailTemplate depends on Framework/DataAbstractionLayer. This is the normal layering, because a domain service uses framework classes.",
+   "targets": [
+    {
+     "target": "EntityDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "The simulator reads definitions through DefinitionInstanceRegistry to find fields and associations.",
+     "change": "Keep it; the simulator needs the entity metadata."
+    },
+    {
+     "target": "AssociationField",
+     "assessment": "inherent_to_design",
+     "reason": "The simulator checks field types with instanceof to make fake values and to follow associations.",
+     "change": "Keep it; the field type switch needs these classes."
+    }
+   ],
+   "start_with": "src/Core/Content/MailTemplate/Service/MailDataSimulator.php",
+   "steps": [
+    "Keep MailDataSimulator in Content/MailTemplate.",
+    "Optionally move the field-type switch into a small helper class in the same module.",
+    "Keep the MailDataSimulatorFieldEvent extension point for other field types."
+   ],
+   "done_when": "No change is needed. Optionally, the long import list sits in a helper class, not in MailDataSimulator.",
+   "worth_it": "A move would put mail logic in the framework layer and make the framework depend on mail concepts. A helper class only makes the file shorter.",
+   "caveats": "The file is large (730 lines). The facts do not show whether a helper split is worth the work."
+  }
+ }
+}

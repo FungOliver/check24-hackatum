@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/resources/ConfigResource.java",
+    "line": 24,
+    "quote": "DefaultConfigRepository defaultConfigRepository;",
+    "shows": "The resource layer injects the db repository, which is the expected direction."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/resources/ConfigResource.java",
+    "line": 47,
+    "quote": "return new jUserConfig(defaultConfigRepository.findById(0L), config, frontendOidc, legalNotice, privacyPolicy);",
+    "shows": "The resource maps entities to the transfer object jUserConfig."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserConfig.java",
+    "line": 17,
+    "quote": "public jUserConfig(DefaultConfig defConfig, Config config, String auth_config, String legalNotice,",
+    "shows": "The DTO takes the entities only in its constructor to copy values. It does not call the repositories."
+   }
+  ],
+  "reason": "ConfigResource injects the repositories and builds the DTO jUserConfig. jUserConfig only reads the entities in its constructor. All imports go from resources, model or startup to db.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Config files in several modules follow normal layering",
+  "explanation": "The REST resource, the transfer object and the startup class all use the config entities and repositories in db. The imports go from upper layers to db. No import goes back against this direction.",
+  "suggested_fix": "Keep the structure; optionally make jUserConfig independent of the entities by passing plain values to its constructor.",
+  "analysis": {
+   "summary": "ConfigResource, jUserConfig and Defaults all work with the same config data: Config, DefaultConfig and their repositories in db. The resource and startup class use the repositories. The DTO jUserConfig copies values from the entities in its constructor. All imports go from upper layers to db.",
+   "expected_direction": "resources, model/user and startup depend on db. This is the normal layering, and db does not import any of them.",
+   "targets": [
+    {
+     "target": "Config",
+     "assessment": "inherent_to_design",
+     "reason": "ConfigResource loads and creates Config. jUserConfig reads its language value in the constructor.",
+     "change": "Keep it; the resource must know the entity."
+    },
+    {
+     "target": "DefaultConfig",
+     "assessment": "easy_to_move",
+     "reason": "jUserConfig reads title, language and admin flag from DefaultConfig in its constructor. The resource also changes it.",
+     "change": "Optionally pass plain values to the jUserConfig constructor instead of the entity."
+    },
+    {
+     "target": "ConfigRepository",
+     "assessment": "inherent_to_design",
+     "reason": "ConfigResource uses it to find and save the user config.",
+     "change": "Keep it; a resource normally uses repositories."
+    },
+    {
+     "target": "DefaultConfigRepository",
+     "assessment": "inherent_to_design",
+     "reason": "ConfigResource and Defaults use it to read and write the default config.",
+     "change": "Keep it; both callers are in upper layers."
+    }
+   ],
+   "start_with": "src/main/java/de/secretj12/turnierplaner/model/user/jUserConfig.java",
+   "steps": [
+    "Check if other DTOs in model/user also take entities in constructors.",
+    "If not, change the jUserConfig constructor to take plain values.",
+    "Do the mapping from entities to values in ConfigResource.",
+    "Leave ConfigResource and Defaults in their current modules."
+   ],
+   "done_when": "Optional: jUserConfig no longer imports Config and DefaultConfig. If you do nothing, the code stays valid.",
+   "worth_it": "The gain is small. A DTO without entity imports is easier to test and to reuse.",
+   "caveats": "I did not read Defaults.java or other DTOs. The facts show only that it uses DefaultConfigRepository. The scattered group is a result of normal layering, not a design fault."
+  }
+ }
+}

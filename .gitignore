@@ -19,3 +19,6 @@ radar-data/
 
 # domains: parse cache (rebuilt from git); LLM answers in cache/domains/llm/ are committed
 cache/domains/facts.sqlite
+
+# code drift (before/after March 2025): written on request by `domains serve` / `domains codedrift <repo>`
+web/public/domains-data/codedrift/

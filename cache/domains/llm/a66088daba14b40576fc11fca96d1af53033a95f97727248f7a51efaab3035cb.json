@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 34,
+    "comment": "Line 34 calls Checkout's EmailIdnConverter, so the data layer depends on Checkout. Move EmailIdnConverter to a framework utility namespace."
+   }
+  ]
+ }
+}

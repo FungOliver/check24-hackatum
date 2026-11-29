@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "DataAbstractionLayer imports Api classes, against the usual layering",
+  "explanation": "Api imports DataAbstractionLayer 245 times, which is the expected direction. The 25 back imports use AdminApiSource, SyncOperation and ACL validators. Some are inherent to the design, but the facts do not show if all are needed.",
+  "suggested_fix": "Move AdminApiSource and SyncOperation to a shared place, or use an interface in DataAbstractionLayer, so it does not import Api."
+ }
+}

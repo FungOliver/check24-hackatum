@@ -1,0 +1,63 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserConfig.java",
+    "line": 17,
+    "quote": "public jUserConfig(DefaultConfig defConfig, Config config, String auth_config, String legalNotice,",
+    "shows": "The constructor maps db entities to the DTO fields."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserConfig.java",
+    "line": 7,
+    "quote": "private String title;",
+    "shows": "The class is a plain data holder for the user API."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserCourt.java",
+    "line": 3,
+    "quote": "import de.secretj12.turnierplaner.db.entities.Court;",
+    "shows": "A sibling DTO imports its db entity in the same way."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserPlayer.java",
+    "line": 3,
+    "quote": "import de.secretj12.turnierplaner.db.entities.Player;",
+    "shows": "The pattern repeats across the whole model/user module."
+   }
+  ],
+  "reason": "The class holds plain JSON fields with getters and setters. Its constructor copies data from db entities. This is the same pattern as every other jUser* class, so it does not belong in db.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "jUserConfig is a user DTO that maps from db entities",
+  "explanation": "jUserConfig is a transfer object for the user API. Its constructor reads values from the Config and DefaultConfig entities. All sibling DTO classes in model/user do the same. The placement is correct.",
+  "suggested_fix": "Keep jUserConfig in model/user; no move is needed.",
+  "analysis": {
+   "summary": "jUserConfig is a data transfer object in model/user. Its constructor copies values from the Config and DefaultConfig entities in db. The db module does not import model/user. The direction is the normal one: API models depend on entities.",
+   "expected_direction": "model/user depends on db. The db entities must not know the API models. This is the current state.",
+   "targets": [
+    {
+     "target": "Config",
+     "assessment": "inherent_to_design",
+     "reason": "The constructor reads the language from Config when it exists. This is a normal mapping from entity to DTO.",
+     "change": "Keep it; the DTO must read the entity."
+    },
+    {
+     "target": "DefaultConfig",
+     "assessment": "inherent_to_design",
+     "reason": "The constructor reads title, language and admin verification from DefaultConfig. This is a normal mapping.",
+     "change": "Keep it; the DTO must read the entity."
+    }
+   ],
+   "start_with": "src/main/java/de/secretj12/turnierplaner/model/user/jUserConfig.java",
+   "steps": [
+    "Keep jUserConfig in model/user.",
+    "Do not move it to db."
+   ],
+   "done_when": "No change is needed. jUserConfig stays in model/user with the other jUser* classes.",
+   "worth_it": "A move to db would mix API models with entities. It would break the pattern that all other jUser* classes follow.",
+   "caveats": "An optional later change is a static factory method or a mapper class. This would remove the db import from the DTO. It is a style choice, not a fix for a fault."
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Legacy entity classes use Addon theme and module managers by design",
+  "explanation": "Addon imports classes 14 times, which is the expected direction. The 6 back imports come from Language, Shop, LocalizationPack and PaymentModule. They call theme and module manager builders, which entity classes in this legacy design need.",
+  "suggested_fix": "No change is required; if needed, hide ThemeManagerBuilder and ModuleManagerBuilder behind one interface that Language, Shop and PaymentModule use."
+ }
+}

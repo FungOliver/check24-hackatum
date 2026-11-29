@@ -1,0 +1,336 @@
+{
+ "modules": [
+  {
+   "id": "javascript//(files)",
+   "name": "/(files)",
+   "side": "javascript",
+   "files": 1,
+   "loc": 2,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 0,
+   "fan_out": 1,
+   "pain": 0.0,
+   "purpose": "Tiny root entry file, likely re-exporting the main library module."
+  },
+  {
+   "id": "javascript/application",
+   "name": "application",
+   "side": "javascript",
+   "files": 1,
+   "loc": 262,
+   "commits": 3,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 1,
+   "fan_out": 2,
+   "pain": 2.36,
+   "purpose": "App object: settings, middleware mounting, routing delegation, rendering, and starting the HTTP server."
+  },
+  {
+   "id": "javascript/express",
+   "name": "express",
+   "side": "javascript",
+   "files": 1,
+   "loc": 34,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 1,
+   "fan_out": 3,
+   "pain": 0.0,
+   "purpose": "Factory that creates applications and exposes request, response, router, and built-in middleware."
+  },
+  {
+   "id": "javascript/request",
+   "name": "request",
+   "side": "javascript",
+   "files": 1,
+   "loc": 154,
+   "commits": 5,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 1,
+   "fan_out": 0,
+   "pain": 3.21,
+   "purpose": "Extends Node's incoming request with helpers for headers, content negotiation, IP, host, protocol."
+  },
+  {
+   "id": "javascript/response",
+   "name": "response",
+   "side": "javascript",
+   "files": 1,
+   "loc": 479,
+   "commits": 9,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 1,
+   "fan_out": 1,
+   "pain": 8.36,
+   "purpose": "Extends Node's server response with send, json, redirect, cookies, file sending, rendering helpers."
+  },
+  {
+   "id": "javascript/utils",
+   "name": "utils",
+   "side": "javascript",
+   "files": 1,
+   "loc": 120,
+   "commits": 2,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 2,
+   "fan_out": 0,
+   "pain": 1.0,
+   "purpose": "Shared helpers: ETag generation, query parser and trust-proxy compilation, content-type handling."
+  },
+  {
+   "id": "javascript/view",
+   "name": "view",
+   "side": "javascript",
+   "files": 1,
+   "loc": 90,
+   "commits": 0,
+   "foundation": false,
+   "has_api": false,
+   "enforced": false,
+   "fan_in": 1,
+   "fan_out": 0,
+   "pain": 0.0,
+   "purpose": "Locates template files and invokes the configured template engine to render them."
+  }
+ ],
+ "module_edges": [
+  {
+   "source": "javascript//(files)",
+   "target": "javascript/express",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "javascript/application",
+   "target": "javascript/utils",
+   "weight": 4,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "javascript/application",
+   "target": "javascript/view",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "javascript/express",
+   "target": "javascript/application",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "javascript/express",
+   "target": "javascript/request",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "javascript/express",
+   "target": "javascript/response",
+   "weight": 1,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  },
+  {
+   "source": "javascript/response",
+   "target": "javascript/utils",
+   "weight": 3,
+   "cycle": false,
+   "cut": false,
+   "upward": false,
+   "boundary": 0,
+   "layer": 0
+  }
+ ],
+ "files": [
+  {
+   "path": "index.js",
+   "module": "javascript//(files)",
+   "sub": null,
+   "layer": null,
+   "loc": 2,
+   "decisions": 0,
+   "max_ccn": 0,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "lib/application.js",
+   "module": "javascript/application",
+   "sub": null,
+   "layer": "application",
+   "loc": 262,
+   "decisions": 40,
+   "max_ccn": 10,
+   "commits": 3,
+   "bugfixes": 0,
+   "authors": 3,
+   "ai_commits": 0
+  },
+  {
+   "path": "lib/express.js",
+   "module": "javascript/express",
+   "sub": null,
+   "layer": null,
+   "loc": 34,
+   "decisions": 0,
+   "max_ccn": 1,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  },
+  {
+   "path": "lib/request.js",
+   "module": "javascript/request",
+   "sub": null,
+   "layer": null,
+   "loc": 154,
+   "decisions": 29,
+   "max_ccn": 7,
+   "commits": 5,
+   "bugfixes": 4,
+   "authors": 5,
+   "ai_commits": 0
+  },
+  {
+   "path": "lib/response.js",
+   "module": "javascript/response",
+   "sub": null,
+   "layer": null,
+   "loc": 479,
+   "decisions": 111,
+   "max_ccn": 23,
+   "commits": 9,
+   "bugfixes": 4,
+   "authors": 9,
+   "ai_commits": 1
+  },
+  {
+   "path": "lib/utils.js",
+   "module": "javascript/utils",
+   "sub": null,
+   "layer": null,
+   "loc": 120,
+   "decisions": 26,
+   "max_ccn": 7,
+   "commits": 2,
+   "bugfixes": 0,
+   "authors": 2,
+   "ai_commits": 0
+  },
+  {
+   "path": "lib/view.js",
+   "module": "javascript/view",
+   "sub": null,
+   "layer": "presentation",
+   "loc": 90,
+   "decisions": 16,
+   "max_ccn": 8,
+   "commits": 0,
+   "bugfixes": 0,
+   "authors": 0,
+   "ai_commits": 0
+  }
+ ],
+ "file_edges": [
+  [
+   0,
+   2,
+   11
+  ],
+  [
+   1,
+   5,
+   20
+  ],
+  [
+   1,
+   5,
+   21
+  ],
+  [
+   1,
+   5,
+   22
+  ],
+  [
+   1,
+   5,
+   23
+  ],
+  [
+   1,
+   6,
+   18
+  ],
+  [
+   2,
+   1,
+   18
+  ],
+  [
+   2,
+   3,
+   20
+  ],
+  [
+   2,
+   4,
+   21
+  ],
+  [
+   4,
+   5,
+   27
+  ],
+  [
+   4,
+   5,
+   28
+  ],
+  [
+   4,
+   5,
+   29
+  ]
+ ]
+}

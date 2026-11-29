@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Exercise and assessment depend on each other by design",
+  "explanation": "Assessment imports 242 times from exercise, and exercise imports 190 times from assessment. Exercise holds Result, Feedback and AssessmentType links as core parts. Both modules model one grading flow, so the coupling is normal.",
+  "suggested_fix": "Keep the design, but move shared types like AssessmentType to a common module if the cycle must be removed."
+ }
+}

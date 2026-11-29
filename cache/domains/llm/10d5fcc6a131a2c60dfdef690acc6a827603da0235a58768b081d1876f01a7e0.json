@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 42,
+    "comment": "This relative import uses backend-plugin-api src files, which breaks the package boundary. Export the types through a package sub-path and import them by package name."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 52,
+    "comment": ""
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 42,
+    "comment": ""
+   }
+  ]
+ }
+}

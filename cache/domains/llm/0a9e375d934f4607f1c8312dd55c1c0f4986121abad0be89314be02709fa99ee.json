@@ -1,0 +1,91 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/Exercise.java",
+    "line": 87,
+    "quote": "@JsonSubTypes.Type(value = QuizExercise.class, name = \"quiz\"),",
+    "shows": "Registering the subtype on the base class is inherent to the polymorphic model."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/ExerciseLifecycle.java",
+    "line": 18,
+    "quote": "public ZonedDateTime getDateFromQuizBatch(QuizBatch quizBatch, QuizExercise quizExercise) {",
+    "shows": "The generic lifecycle enum has quiz-only methods in its API."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseDeletionService.java",
+    "line": 376,
+    "quote": "List<Path> dragAndDropImagesToDelete = exercise instanceof QuizExercise ? quizExerciseService.collectDragAndDropImagePaths(exerciseId) : List.of();",
+    "shows": "Exercise deletion calls quiz-specific cleanup through an instanceof check."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseService.java",
+    "line": 395,
+    "quote": "quizExercise.setQuizBatches(quizBatchService.getQuizBatchForStudentByLogin(quizExercise, user.getLogin()).stream().collect(Collectors.toSet()));",
+    "shows": "Quiz batch loading is done inside the generic exercise service."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseVariantGroupService.java",
+    "line": 544,
+    "quote": "return !(exercise instanceof QuizExercise quizExercise) || quizExerciseService.isEditable(quizExercise);",
+    "shows": "A quiz-specific rule decides editability in the exercise module."
+   }
+  ],
+  "reason": "The code shows two kinds of imports. Some are inherent (JSON subtypes, JPQL type checks). Others are quiz-specific behaviour in exercise services and in the lifecycle enum. The claim's fix names the right classes but not the right mechanism.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Exercise module holds quiz-specific logic and quiz-only method signatures",
+  "explanation": "Quiz depends on exercise, which is the correct layering. The reverse imports are mixed. Type registration is inherent. Quiz batch, deletion and lifecycle code inside exercise is quiz logic and should move behind generic hooks.",
+  "suggested_fix": "Add generic hooks to the exercise module and implement them in quiz, then remove the QuizExercise and QuizBatch imports from services and ExerciseLifecycle.",
+  "analysis": {
+   "summary": "Quiz extends Exercise and uses Submission and StudentParticipation (136 imports). This is the expected direction. The exercise module also imports quiz classes (70 imports). Some of these are inherent type registrations. Others are quiz behaviour inside exercise services. This creates a cycle between the two modules.",
+   "expected_direction": "Quiz depends on exercise. Exercise should offer generic extension points, and quiz should implement them. Exercise should not call quiz services.",
+   "targets": [
+    {
+     "target": "QuizExercise",
+     "assessment": "needs_refactoring",
+     "reason": "JSON subtype registration in Exercise is inherent. But many instanceof checks in services and DTOs add quiz behaviour to the exercise module.",
+     "change": "Keep the subtype registration. Move instanceof branches in services to polymorphic hooks."
+    },
+    {
+     "target": "QuizBatch",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseLifecycle and IExerciseLifecycle expose getDateFromQuizBatch, so a generic enum has a quiz-only method.",
+     "change": "Move the quiz batch date logic into the quiz module and remove the method from IExerciseLifecycle."
+    },
+    {
+     "target": "QuizExerciseService",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseDeletionService and ExerciseVariantGroupService call quiz methods after instanceof checks.",
+     "change": "Add a cleanup and editability hook interface in exercise, and implement it in quiz."
+    },
+    {
+     "target": "QuizBatchService",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseService and ExerciseResource load quiz batches for the student when the exercise is a quiz.",
+     "change": "Let quiz add the batches through a hook, or load them in the quiz resource."
+    },
+    {
+     "target": "QuizSubmission",
+     "assessment": "inherent_to_design",
+     "reason": "Submission lists QuizSubmission as a JSON subtype, and DetailedSubmissionDTO maps by type.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/ExerciseLifecycle.java",
+   "steps": [
+    "Remove getDateFromQuizBatch from IExerciseLifecycle and ExerciseLifecycle.",
+    "Create the quiz batch date logic in the quiz module.",
+    "Define a hook interface in exercise for delete cleanup and editability.",
+    "Implement the hook in QuizExerciseService and call it from ExerciseDeletionService.",
+    "Replace the QuizBatchService call in ExerciseService with a hook that quiz implements.",
+    "Check the imports of the exercise module again and remove the unused quiz imports."
+   ],
+   "done_when": "ExerciseLifecycle, ExerciseService, ExerciseDeletionService and ExerciseVariantGroupService no longer import quiz service or batch classes.",
+   "worth_it": "Quiz and exercise changes become more independent, and the circular dependency becomes smaller. Developers of other exercise types gain a clear extension pattern.",
+   "caveats": "Subtype registration, JPQL type checks and DTO mapping of QuizExercise will probably stay. I did not read the client code in detail. Exercise also imports ProgrammingExercise, so a full cleanup is a larger task."
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/@n8n/codemirror-lang/src/index.ts",
+    "line": 1,
+    "quote": "export { parserWithMetaData, n8nLanguage, expressionParser } from './expressions';",
+    "shows": "The base package exports the parsers as its public API."
+   },
+   {
+    "file": "packages/@n8n/codemirror-lang-sql/src/sql.ts",
+    "line": 75,
+    "quote": "const mixedParser = expressionParser.configure({",
+    "shows": "The SQL package builds on the shared expression parser, which is deliberate reuse."
+   },
+   {
+    "file": "packages/frontend/editor-ui/src/features/shared/editors/plugins/codemirror/n8nLang.ts",
+    "line": 1,
+    "quote": "import { parserWithMetaData as n8nParser } from '@n8n/codemirror-lang';",
+    "shows": "editor-ui uses the package through its public index."
+   }
+  ],
+  "reason": "The code shows consumers import exported parsers from the public index of @n8n/codemirror-lang. The direction is correct and the coupling is small.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "CodeMirror language packages use a shared public API as designed",
+  "explanation": "The SQL package and editor-ui each import one parser from the public index of the base language package. The imports go from consumers to a shared base package. This is normal layering, not a misplaced module.",
+  "suggested_fix": "Keep the structure; make no change to the imports.",
+  "analysis": {
+   "summary": "The package @n8n/codemirror-lang defines the n8n expression parser. The SQL language package and editor-ui each import one parser from its public index. The imports go from consumers to the base package. No import goes the other way.",
+   "expected_direction": "Consumers (@n8n/codemirror-lang-sql and editor-ui) depend on @n8n/codemirror-lang. This is the direction in the code.",
+   "targets": [
+    {
+     "target": "index",
+     "assessment": "inherent_to_design",
+     "reason": "The index re-exports expressionParser and parserWithMetaData. The SQL package configures the expression parser to mix SQL with expressions. editor-ui wraps the parser in n8nLang.ts.",
+     "change": "Keep it: the public index is the correct import point."
+    }
+   ],
+   "start_with": "packages/@n8n/codemirror-lang/src/index.ts",
+   "steps": [
+    "Keep the current imports through the public index.",
+    "Do not import from internal paths of @n8n/codemirror-lang."
+   ],
+   "done_when": "No change is needed. Consumers still import only from the public index of @n8n/codemirror-lang.",
+   "worth_it": "No refactoring is needed. A move would add work and give no clear gain.",
+   "caveats": "The files change together because they share one parser. This is normal for a shared package and its consumers. The facts do not show the history of the changes."
+  }
+ }
+}

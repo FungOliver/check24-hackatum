@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Elasticsearch module uses the public API of search-backend-node",
+  "explanation": "Two files in search-backend-module-elasticsearch import only the public index of search-backend-node. An engine module that depends on the search backend core is normal layering. No import runs the other way.",
+  "suggested_fix": "Keep the imports as they are; no change to ElasticSearchSearchEngine or ElasticSearchSearchEngineIndexer is necessary."
+ }
+}

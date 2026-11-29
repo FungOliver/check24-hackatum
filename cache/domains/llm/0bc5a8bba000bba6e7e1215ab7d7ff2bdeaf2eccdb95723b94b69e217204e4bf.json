@@ -1,0 +1,73 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 601,
+    "comment": "Line uses an OIDC mapper constant in util code, against the layering. Move DPoPUtil to the OIDC protocol package."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 274,
+    "comment": "Line calls an OIDC config wrapper from util code, against the layering. Move DPoPUtil to the OIDC protocol package."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 130,
+    "comment": "Line reads the OIDC login protocol constant in util code, against the layering. Use a neutral constant or move DPoPUtil."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 574,
+    "comment": "Line defines an OIDC protocol mapper in util code, against the layering. Move DpopProtocolMapper to the OIDC protocol package."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 575,
+    "comment": "Line makes util code implement an OIDC token mapper, against the layering. Move DPoPUtil to the OIDC protocol package."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 576,
+    "comment": "Line makes util code implement an OIDC token response mapper, against the layering. Move DPoPUtil to the OIDC protocol package."
+   },
+   {
+    "id": "c7",
+    "relevant": true,
+    "line": 132,
+    "comment": "Line uses OIDC mapper config keys in util code, against the layering. Move DPoPUtil to the OIDC protocol package."
+   },
+   {
+    "id": "c8",
+    "relevant": true,
+    "line": 575,
+    "comment": "Line makes util code implement an OIDC ID token mapper, against the layering. Move DPoPUtil to the OIDC protocol package."
+   },
+   {
+    "id": "c9",
+    "relevant": true,
+    "line": 575,
+    "comment": "Line makes util code implement a token introspection mapper, against the layering. Move DPoPUtil to the OIDC protocol package."
+   },
+   {
+    "id": "c10",
+    "relevant": true,
+    "line": 575,
+    "comment": "Line makes util code implement a UserInfo token mapper, against the layering. Move DPoPUtil to the OIDC protocol package."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 574,
+    "comment": ""
+   }
+  ]
+ }
+}

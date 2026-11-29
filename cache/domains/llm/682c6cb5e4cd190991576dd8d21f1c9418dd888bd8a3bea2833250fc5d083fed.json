@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 194,
+    "comment": "Line 194 copies quiz fields from QuizExercise into the exercise DTO, so exercise knows quiz data. Move these fields behind a generic hook implemented by quiz."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 132,
+    "comment": "Line 132 puts the quiz-only QuizMode type into the exercise DTO constructor. Move the quiz field behind a generic hook, so the type leaves the exercise module."
+   }
+  ]
+ }
+}

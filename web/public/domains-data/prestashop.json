@@ -1,0 +1,7379 @@
+{
+ "name": "prestashop",
+ "url": "https://github.com/prestashop/prestashop",
+ "sha": "10f52f090621f9d0bc23c223106457a9b94dc406",
+ "date": 1795793787,
+ "generated": 1795917726,
+ "stats": {
+  "files": 7624,
+  "languages": {
+   "php": 6732,
+   "typescript": 892
+  },
+  "commits": 2351,
+  "domains": 86,
+  "modules": 301,
+  "candidates": 24,
+  "llm": {
+   "model": "claude-sonnet-5-5",
+   "calls": 24,
+   "cached": 0,
+   "cost_usd": 0.2422,
+   "review": {
+    "model": "claude-sonnet-5-5",
+    "calls": 51,
+    "cached": 0,
+    "cost_usd": 1.5789
+   },
+   "annotate": {
+    "model": "claude-haiku-5-5",
+    "calls": 18,
+    "cached": 0,
+    "cost_usd": 0.0104
+   }
+  },
+  "reviewed": 24,
+  "discarded": 22,
+  "clustering": {
+   "mode": "static",
+   "files": 6589,
+   "seed": 42
+  },
+  "window": {
+   "human_commits": 4117,
+   "used_commits": 2351,
+   "skipped": {
+    "large": 25
+   },
+   "since": 1732869610
+  }
+ },
+ "discarded": [
+  {
+   "id": "back-1",
+   "title": "Legacy classes and Adapter layer import each other by design",
+   "reason": "The code shows legacy classes use ServiceLocator, ContainerFinder and SymfonyContainer only to get services from the new container. The Adapter wraps legacy classes in the larger direction."
+  },
+  {
+   "id": "scattered-2",
+   "title": "Carrier and Shipment code is split by layer, not by feature",
+   "reason": "The imports go from Adapter to Domain, and no Domain Carrier file imports Adapter code. The only soft spot is the Adapter-to-Adapter use of CarrierRepository in Shipment code."
+  },
+  {
+   "id": "scattered-4",
+   "title": "Order handlers in Adapter use legacy Order classes and Domain contracts as designed",
+   "reason": "The code shows handlers that implement Domain interfaces and wrap legacy ObjectModel classes. Imports go from the adapter to the other two modules only, so the layering is correct."
+  },
+  {
+   "id": "scattered-5",
+   "title": "Presenters use core classes; the small reverse link is a factory",
+   "reason": "Presenter files use Language, Link, Store, OrderReturn and ProductAssembler as types or static calls. The reverse link is only two \"new\" calls in ProductPresenterFactoryCore."
+  },
+  {
+   "id": "scattered-6",
+   "title": "BusinessEntity feature is split across layers in the normal way",
+   "reason": "The code shows handlers implement Domain interfaces and use Doctrine entities. The Domain only uses two enums from the Entity folder, which are simple value types."
+  },
+  {
+   "id": "misplaced-7",
+   "title": "Grid-only form types sit in the general PrestaShopBundle/Form module",
+   "reason": "The types are normal Symfony form types, and other Form classes extend them. Grid code depends on Form, not the reverse, which matches the layering."
+  },
+  {
+   "id": "back-8",
+   "title": "ExtraProperty uses shared form types from PrestaShopBundle/Form",
+   "reason": "The code shows form types used as class constants and instanceof checks inside classes whose job is to build forms. The module already holds Symfony form code, so these imports are natural."
+  },
+  {
+   "id": "back-9",
+   "title": "Legacy classes use Adapter/Product price helpers; main direction is expected",
+   "reason": "PriceFormatter depends on legacy Context, Currency and Tools, so it is a legacy-bound helper. Legacy classes create it directly with new. The claim is mostly right, but the fix is optional."
+  },
+  {
+   "id": "scattered-10",
+   "title": "CMS adapter handlers implement the CmsPage and CmsPageCategory domain contracts",
+   "reason": "The code shows handlers that implement domain interfaces and throw domain exceptions, so the imports run in the expected direction (adapter to domain). The claim is correct."
+  },
+  {
+   "id": "back-11",
+   "title": "Legacy classes call the Shipment adapter for checkout and order payment",
+   "reason": "The legacy files depend on the adapter through a small interface and container calls. The adapter must depend on legacy Order, Carrier and DeliveryOptionsFinderCore, so the cycle is inherent to this migration stage."
+  },
+  {
+   "id": "misplaced-12",
+   "title": "Product form providers and builders depend on Product domain queries",
+   "reason": "All 41 imports go from Form to Domain/Product, and none go back. The Form folders group classes by role (DataProvider, CommandBuilder), so many domains sit side by side."
+  },
+  {
+   "id": "back-13",
+   "title": "Legacy entity classes use Addon theme and module managers by design",
+   "reason": "The code shows legacy entities create ThemeManagerBuilder and call ModuleManagerBuilder::getInstance(). This is legacy service lookup, not domain logic. The claim is mostly right, but it wrongly says the classes need these builders by design."
+  },
+  {
+   "id": "back-14",
+   "title": "Presenters use core classes; a few core classes call presenters back",
+   "reason": "The back imports are direct creations of presenters in front-facing classes (Meta, FrontController, ProductPresenterFactory). The factory and finder exist to build or use presenters, so the import is part of their job."
+  },
+  {
+   "id": "scattered-15",
+   "title": "Feature code in Domain and Adapter layers is split by design",
+   "reason": "The Adapter handlers implement Domain interfaces and use Domain exceptions and IDs. No Domain/Feature code imports the Adapter, so the layering holds. The Product use is small and limited to ID value objects."
+  },
+  {
+   "id": "misplaced-17",
+   "title": "TaxRulesGroupController correctly uses its Domain/TaxRulesGroup commands, queries and exceptions",
+   "reason": "The code shows a controller that sends domain queries and maps domain exceptions to messages. It is the UI layer for this domain, so the imports follow the expected direction."
+  },
+  {
+   "id": "scattered-18",
+   "title": "Attachment handlers in Adapter implement Domain contracts as designed",
+   "reason": "The code shows Adapter handlers implementing Domain interfaces and throwing Domain exceptions. The only reverse import is a shared base exception that Image also extends."
+  },
+  {
+   "id": "misplaced-19",
+   "title": "Product controllers use Domain/Product commands and queries as expected",
+   "reason": "The code shows both controllers call dispatchQuery with Domain/Product queries and map domain exceptions to messages. The dependency runs from the UI layer to the domain only."
+  },
+  {
+   "id": "scattered-20",
+   "title": "SQL Manager handlers implement SqlManagement domain contracts across modules",
+   "reason": "Every import goes from the adapter to the domain, and the handlers implement domain interfaces. A grep found no Adapter import in the domain folder and no SqlManagement use in Export."
+  },
+  {
+   "id": "misplaced-21",
+   "title": "Category handlers in Adapter implement Domain command handler interfaces",
+   "reason": "The code shows the Adapter layer implements Domain contracts and wraps legacy ObjectModel code. This is the intended direction, so the files are not misplaced."
+  },
+  {
+   "id": "misplaced-22",
+   "title": "SqlManager adapter handlers implement the SqlManagement domain contracts",
+   "reason": "Each handler implements a domain interface and does the persistence work with the legacy RequestSql class. The domain folder has no Adapter imports, so the direction is correct."
+  },
+  {
+   "id": "misplaced-23",
+   "title": "CategoryController uses Category domain exceptions and queries as expected",
+   "reason": "The code shows the controller dispatches Query objects and translates exceptions. It holds no Category business logic. The 'misplaced' signal comes only from one controller file for one domain."
+  },
+  {
+   "id": "misplaced-24",
+   "title": "Profile handlers in Adapter import Domain contracts as designed",
+   "reason": "The code shows that each Adapter handler implements a Domain handler interface and uses Domain exceptions and value objects. There are no imports in the other direction."
+  }
+ ],
+ "drift": {
+  "months": 24,
+  "recent_months": 6,
+  "history_start": 1782306257,
+  "shallow": true,
+  "snapshots": [
+   {
+    "sha": "09d45203f2d1c10f97878ac697f7ca77bc04205e",
+    "date": 1782834042,
+    "files": 7314,
+    "loc": 483273,
+    "placed": 1.0,
+    "imports": 10197,
+    "cross": 7858,
+    "against": 187,
+    "share": 0.0238,
+    "mutual": 16
+   },
+   {
+    "sha": "5f3d386f5f0f135009f705399a57b96c042163af",
+    "date": 1785491385,
+    "files": 7383,
+    "loc": 488983,
+    "placed": 1.0,
+    "imports": 10334,
+    "cross": 7973,
+    "against": 203,
+    "share": 0.0255,
+    "mutual": 17
+   },
+   {
+    "sha": "d7edbc4be74f05be463f94317d6bb34fda8c96df",
+    "date": 1788185549,
+    "files": 7449,
+    "loc": 494179,
+    "placed": 1.0,
+    "imports": 10457,
+    "cross": 8079,
+    "against": 205,
+    "share": 0.0254,
+    "mutual": 17
+   },
+   {
+    "sha": "dec15c65a3f3a0c27cfd1dc221a7b89bff036fa2",
+    "date": 1790779276,
+    "files": 7567,
+    "loc": 502230,
+    "placed": 1.0,
+    "imports": 10718,
+    "cross": 8235,
+    "against": 208,
+    "share": 0.0253,
+    "mutual": 18
+   },
+   {
+    "sha": "f706d3cf2d8bee2265ad2803c2b75ed502cbec2a",
+    "date": 1793376219,
+    "files": 7604,
+    "loc": 504267,
+    "placed": 1.0,
+    "imports": 10799,
+    "cross": 8288,
+    "against": 211,
+    "share": 0.0255,
+    "mutual": 19
+   },
+   {
+    "sha": "10f52f090621f9d0bc23c223106457a9b94dc406",
+    "date": 1795793787,
+    "files": 7624,
+    "loc": 506668,
+    "placed": 1.0,
+    "imports": 10837,
+    "cross": 8323,
+    "against": 213,
+    "share": 0.0256,
+    "mutual": 19
+   }
+  ],
+  "resolved": [],
+  "resolved_total": 0
+ },
+ "issues": [
+  {
+   "rank": 1,
+   "id": "back-3",
+   "kind": "back",
+   "title": "Core data handlers and providers use constants from bundle form types",
+   "modules": [
+    "Form",
+    "PrestaShopBundle/Form"
+   ],
+   "verdict": "likely_violation",
+   "judged": true,
+   "summary": "Form → PrestaShopBundle/Form: 20 imports of 11 files (BusinessEntityAddressType, BusinessEntityGeneralInformationType, BusinessEntityType, …) from 5 files. The main direction, PrestaShopBundle/Form → Form, has 136 imports from 124 files.",
+   "explanation": "Five Core Form classes import form types from PrestaShopBundle only to read constants such as field names and selector values. This goes against the layering. The cycle is real but small: BusinessEntityType reads one constant from a Core provider.",
+   "suggested_fix": "Move the shared field-name constants to Core classes, and make the bundle form types read them from Core.",
+   "detail": {
+    "summary": "Five Core Form classes (Discount and BusinessEntity data handlers and providers, and CountryFormDataProvider) import PrestaShopBundle form types. They use only class constants: field names, selector values and a default layout. The bundle form types import Core Form interfaces many times, which is the expected direction. The back direction creates a cycle, and BusinessEntityType also reads a constant from a Core provider.",
+    "expected_direction": "PrestaShopBundle/Form should depend on Core Form. Core data handlers and providers should not know the bundle form type classes.",
+    "targets": [
+     {
+      "target": "DiscountConditionsType",
+      "assessment": "easy_to_move",
+      "reason": "The Discount handler and provider use it only for key constants such as PRODUCT_CONDITIONS and CART_CONDITIONS.",
+      "change": "Move the shared key and selector constants to a Core class and make the form types use it."
+     },
+     {
+      "target": "BusinessEntityType",
+      "assessment": "needs_refactoring",
+      "reason": "The Core classes use its constants, and it reads DEFAULT_BILLING_ADDRESS_INDEX from the Core provider, so a cycle exists.",
+      "change": "Put all BusinessEntity field constants in one Core class used by both sides."
+     },
+     {
+      "target": "AddressFormatType",
+      "assessment": "easy_to_move",
+      "reason": "CountryFormDataProvider uses only DEFAULT_LAYOUT, a plain string constant.",
+      "change": "Move DEFAULT_LAYOUT to a Core class or to the provider."
+     },
+     {
+      "target": "FormDataProviderInterface",
+      "assessment": "inherent_to_design",
+      "reason": "The bundle form classes implement this Core interface. This is the expected direction.",
+      "change": "Keep it."
+     }
+    ],
+    "start_with": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+    "steps": [
+     "Create a Core constants class for the Discount form keys and selector values.",
+     "Change DiscountFormDataProvider and DiscountFormDataHandler to use the new Core constants.",
+     "Change the Discount form types to reference the Core constants.",
+     "Do the same for the BusinessEntity field constants and DEFAULT_BILLING_ADDRESS_INDEX.",
+     "Move DEFAULT_LAYOUT out of AddressFormatType for CountryFormDataProvider."
+    ],
+    "done_when": "No file in src/Core/Form imports a class from PrestaShopBundle\\Form, and BusinessEntityType no longer imports a Core provider.",
+    "worth_it": "The Core layer no longer depends on the bundle, and the cycle ends. Developers can change form types without touching Core handlers.",
+    "caveats": "I checked only the constants and the one cycle link. Other uses of the same constants in tests or in other files may exist and need a change."
+   },
+   "review": {
+    "decision": "revise",
+    "reason": "The code uses only class constants (FIELD_NAME, NONE, CARRIERS, DEFAULT_LAYOUT) from the bundle types, so the fix is to move constants, not classes. The claimed cycle is real, but it is only one constant, DEFAULT_BILLING_ADDRESS_INDEX.",
+    "evidence": [
+     {
+      "file": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php",
+      "line": 45,
+      "quote": "$defaultAddressData = $data[self::BILLING_ADDRESS_TYPE][BusinessEntityFormDataProvider::DEFAULT_BILLING_ADDRESS_INDEX] ?? [];",
+      "shows": "The bundle type depends on the Core provider, so the two modules form a cycle."
+     },
+     {
+      "file": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+      "line": 86,
+      "quote": "BusinessEntityAddressType::FIELD_COUNTRY_ID => $this->defaultCountryId,",
+      "shows": "The Core provider uses only a field-name constant of the bundle type."
+     },
+     {
+      "file": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+      "line": 287,
+      "quote": "if ($data['conditions'][DiscountConditionsType::DELIVERY_CONDITIONS]['children_selector'] === DeliveryConditionsType::CARRIERS) {",
+      "shows": "The Core handler reads form structure keys and selector values from bundle types."
+     },
+     {
+      "file": "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/AddressFormatType.php",
+      "line": 42,
+      "quote": "public const DEFAULT_LAYOUT = \"firstname lastname\\ncompany\\nvat_number\\naddress1\\naddress2\\npostcode city\\nCountry:name\\nphone\";",
+      "shows": "CountryFormDataProvider imports a whole form type only for a default value constant."
+     }
+    ],
+    "first_verdict": "likely_violation",
+    "unverified_evidence": 0
+   },
+   "drift": {
+    "series": [
+     14,
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
+    "main_series": [
+     130,
+     133,
+     133,
+     136,
+     136,
+     136
+    ],
+    "status": "growing",
+    "then": 14,
+    "then_date": 1782834042,
+    "now": 20,
+    "since": 1782834042,
+    "before_window": true,
+    "origin": [
+     {
+      "sha": null,
+      "date": 1782306257,
+      "subject": "",
+      "pr": null,
+      "imports": 14,
+      "before_history": true
+     },
+     {
+      "sha": "65d0a0eda45eede28548faf35544f75a91f3fc42",
+      "date": 1784721278,
+      "subject": "refactor(businessEntity): build the Add command in the data handler, not a form transformer",
+      "pr": null,
+      "imports": 2,
+      "before_history": false
+     },
+     {
+      "sha": "d35adc823f16a183eaad7b97aec210eb888c1235",
+      "date": 1783499093,
+      "subject": "refactor(businessEntity): use field-name constants and drop dead country propagation",
+      "pr": null,
+      "imports": 2,
+      "before_history": false
+     },
+     {
+      "sha": "98bcab977d43a333da79d42637eb4846f4a20871",
+      "date": 1782832286,
+      "subject": "New creation form for business entity",
+      "pr": null,
+      "imports": 2,
+      "before_history": false
+     }
+    ],
+    "blamed": 20
+   },
+   "impact": {
+    "score": 225.0,
+    "files": 16,
+    "changes": 209,
+    "imports": 20,
+    "internal": 20,
+    "reason": "20 imports connect 16 files, which changed 209 times in 2 years"
+   },
+   "tour": [
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php",
+     "module": "PrestaShopBundle/Form",
+     "checked": true,
+     "marks": [
+      {
+       "line": 45,
+       "kind": "evidence",
+       "text": "        $defaultAddressData = $data[self::BILLING_ADDRESS_TYPE][BusinessEntityFormDataProvider::DEFAULT_BILLING_ADDRESS_INDEX] ?? [];"
+      }
+     ],
+     "notes": [
+      {
+       "line": 45,
+       "text": "The bundle type depends on the Core provider, so the two modules form a cycle.",
+       "by": "review"
+      }
+     ]
+    },
+    {
+     "path": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+     "module": "Form",
+     "checked": true,
+     "marks": [
+      {
+       "line": 17,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\BusinessEntity\\BusinessEntityAddressType;",
+       "target": "BusinessEntityAddressType"
+      },
+      {
+       "line": 18,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\BusinessEntity\\BusinessEntityGeneralInformationType;",
+       "target": "BusinessEntityGeneralInformationType"
+      },
+      {
+       "line": 19,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\BusinessEntity\\BusinessEntityType;",
+       "target": "BusinessEntityType"
+      },
+      {
+       "line": 53,
+       "kind": "use",
+       "text": "            BusinessEntityType::GENERAL_INFORMATION => [",
+       "target": "BusinessEntityType"
+      },
+      {
+       "line": 54,
+       "kind": "use",
+       "text": "                BusinessEntityGeneralInformationType::FIELD_NAME => $editableBusinessEntity->getName(),",
+       "target": "BusinessEntityGeneralInformationType"
+      },
+      {
+       "line": 55,
+       "kind": "use",
+       "text": "                BusinessEntityGeneralInformationType::FIELD_LEGAL_NAME => $editableBusinessEntity->getLegalName() ?? '',",
+       "target": "BusinessEntityGeneralInformationType"
+      },
+      {
+       "line": 61,
+       "kind": "use",
+       "text": "            BusinessEntityType::BILLING_ADDRESS_TYPE => [],",
+       "target": "BusinessEntityType"
+      },
+      {
+       "line": 86,
+       "kind": "use",
+       "text": "                    BusinessEntityAddressType::FIELD_COUNTRY_ID => $this->defaultCountryId,",
+       "target": "BusinessEntityAddressType"
+      },
+      {
+       "line": 86,
+       "kind": "evidence",
+       "text": "                    BusinessEntityAddressType::FIELD_COUNTRY_ID => $this->defaultCountryId,"
+      }
+     ],
+     "notes": [
+      {
+       "line": 53,
+       "text": "The Core provider reads a constant of this bundle type. Put all BusinessEntity field constants in one Core class.",
+       "by": "model",
+       "target": "BusinessEntityType",
+       "assessment": "needs_refactoring"
+      },
+      {
+       "line": 54,
+       "text": "This Core line reads a field name constant of the bundle form type. Move FIELD_NAME to a Core class.",
+       "by": "model",
+       "target": "BusinessEntityGeneralInformationType"
+      },
+      {
+       "line": 86,
+       "text": "The Core provider uses only a field-name constant of the bundle type.",
+       "by": "review"
+      },
+      {
+       "line": 86,
+       "text": "This Core line uses a field constant of the bundle form type. Move FIELD_COUNTRY_ID to a Core class.",
+       "by": "model",
+       "target": "BusinessEntityAddressType"
+      }
+     ]
+    },
+    {
+     "path": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+     "module": "Form",
+     "checked": true,
+     "marks": [
+      {
+       "line": 26,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\CartConditionsType;",
+       "target": "CartConditionsType"
+      },
+      {
+       "line": 27,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\DeliveryConditionsType;",
+       "target": "DeliveryConditionsType"
+      },
+      {
+       "line": 28,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\DiscountConditionsType;",
+       "target": "DiscountConditionsType"
+      },
+      {
+       "line": 29,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\DiscountCustomerEligibilityChoiceType;",
+       "target": "DiscountCustomerEligibilityChoiceType"
+      },
+      {
+       "line": 30,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\DiscountUsabilityModeType;",
+       "target": "DiscountUsabilityModeType"
+      },
+      {
+       "line": 31,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\ProductConditionsType;",
+       "target": "ProductConditionsType"
+      },
+      {
+       "line": 119,
+       "kind": "use",
+       "text": "        if ($data['usability']['mode']['children_selector'] === DiscountUsabilityModeType::CODE_MODE) {",
+       "target": "DiscountUsabilityModeType"
+      },
+      {
+       "line": 190,
+       "kind": "use",
+       "text": "        if ($data['conditions'][DiscountConditionsType::PRODUCT_CONDITIONS]['children_selector'] === ProductConditionsType::SPECIFIC_PRODUCTS) {",
+       "target": "DiscountConditionsType"
+      },
+      {
+       "line": 190,
+       "kind": "use",
+       "text": "        if ($data['conditions'][DiscountConditionsType::PRODUCT_CONDITIONS]['children_selector'] === ProductConditionsType::SPECIFIC_PRODUCTS) {",
+       "target": "ProductConditionsType"
+      },
+      {
+       "line": 191,
+       "kind": "use",
+       "text": "            $specificProducts = $data['conditions'][DiscountConditionsType::PRODUCT_CONDITIONS][ProductConditionsType::SPECIFIC_PRODUCTS] ?? [];",
+       "target": "DiscountConditionsType"
+      },
+      {
+       "line": 191,
+       "kind": "use",
+       "text": "            $specificProducts = $data['conditions'][DiscountConditionsType::PRODUCT_CONDITIONS][ProductConditionsType::SPECIFIC_PRODUCTS] ?? [];",
+       "target": "ProductConditionsType"
+      },
+      {
+       "line": 271,
+       "kind": "use",
+       "text": "        if ($data['conditions'][DiscountConditionsType::CART_CONDITIONS]['children_selector'] === CartConditionsType::MINIMUM_PRODUCT_QUANTITY) {",
+       "target": "CartConditionsType"
+      },
+      {
+       "line": 273,
+       "kind": "use",
+       "text": "        } elseif ($data['conditions'][DiscountConditionsType::CART_CONDITIONS]['children_selector'] === CartConditionsType::MINIMUM_AMOUNT) {",
+       "target": "CartConditionsType"
+      },
+      {
+       "line": 287,
+       "kind": "use",
+       "text": "        if ($data['conditions'][DiscountConditionsType::DELIVERY_CONDITIONS]['children_selector'] === DeliveryConditionsType::CARRIERS) {",
+       "target": "DeliveryConditionsType"
+      },
+      {
+       "line": 287,
+       "kind": "evidence",
+       "text": "        if ($data['conditions'][DiscountConditionsType::DELIVERY_CONDITIONS]['children_selector'] === DeliveryConditionsType::CARRIERS) {"
+      },
+      {
+       "line": 288,
+       "kind": "use",
+       "text": "            $command->setCarrierIds($data['conditions'][DiscountConditionsType::DELIVERY_CONDITIONS][DeliveryConditionsType::CARRIERS]);",
+       "target": "DeliveryConditionsType"
+      },
+      {
+       "line": 341,
+       "kind": "use",
+       "text": "        $selectedOption = $customerEligibility['children_selector'] ?? DiscountCustomerEligibilityChoiceType::ALL_CUSTOMERS;",
+       "target": "DiscountCustomerEligibilityChoiceType"
+      },
+      {
+       "line": 343,
+       "kind": "use",
+       "text": "        if ($selectedOption === DiscountCustomerEligibilityChoiceType::SINGLE_CUSTOMER) {",
+       "target": "DiscountCustomerEligibilityChoiceType"
+      }
+     ],
+     "notes": [
+      {
+       "line": 119,
+       "text": "This Core handler reads the code mode selector from a bundle form type. Move the selector constant to a Core class.",
+       "by": "model",
+       "target": "DiscountUsabilityModeType"
+      },
+      {
+       "line": 190,
+       "text": "This Core handler reads the discount condition key from a bundle form type. Move the key constant to a Core class.",
+       "by": "model",
+       "target": "DiscountConditionsType",
+       "assessment": "easy_to_move"
+      },
+      {
+       "line": 190,
+       "text": "This Core handler reads the specific products selector from a bundle form type. Move the selector constant to a Core class.",
+       "by": "model",
+       "target": "ProductConditionsType"
+      },
+      {
+       "line": 271,
+       "text": "This Core handler reads the cart selector constant from a bundle form type. Move the constant to a Core class.",
+       "by": "model",
+       "target": "CartConditionsType"
+      },
+      {
+       "line": 287,
+       "text": "The Core handler reads form structure keys and selector values from bundle types.",
+       "by": "review"
+      },
+      {
+       "line": 287,
+       "text": "This Core handler reads the delivery selector constant from a bundle form type. Move the constant to a Core class.",
+       "by": "model",
+       "target": "DeliveryConditionsType"
+      },
+      {
+       "line": 341,
+       "text": "This Core handler reads the default eligibility option from a bundle form type. Move the option constant to a Core class.",
+       "by": "model",
+       "target": "DiscountCustomerEligibilityChoiceType"
+      }
+     ]
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/AddressFormatType.php",
+     "module": "PrestaShopBundle/Form",
+     "checked": true,
+     "marks": [
+      {
+       "line": 42,
+       "kind": "evidence",
+       "text": "    public const DEFAULT_LAYOUT = \"firstname lastname\\ncompany\\nvat_number\\naddress1\\naddress2\\npostcode city\\nCountry:name\\nphone\";"
+      }
+     ],
+     "notes": [
+      {
+       "line": 42,
+       "text": "CountryFormDataProvider imports a whole form type only for a default value constant.",
+       "by": "review"
+      }
+     ]
+    },
+    {
+     "path": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+     "module": "Form",
+     "start": true,
+     "marks": [
+      {
+       "line": 37,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\CartConditionsType;",
+       "target": "CartConditionsType"
+      },
+      {
+       "line": 38,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\DeliveryConditionsType;",
+       "target": "DeliveryConditionsType"
+      },
+      {
+       "line": 39,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\DiscountConditionsType;",
+       "target": "DiscountConditionsType"
+      },
+      {
+       "line": 40,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\DiscountCustomerEligibilityChoiceType;",
+       "target": "DiscountCustomerEligibilityChoiceType"
+      },
+      {
+       "line": 41,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\DiscountProductSegmentType;",
+       "target": "DiscountProductSegmentType"
+      },
+      {
+       "line": 42,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\DiscountUsabilityModeType;",
+       "target": "DiscountUsabilityModeType"
+      },
+      {
+       "line": 43,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\Discount\\ProductConditionsType;",
+       "target": "ProductConditionsType"
+      },
+      {
+       "line": 47,
+       "kind": "start",
+       "text": "class DiscountFormDataProvider implements FormDataProviderInterface"
+      },
+      {
+       "line": 83,
+       "kind": "use",
+       "text": "                    'children_selector' => DiscountCustomerEligibilityChoiceType::ALL_CUSTOMERS,",
+       "target": "DiscountCustomerEligibilityChoiceType"
+      },
+      {
+       "line": 84,
+       "kind": "use",
+       "text": "                    DiscountCustomerEligibilityChoiceType::CUSTOMER_GROUPS => [],",
+       "target": "DiscountCustomerEligibilityChoiceType"
+      },
+      {
+       "line": 90,
+       "kind": "use",
+       "text": "                    'children_selector' => DiscountUsabilityModeType::AUTO_MODE,",
+       "target": "DiscountUsabilityModeType"
+      },
+      {
+       "line": 104,
+       "kind": "use",
+       "text": "                DiscountConditionsType::PRODUCT_CONDITIONS => [",
+       "target": "DiscountConditionsType"
+      },
+      {
+       "line": 105,
+       "kind": "use",
+       "text": "                    'children_selector' => ProductConditionsType::NONE,",
+       "target": "ProductConditionsType"
+      },
+      {
+       "line": 107,
+       "kind": "use",
+       "text": "                DiscountConditionsType::CART_CONDITIONS => [",
+       "target": "DiscountConditionsType"
+      },
+      {
+       "line": 108,
+       "kind": "use",
+       "text": "                    'children_selector' => ProductConditionsType::NONE,",
+       "target": "ProductConditionsType"
+      },
+      {
+       "line": 131,
+       "kind": "use",
+       "text": "            !empty($productSegment[DiscountProductSegmentType::MANUFACTURER])",
+       "target": "DiscountProductSegmentType"
+      },
+      {
+       "line": 132,
+       "kind": "use",
+       "text": "            || !empty($productSegment[DiscountProductSegmentType::SUPPLIER])",
+       "target": "DiscountProductSegmentType"
+      },
+      {
+       "line": 139,
+       "kind": "use",
+       "text": "        $selectedCartCondition = CartConditionsType::NONE;",
+       "target": "CartConditionsType"
+      },
+      {
+       "line": 140,
+       "kind": "use",
+       "text": "        $selectedDeliveryCondition = DeliveryConditionsType::NONE;",
+       "target": "DeliveryConditionsType"
+      },
+      {
+       "line": 153,
+       "kind": "use",
+       "text": "            $selectedCartCondition = CartConditionsType::MINIMUM_PRODUCT_QUANTITY;",
+       "target": "CartConditionsType"
+      },
+      {
+       "line": 159,
+       "kind": "use",
+       "text": "            $selectedDeliveryCondition = DeliveryConditionsType::CARRIERS;",
+       "target": "DeliveryConditionsType"
+      },
+      {
+       "line": 224,
+       "kind": "use",
+       "text": "                    'children_selector' => $discountForEditing->getCode() ? DiscountUsabilityModeType::CODE_MODE : DiscountUsabilityModeType::AUTO_MODE,",
+       "target": "DiscountUsabilityModeType"
+      }
+     ],
+     "notes": [
+      {
+       "line": 47,
+       "text": "Create a Core constants class for the Discount form keys and selector values.",
+       "by": "plan"
+      },
+      {
+       "line": 83,
+       "text": "Line reads a bundle form constant in Core Form. Move the ALL_CUSTOMERS selector constant to a Core class.",
+       "by": "model",
+       "target": "DiscountCustomerEligibilityChoiceType"
+      },
+      {
+       "line": 90,
+       "text": "Line reads a bundle form constant in Core Form. Move the AUTO_MODE selector constant to a Core class.",
+       "by": "model",
+       "target": "DiscountUsabilityModeType"
+      },
+      {
+       "line": 104,
+       "text": "Line reads a bundle form key constant in Core Form. Move the PRODUCT_CONDITIONS key to a Core class.",
+       "by": "model",
+       "target": "DiscountConditionsType",
+       "assessment": "easy_to_move"
+      },
+      {
+       "line": 131,
+       "text": "Line reads a bundle form constant in Core Form. Move the MANUFACTURER field name constant to a Core class.",
+       "by": "model",
+       "target": "DiscountProductSegmentType"
+      },
+      {
+       "line": 139,
+       "text": "Line reads a bundle form constant in Core Form. Move the NONE selector constant to a Core class.",
+       "by": "model",
+       "target": "CartConditionsType"
+      },
+      {
+       "line": 140,
+       "text": "Line reads a bundle form constant in Core Form. Move the NONE selector constant to a Core class.",
+       "by": "model",
+       "target": "DeliveryConditionsType"
+      }
+     ]
+    },
+    {
+     "path": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+     "module": "Form",
+     "marks": [
+      {
+       "line": 20,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\BusinessEntity\\BusinessEntityAddressType;",
+       "target": "BusinessEntityAddressType"
+      },
+      {
+       "line": 21,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\BusinessEntity\\BusinessEntityGeneralInformationType;",
+       "target": "BusinessEntityGeneralInformationType"
+      },
+      {
+       "line": 22,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Sell\\BusinessEntity\\BusinessEntityType;",
+       "target": "BusinessEntityType"
+      },
+      {
+       "line": 39,
+       "kind": "use",
+       "text": "        $generalInformationData = $data[BusinessEntityType::GENERAL_INFORMATION];",
+       "target": "BusinessEntityType"
+      },
+      {
+       "line": 40,
+       "kind": "use",
+       "text": "        $externalRef = $generalInformationData[BusinessEntityGeneralInformationType::FIELD_EXTERNAL_REF];",
+       "target": "BusinessEntityGeneralInformationType"
+      },
+      {
+       "line": 42,
+       "kind": "use",
+       "text": "            $generalInformationData[BusinessEntityGeneralInformationType::FIELD_NAME],",
+       "target": "BusinessEntityGeneralInformationType"
+      },
+      {
+       "line": 47,
+       "kind": "use",
+       "text": "            (int) $data[BusinessEntityType::SHOP_ID],",
+       "target": "BusinessEntityType"
+      },
+      {
+       "line": 88,
+       "kind": "use",
+       "text": "                $addressData[BusinessEntityAddressType::FIELD_ALIAS] ?? '',",
+       "target": "BusinessEntityAddressType"
+      },
+      {
+       "line": 89,
+       "kind": "use",
+       "text": "                $addressData[BusinessEntityAddressType::FIELD_ADDRESS_1] ?? '',",
+       "target": "BusinessEntityAddressType"
+      }
+     ],
+     "notes": [
+      {
+       "line": 39,
+       "text": "Core class uses BusinessEntityType constants, and BusinessEntityType reads a Core constant, forming a cycle. Put all BusinessEntity field constants in one Core class.",
+       "by": "model",
+       "target": "BusinessEntityType",
+       "assessment": "needs_refactoring"
+      },
+      {
+       "line": 42,
+       "text": "Core class uses BusinessEntityGeneralInformationType constants for field names. Move these constants to a Core class.",
+       "by": "model",
+       "target": "BusinessEntityGeneralInformationType"
+      },
+      {
+       "line": 88,
+       "text": "Core class uses BusinessEntityAddressType constants for address fields. Move the field constants to a Core class.",
+       "by": "model",
+       "target": "BusinessEntityAddressType"
+      }
+     ]
+    },
+    {
+     "path": "src/Core/Form/IdentifiableObject/DataProvider/CountryFormDataProvider.php",
+     "module": "Form",
+     "marks": [
+      {
+       "line": 14,
+       "kind": "import",
+       "text": "use PrestaShopBundle\\Form\\Admin\\Improve\\International\\Locations\\AddressFormatType;",
+       "target": "AddressFormatType"
+      },
+      {
+       "line": 92,
+       "kind": "use",
+       "text": "            'address_format' => AddressFormatType::DEFAULT_LAYOUT,",
+       "target": "AddressFormatType"
+      }
+     ],
+     "notes": [
+      {
+       "line": 92,
+       "text": "Core data provider reads DEFAULT_LAYOUT from a bundle form type. Move DEFAULT_LAYOUT to a Core class and read it from there.",
+       "by": "model",
+       "target": "AddressFormatType",
+       "assessment": "easy_to_move"
+      }
+     ]
+    }
+   ],
+   "directions": [
+    {
+     "from": "Form",
+     "to": "PrestaShopBundle/Form",
+     "imports": 20,
+     "source_files": 5,
+     "target_files": 11,
+     "into_internal_files": 20,
+     "targets": [
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityAddressType.php",
+       "name": "BusinessEntityAddressType",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+        "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php"
+       ]
+      },
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityGeneralInformationType.php",
+       "name": "BusinessEntityGeneralInformationType",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+        "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php"
+       ]
+      },
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php",
+       "name": "BusinessEntityType",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+        "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php"
+       ]
+      },
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Sell/Discount/CartConditionsType.php",
+       "name": "CartConditionsType",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+        "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php"
+       ]
+      },
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DeliveryConditionsType.php",
+       "name": "DeliveryConditionsType",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+        "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php"
+       ]
+      },
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountConditionsType.php",
+       "name": "DiscountConditionsType",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+        "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php"
+       ]
+      },
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountCustomerEligibilityChoiceType.php",
+       "name": "DiscountCustomerEligibilityChoiceType",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+        "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php"
+       ]
+      },
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountUsabilityModeType.php",
+       "name": "DiscountUsabilityModeType",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+        "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php"
+       ]
+      },
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Sell/Discount/ProductConditionsType.php",
+       "name": "ProductConditionsType",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+        "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php"
+       ]
+      },
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/AddressFormatType.php",
+       "name": "AddressFormatType",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/Core/Form/IdentifiableObject/DataProvider/CountryFormDataProvider.php"
+       ]
+      },
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountProductSegmentType.php",
+       "name": "DiscountProductSegmentType",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+       "line": 20,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityAddressType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+       "line": 17,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityAddressType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+       "line": 21,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityGeneralInformationType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+       "line": 18,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityGeneralInformationType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+       "line": 22,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+       "line": 19,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+       "line": 26,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/CartConditionsType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+       "line": 37,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/CartConditionsType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+       "line": 27,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DeliveryConditionsType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+       "line": 38,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DeliveryConditionsType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+       "line": 28,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountConditionsType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+       "line": 39,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountConditionsType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+       "line": 29,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountCustomerEligibilityChoiceType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+       "line": 40,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountCustomerEligibilityChoiceType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+       "line": 30,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountUsabilityModeType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+       "line": 42,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountUsabilityModeType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+       "line": 31,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/ProductConditionsType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+       "line": 43,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/ProductConditionsType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataProvider/CountryFormDataProvider.php",
+       "line": 14,
+       "dst": "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/AddressFormatType.php"
+      },
+      {
+       "src": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+       "line": 41,
+       "dst": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountProductSegmentType.php"
+      }
+     ],
+     "role": "back"
+    },
+    {
+     "from": "PrestaShopBundle/Form",
+     "to": "Form",
+     "imports": 136,
+     "source_files": 124,
+     "target_files": 17,
+     "into_internal_files": 18,
+     "targets": [
+      {
+       "file": "src/Core/Form/FormDataProviderInterface.php",
+       "name": "FormDataProviderInterface",
+       "imports": 53,
+       "public_api": true,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/AdvancedParameters/Performance/PerformanceFormDataProvider.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/AdminAPI/FormDataProvider.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/FormDataProvider.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/GeneralDataProvider.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/UploadQuotaDataProvider.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Backup/BackupDataProvider.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Email/EmailConfigurationFormDataProvider.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Employee/EmployeeOptionsFormDataProvider.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/FormChoiceProviderInterface.php",
+       "name": "FormChoiceProviderInterface",
+       "imports": 35,
+       "public_api": true,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Email/EmailConfigurationType.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/ExtraPropertyDefinition/ExtraPropertyDefinitionFieldDefinitionType.php",
+        "src/PrestaShopBundle/Form/Admin/CustomerService/CustomerThread/ForwardCustomerThreadType.php",
+        "src/PrestaShopBundle/Form/Admin/Improve/International/Tax/TaxOptionsType.php",
+        "src/PrestaShopBundle/Form/Admin/Improve/International/Tax/TaxRuleType.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Address/RequiredFieldsAddressType.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountCustomerEligibilityChoiceType.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountSupplierType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/ConfigurableFormChoiceProviderInterface.php",
+       "name": "ConfigurableFormChoiceProviderInterface",
+       "imports": 23,
+       "public_api": true,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/Store/ContactDetailsType.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/Store/StoreType.php",
+        "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/ChangeCountriesZoneType.php",
+        "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/ChangeStatesZoneType.php",
+        "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/CountryType.php",
+        "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/StateType.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Address/CustomerAddressType.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Address/ManufacturerAddressType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/FormChoiceAttributeProviderInterface.php",
+       "name": "FormChoiceAttributeProviderInterface",
+       "imports": 4,
+       "public_api": true,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Sell/Product/Options/VisibilityType.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Product/ProductTypeType.php",
+        "src/PrestaShopBundle/Form/Admin/Type/CountryChoiceType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/Handler.php",
+       "name": "Handler",
+       "imports": 4,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/CustomerPreferences/CustomerPreferencesFormHandler.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/ProductPreferencesFormHandler.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Order/Invoices/InvoiceByDateFormHandler.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Order/Invoices/InvoiceByStatusFormHandler.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/ChoiceProvider/CurrencyByIdChoiceProvider.php",
+       "name": "CurrencyByIdChoiceProvider",
+       "imports": 3,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Improve/Payment/Preferences/PaymentModulePreferencesType.php",
+        "src/PrestaShopBundle/Form/Admin/Type/CurrencyChoiceType.php",
+        "src/PrestaShopBundle/Form/Admin/Type/CurrencyMoneyType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/ChoiceProvider/GroupByIdChoiceProvider.php",
+       "name": "GroupByIdChoiceProvider",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Improve/Shipping/Carrier/GeneralSettings.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntitySettingsType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/DTO/ShopRestriction.php",
+       "name": "ShopRestriction",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Improve/Design/Theme/ShopLogosFormDataProvider.php",
+        "src/PrestaShopBundle/Form/Admin/Improve/Design/Theme/ShopLogosType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/FormHandlerInterface.php",
+       "name": "FormHandlerInterface",
+       "imports": 2,
+       "public_api": true,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/General/PreferencesFormHandler.php",
+        "src/PrestaShopBundle/Form/Admin/Improve/International/Translations/TranslationsSettingsFormHandler.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/ChoiceProvider/AttributeGroupChoiceProvider.php",
+       "name": "AttributeGroupChoiceProvider",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Sell/Catalog/AttributeType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/ChoiceProvider/ImageTypeChoiceProvider.php",
+       "name": "ImageTypeChoiceProvider",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Improve/Design/ImageSettings/RegenerateThumbnailsType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/ChoiceProvider/ReductionTypeChoiceProvider.php",
+       "name": "ReductionTypeChoiceProvider",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Type/PriceReductionType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/ChoiceProvider/ShippingInclusionChoiceProvider.php",
+       "name": "ShippingInclusionChoiceProvider",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Type/ShippingInclusionChoiceType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/ChoiceProvider/TaxInclusionChoiceProvider.php",
+       "name": "TaxInclusionChoiceProvider",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Type/TaxInclusionChoiceType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/DTO/ShopRestrictionField.php",
+       "name": "ShopRestrictionField",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Improve/Design/Theme/ShopLogosType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+       "name": "BusinessEntityFormDataProvider",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php"
+       ]
+      },
+      {
+       "file": "src/Core/Form/MultiStoreSettingsFormDataProviderInterface.php",
+       "name": "MultiStoreSettingsFormDataProviderInterface",
+       "imports": 1,
+       "public_api": true,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Improve/Design/Theme/ShopLogosFormDataProvider.php"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/AdvancedParameters/Performance/PerformanceFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/AdminAPI/FormDataProvider.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/FormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/GeneralDataProvider.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/UploadQuotaDataProvider.php",
+       "line": 13,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Backup/BackupDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Email/EmailConfigurationFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Employee/EmployeeOptionsFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/FeatureFlag/FeatureFlagsFormDataProvider.php",
+       "line": 18,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Logs/DatabaseLogsFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Logs/LogsFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/RequestSql/SqlRequestSettingsFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Security/FormDataProvider.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Webservice/WebserviceFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/CustomerPreferences/CustomerPreferencesDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/General/MaintenanceFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/General/PreferencesFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/OrderPreferences/OrderPreferencesGeneralFormDataProvider.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/OrderPreferences/OrderPreferencesGiftOptionsFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/GeneralFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/PageFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/PaginationFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/StockFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/Store/ContactDetailsFormDataProvider.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsSeoOptionsFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsSetUpUrlsFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsShopUrlsFormDataProvider.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsUrlSchemaFormDataProvider.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/Design/ImageSettings/ImageSettingsFormDataProvider.php",
+       "line": 15,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/Design/MailTheme/MailThemeFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/Design/Theme/ShopLogosFormDataProvider.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/International/Currencies/CurrencyFormDataProvider.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/International/Geolocation/GeolocationByIpAddressFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/International/Geolocation/GeolocationOptionsFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/International/Geolocation/GeolocationWhitelistFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/International/Localization/LocalizationFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/CountryOptionsFormDataProvider.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/International/Tax/TaxOptionsFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/Payment/Preferences/PaymentPreferencesFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/Shipping/Preferences/PreferencesCarrierOptionsFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/Shipping/Preferences/PreferencesHandlingFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Login/LoginFormDataProvider.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Login/RequestPasswordResetFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Login/ResetPasswordFormDataProvider.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/CustomerService/OrderReturn/OrderReturnOptionsFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/CreditSlip/CreditSlipOptionsFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/Delivery/SlipOptionsFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/Delivery/SlipPdfFormDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/Invoices/InvoiceByDateFormHandler.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/Invoices/InvoiceByStatusFormHandler.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/Invoices/InvoiceOptionsDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/Invoices/InvoicesByDateDataProvider.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/Invoices/InvoicesByStatusDataProvider.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormDataProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Email/EmailConfigurationType.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/ExtraPropertyDefinition/ExtraPropertyDefinitionFieldDefinitionType.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/CustomerService/CustomerThread/ForwardCustomerThreadType.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/International/Tax/TaxOptionsType.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Improve/International/Tax/TaxRuleType.php",
+       "line": 13,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Address/RequiredFieldsAddressType.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountCustomerEligibilityChoiceType.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountSupplierType.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountTypeChoiceType.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/AddOrderCartRuleType.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/CartSummaryType.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/ChangeOrderCurrencyType.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/ChangeOrdersStatusType.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/Invoices/GenerateByStatusType.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/Invoices/InvoiceOptionsType.php",
+       "line": 9,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/OrderMessageType.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Order/OrderPaymentType.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationAvailabilityType.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Description/ManufacturerType.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Details/DetailsType.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Options/CustomizationFieldType.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Options/SuppliersType.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Options/VisibilityType.php",
+       "line": 12,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/ApplicableGroupsType.php",
+       "line": 11,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php",
+       "line": 18,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/SpecificPricePriorityType.php",
+       "line": 10,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/ProductTypeType.php",
+       "line": 13,
+       "dst": "src/Core/Form/FormChoiceProviderInterface.php"
+      }
+     ],
+     "role": "main"
+    }
+   ],
+   "evidence": [
+    {
+     "a": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+     "b": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityAddressType.php",
+     "line": 20,
+     "import": true,
+     "cochanges": 3,
+     "commits": [
+      {
+       "sha": "d35adc823f16a183eaad7b97aec210eb888c1235",
+       "date": 1783499093,
+       "subject": "refactor(businessEntity): use field-name constants and drop dead country propagation\u0000"
+      },
+      {
+       "sha": "24e40c3e0b38c533aca4c4a9bff74a150f1bc6fb",
+       "date": 1783080886,
+       "subject": "refactor(businessEntity): address review feedback on creation form\u0000"
+      },
+      {
+       "sha": "98bcab977d43a333da79d42637eb4846f4a20871",
+       "date": 1782832286,
+       "subject": "New creation form for business entity\u0000"
+      }
+     ]
+    },
+    {
+     "a": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+     "b": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityGeneralInformationType.php",
+     "line": 21,
+     "import": true,
+     "cochanges": 8,
+     "commits": [
+      {
+       "sha": "4318630285268a6c6da134afd5d783790af8d081",
+       "date": 1789058615,
+       "subject": "feat(businessEntity): add the Edit entry points, partial update command and HTTP coverage (US2.1.3)\u0000"
+      },
+      {
+       "sha": "24e40c3e0b38c533aca4c4a9bff74a150f1bc6fb",
+       "date": 1783080886,
+       "subject": "refactor(businessEntity): address review feedback on creation form\u0000"
+      },
+      {
+       "sha": "7cfc72376cea519541742ba90c8a02b6e2152ce5",
+       "date": 1782832286,
+       "subject": "Harden BusinessEntity creation form: derive shop from context, validate names, fix default-address JS\u0000"
+      }
+     ]
+    },
+    {
+     "a": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+     "b": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php",
+     "line": 22,
+     "import": true,
+     "cochanges": 6,
+     "commits": [
+      {
+       "sha": "65d0a0eda45eede28548faf35544f75a91f3fc42",
+       "date": 1784721278,
+       "subject": "refactor(businessEntity): build the Add command in the data handler, not a form transformer\u0000"
+      },
+      {
+       "sha": "d35adc823f16a183eaad7b97aec210eb888c1235",
+       "date": 1783499093,
+       "subject": "refactor(businessEntity): use field-name constants and drop dead country propagation\u0000"
+      },
+      {
+       "sha": "24e40c3e0b38c533aca4c4a9bff74a150f1bc6fb",
+       "date": 1783080886,
+       "subject": "refactor(businessEntity): address review feedback on creation form\u0000"
+      }
+     ]
+    },
+    {
+     "a": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+     "b": "src/PrestaShopBundle/Form/Admin/Sell/Discount/CartConditionsType.php",
+     "line": 26,
+     "import": true,
+     "cochanges": 7,
+     "commits": [
+      {
+       "sha": "b621caa56e76582290dd3d800f1a2f04c36c5f9a",
+       "date": 1754317469,
+       "subject": "chore(discounts): condition based on categories\u0000"
+      },
+      {
+       "sha": "1e3bf6d661f203c01bd890f63de1db206a9e5817",
+       "date": 1753189300,
+       "subject": "Add trigger on a brand for discount\u0000"
+      },
+      {
+       "sha": "3d488c618fc19ef375d0d7304014aeaab310f880",
+       "date": 1752154018,
+       "subject": "Handle combination selection in specific product row\u0000"
+      }
+     ]
+    },
+    {
+     "a": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+     "b": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DeliveryConditionsType.php",
+     "line": 27,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+     "b": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountConditionsType.php",
+     "line": 28,
+     "import": true,
+     "cochanges": 3,
+     "commits": [
+      {
+       "sha": "cfbea7108ec1cca0a7b2aa0719a229612b561c5c",
+       "date": 1768325093,
+       "subject": "Adapt form to work fine with recent modification on partial update, handle resetting minimal amount, fix xustomer select"
+      },
+      {
+       "sha": "d2cf0ae625ef5b227e8b40dc726f9a9f587abadb",
+       "date": 1750342865,
+       "subject": "Integrate minimum quantity and minimum amount properly in the forms, the discount form uses the new EnrichedChoiceType a"
+      },
+      {
+       "sha": "7b4c56388e9f9dfc7b93af9696d27e8932210bce",
+       "date": 1749558166,
+       "subject": "chore(discounts): discount conditions\u0000"
+      }
+     ]
+    },
+    {
+     "a": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+     "b": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountCustomerEligibilityChoiceType.php",
+     "line": 29,
+     "import": true,
+     "cochanges": 4,
+     "commits": [
+      {
+       "sha": "cfbea7108ec1cca0a7b2aa0719a229612b561c5c",
+       "date": 1768325093,
+       "subject": "Adapt form to work fine with recent modification on partial update, handle resetting minimal amount, fix xustomer select"
+      },
+      {
+       "sha": "90c9322900794c87424f7d8bd6c3dd86a6e57819",
+       "date": 1764341270,
+       "subject": "Add customer groups limit for discounts\u0000"
+      },
+      {
+       "sha": "9eb0c3dcc86b730246199d62f22c58a7d1ac8f8e",
+       "date": 1761660630,
+       "subject": "Rearrange the period section\u0000"
+      }
+     ]
+    },
+    {
+     "a": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+     "b": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountUsabilityModeType.php",
+     "line": 30,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    }
+   ],
+   "totals": {
+    "files": 16,
+    "loc": 1962,
+    "by_module": [
+     {
+      "module": "PrestaShopBundle/Form",
+      "files": 11,
+      "loc": 1046
+     },
+     {
+      "module": "Form",
+      "files": 5,
+      "loc": 916
+     }
+    ]
+   },
+   "files": [
+    {
+     "path": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+     "module": "Form",
+     "loc": 99,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 12
+    },
+    {
+     "path": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+     "module": "Form",
+     "loc": 70,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 12
+    },
+    {
+     "path": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+     "module": "Form",
+     "loc": 265,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 64
+    },
+    {
+     "path": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+     "module": "Form",
+     "loc": 423,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 53
+    },
+    {
+     "path": "src/Core/Form/IdentifiableObject/DataProvider/CountryFormDataProvider.php",
+     "module": "Form",
+     "loc": 59,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 1
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityAddressType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 271,
+     "tags": [],
+     "imported_by": 4,
+     "commits": 7
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityGeneralInformationType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 26,
+     "tags": [],
+     "imported_by": 5,
+     "commits": 13
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 72,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 8
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Discount/CartConditionsType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 48,
+     "tags": [],
+     "imported_by": 4,
+     "commits": 9
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DeliveryConditionsType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 70,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 3
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountConditionsType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 66,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 6
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountCustomerEligibilityChoiceType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 95,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 6
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountUsabilityModeType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 55,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 3
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Discount/ProductConditionsType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 92,
+     "tags": [],
+     "imported_by": 4,
+     "commits": 4
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/AddressFormatType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 162,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 1
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountProductSegmentType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 89,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 7
+    }
+   ],
+   "module_graph": {
+    "nodes": [
+     {
+      "id": "Adapter/Form",
+      "files": 26,
+      "loc": 830,
+      "highlight": false
+     },
+     {
+      "id": "CommandBus",
+      "files": 7,
+      "loc": 161,
+      "highlight": false
+     },
+     {
+      "id": "ConstraintValidator",
+      "files": 43,
+      "loc": 1315,
+      "highlight": false
+     },
+     {
+      "id": "Domain/Product",
+      "files": 350,
+      "loc": 9110,
+      "highlight": false
+     },
+     {
+      "id": "Form",
+      "files": 243,
+      "loc": 11308,
+      "highlight": true
+     },
+     {
+      "id": "Grid",
+      "files": 348,
+      "loc": 26660,
+      "highlight": false
+     },
+     {
+      "id": "PrestaShopBundle/Controller",
+      "files": 114,
+      "loc": 24942,
+      "highlight": false
+     },
+     {
+      "id": "PrestaShopBundle/Form",
+      "files": 484,
+      "loc": 31377,
+      "highlight": true
+     }
+    ],
+    "edges": [
+     {
+      "from": "Adapter/Form",
+      "to": "CommandBus",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "Adapter/Form",
+      "to": "Domain/Product",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       3,
+       3,
+       3,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "Adapter/Form",
+      "to": "Form",
+      "imports": 41,
+      "files": 26,
+      "highlight": false,
+      "series": [
+       41,
+       41,
+       41,
+       41,
+       41,
+       41
+      ]
+     },
+     {
+      "from": "ConstraintValidator",
+      "to": "Domain/Product",
+      "imports": 7,
+      "files": 2,
+      "highlight": false,
+      "series": [
+       7,
+       7,
+       7,
+       7,
+       7,
+       7
+      ]
+     },
+     {
+      "from": "ConstraintValidator",
+      "to": "PrestaShopBundle/Form",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "Domain/Product",
+      "to": "CommandBus",
+      "imports": 2,
+      "files": 2,
+      "highlight": false,
+      "series": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "from": "Domain/Product",
+      "to": "Grid",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "Domain/Product",
+      "to": "PrestaShopBundle/Form",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "Form",
+      "to": "Adapter/Form",
+      "imports": 4,
+      "files": 4,
+      "highlight": false,
+      "series": [
+       3,
+       3,
+       4,
+       4,
+       4,
+       4
+      ]
+     },
+     {
+      "from": "Form",
+      "to": "CommandBus",
+      "imports": 117,
+      "files": 117,
+      "highlight": false,
+      "series": [
+       113,
+       114,
+       114,
+       116,
+       117,
+       117
+      ]
+     },
+     {
+      "from": "Form",
+      "to": "Domain/Product",
+      "imports": 129,
+      "files": 46,
+      "highlight": false,
+      "series": [
+       125,
+       125,
+       130,
+       129,
+       129,
+       129
+      ]
+     },
+     {
+      "from": "Form",
+      "to": "PrestaShopBundle/Form",
+      "imports": 24,
+      "files": 9,
+      "highlight": true,
+      "series": [
+       18,
+       24,
+       24,
+       24,
+       24,
+       24
+      ]
+     },
+     {
+      "from": "Grid",
+      "to": "CommandBus",
+      "imports": 3,
+      "files": 3,
+      "highlight": false,
+      "series": [
+       3,
+       3,
+       3,
+       3,
+       3,
+       3
+      ]
+     },
+     {
+      "from": "Grid",
+      "to": "Form",
+      "imports": 10,
+      "files": 8,
+      "highlight": false,
+      "series": [
+       9,
+       9,
+       9,
+       10,
+       10,
+       10
+      ]
+     },
+     {
+      "from": "Grid",
+      "to": "PrestaShopBundle/Form",
+      "imports": 116,
+      "files": 58,
+      "highlight": false,
+      "series": [
+       115,
+       115,
+       115,
+       116,
+       116,
+       116
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Controller",
+      "to": "Adapter/Form",
+      "imports": 2,
+      "files": 2,
+      "highlight": false,
+      "series": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Controller",
+      "to": "CommandBus",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Controller",
+      "to": "Domain/Product",
+      "imports": 72,
+      "files": 8,
+      "highlight": false,
+      "series": [
+       72,
+       72,
+       72,
+       72,
+       72,
+       72
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Controller",
+      "to": "Form",
+      "imports": 127,
+      "files": 68,
+      "highlight": false,
+      "series": [
+       122,
+       124,
+       124,
+       127,
+       127,
+       127
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Controller",
+      "to": "Grid",
+      "imports": 113,
+      "files": 56,
+      "highlight": false,
+      "series": [
+       110,
+       110,
+       110,
+       113,
+       113,
+       113
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Controller",
+      "to": "PrestaShopBundle/Form",
+      "imports": 51,
+      "files": 26,
+      "highlight": false,
+      "series": [
+       47,
+       50,
+       50,
+       51,
+       51,
+       51
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Form",
+      "to": "Adapter/Form",
+      "imports": 8,
+      "files": 8,
+      "highlight": false,
+      "series": [
+       7,
+       7,
+       8,
+       8,
+       8,
+       8
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Form",
+      "to": "CommandBus",
+      "imports": 4,
+      "files": 4,
+      "highlight": false,
+      "series": [
+       4,
+       4,
+       4,
+       4,
+       4,
+       4
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Form",
+      "to": "ConstraintValidator",
+      "imports": 128,
+      "files": 68,
+      "highlight": false,
+      "series": [
+       116,
+       123,
+       124,
+       128,
+       128,
+       128
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Form",
+      "to": "Domain/Product",
+      "imports": 43,
+      "files": 27,
+      "highlight": false,
+      "series": [
+       43,
+       43,
+       43,
+       43,
+       43,
+       43
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Form",
+      "to": "Form",
+      "imports": 136,
+      "files": 124,
+      "highlight": false,
+      "series": [
+       130,
+       133,
+       133,
+       136,
+       136,
+       136
+      ]
+     }
+    ],
+    "removed": []
+   },
+   "file_graph": {
+    "nodes": [
+     {
+      "id": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+      "module": "Form",
+      "loc": 99,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityAddressType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 271,
+      "highlight": true
+     },
+     {
+      "id": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+      "module": "Form",
+      "loc": 70,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityGeneralInformationType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 26,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 72,
+      "highlight": true
+     },
+     {
+      "id": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+      "module": "Form",
+      "loc": 265,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Discount/CartConditionsType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 48,
+      "highlight": true
+     },
+     {
+      "id": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+      "module": "Form",
+      "loc": 423,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DeliveryConditionsType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 70,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountConditionsType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 66,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountCustomerEligibilityChoiceType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 95,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountUsabilityModeType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 55,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Discount/ProductConditionsType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 92,
+      "highlight": true
+     },
+     {
+      "id": "src/Core/Form/IdentifiableObject/DataProvider/CountryFormDataProvider.php",
+      "module": "Form",
+      "loc": 59,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/AddressFormatType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 162,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountProductSegmentType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 89,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/AdvancedParameters/Performance/PerformanceFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 21,
+      "highlight": false
+     },
+     {
+      "id": "src/Core/Form/FormDataProviderInterface.php",
+      "module": "Form",
+      "loc": 8,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/AdminAPI/FormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/FormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 25,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/GeneralDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 68,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/UploadQuotaDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 77,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Backup/BackupDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Email/EmailConfigurationFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 39,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Employee/EmployeeOptionsFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/FeatureFlag/FeatureFlagsFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 98,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Logs/DatabaseLogsFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 19,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Logs/LogsFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/RequestSql/SqlRequestSettingsFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Security/FormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 22,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Webservice/WebserviceFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/CustomerPreferences/CustomerPreferencesDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/General/MaintenanceFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/General/PreferencesFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/OrderPreferences/OrderPreferencesGeneralFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 60,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/OrderPreferences/OrderPreferencesGiftOptionsFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 52,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/GeneralFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 58,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/PageFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 22,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/PaginationFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 42,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/StockFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 46,
+      "highlight": false
+     }
+    ],
+    "edges": [
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityAddressType.php",
+      "line": 20,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityGeneralInformationType.php",
+      "line": 21,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataHandler/BusinessEntityFormDataHandler.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php",
+      "line": 22,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/CartConditionsType.php",
+      "line": 26,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DeliveryConditionsType.php",
+      "line": 27,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountConditionsType.php",
+      "line": 28,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountCustomerEligibilityChoiceType.php",
+      "line": 29,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountUsabilityModeType.php",
+      "line": 30,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/ProductConditionsType.php",
+      "line": 31,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityAddressType.php",
+      "line": 17,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityGeneralInformationType.php",
+      "line": 18,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php",
+      "line": 19,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataProvider/CountryFormDataProvider.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/AddressFormatType.php",
+      "line": 14,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/CartConditionsType.php",
+      "line": 37,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DeliveryConditionsType.php",
+      "line": 38,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountConditionsType.php",
+      "line": 39,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountCustomerEligibilityChoiceType.php",
+      "line": 40,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountProductSegmentType.php",
+      "line": 41,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/DiscountUsabilityModeType.php",
+      "line": 42,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Sell/Discount/ProductConditionsType.php",
+      "line": 43,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/AdvancedParameters/Performance/PerformanceFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/AdminAPI/FormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 12,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/FormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/GeneralDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 12,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Administration/UploadQuotaDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 13,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Backup/BackupDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Email/EmailConfigurationFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Employee/EmployeeOptionsFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/FeatureFlag/FeatureFlagsFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 18,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Logs/DatabaseLogsFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Logs/LogsFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/RequestSql/SqlRequestSettingsFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Security/FormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 12,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/Webservice/WebserviceFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/CustomerPreferences/CustomerPreferencesDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/General/MaintenanceFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/General/PreferencesFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/OrderPreferences/OrderPreferencesGeneralFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 12,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/OrderPreferences/OrderPreferencesGiftOptionsFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/GeneralFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/PageFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/PaginationFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/ProductPreferences/StockFormDataProvider.php",
+      "to": "src/Core/Form/FormDataProviderInterface.php",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php",
+      "to": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+      "line": 11,
+      "cross": true,
+      "highlight": false
+     }
+    ]
+   }
+  },
+  {
+   "rank": 2,
+   "id": "back-16",
+   "kind": "back",
+   "title": "Legacy entities import a form type only to read a size constant",
+   "modules": [
+    "PrestaShopBundle/Form",
+    "classes"
+   ],
+   "verdict": "likely_violation",
+   "judged": true,
+   "summary": "PrestaShopBundle/Form → classes: 10 imports of 5 files (Currency, PrestaShopException, Country, …) from 9 files. The main direction, classes → PrestaShopBundle/Form, has 21 imports from 21 files.",
+   "explanation": "The Form to classes imports are normal use of legacy entities and exceptions. The real problem is the other direction: 21 legacy classes import FormattedTextareaType only to read a database size limit constant.",
+   "suggested_fix": "Move LIMIT_MEDIUMTEXT_UTF8_MB4 to a neutral constants class in classes and update FormattedTextareaType and the 21 entities.",
+   "detail": {
+    "summary": "Two directions exist. Form types import legacy classes such as Currency, Country, Validate and PrestaShopException. This is normal, because the Symfony layer wraps the legacy layer. In the other direction, 21 legacy entities import FormattedTextareaType only to read one size constant. A data model then depends on a UI form type.",
+    "expected_direction": "The Form layer should depend on classes (the legacy model). The classes module should not depend on a form type. A shared constant must live in a neutral place.",
+    "targets": [
+     {
+      "target": "FormattedTextareaType",
+      "assessment": "easy_to_move",
+      "reason": "Address.php uses only the constant LIMIT_MEDIUMTEXT_UTF8_MB4 for a field size. The constant is a database limit, not form logic.",
+      "change": "Move the constant to a neutral class in classes and keep a reference in FormattedTextareaType."
+     },
+     {
+      "target": "Currency",
+      "assessment": "inherent_to_design",
+      "reason": "CombinationItemType and CombinationPriceImpactType use Currency only as a typed constructor argument for the default currency.",
+      "change": "Keep it."
+     },
+     {
+      "target": "PrestaShopException",
+      "assessment": "easy_to_move",
+      "reason": "Two data providers import it only for a @throws docblock. UrlSchemaType also lists it in a docblock.",
+      "change": "Remove the unused imports or keep them for docs."
+     },
+     {
+      "target": "Country",
+      "assessment": "inherent_to_design",
+      "reason": "RetailPriceType creates a Country object to read country data.",
+      "change": "Keep it."
+     },
+     {
+      "target": "Validate",
+      "assessment": "easy_to_move",
+      "reason": "CustomerType uses only Validate::MYSQL_UNSIGNED_INT_MAX as a limit value.",
+      "change": "Keep it, or use a shared constant later."
+     },
+     {
+      "target": "PrestaShopLogger",
+      "assessment": "inherent_to_design",
+      "reason": "LogSeverityChoiceType maps labels to the PrestaShopLogger severity constants.",
+      "change": "Keep it."
+     }
+    ],
+    "start_with": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+    "steps": [
+     "Create a neutral constants class in classes for text size limits.",
+     "Move LIMIT_MEDIUMTEXT_UTF8_MB4 to the new class.",
+     "Keep the old constant in FormattedTextareaType as an alias to the new one.",
+     "Update the 21 legacy classes to use the new constant.",
+     "Remove the FormattedTextareaType imports from classes."
+    ],
+    "done_when": "No file in classes imports PrestaShopBundle\\Form\\Admin\\Type\\FormattedTextareaType.",
+    "worth_it": "Legacy entities no longer depend on the Symfony form layer. This removes the import cycle and helps maintainers of both modules.",
+    "caveats": "I read only Address.php in classes; the other 20 files probably use the same constant, but I did not check. Form-to-classes imports should stay."
+   },
+   "review": {
+    "decision": "revise",
+    "reason": "Address.php uses FormattedTextareaType only for the constant LIMIT_MEDIUMTEXT_UTF8_MB4 in its field definition. A data model should not depend on a UI form type. The Form-to-classes imports are mostly harmless.",
+    "evidence": [
+     {
+      "file": "classes/Address.php",
+      "line": 123,
+      "quote": "'other' => ['type' => self::TYPE_STRING, 'validate' => 'isMessage', 'size' => FormattedTextareaType::LIMIT_MEDIUMTEXT_UTF8_MB4],",
+      "shows": "The legacy entity uses the form type only to get a size number for its field definition."
+     },
+     {
+      "file": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 46,
+      "quote": "public const LIMIT_MEDIUMTEXT_UTF8_MB4 = 4194303;",
+      "shows": "The constant is a database size limit, not form logic, but it lives in the form type."
+     },
+     {
+      "file": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php",
+      "line": 114,
+      "quote": "$country = new Country($this->contextCountryId);",
+      "shows": "The Form-to-classes direction is normal use of a legacy entity."
+     },
+     {
+      "file": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsShopUrlsFormDataProvider.php",
+      "line": 83,
+      "quote": "* @throws PrestaShopException",
+      "shows": "Some PrestaShopException imports are only for docblocks."
+     }
+    ],
+    "first_verdict": "intended",
+    "unverified_evidence": 0
+   },
+   "drift": {
+    "series": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "main_series": [
+     21,
+     21,
+     21,
+     21,
+     21,
+     21
+    ],
+    "status": "stable",
+    "then": 10,
+    "then_date": 1782834042,
+    "now": 10,
+    "since": 1782834042,
+    "before_window": true,
+    "origin": [
+     {
+      "sha": null,
+      "date": 1782306257,
+      "subject": "",
+      "pr": null,
+      "imports": 10,
+      "before_history": true
+     }
+    ],
+    "blamed": 10
+   },
+   "impact": {
+    "score": 40.0,
+    "files": 14,
+    "changes": 26,
+    "imports": 10,
+    "internal": 10,
+    "reason": "10 imports connect 14 files, which changed 26 times in 2 years"
+   },
+   "tour": [
+    {
+     "path": "classes/Address.php",
+     "module": "classes",
+     "checked": true,
+     "marks": [
+      {
+       "line": 123,
+       "kind": "evidence",
+       "text": "            'other' => ['type' => self::TYPE_STRING, 'validate' => 'isMessage', 'size' => FormattedTextareaType::LIMIT_MEDIUMTEXT_UTF8_MB4],"
+      }
+     ],
+     "notes": [
+      {
+       "line": 123,
+       "text": "The legacy entity uses the form type only to get a size number for its field definition.",
+       "by": "review"
+      }
+     ]
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+     "module": "PrestaShopBundle/Form",
+     "start": true,
+     "checked": true,
+     "marks": [
+      {
+       "line": 19,
+       "kind": "start",
+       "text": "class FormattedTextareaType extends TranslatorAwareType"
+      },
+      {
+       "line": 46,
+       "kind": "evidence",
+       "text": "    public const LIMIT_MEDIUMTEXT_UTF8_MB4 = 4194303;"
+      }
+     ],
+     "notes": [
+      {
+       "line": 19,
+       "text": "Create a neutral constants class in classes for text size limits.",
+       "by": "plan"
+      },
+      {
+       "line": 46,
+       "text": "The constant is a database size limit, not form logic, but it lives in the form type.",
+       "by": "review"
+      }
+     ]
+    }
+   ],
+   "directions": [
+    {
+     "from": "PrestaShopBundle/Form",
+     "to": "classes",
+     "imports": 10,
+     "source_files": 9,
+     "target_files": 5,
+     "into_internal_files": 10,
+     "targets": [
+      {
+       "file": "classes/Currency.php",
+       "name": "Currency",
+       "imports": 4,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationItemType.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationPriceImpactType.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Product/Options/ProductSupplierType.php",
+        "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php"
+       ]
+      },
+      {
+       "file": "classes/exception/PrestaShopException.php",
+       "name": "PrestaShopException",
+       "imports": 3,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsShopUrlsFormDataProvider.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsUrlSchemaFormDataProvider.php",
+        "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/UrlSchemaType.php"
+       ]
+      },
+      {
+       "file": "classes/Country.php",
+       "name": "Country",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php"
+       ]
+      },
+      {
+       "file": "classes/PrestaShopLogger.php",
+       "name": "PrestaShopLogger",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Type/LogSeverityChoiceType.php"
+       ]
+      },
+      {
+       "file": "classes/Validate.php",
+       "name": "Validate",
+       "imports": 1,
+       "public_api": false,
+       "from_files": [
+        "src/PrestaShopBundle/Form/Admin/Sell/Customer/CustomerType.php"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationItemType.php",
+       "line": 10,
+       "dst": "classes/Currency.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationPriceImpactType.php",
+       "line": 11,
+       "dst": "classes/Currency.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Options/ProductSupplierType.php",
+       "line": 11,
+       "dst": "classes/Currency.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php",
+       "line": 12,
+       "dst": "classes/Currency.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsShopUrlsFormDataProvider.php",
+       "line": 13,
+       "dst": "classes/exception/PrestaShopException.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsUrlSchemaFormDataProvider.php",
+       "line": 13,
+       "dst": "classes/exception/PrestaShopException.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/UrlSchemaType.php",
+       "line": 14,
+       "dst": "classes/exception/PrestaShopException.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php",
+       "line": 11,
+       "dst": "classes/Country.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Type/LogSeverityChoiceType.php",
+       "line": 11,
+       "dst": "classes/PrestaShopLogger.php"
+      },
+      {
+       "src": "src/PrestaShopBundle/Form/Admin/Sell/Customer/CustomerType.php",
+       "line": 37,
+       "dst": "classes/Validate.php"
+      }
+     ],
+     "role": "back"
+    },
+    {
+     "from": "classes",
+     "to": "PrestaShopBundle/Form",
+     "imports": 21,
+     "source_files": 21,
+     "target_files": 1,
+     "into_internal_files": 21,
+     "targets": [
+      {
+       "file": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+       "name": "FormattedTextareaType",
+       "imports": 21,
+       "public_api": false,
+       "from_files": [
+        "classes/Address.php",
+        "classes/Attachment.php",
+        "classes/CMSCategory.php",
+        "classes/Cart.php",
+        "classes/Contact.php",
+        "classes/Customer.php",
+        "classes/CustomerMessage.php",
+        "classes/Hook.php"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "classes/Address.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/Attachment.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/CMSCategory.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/Cart.php",
+       "line": 24,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/Contact.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/Customer.php",
+       "line": 10,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/CustomerMessage.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/Hook.php",
+       "line": 15,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/Manufacturer.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/Message.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/PrestaShopLogger.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/Product.php",
+       "line": 25,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/RequestSql.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/Store.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/Supplier.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/order/Order.php",
+       "line": 8,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/order/OrderDetail.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/order/OrderInvoice.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/order/OrderMessage.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/order/OrderReturn.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      },
+      {
+       "src": "classes/webservice/WebserviceKey.php",
+       "line": 7,
+       "dst": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php"
+      }
+     ],
+     "role": "main"
+    }
+   ],
+   "evidence": [
+    {
+     "a": "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationItemType.php",
+     "b": "classes/Currency.php",
+     "line": 10,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsShopUrlsFormDataProvider.php",
+     "b": "classes/exception/PrestaShopException.php",
+     "line": 13,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php",
+     "b": "classes/Country.php",
+     "line": 11,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/PrestaShopBundle/Form/Admin/Type/LogSeverityChoiceType.php",
+     "b": "classes/PrestaShopLogger.php",
+     "line": 11,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "src/PrestaShopBundle/Form/Admin/Sell/Customer/CustomerType.php",
+     "b": "classes/Validate.php",
+     "line": 37,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    }
+   ],
+   "totals": {
+    "files": 14,
+    "loc": 3317,
+    "by_module": [
+     {
+      "module": "PrestaShopBundle/Form",
+      "files": 9,
+      "loc": 1462
+     },
+     {
+      "module": "classes",
+      "files": 5,
+      "loc": 1855
+     }
+    ]
+   },
+   "files": [
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationItemType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 210,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 0
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationPriceImpactType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 228,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 0
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Product/Options/ProductSupplierType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 95,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 0
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 204,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 0
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsShopUrlsFormDataProvider.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 54,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 0
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsUrlSchemaFormDataProvider.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 78,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 4
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/UrlSchemaType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 228,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 2
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Type/LogSeverityChoiceType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 31,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 1
+    },
+    {
+     "path": "src/PrestaShopBundle/Form/Admin/Sell/Customer/CustomerType.php",
+     "module": "PrestaShopBundle/Form",
+     "loc": 334,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 3
+    },
+    {
+     "path": "classes/Currency.php",
+     "module": "classes",
+     "loc": 580,
+     "tags": [],
+     "imported_by": 106,
+     "commits": 1
+    },
+    {
+     "path": "classes/exception/PrestaShopException.php",
+     "module": "classes",
+     "loc": 140,
+     "tags": [],
+     "imported_by": 274,
+     "commits": 0
+    },
+    {
+     "path": "classes/Country.php",
+     "module": "classes",
+     "loc": 279,
+     "tags": [],
+     "imported_by": 47,
+     "commits": 4
+    },
+    {
+     "path": "classes/PrestaShopLogger.php",
+     "module": "classes",
+     "loc": 156,
+     "tags": [],
+     "imported_by": 18,
+     "commits": 1
+    },
+    {
+     "path": "classes/Validate.php",
+     "module": "classes",
+     "loc": 700,
+     "tags": [],
+     "imported_by": 189,
+     "commits": 10
+    }
+   ],
+   "module_graph": {
+    "nodes": [
+     {
+      "id": "Adapter",
+      "files": 27,
+      "loc": 2087,
+      "highlight": false
+     },
+     {
+      "id": "Adapter/Order",
+      "files": 48,
+      "loc": 5772,
+      "highlight": false
+     },
+     {
+      "id": "Adapter/Product",
+      "files": 156,
+      "loc": 12577,
+      "highlight": false
+     },
+     {
+      "id": "ConstraintValidator",
+      "files": 43,
+      "loc": 1315,
+      "highlight": false
+     },
+     {
+      "id": "Form",
+      "files": 243,
+      "loc": 11308,
+      "highlight": false
+     },
+     {
+      "id": "Grid",
+      "files": 348,
+      "loc": 26660,
+      "highlight": false
+     },
+     {
+      "id": "PrestaShopBundle/Form",
+      "files": 484,
+      "loc": 31377,
+      "highlight": true
+     },
+     {
+      "id": "classes",
+      "files": 331,
+      "loc": 74550,
+      "highlight": true
+     }
+    ],
+    "edges": [
+     {
+      "from": "Adapter",
+      "to": "Adapter/Product",
+      "imports": 2,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "from": "Adapter",
+      "to": "classes",
+      "imports": 59,
+      "files": 21,
+      "highlight": false,
+      "series": [
+       58,
+       59,
+       59,
+       59,
+       59,
+       59
+      ]
+     },
+     {
+      "from": "Adapter/Order",
+      "to": "Adapter",
+      "imports": 24,
+      "files": 19,
+      "highlight": false,
+      "series": [
+       24,
+       24,
+       24,
+       24,
+       24,
+       24
+      ]
+     },
+     {
+      "from": "Adapter/Order",
+      "to": "classes",
+      "imports": 327,
+      "files": 43,
+      "highlight": false,
+      "series": [
+       323,
+       327,
+       327,
+       327,
+       327,
+       327
+      ]
+     },
+     {
+      "from": "Adapter/Product",
+      "to": "Adapter",
+      "imports": 21,
+      "files": 20,
+      "highlight": false,
+      "series": [
+       21,
+       21,
+       21,
+       21,
+       21,
+       21
+      ]
+     },
+     {
+      "from": "Adapter/Product",
+      "to": "Adapter/Order",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "Adapter/Product",
+      "to": "Grid",
+      "imports": 21,
+      "files": 6,
+      "highlight": false,
+      "series": [
+       21,
+       21,
+       21,
+       21,
+       21,
+       21
+      ]
+     },
+     {
+      "from": "Adapter/Product",
+      "to": "classes",
+      "imports": 120,
+      "files": 73,
+      "highlight": false,
+      "series": [
+       118,
+       119,
+       120,
+       120,
+       120,
+       120
+      ]
+     },
+     {
+      "from": "ConstraintValidator",
+      "to": "Adapter/Product",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "ConstraintValidator",
+      "to": "PrestaShopBundle/Form",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "Form",
+      "to": "Adapter",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       0,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "Form",
+      "to": "Adapter/Order",
+      "imports": 3,
+      "files": 3,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       3
+      ]
+     },
+     {
+      "from": "Form",
+      "to": "Adapter/Product",
+      "imports": 3,
+      "files": 2,
+      "highlight": false,
+      "series": [
+       3,
+       3,
+       3,
+       3,
+       3,
+       3
+      ]
+     },
+     {
+      "from": "Form",
+      "to": "PrestaShopBundle/Form",
+      "imports": 24,
+      "files": 9,
+      "highlight": false,
+      "series": [
+       18,
+       24,
+       24,
+       24,
+       24,
+       24
+      ]
+     },
+     {
+      "from": "Form",
+      "to": "classes",
+      "imports": 3,
+      "files": 3,
+      "highlight": false,
+      "series": [
+       3,
+       3,
+       3,
+       3,
+       3,
+       3
+      ]
+     },
+     {
+      "from": "Grid",
+      "to": "Adapter",
+      "imports": 4,
+      "files": 4,
+      "highlight": false,
+      "series": [
+       4,
+       4,
+       4,
+       4,
+       4,
+       4
+      ]
+     },
+     {
+      "from": "Grid",
+      "to": "Form",
+      "imports": 10,
+      "files": 8,
+      "highlight": false,
+      "series": [
+       9,
+       9,
+       9,
+       10,
+       10,
+       10
+      ]
+     },
+     {
+      "from": "Grid",
+      "to": "PrestaShopBundle/Form",
+      "imports": 116,
+      "files": 58,
+      "highlight": false,
+      "series": [
+       115,
+       115,
+       115,
+       116,
+       116,
+       116
+      ]
+     },
+     {
+      "from": "Grid",
+      "to": "classes",
+      "imports": 7,
+      "files": 5,
+      "highlight": false,
+      "series": [
+       7,
+       7,
+       7,
+       7,
+       7,
+       7
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Form",
+      "to": "Adapter",
+      "imports": 10,
+      "files": 10,
+      "highlight": false,
+      "series": [
+       9,
+       9,
+       10,
+       10,
+       10,
+       10
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Form",
+      "to": "Adapter/Order",
+      "imports": 4,
+      "files": 4,
+      "highlight": false,
+      "series": [
+       4,
+       4,
+       4,
+       4,
+       4,
+       4
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Form",
+      "to": "Adapter/Product",
+      "imports": 10,
+      "files": 10,
+      "highlight": false,
+      "series": [
+       10,
+       10,
+       10,
+       10,
+       10,
+       10
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Form",
+      "to": "ConstraintValidator",
+      "imports": 128,
+      "files": 68,
+      "highlight": false,
+      "series": [
+       116,
+       123,
+       124,
+       128,
+       128,
+       128
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Form",
+      "to": "Form",
+      "imports": 136,
+      "files": 124,
+      "highlight": false,
+      "series": [
+       130,
+       133,
+       133,
+       136,
+       136,
+       136
+      ]
+     },
+     {
+      "from": "PrestaShopBundle/Form",
+      "to": "classes",
+      "imports": 10,
+      "files": 9,
+      "highlight": true,
+      "series": [
+       10,
+       10,
+       10,
+       10,
+       10,
+       10
+      ]
+     },
+     {
+      "from": "classes",
+      "to": "Adapter",
+      "imports": 46,
+      "files": 28,
+      "highlight": false,
+      "series": [
+       46,
+       46,
+       46,
+       46,
+       46,
+       46
+      ]
+     },
+     {
+      "from": "classes",
+      "to": "Adapter/Order",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "from": "classes",
+      "to": "Adapter/Product",
+      "imports": 6,
+      "files": 5,
+      "highlight": false,
+      "series": [
+       6,
+       6,
+       6,
+       6,
+       6,
+       6
+      ]
+     },
+     {
+      "from": "classes",
+      "to": "ConstraintValidator",
+      "imports": 2,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "from": "classes",
+      "to": "PrestaShopBundle/Form",
+      "imports": 23,
+      "files": 23,
+      "highlight": false,
+      "series": [
+       23,
+       23,
+       23,
+       23,
+       23,
+       23
+      ]
+     }
+    ],
+    "removed": []
+   },
+   "file_graph": {
+    "nodes": [
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationItemType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 210,
+      "highlight": true
+     },
+     {
+      "id": "classes/Currency.php",
+      "module": "classes",
+      "loc": 580,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationPriceImpactType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 228,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Product/Options/ProductSupplierType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 95,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 204,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsShopUrlsFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 54,
+      "highlight": true
+     },
+     {
+      "id": "classes/exception/PrestaShopException.php",
+      "module": "classes",
+      "loc": 140,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsUrlSchemaFormDataProvider.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 78,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/UrlSchemaType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 228,
+      "highlight": true
+     },
+     {
+      "id": "classes/Country.php",
+      "module": "classes",
+      "loc": 279,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Type/LogSeverityChoiceType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 31,
+      "highlight": true
+     },
+     {
+      "id": "classes/PrestaShopLogger.php",
+      "module": "classes",
+      "loc": 156,
+      "highlight": true
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Sell/Customer/CustomerType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 334,
+      "highlight": true
+     },
+     {
+      "id": "classes/Validate.php",
+      "module": "classes",
+      "loc": 700,
+      "highlight": true
+     },
+     {
+      "id": "classes/Address.php",
+      "module": "classes",
+      "loc": 353,
+      "highlight": false
+     },
+     {
+      "id": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "module": "PrestaShopBundle/Form",
+      "loc": 67,
+      "highlight": false
+     },
+     {
+      "id": "classes/Attachment.php",
+      "module": "classes",
+      "loc": 212,
+      "highlight": false
+     },
+     {
+      "id": "classes/CMSCategory.php",
+      "module": "classes",
+      "loc": 437,
+      "highlight": false
+     },
+     {
+      "id": "classes/Cart.php",
+      "module": "classes",
+      "loc": 3343,
+      "highlight": false
+     },
+     {
+      "id": "classes/Contact.php",
+      "module": "classes",
+      "loc": 66,
+      "highlight": false
+     },
+     {
+      "id": "classes/Customer.php",
+      "module": "classes",
+      "loc": 937,
+      "highlight": false
+     },
+     {
+      "id": "classes/CustomerMessage.php",
+      "module": "classes",
+      "loc": 106,
+      "highlight": false
+     },
+     {
+      "id": "classes/Hook.php",
+      "module": "classes",
+      "loc": 1079,
+      "highlight": false
+     },
+     {
+      "id": "classes/Manufacturer.php",
+      "module": "classes",
+      "loc": 408,
+      "highlight": false
+     },
+     {
+      "id": "classes/Message.php",
+      "module": "classes",
+      "loc": 103,
+      "highlight": false
+     },
+     {
+      "id": "classes/Product.php",
+      "module": "classes",
+      "loc": 5351,
+      "highlight": false
+     },
+     {
+      "id": "classes/RequestSql.php",
+      "module": "classes",
+      "loc": 415,
+      "highlight": false
+     },
+     {
+      "id": "classes/Store.php",
+      "module": "classes",
+      "loc": 97,
+      "highlight": false
+     },
+     {
+      "id": "classes/Supplier.php",
+      "module": "classes",
+      "loc": 335,
+      "highlight": false
+     },
+     {
+      "id": "classes/order/Order.php",
+      "module": "classes",
+      "loc": 1763,
+      "highlight": false
+     },
+     {
+      "id": "classes/order/OrderDetail.php",
+      "module": "classes",
+      "loc": 615,
+      "highlight": false
+     },
+     {
+      "id": "classes/order/OrderInvoice.php",
+      "module": "classes",
+      "loc": 596,
+      "highlight": false
+     },
+     {
+      "id": "classes/order/OrderMessage.php",
+      "module": "classes",
+      "loc": 33,
+      "highlight": false
+     },
+     {
+      "id": "classes/order/OrderReturn.php",
+      "module": "classes",
+      "loc": 195,
+      "highlight": false
+     },
+     {
+      "id": "classes/webservice/WebserviceKey.php",
+      "module": "classes",
+      "loc": 148,
+      "highlight": false
+     }
+    ],
+    "edges": [
+     {
+      "from": "classes/Address.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/Attachment.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/CMSCategory.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/Cart.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 24,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/Contact.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/Customer.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 10,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/CustomerMessage.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/Hook.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 15,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/Manufacturer.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/Message.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/PrestaShopLogger.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/Product.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 25,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/RequestSql.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/Store.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/Supplier.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/order/Order.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 8,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/order/OrderDetail.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/order/OrderInvoice.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/order/OrderMessage.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/order/OrderReturn.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "classes/webservice/WebserviceKey.php",
+      "to": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+      "line": 7,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsShopUrlsFormDataProvider.php",
+      "to": "classes/exception/PrestaShopException.php",
+      "line": 13,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsUrlSchemaFormDataProvider.php",
+      "to": "classes/exception/PrestaShopException.php",
+      "line": 13,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/UrlSchemaType.php",
+      "to": "classes/exception/PrestaShopException.php",
+      "line": 14,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Sell/Customer/CustomerType.php",
+      "to": "classes/Validate.php",
+      "line": 37,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationItemType.php",
+      "to": "classes/Currency.php",
+      "line": 10,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Sell/Product/Combination/CombinationPriceImpactType.php",
+      "to": "classes/Currency.php",
+      "line": 11,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Sell/Product/Options/ProductSupplierType.php",
+      "to": "classes/Currency.php",
+      "line": 11,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php",
+      "to": "classes/Country.php",
+      "line": 11,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php",
+      "to": "classes/Currency.php",
+      "line": 12,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "src/PrestaShopBundle/Form/Admin/Type/LogSeverityChoiceType.php",
+      "to": "classes/PrestaShopLogger.php",
+      "line": 11,
+      "cross": true,
+      "highlight": true
+     }
+    ]
+   }
+  }
+ ],
+ "domains": [
+  {
+   "id": 0,
+   "size": 354,
+   "modules": [
+    {
+     "module": "admin-dev",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 1,
+   "size": 338,
+   "modules": [
+    {
+     "module": "Domain/Customer",
+     "share": 0.192
+    },
+    {
+     "module": "Domain/Address",
+     "share": 0.121
+    },
+    {
+     "module": "Domain/Country",
+     "share": 0.118
+    },
+    {
+     "module": "Domain/State",
+     "share": 0.08
+    },
+    {
+     "module": "Form",
+     "share": 0.068
+    },
+    {
+     "module": "Domain/Zone",
+     "share": 0.065
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 2,
+   "size": 326,
+   "modules": [
+    {
+     "module": "Domain/Employee",
+     "share": 0.123
+    },
+    {
+     "module": "Domain/CustomerService",
+     "share": 0.095
+    },
+    {
+     "module": "PrestaShopBundle/Twig",
+     "share": 0.086
+    },
+    {
+     "module": "PrestaShopBundle/Entity",
+     "share": 0.061
+    },
+    {
+     "module": "PrestaShopBundle/EventListener",
+     "share": 0.052
+    },
+    {
+     "module": "Adapter/Kpi",
+     "share": 0.049
+    }
+   ],
+   "entities": [
+    "Attribute.php",
+    "AttributeGroup.php",
+    "AttributeGroupLang.php",
+    "AttributeLang.php",
+    "AuthorizationRole.php",
+    "B2bRole.php",
+    "B2bRoleAuthorizationRole.php",
+    "B2bRoleLang.php",
+    "Employee.php",
+    "EmployeeSession.php",
+    "Profile.php",
+    "Shop.php",
+    "ShopGroup.php",
+    "ShopUrl.php",
+    "Tab.php"
+   ]
+  },
+  {
+   "id": 3,
+   "size": 251,
+   "modules": [
+    {
+     "module": "Grid",
+     "share": 0.745
+    },
+    {
+     "module": "Search",
+     "share": 0.139
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.052
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.016
+    },
+    {
+     "module": "PrestaShopBundle/Service",
+     "share": 0.008
+    },
+    {
+     "module": "PrestaShopBundle/Twig",
+     "share": 0.008
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 4,
+   "size": 236,
+   "modules": [
+    {
+     "module": "Translation",
+     "share": 0.203
+    },
+    {
+     "module": "PrestaShopBundle/Translation",
+     "share": 0.186
+    },
+    {
+     "module": "Domain/Theme",
+     "share": 0.114
+    },
+    {
+     "module": "Addon",
+     "share": 0.089
+    },
+    {
+     "module": "Form",
+     "share": 0.042
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.042
+    }
+   ],
+   "entities": [
+    "Lang.php",
+    "TabLang.php",
+    "Translation.php"
+   ]
+  },
+  {
+   "id": 5,
+   "size": 234,
+   "modules": [
+    {
+     "module": "Domain/Module",
+     "share": 0.137
+    },
+    {
+     "module": "Adapter/Module",
+     "share": 0.094
+    },
+    {
+     "module": "install-dev",
+     "share": 0.081
+    },
+    {
+     "module": "Hook",
+     "share": 0.068
+    },
+    {
+     "module": "PrestaShopBundle/DependencyInjection",
+     "share": 0.068
+    },
+    {
+     "module": "Module",
+     "share": 0.064
+    }
+   ],
+   "entities": [
+    "ModuleHistory.php"
+   ]
+  },
+  {
+   "id": 6,
+   "size": 226,
+   "modules": [
+    {
+     "module": "Domain/Carrier",
+     "share": 0.288
+    },
+    {
+     "module": "Domain/Shipment",
+     "share": 0.226
+    },
+    {
+     "module": "Adapter/Carrier",
+     "share": 0.119
+    },
+    {
+     "module": "Adapter/Shipment",
+     "share": 0.111
+    },
+    {
+     "module": "Grid",
+     "share": 0.08
+    },
+    {
+     "module": "Form",
+     "share": 0.044
+    }
+   ],
+   "entities": [
+    "Shipment.php",
+    "ShipmentProduct.php"
+   ]
+  },
+  {
+   "id": 7,
+   "size": 188,
+   "modules": [
+    {
+     "module": "Domain/SqlManagement",
+     "share": 0.202
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.138
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.101
+    },
+    {
+     "module": "Adapter/SqlManager",
+     "share": 0.053
+    },
+    {
+     "module": "Backup",
+     "share": 0.053
+    },
+    {
+     "module": "Domain/ShowcaseCard",
+     "share": 0.053
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 8,
+   "size": 187,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/ApiPlatform",
+     "share": 0.342
+    },
+    {
+     "module": "ExtraProperty",
+     "share": 0.299
+    },
+    {
+     "module": "Domain/ExtraProperty",
+     "share": 0.096
+    },
+    {
+     "module": "PrestaShopBundle/Routing",
+     "share": 0.075
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.053
+    },
+    {
+     "module": "Adapter/ExtraProperty",
+     "share": 0.027
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 9,
+   "size": 168,
+   "modules": [
+    {
+     "module": "Domain/Currency",
+     "share": 0.292
+    },
+    {
+     "module": "Localization",
+     "share": 0.262
+    },
+    {
+     "module": "MailTemplate",
+     "share": 0.143
+    },
+    {
+     "module": "Adapter/Currency",
+     "share": 0.083
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.054
+    },
+    {
+     "module": "Form",
+     "share": 0.024
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 10,
+   "size": 165,
+   "modules": [
+    {
+     "module": "Domain/Discount",
+     "share": 0.218
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.133
+    },
+    {
+     "module": "Domain/CatalogPriceRule",
+     "share": 0.127
+    },
+    {
+     "module": "Adapter/Discount",
+     "share": 0.109
+    },
+    {
+     "module": "Domain/Customer",
+     "share": 0.109
+    },
+    {
+     "module": "ConstraintValidator",
+     "share": 0.055
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 11,
+   "size": 158,
+   "modules": [
+    {
+     "module": "Import",
+     "share": 0.291
+    },
+    {
+     "module": "Domain/Hook",
+     "share": 0.146
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.108
+    },
+    {
+     "module": "Foundation",
+     "share": 0.07
+    },
+    {
+     "module": "Adapter/Hook",
+     "share": 0.044
+    },
+    {
+     "module": "Adapter/Import",
+     "share": 0.038
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 12,
+   "size": 157,
+   "modules": [
+    {
+     "module": "Domain/Manufacturer",
+     "share": 0.172
+    },
+    {
+     "module": "Domain/Language",
+     "share": 0.153
+    },
+    {
+     "module": "Domain/Store",
+     "share": 0.153
+    },
+    {
+     "module": "Adapter/Image",
+     "share": 0.076
+    },
+    {
+     "module": "Adapter/Manufacturer",
+     "share": 0.076
+    },
+    {
+     "module": "Image",
+     "share": 0.076
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 13,
+   "size": 132,
+   "modules": [
+    {
+     "module": "Import",
+     "share": 0.561
+    },
+    {
+     "module": "Domain/Import",
+     "share": 0.189
+    },
+    {
+     "module": "Adapter/Import",
+     "share": 0.098
+    },
+    {
+     "module": "CommandBus",
+     "share": 0.023
+    },
+    {
+     "module": "PrestaShopBundle/Entity",
+     "share": 0.023
+    },
+    {
+     "module": "Form",
+     "share": 0.015
+    }
+   ],
+   "entities": [
+    "ImportJob.php"
+   ]
+  },
+  {
+   "id": 14,
+   "size": 130,
+   "modules": [
+    {
+     "module": "Grid",
+     "share": 0.846
+    },
+    {
+     "module": "Domain/Cart",
+     "share": 0.023
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.023
+    },
+    {
+     "module": "Localization",
+     "share": 0.015
+    },
+    {
+     "module": "Util",
+     "share": 0.015
+    },
+    {
+     "module": "Adapter/Cart",
+     "share": 0.008
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 15,
+   "size": 118,
+   "modules": [
+    {
+     "module": "Domain/OrderReturn",
+     "share": 0.246
+    },
+    {
+     "module": "Domain/Alias",
+     "share": 0.212
+    },
+    {
+     "module": "Domain/QuickAccess",
+     "share": 0.178
+    },
+    {
+     "module": "Adapter/Alias",
+     "share": 0.076
+    },
+    {
+     "module": "Adapter/OrderReturn",
+     "share": 0.076
+    },
+    {
+     "module": "Adapter/QuickAccess",
+     "share": 0.059
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 16,
+   "size": 109,
+   "modules": [
+    {
+     "module": "Domain/Order",
+     "share": 0.312
+    },
+    {
+     "module": "classes",
+     "share": 0.257
+    },
+    {
+     "module": "Adapter/Order",
+     "share": 0.22
+    },
+    {
+     "module": "Form",
+     "share": 0.055
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.028
+    },
+    {
+     "module": "Adapter/Cart",
+     "share": 0.018
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 17,
+   "size": 109,
+   "modules": [
+    {
+     "module": "Domain/Order",
+     "share": 0.624
+    },
+    {
+     "module": "Adapter/Order",
+     "share": 0.101
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.073
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.037
+    },
+    {
+     "module": "Form",
+     "share": 0.028
+    },
+    {
+     "module": "PrestaShopBundle/Entity",
+     "share": 0.028
+    }
+   ],
+   "entities": [
+    "Mutation.php"
+   ]
+  },
+  {
+   "id": 18,
+   "size": 104,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.356
+    },
+    {
+     "module": "Domain/Supplier",
+     "share": 0.327
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.125
+    },
+    {
+     "module": "Adapter/Supplier",
+     "share": 0.125
+    },
+    {
+     "module": "Form",
+     "share": 0.038
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.01
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 19,
+   "size": 103,
+   "modules": [
+    {
+     "module": "classes",
+     "share": 0.417
+    },
+    {
+     "module": "controllers",
+     "share": 0.194
+    },
+    {
+     "module": "tools",
+     "share": 0.049
+    },
+    {
+     "module": "Module",
+     "share": 0.039
+    },
+    {
+     "module": "admin-dev",
+     "share": 0.039
+    },
+    {
+     "module": "Action",
+     "share": 0.029
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 20,
+   "size": 103,
+   "modules": [
+    {
+     "module": "Domain/CmsPageCategory",
+     "share": 0.359
+    },
+    {
+     "module": "Domain/CmsPage",
+     "share": 0.272
+    },
+    {
+     "module": "Adapter/CMS",
+     "share": 0.214
+    },
+    {
+     "module": "Form",
+     "share": 0.039
+    },
+    {
+     "module": "Util",
+     "share": 0.029
+    },
+    {
+     "module": "CMS",
+     "share": 0.019
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 21,
+   "size": 102,
+   "modules": [
+    {
+     "module": "classes",
+     "share": 0.863
+    },
+    {
+     "module": "Session",
+     "share": 0.029
+    },
+    {
+     "module": "controllers",
+     "share": 0.029
+    },
+    {
+     "module": "Adapter/Form",
+     "share": 0.02
+    },
+    {
+     "module": "Adapter/Webservice",
+     "share": 0.02
+    },
+    {
+     "module": "Adapter",
+     "share": 0.01
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 22,
+   "size": 100,
+   "modules": [
+    {
+     "module": "Domain/Cart",
+     "share": 0.56
+    },
+    {
+     "module": "Adapter/Cart",
+     "share": 0.2
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.07
+    },
+    {
+     "module": "Domain/CartRule",
+     "share": 0.06
+    },
+    {
+     "module": "Domain/Order",
+     "share": 0.05
+    },
+    {
+     "module": "Adapter/Order",
+     "share": 0.03
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 23,
+   "size": 97,
+   "modules": [
+    {
+     "module": "Domain/Profile",
+     "share": 0.34
+    },
+    {
+     "module": "Domain/Security",
+     "share": 0.247
+    },
+    {
+     "module": "Adapter/Profile",
+     "share": 0.103
+    },
+    {
+     "module": "Adapter/Security",
+     "share": 0.062
+    },
+    {
+     "module": "Domain/Tab",
+     "share": 0.062
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.041
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 24,
+   "size": 82,
+   "modules": [
+    {
+     "module": "Domain/Feature",
+     "share": 0.476
+    },
+    {
+     "module": "Adapter/Feature",
+     "share": 0.171
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.171
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.073
+    },
+    {
+     "module": "Form",
+     "share": 0.061
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.037
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 25,
+   "size": 80,
+   "modules": [
+    {
+     "module": "classes",
+     "share": 0.575
+    },
+    {
+     "module": "controllers",
+     "share": 0.087
+    },
+    {
+     "module": "Adapter",
+     "share": 0.05
+    },
+    {
+     "module": "tools",
+     "share": 0.037
+    },
+    {
+     "module": "Adapter/Meta",
+     "share": 0.025
+    },
+    {
+     "module": "Domain/Cart",
+     "share": 0.025
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 26,
+   "size": 80,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.487
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.138
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.125
+    },
+    {
+     "module": "Domain/AttributeGroup",
+     "share": 0.05
+    },
+    {
+     "module": "Product",
+     "share": 0.05
+    },
+    {
+     "module": "Adapter/AttributeGroup",
+     "share": 0.037
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 27,
+   "size": 80,
+   "modules": [
+    {
+     "module": "Domain/Category",
+     "share": 0.6
+    },
+    {
+     "module": "Adapter/Category",
+     "share": 0.225
+    },
+    {
+     "module": "Form",
+     "share": 0.05
+    },
+    {
+     "module": "Adapter/Image",
+     "share": 0.025
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.025
+    },
+    {
+     "module": "Adapter/Form",
+     "share": 0.013
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 28,
+   "size": 75,
+   "modules": [
+    {
+     "module": "classes",
+     "share": 0.453
+    },
+    {
+     "module": "controllers",
+     "share": 0.253
+    },
+    {
+     "module": "Product",
+     "share": 0.04
+    },
+    {
+     "module": "Adapter/Order",
+     "share": 0.027
+    },
+    {
+     "module": "Adapter/Presenter",
+     "share": 0.027
+    },
+    {
+     "module": "Adapter/Shipment",
+     "share": 0.027
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 29,
+   "size": 72,
+   "modules": [
+    {
+     "module": "Domain/OrderState",
+     "share": 0.333
+    },
+    {
+     "module": "Domain/OrderReturnState",
+     "share": 0.319
+    },
+    {
+     "module": "Adapter/OrderReturnState",
+     "share": 0.111
+    },
+    {
+     "module": "Adapter/OrderState",
+     "share": 0.083
+    },
+    {
+     "module": "Form",
+     "share": 0.056
+    },
+    {
+     "module": "Search",
+     "share": 0.028
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 30,
+   "size": 72,
+   "modules": [
+    {
+     "module": "Domain/AttributeGroup",
+     "share": 0.583
+    },
+    {
+     "module": "Adapter/Attribute",
+     "share": 0.097
+    },
+    {
+     "module": "Adapter/AttributeGroup",
+     "share": 0.097
+    },
+    {
+     "module": "Form",
+     "share": 0.056
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.042
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.028
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 31,
+   "size": 71,
+   "modules": [
+    {
+     "module": "Domain/TaxRulesGroup",
+     "share": 0.662
+    },
+    {
+     "module": "Adapter/TaxRulesGroup",
+     "share": 0.239
+    },
+    {
+     "module": "Form",
+     "share": 0.056
+    },
+    {
+     "module": "Domain/TaxRule",
+     "share": 0.014
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.014
+    },
+    {
+     "module": "Search",
+     "share": 0.014
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 32,
+   "size": 71,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.704
+    },
+    {
+     "module": "ConstraintValidator",
+     "share": 0.155
+    },
+    {
+     "module": "Domain/Address",
+     "share": 0.028
+    },
+    {
+     "module": "Domain/Attachment",
+     "share": 0.014
+    },
+    {
+     "module": "Domain/Category",
+     "share": 0.014
+    },
+    {
+     "module": "Domain/Feature",
+     "share": 0.014
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 33,
+   "size": 62,
+   "modules": [
+    {
+     "module": "Adapter/Presenter",
+     "share": 0.387
+    },
+    {
+     "module": "classes",
+     "share": 0.161
+    },
+    {
+     "module": "Form",
+     "share": 0.129
+    },
+    {
+     "module": "Adapter/Shop",
+     "share": 0.097
+    },
+    {
+     "module": "controllers",
+     "share": 0.065
+    },
+    {
+     "module": "Adapter",
+     "share": 0.032
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 34,
+   "size": 60,
+   "modules": [
+    {
+     "module": "Domain/BusinessEntity",
+     "share": 0.517
+    },
+    {
+     "module": "PrestaShopBundle/Entity",
+     "share": 0.167
+    },
+    {
+     "module": "Adapter/BusinessEntity",
+     "share": 0.15
+    },
+    {
+     "module": "Form",
+     "share": 0.05
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.05
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.033
+    }
+   ],
+   "entities": [
+    "BusinessEntity.php",
+    "BusinessEntityAddress.php",
+    "BusinessEntityCustomerB2b.php",
+    "BusinessEntityIdentifier.php",
+    "BusinessIdentifier.php",
+    "CustomerB2b.php"
+   ]
+  },
+  {
+   "id": 35,
+   "size": 60,
+   "modules": [
+    {
+     "module": "Domain/ApiClient",
+     "share": 0.4
+    },
+    {
+     "module": "PrestaShopBundle/Security",
+     "share": 0.117
+    },
+    {
+     "module": "Adapter/ApiClient",
+     "share": 0.1
+    },
+    {
+     "module": "Security",
+     "share": 0.067
+    },
+    {
+     "module": "Context",
+     "share": 0.05
+    },
+    {
+     "module": "PrestaShopBundle/ApiPlatform",
+     "share": 0.05
+    }
+   ],
+   "entities": [
+    "ApiClient.php"
+   ]
+  },
+  {
+   "id": 36,
+   "size": 59,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.508
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.169
+    },
+    {
+     "module": "Form",
+     "share": 0.068
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.068
+    },
+    {
+     "module": "Domain/Country",
+     "share": 0.034
+    },
+    {
+     "module": "Domain/Currency",
+     "share": 0.034
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 37,
+   "size": 57,
+   "modules": [
+    {
+     "module": "Domain/Attachment",
+     "share": 0.579
+    },
+    {
+     "module": "Adapter/Attachment",
+     "share": 0.158
+    },
+    {
+     "module": "File",
+     "share": 0.14
+    },
+    {
+     "module": "Adapter/File",
+     "share": 0.053
+    },
+    {
+     "module": "Form",
+     "share": 0.035
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.018
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 38,
+   "size": 56,
+   "modules": [
+    {
+     "module": "Domain/ImageSettings",
+     "share": 0.714
+    },
+    {
+     "module": "Form",
+     "share": 0.054
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.054
+    },
+    {
+     "module": "Grid",
+     "share": 0.036
+    },
+    {
+     "module": "PrestaShopBundle/Entity",
+     "share": 0.036
+    },
+    {
+     "module": "Adapter",
+     "share": 0.018
+    }
+   ],
+   "entities": [
+    "ImageType.php"
+   ]
+  },
+  {
+   "id": 39,
+   "size": 54,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.593
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.222
+    },
+    {
+     "module": "PrestaShopBundle/Entity",
+     "share": 0.056
+    },
+    {
+     "module": "Form",
+     "share": 0.037
+    },
+    {
+     "module": "Adapter/Category",
+     "share": 0.019
+    },
+    {
+     "module": "Adapter/Form",
+     "share": 0.019
+    }
+   ],
+   "entities": [
+    "AdminFilter.php",
+    "ProductDownload.php"
+   ]
+  },
+  {
+   "id": 40,
+   "size": 53,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.17
+    },
+    {
+     "module": "Adapter/Meta",
+     "share": 0.075
+    },
+    {
+     "module": "Adapter/Feature",
+     "share": 0.057
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.057
+    },
+    {
+     "module": "Grid",
+     "share": 0.057
+    },
+    {
+     "module": "Adapter",
+     "share": 0.038
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 41,
+   "size": 52,
+   "modules": [
+    {
+     "module": "Form",
+     "share": 0.481
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.25
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.135
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.077
+    },
+    {
+     "module": "Domain/Carrier",
+     "share": 0.019
+    },
+    {
+     "module": "Domain/Shop",
+     "share": 0.019
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 42,
+   "size": 49,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.98
+    },
+    {
+     "module": "Adapter/Routes",
+     "share": 0.02
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 43,
+   "size": 48,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.917
+    },
+    {
+     "module": "ConstraintValidator",
+     "share": 0.042
+    },
+    {
+     "module": "Adapter/Form",
+     "share": 0.021
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.021
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 44,
+   "size": 47,
+   "modules": [
+    {
+     "module": "Form",
+     "share": 0.489
+    },
+    {
+     "module": "Adapter/Form",
+     "share": 0.149
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.128
+    },
+    {
+     "module": "ConstraintValidator",
+     "share": 0.043
+    },
+    {
+     "module": "Adapter/Country",
+     "share": 0.021
+    },
+    {
+     "module": "Adapter/OrderMessage",
+     "share": 0.021
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 45,
+   "size": 47,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.957
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.021
+    },
+    {
+     "module": "PrestaShopBundle/Twig",
+     "share": 0.021
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 46,
+   "size": 45,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.644
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.222
+    },
+    {
+     "module": "Form",
+     "share": 0.067
+    },
+    {
+     "module": "Data",
+     "share": 0.022
+    },
+    {
+     "module": "Image",
+     "share": 0.022
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.022
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 47,
+   "size": 40,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.625
+    },
+    {
+     "module": "Adapter/Geolocation",
+     "share": 0.075
+    },
+    {
+     "module": "Adapter/Localization",
+     "share": 0.05
+    },
+    {
+     "module": "Adapter/Configuration",
+     "share": 0.025
+    },
+    {
+     "module": "Adapter/Media",
+     "share": 0.025
+    },
+    {
+     "module": "Adapter/Order",
+     "share": 0.025
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 48,
+   "size": 40,
+   "modules": [
+    {
+     "module": "Domain/Shop",
+     "share": 0.225
+    },
+    {
+     "module": "Domain/Search",
+     "share": 0.175
+    },
+    {
+     "module": "Grid",
+     "share": 0.15
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.1
+    },
+    {
+     "module": "Adapter/Shop",
+     "share": 0.05
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.05
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 49,
+   "size": 38,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.447
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.421
+    },
+    {
+     "module": "Exception",
+     "share": 0.053
+    },
+    {
+     "module": "Adapter",
+     "share": 0.026
+    },
+    {
+     "module": "Adapter/Attribute",
+     "share": 0.026
+    },
+    {
+     "module": "Adapter/AttributeGroup",
+     "share": 0.026
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 50,
+   "size": 37,
+   "modules": [
+    {
+     "module": "classes",
+     "share": 0.378
+    },
+    {
+     "module": "Domain/CustomerMessage",
+     "share": 0.135
+    },
+    {
+     "module": "Domain/CustomerService",
+     "share": 0.081
+    },
+    {
+     "module": "controllers",
+     "share": 0.081
+    },
+    {
+     "module": "Adapter/Order",
+     "share": 0.054
+    },
+    {
+     "module": "config",
+     "share": 0.054
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 51,
+   "size": 37,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.757
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.135
+    },
+    {
+     "module": "Util",
+     "share": 0.054
+    },
+    {
+     "module": "ConstraintValidator",
+     "share": 0.027
+    },
+    {
+     "module": "Form",
+     "share": 0.027
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 52,
+   "size": 36,
+   "modules": [
+    {
+     "module": "Adapter/Product",
+     "share": 0.417
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.417
+    },
+    {
+     "module": "Form",
+     "share": 0.083
+    },
+    {
+     "module": "Domain/Manufacturer",
+     "share": 0.056
+    },
+    {
+     "module": "Adapter/Domain",
+     "share": 0.028
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 53,
+   "size": 36,
+   "modules": [
+    {
+     "module": "Pricing",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 54,
+   "size": 35,
+   "modules": [
+    {
+     "module": "Cart",
+     "share": 0.229
+    },
+    {
+     "module": "FeatureFlag",
+     "share": 0.229
+    },
+    {
+     "module": "PrestaShopBundle/ApiPlatform",
+     "share": 0.171
+    },
+    {
+     "module": "PrestaShopBundle/Entity",
+     "share": 0.057
+    },
+    {
+     "module": "PrestaShopBundle/EventListener",
+     "share": 0.057
+    },
+    {
+     "module": "Adapter",
+     "share": 0.029
+    }
+   ],
+   "entities": [
+    "FeatureFlag.php"
+   ]
+  },
+  {
+   "id": 55,
+   "size": 34,
+   "modules": [
+    {
+     "module": "Domain/Title",
+     "share": 0.618
+    },
+    {
+     "module": "Adapter/Title",
+     "share": 0.235
+    },
+    {
+     "module": "Form",
+     "share": 0.088
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.029
+    },
+    {
+     "module": "Search",
+     "share": 0.029
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 56,
+   "size": 33,
+   "modules": [
+    {
+     "module": "Domain/Webservice",
+     "share": 0.545
+    },
+    {
+     "module": "Adapter/Webservice",
+     "share": 0.182
+    },
+    {
+     "module": "Configuration",
+     "share": 0.061
+    },
+    {
+     "module": "Form",
+     "share": 0.061
+    },
+    {
+     "module": "Webservice",
+     "share": 0.061
+    },
+    {
+     "module": "Adapter/Hosting",
+     "share": 0.03
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 57,
+   "size": 33,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Entity",
+     "share": 0.333
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.303
+    },
+    {
+     "module": "PrestaShopBundle/Api",
+     "share": 0.182
+    },
+    {
+     "module": "PrestaShopBundle/Exception",
+     "share": 0.091
+    },
+    {
+     "module": "Adapter",
+     "share": 0.03
+    },
+    {
+     "module": "Adapter/Supplier",
+     "share": 0.03
+    }
+   ],
+   "entities": [
+    "StockMvt.php"
+   ]
+  },
+  {
+   "id": 58,
+   "size": 33,
+   "modules": [
+    {
+     "module": "Domain/Tax",
+     "share": 0.636
+    },
+    {
+     "module": "Adapter/Tax",
+     "share": 0.242
+    },
+    {
+     "module": "Form",
+     "share": 0.061
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.03
+    },
+    {
+     "module": "Search",
+     "share": 0.03
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 59,
+   "size": 29,
+   "modules": [
+    {
+     "module": "Product",
+     "share": 0.414
+    },
+    {
+     "module": "controllers",
+     "share": 0.276
+    },
+    {
+     "module": "classes",
+     "share": 0.069
+    },
+    {
+     "module": "Adapter/BestSales",
+     "share": 0.034
+    },
+    {
+     "module": "Adapter/Category",
+     "share": 0.034
+    },
+    {
+     "module": "Adapter/Manufacturer",
+     "share": 0.034
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 60,
+   "size": 29,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.621
+    },
+    {
+     "module": "Form",
+     "share": 0.241
+    },
+    {
+     "module": "ConstraintValidator",
+     "share": 0.069
+    },
+    {
+     "module": "Currency",
+     "share": 0.034
+    },
+    {
+     "module": "PrestaShopBundle/Entity",
+     "share": 0.034
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 61,
+   "size": 28,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.607
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.25
+    },
+    {
+     "module": "Form",
+     "share": 0.071
+    },
+    {
+     "module": "Domain/Shop",
+     "share": 0.036
+    },
+    {
+     "module": "classes",
+     "share": 0.036
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 62,
+   "size": 28,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.607
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.321
+    },
+    {
+     "module": "Form",
+     "share": 0.071
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 63,
+   "size": 27,
+   "modules": [
+    {
+     "module": "Domain/Tag",
+     "share": 0.667
+    },
+    {
+     "module": "Adapter/Tag",
+     "share": 0.185
+    },
+    {
+     "module": "Form",
+     "share": 0.074
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.037
+    },
+    {
+     "module": "Search",
+     "share": 0.037
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 64,
+   "size": 26,
+   "modules": [
+    {
+     "module": "Domain/OrderMessage",
+     "share": 0.615
+    },
+    {
+     "module": "Adapter/OrderMessage",
+     "share": 0.231
+    },
+    {
+     "module": "Form",
+     "share": 0.077
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.038
+    },
+    {
+     "module": "Search",
+     "share": 0.038
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 65,
+   "size": 26,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.731
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.231
+    },
+    {
+     "module": "Domain/Combination",
+     "share": 0.038
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 66,
+   "size": 25,
+   "modules": [
+    {
+     "module": "Domain/SearchEngine",
+     "share": 0.6
+    },
+    {
+     "module": "Adapter/SearchEngine",
+     "share": 0.24
+    },
+    {
+     "module": "Form",
+     "share": 0.08
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.04
+    },
+    {
+     "module": "Search",
+     "share": 0.04
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 67,
+   "size": 24,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.667
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.292
+    },
+    {
+     "module": "Form",
+     "share": 0.042
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 68,
+   "size": 20,
+   "modules": [
+    {
+     "module": "Domain/MailTemplate",
+     "share": 0.6
+    },
+    {
+     "module": "Adapter/MailTemplate",
+     "share": 0.2
+    },
+    {
+     "module": "Grid",
+     "share": 0.05
+    },
+    {
+     "module": "PrestaShopBundle/Controller",
+     "share": 0.05
+    },
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.05
+    },
+    {
+     "module": "Search",
+     "share": 0.05
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 69,
+   "size": 20,
+   "modules": [
+    {
+     "module": "Domain/Meta",
+     "share": 0.75
+    },
+    {
+     "module": "Adapter/Meta",
+     "share": 0.15
+    },
+    {
+     "module": "Form",
+     "share": 0.1
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 70,
+   "size": 18,
+   "modules": [
+    {
+     "module": "Adapter/PDF",
+     "share": 0.333
+    },
+    {
+     "module": "classes",
+     "share": 0.278
+    },
+    {
+     "module": "PDF",
+     "share": 0.167
+    },
+    {
+     "module": "Adapter/CreditSlip",
+     "share": 0.056
+    },
+    {
+     "module": "Adapter/Invoice",
+     "share": 0.056
+    },
+    {
+     "module": "config",
+     "share": 0.056
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 71,
+   "size": 15,
+   "modules": [
+    {
+     "module": "themes",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 72,
+   "size": 14,
+   "modules": [
+    {
+     "module": "admin-dev",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 73,
+   "size": 12,
+   "modules": [
+    {
+     "module": "Filter",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 74,
+   "size": 12,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Routing",
+     "share": 0.75
+    },
+    {
+     "module": "PrestaShopBundle/Command",
+     "share": 0.25
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 75,
+   "size": 11,
+   "modules": [
+    {
+     "module": "Domain/Order",
+     "share": 0.545
+    },
+    {
+     "module": "Adapter/Address",
+     "share": 0.091
+    },
+    {
+     "module": "Adapter/Form",
+     "share": 0.091
+    },
+    {
+     "module": "Adapter/Order",
+     "share": 0.091
+    },
+    {
+     "module": "Address",
+     "share": 0.091
+    },
+    {
+     "module": "classes",
+     "share": 0.091
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 76,
+   "size": 10,
+   "modules": [
+    {
+     "module": "Adapter/Product",
+     "share": 0.7
+    },
+    {
+     "module": "Domain/Product",
+     "share": 0.3
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 77,
+   "size": 10,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.8
+    },
+    {
+     "module": "Domain/OrderMessage",
+     "share": 0.1
+    },
+    {
+     "module": "PrestaShopBundle/Translation",
+     "share": 0.1
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 78,
+   "size": 9,
+   "modules": [
+    {
+     "module": "admin-dev",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 79,
+   "size": 9,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.444
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.333
+    },
+    {
+     "module": "Adapter/Attachment",
+     "share": 0.111
+    },
+    {
+     "module": "Form",
+     "share": 0.111
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 80,
+   "size": 8,
+   "modules": [
+    {
+     "module": "Domain/Product",
+     "share": 0.5
+    },
+    {
+     "module": "Adapter/Product",
+     "share": 0.375
+    },
+    {
+     "module": "Form",
+     "share": 0.125
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 81,
+   "size": 7,
+   "modules": [
+    {
+     "module": "PrestaShopBundle/Form",
+     "share": 0.714
+    },
+    {
+     "module": "admin-dev",
+     "share": 0.286
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 82,
+   "size": 6,
+   "modules": [
+    {
+     "module": "admin-dev",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 83,
+   "size": 5,
+   "modules": [
+    {
+     "module": "admin-dev",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 84,
+   "size": 5,
+   "modules": [
+    {
+     "module": "admin-dev",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  },
+  {
+   "id": 85,
+   "size": 5,
+   "modules": [
+    {
+     "module": "admin-dev",
+     "share": 1.0
+    }
+   ],
+   "entities": []
+  }
+ ],
+ "overview": {
+  "nodes": [
+   {
+    "id": "classes",
+    "files": 331,
+    "loc": 74550,
+    "issues": [
+     "back-16"
+    ]
+   },
+   {
+    "id": "admin-dev",
+    "files": 724,
+    "loc": 48222,
+    "issues": []
+   },
+   {
+    "id": "jquery",
+    "files": 253,
+    "loc": 32085,
+    "issues": []
+   },
+   {
+    "id": "PrestaShopBundle/Form",
+    "files": 484,
+    "loc": 31377,
+    "issues": [
+     "back-3",
+     "back-16"
+    ]
+   },
+   {
+    "id": "tiny_mce",
+    "files": 125,
+    "loc": 26705,
+    "issues": []
+   },
+   {
+    "id": "Grid",
+    "files": 348,
+    "loc": 26660,
+    "issues": []
+   },
+   {
+    "id": "PrestaShopBundle/Controller",
+    "files": 114,
+    "loc": 24942,
+    "issues": []
+   },
+   {
+    "id": "controllers",
+    "files": 72,
+    "loc": 22649,
+    "issues": []
+   },
+   {
+    "id": "Adapter/Product",
+    "files": 156,
+    "loc": 12577,
+    "issues": []
+   },
+   {
+    "id": "Form",
+    "files": 243,
+    "loc": 11308,
+    "issues": [
+     "back-3"
+    ]
+   },
+   {
+    "id": "Domain/Product",
+    "files": 350,
+    "loc": 9110,
+    "issues": []
+   },
+   {
+    "id": "install-dev",
+    "files": 192,
+    "loc": 6688,
+    "issues": []
+   },
+   {
+    "id": "PrestaShopBundle/ApiPlatform",
+    "files": 88,
+    "loc": 6409,
+    "issues": []
+   },
+   {
+    "id": "ExtraProperty",
+    "files": 56,
+    "loc": 6215,
+    "issues": []
+   },
+   {
+    "id": "PrestaShopBundle/Entity",
+    "files": 76,
+    "loc": 5839,
+    "issues": []
+   },
+   {
+    "id": "Adapter/Order",
+    "files": 48,
+    "loc": 5772,
+    "issues": []
+   },
+   {
+    "id": "Import",
+    "files": 122,
+    "loc": 4886,
+    "issues": []
+   },
+   {
+    "id": "Domain/Order",
+    "files": 125,
+    "loc": 3975,
+    "issues": []
+   },
+   {
+    "id": "Adapter/Presenter",
+    "files": 28,
+    "loc": 3694,
+    "issues": []
+   },
+   {
+    "id": "admin",
+    "files": 15,
+    "loc": 3668,
+    "issues": []
+   },
+   {
+    "id": "PrestaShopBundle/Command",
+    "files": 30,
+    "loc": 3504,
+    "issues": []
+   },
+   {
+    "id": "Localization",
+    "files": 63,
+    "loc": 3144,
+    "issues": []
+   },
+   {
+    "id": "cropper",
+    "files": 7,
+    "loc": 3121,
+    "issues": []
+   },
+   {
+    "id": "PrestaShopBundle/Twig",
+    "files": 47,
+    "loc": 3073,
+    "issues": []
+   }
+  ],
+  "edges": [
+   {
+    "from": "Adapter/Product",
+    "to": "Domain/Product",
+    "imports": 525,
+    "files": 147,
+    "issues": []
+   },
+   {
+    "from": "Adapter/Order",
+    "to": "classes",
+    "imports": 327,
+    "files": 43,
+    "issues": []
+   },
+   {
+    "from": "Adapter/Order",
+    "to": "Domain/Order",
+    "imports": 164,
+    "files": 37,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Form",
+    "to": "Form",
+    "imports": 136,
+    "files": 124,
+    "issues": [
+     "back-3"
+    ]
+   },
+   {
+    "from": "Form",
+    "to": "Domain/Product",
+    "imports": 129,
+    "files": 46,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Controller",
+    "to": "Form",
+    "imports": 127,
+    "files": 68,
+    "issues": []
+   },
+   {
+    "from": "Adapter/Product",
+    "to": "classes",
+    "imports": 120,
+    "files": 73,
+    "issues": []
+   },
+   {
+    "from": "Grid",
+    "to": "PrestaShopBundle/Form",
+    "imports": 116,
+    "files": 58,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Controller",
+    "to": "Grid",
+    "imports": 113,
+    "files": 56,
+    "issues": []
+   },
+   {
+    "from": "Adapter/Presenter",
+    "to": "classes",
+    "imports": 109,
+    "files": 24,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Controller",
+    "to": "Domain/Product",
+    "imports": 72,
+    "files": 8,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Controller",
+    "to": "PrestaShopBundle/Form",
+    "imports": 51,
+    "files": 26,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Controller",
+    "to": "Domain/Order",
+    "imports": 44,
+    "files": 2,
+    "issues": []
+   },
+   {
+    "from": "Import",
+    "to": "Domain/Product",
+    "imports": 43,
+    "files": 15,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Form",
+    "to": "Domain/Product",
+    "imports": 43,
+    "files": 27,
+    "issues": []
+   },
+   {
+    "from": "Form",
+    "to": "PrestaShopBundle/Form",
+    "imports": 24,
+    "files": 9,
+    "issues": [
+     "back-3"
+    ]
+   },
+   {
+    "from": "PrestaShopBundle/Controller",
+    "to": "classes",
+    "imports": 23,
+    "files": 15,
+    "issues": []
+   },
+   {
+    "from": "classes",
+    "to": "PrestaShopBundle/Form",
+    "imports": 23,
+    "files": 23,
+    "issues": [
+     "back-16"
+    ]
+   },
+   {
+    "from": "Adapter/Product",
+    "to": "Grid",
+    "imports": 21,
+    "files": 6,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Controller",
+    "to": "PrestaShopBundle/Entity",
+    "imports": 21,
+    "files": 18,
+    "issues": []
+   },
+   {
+    "from": "classes",
+    "to": "Domain/Product",
+    "imports": 21,
+    "files": 9,
+    "issues": []
+   },
+   {
+    "from": "Form",
+    "to": "Domain/Order",
+    "imports": 20,
+    "files": 11,
+    "issues": []
+   },
+   {
+    "from": "Form",
+    "to": "ExtraProperty",
+    "imports": 20,
+    "files": 9,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Controller",
+    "to": "Import",
+    "imports": 20,
+    "files": 2,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Form",
+    "to": "ExtraProperty",
+    "imports": 20,
+    "files": 7,
+    "issues": []
+   },
+   {
+    "from": "controllers",
+    "to": "Adapter/Presenter",
+    "imports": 15,
+    "files": 11,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Twig",
+    "to": "classes",
+    "imports": 14,
+    "files": 8,
+    "issues": []
+   },
+   {
+    "from": "ExtraProperty",
+    "to": "PrestaShopBundle/Form",
+    "imports": 13,
+    "files": 6,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Twig",
+    "to": "PrestaShopBundle/Entity",
+    "imports": 12,
+    "files": 7,
+    "issues": []
+   },
+   {
+    "from": "classes",
+    "to": "Localization",
+    "imports": 12,
+    "files": 7,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/ApiPlatform",
+    "to": "ExtraProperty",
+    "imports": 10,
+    "files": 3,
+    "issues": []
+   },
+   {
+    "from": "PrestaShopBundle/Form",
+    "to": "classes",
+    "imports": 10,
+    "files": 9,
+    "issues": [
+     "back-16"
+    ]
+   },
+   {
+    "from": "PrestaShopBundle/Command",
+    "to": "classes",
+    "imports": 8,
+    "files": 7,
+    "issues": []
+   }
+  ],
+  "covered": {
+   "modules": 24,
+   "files": 4097,
+   "loc": 380173
+  },
+  "total": {
+   "modules": 301,
+   "files": 7624,
+   "loc": 506668,
+   "links": 97
+  }
+ }
+}

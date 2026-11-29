@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Protocol-specific classes sit in server-spi-private but only protocol uses them",
+  "explanation": "Eight files in server-spi-private are imported only by protocol, 73 times in total. The reverse direction has no imports. Examples are CredentialScopeModel and OAuth2DeviceCodeModel. They look like protocol code in the wrong module.",
+  "suggested_fix": "Move CredentialScopeModel, OID4VCIConstants, OAuth2DeviceCodeModel and the other classes that only protocol uses into the protocol module."
+ }
+}

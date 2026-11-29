@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 235,
+    "comment": "Line couples the data layer to the Checkout class CalculatedPrice, against the layering. Use a string type name instead of the class."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 230,
+    "comment": "Line couples the data layer to the Checkout class CartPrice, against the layering. Use a string type name instead of the class."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 240,
+    "comment": "Line couples the data layer to the Checkout class QuantityPriceDefinition, against the layering. Use a string type name instead of the class."
+   }
+  ]
+ }
+}

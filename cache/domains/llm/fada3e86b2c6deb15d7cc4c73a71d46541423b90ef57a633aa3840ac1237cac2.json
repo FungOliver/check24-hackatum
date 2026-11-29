@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Entity definitions and ACL role code depend on each other by design",
+  "explanation": "System entity definitions import protection classes from the DataAbstractionLayer. Api ACL definitions import User and Integration definitions, and System imports the ACL role definitions back. Entity definitions normally link to each other this way.",
+  "suggested_fix": "Keep the structure; optionally move AclRoleDefinition and AclUserRoleDefinition next to UserDefinition and IntegrationDefinition to group the related files."
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 86,
+    "comment": "This Core line uses a field constant of the bundle form type. Move FIELD_COUNTRY_ID to a Core class."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 54,
+    "comment": "This Core line reads a field name constant of the bundle form type. Move FIELD_NAME to a Core class."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 53,
+    "comment": "The Core provider reads a constant of this bundle type. Put all BusinessEntity field constants in one Core class."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 86,
+    "comment": ""
+   }
+  ]
+ }
+}

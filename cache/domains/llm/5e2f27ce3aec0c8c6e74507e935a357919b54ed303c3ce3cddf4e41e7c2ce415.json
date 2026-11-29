@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 127,
+    "comment": "This line maps account entity Authority inside core DTO, against the layering. Move UserDTO to account, or pass plain values."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 139,
+    "comment": "This line reads account entity Organization inside core DTO, against the layering. Move UserDTO to account, or pass plain values."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 110,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 141,
+    "comment": "This line maps account Organization to OrganizationDTO inside core. Move UserDTO to account, or pass plain values."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 1,
+    "comment": ""
+   }
+  ]
+ }
+}

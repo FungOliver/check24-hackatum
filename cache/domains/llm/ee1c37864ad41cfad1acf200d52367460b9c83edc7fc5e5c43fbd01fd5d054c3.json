@@ -1,0 +1,70 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorCompetitionAdd.java",
+    "line": 7,
+    "quote": "public class jDirectorCompetitionAdd extends jUserCompetition {",
+    "shows": "The one import of jUserCompetition is inheritance, to reuse the user DTO."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorCompetitionAdd.java",
+    "line": 3,
+    "quote": "import de.secretj12.turnierplaner.enums.*;",
+    "shows": "The enums are shared by the DB entities and the models, so this is a normal wildcard import."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorCompetitionAdd.java",
+    "line": 20,
+    "quote": "case THREE -> competition.setNumberSets(NumberSets.THREE);",
+    "shows": "The enums map the model values to the DB entity values in toDB."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/competition/jUserConfigPlayerA.java",
+    "line": 8,
+    "quote": "private SexFilter sex;",
+    "shows": "The user model uses the enum only as a field type."
+   }
+  ],
+  "reason": "The enums are a shared base package that DB entities and models both use. The director DTO extends the user DTO, so it reuses the fields and getters.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Competition models use shared enums and extend the user model",
+  "explanation": "The model classes use shared enums as field types, and the director class extends the user competition class. Both imports run in the normal direction. The group is not a real layering problem.",
+  "suggested_fix": "Keep the structure; optionally remove the unused CreationProgress import and the wildcard imports in jDirectorCompetitionAdd.",
+  "analysis": {
+   "summary": "The enums package holds shared value types. The user competition models use them as field types. jDirectorCompetitionAdd extends jUserCompetition and uses the same enums to copy values into the Competition entity. All imports go from models to the shared enums, or from a specialised model to its base class. This is the normal direction.",
+   "expected_direction": "Models and DB entities depend on the shared enums. The director model depends on the user model as its base class. Never the reverse.",
+   "targets": [
+    {
+     "target": "SexFilter",
+     "assessment": "inherent_to_design",
+     "reason": "The model uses it as a field type in jUserConfigPlayerA and in jUserCompetition. The director class also uses it to write to the entity.",
+     "change": "Keep it in the shared enums package."
+    },
+    {
+     "target": "CreationProgress",
+     "assessment": "easy_to_move",
+     "reason": "jDirectorCompetitionAdd imports it through a wildcard, but the code does not use it.",
+     "change": "Replace the wildcard with explicit imports and omit CreationProgress."
+    },
+    {
+     "target": "jUserCompetition",
+     "assessment": "inherent_to_design",
+     "reason": "jDirectorCompetitionAdd extends it to reuse the fields and getters.",
+     "change": "Keep it, because the director DTO is a specialised user DTO."
+    }
+   ],
+   "start_with": "src/main/java/de/secretj12/turnierplaner/model/director/competition/jDirectorCompetitionAdd.java",
+   "steps": [
+    "Replace the wildcard enum import in jDirectorCompetitionAdd with explicit imports.",
+    "Remove the unused CreationProgress import from jDirectorCompetitionAdd.",
+    "Keep the extends link to jUserCompetition."
+   ],
+   "done_when": "jDirectorCompetitionAdd has only explicit imports and no unused enum import.",
+   "worth_it": "A small cleanup makes the imports clear for new developers. No structural change is needed.",
+   "caveats": "The facts show only the import counts. The group has 23 files that change together, but the code shows no layering fault. The switch statements in toDB map enum to the same enum and could be simplified."
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Data layer imports a few System platform concepts, which its design needs",
+  "explanation": "System uses the data layer in 1157 imports, which is the normal direction. The 26 imports back to System cover language, sales channel and user concepts. The data layer must know these platform concepts.",
+  "suggested_fix": "Keep the current design and add no new System imports, such as SalesChannelContext, to the data layer."
+ }
+}

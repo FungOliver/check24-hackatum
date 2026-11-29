@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Core Form data handlers import concrete form types from PrestaShopBundle/Form",
+  "explanation": "The Form module uses 20 imports of concrete form types in PrestaShopBundle/Form, such as the Discount and BusinessEntity types. The layering expects the bundle to depend on Form, not the reverse. Also, BusinessEntityType imports BusinessEntityFormDataProvider, so a cycle exists.",
+  "suggested_fix": "Remove the form type imports from DiscountFormDataHandler, DiscountFormDataProvider, BusinessEntityFormDataHandler and BusinessEntityFormDataProvider; use field name constants or move the classes."
+ }
+}

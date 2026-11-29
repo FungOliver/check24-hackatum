@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 81,
+    "comment": "The field couples this resource to a localvc service, against the layering. Define an export interface in programming and inject that instead."
+   }
+  ]
+ }
+}

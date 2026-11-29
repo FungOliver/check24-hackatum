@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Toast, frontend-defaults and apis files change together across three modules",
+  "explanation": "18 files in Toast, frontend-defaults and apis form one tightly coupled group. The only import shown is ToastDisplay.tsx using the public index file of apis. The facts do not show a layering problem.",
+  "suggested_fix": "Review whether the Toast, frontend-defaults and apis files belong in one module, and move them only if the team agrees."
+ }
+}

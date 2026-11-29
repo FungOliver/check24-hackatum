@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 1843,
+    "comment": "Line 1843 creates a quiz class in an exercise repository query. Move this quiz answer count query to the quiz module."
+   }
+  ]
+ }
+}

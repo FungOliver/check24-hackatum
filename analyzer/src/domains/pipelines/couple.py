@@ -4,7 +4,8 @@
 - co-change: pairs changed together in at least MIN_SHARED commits (bots and commits with > MAX_FILES source files
   skipped), strength = shared / min(changes of either file);
 - graph weight = W_IMPORT * import + W_COCHANGE * co-change, edges of hub files (most imported 1 %) damped by
-  1 / log2(2 + fan-in), so ubiquitous types such as `User` do not glue every domain together;
+  1 / log2(2 + fan-in), so ubiquitous types such as `User` do not glue every domain together; every edge also
+  carries `shared` (commits);
 - reach = the same without imports into a published API surface (files tagged "api-surface", imports by package
   name, paths such as api/, spi/, dto/, index.ts). Clustering uses weight; the detectors use reach, because using
   another module's public API is coupling by design, reaching into its internals is not.
@@ -15,7 +16,7 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import networkx as nx
 
@@ -31,10 +32,11 @@ BOT = re.compile(r"\[bot\]|\bbot\b|dependabot|renovate|github-actions|jenkins|se
 
 @dataclass
 class CoChange:
-    pairs: dict[tuple[str, str], float]
+    pairs: dict[tuple[str, str], float]  # shared / min(changes of either file)
     shared: dict[tuple[str, str], int]
-    changes: Counter
+    changes: Counter  # commits per file in the window
     commits: list  # Commit objects used, newest first
+    window: dict = field(default_factory=dict)
 
 
 def _pair(a: str, b: str) -> tuple[str, str]:
@@ -42,20 +44,27 @@ def _pair(a: str, b: str) -> tuple[str, str]:
 
 
 def cochange(commits, files: set[str]) -> CoChange:
+    """Co-change of `files` in the human commits (`commits` is newest first)."""
+    human = [c for c in commits if not (BOT.search(c.author) or BOT.search(c.email))]
     used, changes, shared = [], Counter(), Counter()
-    for c in commits:
-        if BOT.search(c.author) or BOT.search(c.email):
-            continue
+    skipped = Counter()
+    for c in human:
         touched = sorted({p for p in c.files if p in files})
-        if not 1 <= len(touched) <= MAX_FILES:
+        if not touched:
+            continue
+        if len(touched) > MAX_FILES:
+            skipped["large"] += 1
             continue
         used.append(c)
         changes.update(touched)
         for i, a in enumerate(touched):
             for b in touched[i + 1 :]:
                 shared[(a, b)] += 1
-    pairs = {k: n / min(changes[k[0]], changes[k[1]]) for k, n in shared.items() if n >= MIN_SHARED}
-    return CoChange(pairs, {k: shared[k] for k in pairs}, changes, used)
+    keep = {k: v for k, v in shared.items() if v >= MIN_SHARED}
+    pairs = {k: v / min(changes[k[0]], changes[k[1]]) for k, v in keep.items()}
+    window = {"human_commits": len(human), "used_commits": len(used), "skipped": dict(skipped),
+              "since": human[-1].date if human else 0}
+    return CoChange(pairs, keep, changes, used, window)
 
 
 def commits_for(cc: CoChange, a: str, b: str, limit: int = 3) -> list[dict]:
@@ -68,16 +77,24 @@ def commits_for(cc: CoChange, a: str, b: str, limit: int = 3) -> list[dict]:
     return out
 
 
-def run(ctx) -> None:
-    langs, fws = plugins.load(ctx.plugins)
+def resolve_edges(facts: dict, aux: dict[str, str], only: list[str] | None, log=None) -> list:
+    """Import edges between the given files: each language plugin's resolver, then the framework plugins' edges."""
+    langs, fws = plugins.load(only)
+    edges: list = []
     for lp in langs:
-        mine = {p: f for p, f in ctx.facts.items() if f.lang == lp.name}
+        mine = {p: f for p, f in facts.items() if f.lang == lp.name}
         if mine:
-            n = len(ctx.edges)
-            ctx.edges += [e for e in lp.resolve(mine, ctx.aux) if e.dst in ctx.facts and e.src != e.dst]
-            ctx.log(f"[couple] {lp.name}: {len(ctx.edges) - n} import edges")
+            n = len(edges)
+            edges += [e for e in lp.resolve(mine, aux) if e.dst in facts and e.src != e.dst]
+            if log:
+                log(f"[couple] {lp.name}: {len(edges) - n} import edges")
     for fw in fws:
-        ctx.edges += [e for e in fw.edges(ctx.facts) if e.src in ctx.facts and e.dst in ctx.facts]
+        edges += [e for e in fw.edges(facts) if e.src in facts and e.dst in facts]
+    return edges
+
+
+def run(ctx) -> None:
+    ctx.edges += resolve_edges(ctx.facts, ctx.aux, ctx.plugins, ctx.log)
 
     imports: dict[tuple[str, str], float] = defaultdict(float)
     reach_in: dict[tuple[str, str], float] = defaultdict(float)
@@ -104,7 +121,7 @@ def run(ctx) -> None:
         w = (W_IMPORT * imp + W_COCHANGE * cc) * d
         if w > 0:
             g.add_edge(a, b, weight=w, reach=(W_IMPORT * reach_in.get((a, b), 0.0) + W_COCHANGE * cc) * d, imp=imp, cc=cc,
-                       reach_imp=reach_in.get((a, b), 0.0))
+                       reach_imp=reach_in.get((a, b), 0.0), shared=ctx.cochange.shared.get((a, b), 0))
     ctx.graph = g
     ctx.log(f"[couple] {len(ctx.imports)} import pairs ({len(reach_in)} into internals), {len(ctx.cochange.pairs)} co-change pairs "
-            f"({len(ctx.cochange.commits)} commits), {len(ctx.hubs)} hubs damped")
+            f"({len(ctx.cochange.commits)} of {ctx.cochange.window.get('human_commits', 0)} human commits), {len(ctx.hubs)} hubs damped")

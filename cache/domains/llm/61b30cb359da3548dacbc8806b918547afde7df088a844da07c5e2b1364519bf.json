@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Profile handlers in Adapter import Domain contracts as designed",
+  "explanation": "The Adapter/Profile handlers implement the handler interfaces and use the exceptions and value objects of Domain/Profile. Domain/Profile does not import Adapter/Profile. The direction is correct.",
+  "suggested_fix": "Keep the structure; no change is needed for AddProfileHandler, EditProfileHandler, DeleteProfileHandler or GetProfileForEditingHandler."
+ }
+}

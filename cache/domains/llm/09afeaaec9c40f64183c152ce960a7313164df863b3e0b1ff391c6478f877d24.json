@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Data layer imports Checkout price, tax and exception classes",
+  "explanation": "The DataAbstractionLayer imports 28 times from Checkout, for example CartPrice, TaxRule and CalculatedPrice. A low-level framework layer should not depend on a business module. Checkout importing the data layer is normal.",
+  "suggested_fix": "Move the price field serializers out of DataAbstractionLayer, or move CartPrice and TaxRule to a shared framework module."
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/account/web/TokenResource.java",
+    "line": 36,
+    "quote": "@RequestMapping(\"api/account/\")",
+    "shows": "The endpoint is part of the account API, so it belongs to the account module."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/account/web/TokenResource.java",
+    "line": 66,
+    "quote": "JwtWithSource jwtWithSource = JWTFilter.extractValidJwt(request, tokenProvider);",
+    "shows": "The resource calls core JWT building blocks, which is the expected direction."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/account/web/TokenResource.java",
+    "line": 63,
+    "quote": "@EnforceAtLeastStudent",
+    "shows": "It uses a core security annotation, like other feature modules do."
+   }
+  ],
+  "reason": "TokenResource is an account REST endpoint under \"api/account/\". It only uses core JWT and security building blocks. Core has no imports from account, so the layering is correct.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Account token code uses core security classes as intended",
+  "explanation": "TokenResource and PasskeyAuthenticationService in account use JWT and security classes from core. Core is the lower layer and does not import account. This is the normal direction. The two files belong to the account feature.",
+  "suggested_fix": "Keep TokenResource and PasskeyAuthenticationService in account; make no move.",
+  "analysis": {
+   "summary": "TokenResource and PasskeyAuthenticationService in account import 16 times from core. They use JWT, token and security classes. Core does not import account. The direction is the normal layering: a feature module uses the core platform.",
+   "expected_direction": "The account module depends on core. Core provides TokenProvider, JWTFilter and security annotations. Account provides the user-facing endpoints and services.",
+   "targets": [
+    {
+     "target": "TokenProvider",
+     "assessment": "inherent_to_design",
+     "reason": "Both files inject TokenProvider to read and check JWTs. It is a core security service.",
+     "change": "Keep it in core."
+    },
+    {
+     "target": "JWTFilter",
+     "assessment": "inherent_to_design",
+     "reason": "The files call the static method extractValidJwt to read the token from the request.",
+     "change": "Keep it in core."
+    },
+    {
+     "target": "EnforceAtLeastStudent",
+     "assessment": "inherent_to_design",
+     "reason": "It is a published security annotation that all feature modules use.",
+     "change": "Keep it."
+    },
+    {
+     "target": "SessionFreshnessService",
+     "assessment": "inherent_to_design",
+     "reason": "TokenResource calls requireCurrentSession, which is a core session check.",
+     "change": "Keep it in core."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/account/web/TokenResource.java",
+   "steps": [
+    "Make no code move.",
+    "Keep the account to core imports as they are."
+   ],
+   "done_when": "No change is needed; core still has no import from account.",
+   "worth_it": "A move would mix the account endpoint with core security code and bring no benefit.",
+   "caveats": "The facts do not show if the account module has other files that depend on core. The review reads only two files."
+  }
+ }
+}

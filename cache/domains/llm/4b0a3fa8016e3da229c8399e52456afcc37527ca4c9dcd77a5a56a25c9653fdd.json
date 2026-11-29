@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/frontend/@n8n/stores/src/useRootStore.ts",
+    "line": 1,
+    "quote": "import { N8N_CLIENT_EDITOR_UI, N8N_CLIENT_HEADER } from '@n8n/constants';",
+    "shows": "The store depends on a shared constants package, not on editor-ui."
+   },
+   {
+    "file": "packages/frontend/@n8n/stores/src/useRootStore.ts",
+    "line": 2,
+    "quote": "import type { PublicApiContext } from '@n8n/rest-api-client';",
+    "shows": "The store depends on a lower-level API client package."
+   },
+   {
+    "file": "packages/frontend/editor-ui/src/app/composables/useBackendStatus.ts",
+    "line": 5,
+    "quote": "import { useRootStore } from '@n8n/stores/useRootStore';",
+    "shows": "editor-ui consumes the shared store through the package path."
+   }
+  ],
+  "reason": "useRootStore imports only shared packages (constants, rest-api-client, workflow, pinia, vue), not editor-ui. Zero imports go from @n8n/stores to editor-ui.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "editor-ui uses shared stores from @n8n/stores as designed",
+  "explanation": "@n8n/stores is a separate shared package. editor-ui imports its stores, and the package imports nothing from editor-ui. The \"misplaced\" signal comes from one-way use, which is normal for a shared package.",
+  "suggested_fix": "Keep the stores in @n8n/stores; do not add any import from editor-ui into @n8n/stores.",
+  "analysis": {
+   "summary": "editor-ui imports five stores from @n8n/stores in 336 statements. No import goes back from @n8n/stores to editor-ui. The package is a shared layer for core app state such as root, settings, users and cloud plan. This is the normal layering.",
+   "expected_direction": "editor-ui depends on @n8n/stores. @n8n/stores depends only on lower shared packages such as @n8n/constants and @n8n/rest-api-client.",
+   "targets": [
+    {
+     "target": "useRootStore",
+     "assessment": "inherent_to_design",
+     "reason": "It holds base app state. The code in useRootStore imports no editor-ui file, and many editor-ui files need it.",
+     "change": "Keep it in @n8n/stores."
+    },
+    {
+     "target": "settings.store",
+     "assessment": "inherent_to_design",
+     "reason": "Many editor-ui files read app settings from it. It is a shared concern, and it has no import from editor-ui.",
+     "change": "Keep it in @n8n/stores."
+    },
+    {
+     "target": "users.store",
+     "assessment": "inherent_to_design",
+     "reason": "User state is a platform concept that many features use.",
+     "change": "Keep it in @n8n/stores."
+    },
+    {
+     "target": "cloudPlan.store",
+     "assessment": "inherent_to_design",
+     "reason": "Several editor-ui stores read the cloud plan. It is shared state.",
+     "change": "Keep it in @n8n/stores."
+    },
+    {
+     "target": "useAgentRequestStore",
+     "assessment": "easy_to_move",
+     "reason": "Only two editor-ui files use it (useRunWorkflow.ts, useToolParameters.ts). It could live in editor-ui, but the cost is low either way.",
+     "change": "Keep it, or move it to editor-ui if no other package needs it."
+    }
+   ],
+   "start_with": "packages/frontend/@n8n/stores/src/useAgentRequestStore.ts",
+   "steps": [
+    "Check which packages import useAgentRequestStore.",
+    "Keep it in @n8n/stores if another package uses it.",
+    "Move it to editor-ui if only editor-ui uses it.",
+    "Leave the other four stores in @n8n/stores."
+   ],
+   "done_when": "No change is needed. The package keeps zero imports from editor-ui.",
+   "worth_it": "A small gain at most. The layering is already correct for all main stores.",
+   "caveats": "The facts show only counts and two usage sites. Other packages that import @n8n/stores are not in the facts."
+  }
+ }
+}

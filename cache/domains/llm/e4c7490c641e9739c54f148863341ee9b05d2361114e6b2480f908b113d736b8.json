@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 96,
+    "comment": "Framework/Api uses ResponseFields from System, which has no sales channel logic. Move ResponseFields into Framework/Api."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 30,
+    "comment": "Framework/Api depends on StructEncoder from System, which uses sales channel classes. Define an encoder interface in Framework/Api."
+   }
+  ]
+ }
+}

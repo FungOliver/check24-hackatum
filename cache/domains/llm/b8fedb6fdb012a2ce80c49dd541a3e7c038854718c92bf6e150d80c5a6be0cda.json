@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 77,
+    "comment": "The data layer switches on AbsolutePriceDefinition::TYPE and validates its constraints. Move this case to Checkout with the price definition class."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 93,
+    "comment": "The data layer validates CurrencyPriceDefinition constraints directly. Move this case to Checkout with the currency price definition class."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 112,
+    "comment": "The data layer validates PercentagePriceDefinition constraints directly. Move this case to Checkout with the percentage price definition class."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 141,
+    "comment": "The data layer decodes into PriceDefinitionInterface, a Checkout type. Move the decode method to Checkout, or use a shared framework type."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 67,
+    "comment": "The data layer switches on QuantityPriceDefinition::TYPE and validates its constraints. Move this case to Checkout with the price definition classes."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 74,
+    "comment": "The data layer validates TaxRule constraints for tax rule entries. Move the tax validation to Checkout, or move TaxRule to a shared module."
+   }
+  ]
+ }
+}

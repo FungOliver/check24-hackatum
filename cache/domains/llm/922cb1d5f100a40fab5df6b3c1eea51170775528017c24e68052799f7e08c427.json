@@ -1,0 +1,67 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 39,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 298,
+    "comment": "Reads a programming submission policy directly through SubmissionPolicy and the repository. Move this copy into a programming API method and call only that method."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 300,
+    "comment": "Builds a programming policy DTO in the course service. Move the policy copy into the programming module so the course service does not use SubmissionPolicyDTO."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 76,
+    "comment": "The course service queries programming exercises through its repository. Replace the repository calls with one programming API method for copying exercises."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 78,
+    "comment": "The course service reads programming tasks through the task repository. Move the task copy into the programming module behind a programming API method."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 80,
+    "comment": "The course service reads submission policies through the repository. Move the policy copy into the programming module behind a programming API method."
+   },
+   {
+    "id": "c7",
+    "relevant": true,
+    "line": 74,
+    "comment": "The course service calls the programming import service and builds a programming exercise itself. Hide this copy logic behind one programming API method."
+   },
+   {
+    "id": "q1",
+    "relevant": false,
+    "line": 269,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 298,
+    "comment": ""
+   },
+   {
+    "id": "q3",
+    "relevant": true,
+    "line": 305,
+    "comment": ""
+   }
+  ]
+ }
+}

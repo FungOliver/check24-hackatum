@@ -1,0 +1,49 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 69,
+    "comment": "This line builds a Checkout CartPrice in the data layer. Move the CartPrice serializer to Checkout."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 60,
+    "comment": "This line builds a Checkout CalculatedTax in the data layer. Move the tax decoding code to Checkout."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 73,
+    "comment": "This line builds a Checkout tax collection in the data layer. Move this tax decoding code to Checkout."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 52,
+    "comment": "This line builds a Checkout TaxRule in the data layer. Move the TaxRule decoding code to Checkout."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 74,
+    "comment": "This line builds a Checkout TaxRuleCollection in the data layer. Move this tax decoding code to Checkout."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 5,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 73,
+    "comment": ""
+   }
+  ]
+ }
+}

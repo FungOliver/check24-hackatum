@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "model/jpa/src/main/java/org/keycloak/models/workflow/events/ClientCreatedWorkflowEventFactory.java",
+    "line": 7,
+    "quote": "public class ClientCreatedWorkflowEventFactory implements WorkflowEventProviderFactory<WorkflowEventProvider> {",
+    "shows": "An implementation class in model/jpa implements an SPI factory interface."
+   },
+   {
+    "file": "model/jpa/src/main/java/org/keycloak/models/workflow/conditions/GroupMembershipWorkflowConditionProvider.java",
+    "line": 21,
+    "quote": "public class GroupMembershipWorkflowConditionProvider implements WorkflowConditionProvider {",
+    "shows": "A condition implementation depends on the SPI interface, as the layering intends."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/models/workflow/client/DeleteClientStepProvider.java",
+    "line": 29,
+    "quote": "public class DeleteClientStepProvider implements WorkflowStepProvider {",
+    "shows": "The services module also implements an SPI interface."
+   }
+  ],
+  "reason": "The importing classes implement or extend SPI types, for example WorkflowConditionProvider and WorkflowEventProviderFactory. The SPI files do not import the implementation modules, so the direction follows the layering.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Workflow implementations depend on the workflow SPI in server-spi-private",
+  "explanation": "The model/jpa and services code implements workflow interfaces that server-spi-private defines. The imports run from implementation to SPI, which is the normal direction. Only the placement of the implementations across modules is untidy, not the coupling.",
+  "suggested_fix": "Keep the imports; optionally move the non-JPA workflow conditions and events out of model/jpa into a workflow module.",
+  "analysis": {
+   "summary": "Workflow implementations in model/jpa and services import the workflow SPI types from server-spi-private. The SPI uses the same package name org.keycloak.models.workflow as the implementations, so the code is split across three modules. The direction is correct: implementations depend on the SPI. Only the placement of the code is scattered.",
+   "expected_direction": "Implementation modules (model/jpa, services) depend on server-spi-private. The SPI must not depend on the implementations.",
+   "targets": [
+    {
+     "target": "WorkflowEventProvider",
+     "assessment": "inherent_to_design",
+     "reason": "Event factories such as ClientCreatedWorkflowEventFactory must implement this SPI type to plug into the system.",
+     "change": "Keep it; implementations must use the SPI."
+    },
+    {
+     "target": "WorkflowConditionProvider",
+     "assessment": "inherent_to_design",
+     "reason": "Condition providers such as GroupMembershipWorkflowConditionProvider implement this interface.",
+     "change": "Keep it; this is the extension point."
+    },
+    {
+     "target": "ResourceType",
+     "assessment": "inherent_to_design",
+     "reason": "Condition providers return ResourceType.USERS from getSupportedResourceType to declare what they support.",
+     "change": "Keep it; it is part of the SPI contract."
+    }
+   ],
+   "start_with": "model/jpa/src/main/java/org/keycloak/models/workflow/events/ClientCreatedWorkflowEventFactory.java",
+   "steps": [
+    "Decide if the workflow conditions and events belong in model/jpa.",
+    "Create or choose one workflow implementation module.",
+    "Move the classes in the conditions and events packages to this module.",
+    "Keep JPA classes such as WorkflowStateEntity and JpaWorkflowStateProvider in model/jpa.",
+    "Update the service registration files for the moved factories."
+   ],
+   "done_when": "The conditions and events packages no longer exist in model/jpa, and the SPI imports stay unchanged.",
+   "worth_it": "Developers find all workflow implementations in one place. The gain is small, because the dependency direction is already correct.",
+   "caveats": "The facts do not show build or release constraints that may explain the current placement. The split package may be deliberate."
+  }
+ }
+}

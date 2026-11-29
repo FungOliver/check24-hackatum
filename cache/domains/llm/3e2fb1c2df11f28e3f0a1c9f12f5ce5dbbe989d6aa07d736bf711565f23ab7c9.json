@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 87,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 314,
+    "comment": "This line calls the static actionTokenProcessor helper of LoginActionsService, a resources class. Move the helper to a neutral package and update this call."
+   }
+  ]
+ }
+}

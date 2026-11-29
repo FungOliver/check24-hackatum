@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/organization/InfinispanOrganizationProvider.java",
+    "line": 48,
+    "quote": "public class InfinispanOrganizationProvider implements OrganizationProvider {",
+    "shows": "The cache module implements the SPI contract."
+   },
+   {
+    "file": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/organization/InfinispanInvitationManager.java",
+    "line": 11,
+    "quote": "record InfinispanInvitationManager(InvitationManager delegate) implements InvitationManager {",
+    "shows": "The cache layer wraps the SPI InvitationManager as a delegate."
+   },
+   {
+    "file": "model/jpa/src/main/java/org/keycloak/models/jpa/entities/OrganizationInvitationEntity.java",
+    "line": 37,
+    "quote": "public class OrganizationInvitationEntity implements OrganizationInvitationModel {",
+    "shows": "The JPA entity implements the SPI model interface."
+   },
+   {
+    "file": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/GroupAdapter.java",
+    "line": 357,
+    "quote": "OrganizationProvider orgProvider = keycloakSession.getProvider(OrganizationProvider.class);",
+    "shows": "The code reaches the organization feature through the SPI provider lookup, not through a concrete class."
+   }
+  ],
+  "reason": "The importing classes implement or wrap SPI types, and the imports run in the expected direction. No SPI class imports a storage module in the facts.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Organization storage code implements SPI contracts by design",
+  "explanation": "The infinispan and jpa modules import organization interfaces from server-spi and implement them. The imports run from implementation to contract. This is the normal layering for Keycloak storage modules.",
+  "suggested_fix": "Keep the organization contracts in server-spi and the implementations in model/jpa and model/infinispan.",
+  "analysis": {
+   "summary": "Files for the organization feature live in server-spi, model/jpa and model/infinispan. The two model modules import interfaces and data types such as OrganizationModel, OrganizationProvider and InvitationManager from server-spi. They implement or wrap them. The direction is from implementation to contract. This is the normal layering.",
+   "expected_direction": "model/jpa and model/infinispan depend on server-spi. server-spi defines the contracts and the storage modules implement them.",
+   "targets": [
+    {
+     "target": "OrganizationProvider",
+     "assessment": "inherent_to_design",
+     "reason": "InfinispanOrganizationProvider implements it and JpaOrganizationProvider uses it as the contract. GroupAdapter looks it up through the session.",
+     "change": "Keep it in server-spi."
+    },
+    {
+     "target": "OrganizationModel",
+     "assessment": "inherent_to_design",
+     "reason": "The cache classes CachedOrganization and GroupAdapter use it as the shared model type.",
+     "change": "Keep it in server-spi."
+    },
+    {
+     "target": "InvitationManager",
+     "assessment": "inherent_to_design",
+     "reason": "InfinispanInvitationManager wraps it as a delegate, and the JPA module implements it.",
+     "change": "Keep it in server-spi."
+    },
+    {
+     "target": "MembershipMetadata",
+     "assessment": "easy_to_move",
+     "reason": "It is a small value type that UserAdapter and JpaOrganizationProvider use as a parameter. It is not a published API, but it is part of the SPI method signature.",
+     "change": "Keep it in server-spi because it is part of the GroupModel signature."
+    }
+   ],
+   "start_with": "server-spi/src/main/java/org/keycloak/organization/OrganizationProvider.java",
+   "steps": [
+    "Keep the organization interfaces in server-spi.",
+    "Keep the JPA implementation in model/jpa.",
+    "Keep the cache implementation in model/infinispan.",
+    "Do not add imports from server-spi to the model modules."
+   ],
+   "done_when": "No change is needed. server-spi still has no import from model/jpa or model/infinispan.",
+   "worth_it": "A change would give little value. The current layering is clear for developers.",
+   "caveats": "The facts show only imports in one direction. They do not show how often these files change together. The group spreads over three modules because the feature needs a contract and two implementations."
+  }
+ }
+}

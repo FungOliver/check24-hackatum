@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/course/sidebar/conversation-options/conversation-options.component.ts",
+    "line": 38,
+    "quote": "    conversationService = inject(ConversationService);",
+    "shows": "The component uses the communication ConversationService directly for its main work."
+   },
+   {
+    "file": "src/main/webapp/app/course/sidebar/conversation-options/conversation-options.component.ts",
+    "line": 74,
+    "quote": "        this.course = this.communicationService.getCourse();",
+    "shows": "It gets its course from the communication service, not from course code."
+   },
+   {
+    "file": "src/main/webapp/app/course/sidebar/conversation-options/conversation-options.component.ts",
+    "line": 30,
+    "quote": "    selector: 'jhi-conversation-options',",
+    "shows": "The component is only about conversations."
+   },
+   {
+    "file": "src/main/webapp/app/course/sidebar/sidebar-card-small/sidebar-card-small.component.ts",
+    "line": 8,
+    "quote": "import { ConversationOptionsComponent } from '../conversation-options/conversation-options.component';",
+    "shows": "Only the sidebar card uses it, so a move needs few import changes."
+   }
+  ],
+  "reason": "The code shows the component handles only conversation actions and uses communication services for its work. Only the sidebar card uses it, so a move is simple.",
+  "decision": "confirm",
+  "verdict": "likely_violation",
+  "title": "Conversation options component sits in course but only serves communication",
+  "explanation": "The conversation-options component lives in the course sidebar folder. All its domain imports come from communication. It only manages conversation actions such as favorite, hide, mute and settings. It fits better in the communication module.",
+  "suggested_fix": "Move ConversationOptionsComponent to the communication module and import it in sidebar-card-small.component.",
+  "analysis": {
+   "summary": "ConversationOptionsComponent is in the course sidebar folder. It imports 8 files from communication and no other domain code. It handles conversation actions such as favorite, hide, mute and settings. The course module therefore holds conversation logic that belongs to communication.",
+   "expected_direction": "Communication should own conversation code. The generic course sidebar can embed a communication component, but conversation logic should not live in course.",
+   "targets": [
+    {
+     "target": "conversation.service",
+     "assessment": "easy_to_move",
+     "reason": "The component injects ConversationService directly for its actions.",
+     "change": "Keep the import and move the component next to it."
+    },
+    {
+     "target": "communication.service",
+     "assessment": "easy_to_move",
+     "reason": "The component calls getCourse() on it in ngOnInit.",
+     "change": "Keep the import and move the component to communication."
+    },
+    {
+     "target": "conversation-detail-dialog.component",
+     "assessment": "easy_to_move",
+     "reason": "The component opens this communication dialog to show conversation settings.",
+     "change": "Keep the import after the move; it becomes a local import."
+    },
+    {
+     "target": "course-sidebar.service",
+     "assessment": "inherent_to_design",
+     "reason": "Communication components use this course service to control the shared sidebar. The sidebar is a course concept.",
+     "change": "Keep it in course."
+    }
+   ],
+   "start_with": "src/main/webapp/app/course/sidebar/conversation-options/conversation-options.component.ts",
+   "steps": [
+    "Move conversation-options.component (ts, html, css, spec) into the communication module.",
+    "Update the import in sidebar-card-small.component.ts.",
+    "Update the import in sidebar-card-small.component.spec.ts.",
+    "Update the import in sidebar-card-navigation.spec.ts.",
+    "Keep course-sidebar.service in course."
+   ],
+   "done_when": "ConversationOptionsComponent sits in app/communication, and no file in app/course/sidebar/conversation-options imports communication classes.",
+   "worth_it": "Conversation code stays in one module. Developers of communication find all conversation features in one place.",
+   "caveats": "The course sidebar still imports communication code, for example CourseConversationsService and OneToOneChatDTO. A move reduces the coupling but does not remove it."
+  }
+ }
+}

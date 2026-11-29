@@ -1,0 +1,70 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "saml-core/src/main/java/org/keycloak/saml/SAML2AuthnRequestBuilder.java",
+    "line": 23,
+    "quote": "import org.keycloak.dom.saml.v2.assertion.NameIDType;",
+    "shows": "A saml-core builder uses a model type from saml-core-api, which is the expected direction."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/saml/SamlProtocol.java",
+    "line": 87,
+    "quote": "import org.keycloak.saml.SAML2LogoutResponseBuilder;",
+    "shows": "The protocol code uses a saml-core builder, which is the expected direction."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/saml/SamlService.java",
+    "line": 71,
+    "quote": "import org.keycloak.dom.saml.v2.protocol.RequestAbstractType;",
+    "shows": "The protocol code uses the SAML model types from saml-core-api."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/saml/SamlClient.java",
+    "line": 23,
+    "quote": "import org.keycloak.saml.SignatureAlgorithm;",
+    "shows": "The protocol code uses a saml-core class for a technical SAML concept."
+   }
+  ],
+  "reason": "The code shows builders in saml-core using model types from saml-core-api, and service classes using both. Greps find no import from saml-core-api to saml-core, and none from saml-core to the protocol code.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "SAML code uses a normal layered split: API, core, protocol",
+  "explanation": "The imports run one way. The protocol code uses saml-core and saml-core-api. The saml-core code uses saml-core-api. No import goes back up. This is a normal layering of SAML types, builders and server code.",
+  "suggested_fix": "Make no change; optionally document the three SAML modules as one layered group.",
+  "analysis": {
+   "summary": "Three module groups form one SAML area. saml-core-api holds the model types and exceptions. saml-core holds builders, parsers and writers. The protocol code in services holds the server logic. Imports run from protocol to saml-core to saml-core-api only.",
+   "expected_direction": "The protocol code depends on saml-core, and both depend on saml-core-api. This is the normal direction, and the facts show no import in the opposite direction.",
+   "targets": [
+    {
+     "target": "NameIDType",
+     "assessment": "inherent_to_design",
+     "reason": "The builders in saml-core use NameIDType as the issuer type. It is a SAML model class from saml-core-api.",
+     "change": "Keep it, because builders must use the model types."
+    },
+    {
+     "target": "SAML2Request",
+     "assessment": "inherent_to_design",
+     "reason": "SamlProtocol and SamlProtocolUtils call SAML2Request to convert and parse SAML documents. This is the job of the saml-core API.",
+     "change": "Keep it, because the protocol code must use the SAML processing API."
+    },
+    {
+     "target": "JBossSAMLURIConstants",
+     "assessment": "inherent_to_design",
+     "reason": "Both saml-core and the protocol code use these constants for SAML status values and URIs. They are shared constants in the lower module.",
+     "change": "Keep it, because shared constants belong in saml-core-api."
+    }
+   ],
+   "start_with": "saml-core/src/main/java/org/keycloak/saml/SAML2AuthnRequestBuilder.java",
+   "steps": [
+    "Make no code change.",
+    "Optionally add a short note that the three SAML modules form one layer.",
+    "Keep the direction protocol to saml-core to saml-core-api."
+   ],
+   "done_when": "No import from saml-core-api to saml-core, or from saml-core to the protocol code, exists.",
+   "worth_it": "No change is needed. A short note could help new developers find the SAML code.",
+   "caveats": "The grep covered only a few import patterns. The change history was not checked. The files are in several modules because of the layering, not because of a fault."
+  }
+ }
+}

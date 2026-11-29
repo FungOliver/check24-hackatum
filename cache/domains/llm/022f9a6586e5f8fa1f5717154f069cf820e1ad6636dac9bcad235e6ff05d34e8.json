@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Hyperion uses shared exception classes from core",
+  "explanation": "Hyperion files import two exception classes from core: InternalServerErrorAlertException and ServiceUnavailableAlertException. Core does not import from hyperion. The imports go in the normal direction, so the layering is correct.",
+  "suggested_fix": "Make no change; keep InternalServerErrorAlertException and ServiceUnavailableAlertException in core as shared exception classes."
+ }
+}

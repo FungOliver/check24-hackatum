@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 499,
+    "comment": "This quiz-only check couples the exercise resource to quiz logic. Replace it with a generic hook implemented by quiz."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 117,
+    "comment": "This field couples the exercise resource to quiz batches. Load the batches through a quiz hook instead of this service."
+   }
+  ]
+ }
+}

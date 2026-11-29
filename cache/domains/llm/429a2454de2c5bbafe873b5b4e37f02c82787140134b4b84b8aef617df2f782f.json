@@ -1,0 +1,52 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/techdocs-cli/src/commands/migrate/migrate.ts",
+    "line": 18,
+    "quote": "import { Publisher } from '@backstage/plugin-techdocs-node';",
+    "shows": "The CLI uses the published package entry point of techdocs-node."
+   },
+   {
+    "file": "packages/techdocs-cli/src/lib/server.ts",
+    "line": 18,
+    "quote": "import { TechdocsGenerator } from '@backstage/plugin-techdocs-node';",
+    "shows": "The CLI reuses the generator from the shared library."
+   },
+   {
+    "file": "plugins/techdocs-node/src/index.ts",
+    "line": 18,
+    "quote": " * Common functionalities for TechDocs, to be shared between techdocs-backend plugin and techdocs-cli",
+    "shows": "The library is designed to be shared by the backend and the CLI."
+   }
+  ],
+  "reason": "The CLI imports only the package '@backstage/plugin-techdocs-node'. The node code has no imports from the CLI or the backend, only comments and a package-name string.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "techdocs-cli and techdocs-backend use the techdocs-node public API",
+  "explanation": "techdocs-node is a shared library for the CLI and the backend. Both import only its package entry point. The library does not import code from the CLI or the backend.",
+  "suggested_fix": "Keep the current structure; change no imports in techdocs-cli, techdocs-backend or techdocs-node.",
+  "analysis": {
+   "summary": "techdocs-node is a shared library. techdocs-cli (11 imports) and techdocs-backend (5 imports) import only its index file. No import goes from techdocs-node back to them. The grouping across three modules comes from shared change history, not from bad layering.",
+   "expected_direction": "The CLI and the backend depend on techdocs-node. This is the intended direction because techdocs-node states that it is shared between them.",
+   "targets": [
+    {
+     "target": "index",
+     "assessment": "inherent_to_design",
+     "reason": "The index file is the published API of techdocs-node. The CLI uses Publisher, TechdocsGenerator and getMkdocsYml from it.",
+     "change": "Keep it; the shared library API is the correct import point."
+    }
+   ],
+   "start_with": "plugins/techdocs-node/src/index.ts",
+   "steps": [
+    "Keep the imports of techdocs-cli on the package entry point.",
+    "Keep the imports of techdocs-backend on the package entry point.",
+    "Do not add imports from techdocs-node to the CLI or the backend."
+   ],
+   "done_when": "No change is needed. techdocs-node still has no imports from techdocs-cli or techdocs-backend.",
+   "worth_it": "No work is needed. A change would add cost and no benefit.",
+   "caveats": "Changes often touch all three modules together. This is normal for a shared library with two clients. The facts do not show the change history."
+  }
+ }
+}

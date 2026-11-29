@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "ESLint rule files sit in separate node and utils folders",
+  "explanation": "Two ESLint config files in nodes-base import three custom rule files. The rules sit in the Databricks, Kafka and utils folders. The facts do not show if this placement is on purpose.",
+  "suggested_fix": "Consider moving eslint-user-agent-restriction, eslint-import-restrictions and eslint-resolvables-restriction into one shared lint rules folder, unless the node folders need them."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Two client policy files depend almost only on OIDC protocol classes",
+  "explanation": "SecureParContentsExecutor and TokenResponseContext sit in clientpolicy but import 11 protocol classes. Only 1 import goes back. These files likely belong in the protocol module.",
+  "suggested_fix": "Move SecureParContentsExecutor and TokenResponseContext into the protocol module, next to the OIDC and PAR classes they use."
+ }
+}

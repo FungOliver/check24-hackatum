@@ -1,0 +1,63 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/utils/TotpUtils.java",
+    "line": 78,
+    "quote": "return QRCodeUtils.encodeAsQRString(keyUri, width, height);",
+    "shows": "QRCodeUtils is used inside utils itself, for TOTP, which is not protocol code."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/broker/oid4vp/OID4VPIdentityProvider.java",
+    "line": 134,
+    "quote": "QRCodeUtils.encodeAsQRString(crossDeviceWalletUrl, QR_CODE_SIZE, QR_CODE_SIZE))",
+    "shows": "The broker module also uses QRCodeUtils."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/managers/AuthenticationManager.java",
+    "line": 1789,
+    "quote": "AccessToken.Access realmAccess = RoleResolveUtil.getResolvedRealmRoles(session, clientSessionCtx, false);",
+    "shows": "RoleResolveUtil is used outside protocol, by AuthenticationManager."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/utils/RoleResolveUtil.java",
+    "line": 35,
+    "quote": "public class RoleResolveUtil {",
+    "shows": "It is a static helper on session and token types, not tied to one protocol."
+   }
+  ],
+  "reason": "QRCodeUtils is used by TotpUtils in utils and by OID4VPIdentityProvider in broker. RoleResolveUtil is used by AuthenticationManager. The first pass counted only protocol imports.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Shared helpers in utils are also used outside protocol",
+  "explanation": "The claim says only protocol code uses these two helpers. Other modules use them too: services, broker and utils itself. They are shared helpers, so they can stay in utils.",
+  "suggested_fix": "Keep RoleResolveUtil and QRCodeUtils in utils; make no move.",
+  "analysis": {
+   "summary": "RoleResolveUtil and QRCodeUtils sit in utils. Protocol files import them, but other modules do too. TotpUtils in utils uses QRCodeUtils. AuthenticationManager uses RoleResolveUtil. So they are shared helpers, not protocol-only code.",
+   "expected_direction": "Protocol imports utils. This is the normal direction for shared helpers, and utils does not import protocol.",
+   "targets": [
+    {
+     "target": "RoleResolveUtil",
+     "assessment": "inherent_to_design",
+     "reason": "It caches resolved roles per request. Protocol mappers and AuthenticationManager both use it.",
+     "change": "Keep it in utils because more than one module uses it."
+    },
+    {
+     "target": "QRCodeUtils",
+     "assessment": "inherent_to_design",
+     "reason": "TotpUtils, OID4VPIdentityProvider and the OID4VC classes all create QR codes with it.",
+     "change": "Keep it in utils because it is a generic helper."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/utils/RoleResolveUtil.java",
+   "steps": [
+    "Make no move of RoleResolveUtil.",
+    "Make no move of QRCodeUtils."
+   ],
+   "done_when": "No change is needed; both classes stay in utils.",
+   "worth_it": "A move would add imports from other modules into protocol. It would give no benefit.",
+   "caveats": "RoleResolveUtil is mostly used by OIDC mappers. If AuthenticationManager stops using it, a move to protocol.oidc could be right."
+  }
+ }
+}

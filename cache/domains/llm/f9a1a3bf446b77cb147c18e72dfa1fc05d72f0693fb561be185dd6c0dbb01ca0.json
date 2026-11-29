@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 275,
+    "comment": "Line 275 creates a LoginActionsService object to call preHandleActionToken. This is a behavior call, not a constant. Move the token handling to a neutral class."
+   }
+  ]
+ }
+}

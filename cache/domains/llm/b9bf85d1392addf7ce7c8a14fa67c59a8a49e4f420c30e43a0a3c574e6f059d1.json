@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 98,
+    "comment": "This field couples programming to the localvc GitService. Define a Git interface in programming. Let GitService implement it."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 626,
+    "comment": "This method uses the localvc subtype LocalVCRepositoryUri. Use VcsRepositoryUri instead. Create the localvc subtype in localvc."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 116,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 96,
+    "comment": "This field uses the localvc interface VersionControlService. Move the interface to programming. Update the import in localvc."
+   }
+  ]
+ }
+}

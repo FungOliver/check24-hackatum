@@ -1,0 +1,63 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/clientpolicy/executor/SecureCibaAuthenticationRequestSigningAlgorithmExecutor.java",
+    "line": 45,
+    "quote": "public class SecureCibaAuthenticationRequestSigningAlgorithmExecutor implements ClientPolicyExecutorProvider<SecureCibaAuthenticationRequestSigningAlgorithmExecutor.Configuration> {",
+    "shows": "The class is a plug-in for the clientpolicy framework, so it must import framework types."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/clientpolicy/executor/SecureCibaAuthenticationRequestSigningAlgorithmExecutor.java",
+    "line": 52,
+    "quote": "private static final String sigTarget = CibaConfig.CIBA_BACKCHANNEL_AUTH_REQUEST_SIGNING_ALG;",
+    "shows": "The logic is specific to CIBA, so the CIBA package is the right place."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/clientpolicy/executor/SecureCibaAuthenticationRequestSigningAlgorithmExecutor.java",
+    "line": 98,
+    "quote": "if (context instanceof AdminClientRegisterContext) {",
+    "shows": "The executor checks the framework context types to read the proposed client."
+   }
+  ],
+  "reason": "The class implements ClientPolicyExecutorProvider and checks CIBA-specific settings (CibaConfig). The CIBA package keeps its own clientpolicy sub-package with context and executor folders.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "CIBA signing executor is a CIBA feature plug-in, correctly placed",
+  "explanation": "The executor implements the clientpolicy executor interface, so it must import clientpolicy types. It sits in the CIBA grant package on purpose, with its own clientpolicy sub-package. The imports run in the expected direction.",
+  "suggested_fix": "Keep SecureCibaAuthenticationRequestSigningAlgorithmExecutor in the CIBA package; optionally move FapiConstant to a shared location.",
+  "analysis": {
+   "summary": "SecureCibaAuthenticationRequestSigningAlgorithmExecutor is in the CIBA grant package under protocol. It imports five clientpolicy classes. It is a plug-in for the clientpolicy framework, so the imports follow the expected direction: feature code depends on the framework. Nothing in clientpolicy imports back.",
+   "expected_direction": "Feature code in protocol (CIBA) depends on the clientpolicy framework. The framework must not depend on CIBA. This is the current state.",
+   "targets": [
+    {
+     "target": "AdminClientRegisterContext",
+     "assessment": "inherent_to_design",
+     "reason": "The executor checks the context type with instanceof to find the proposed client representation.",
+     "change": "Keep it, because the executor must know the event context types."
+    },
+    {
+     "target": "DynamicClientUpdateContext",
+     "assessment": "inherent_to_design",
+     "reason": "The executor uses it in an instanceof check, as for the other context classes.",
+     "change": "Keep it, because the executor must know the event context types."
+    },
+    {
+     "target": "FapiConstant",
+     "assessment": "easy_to_move",
+     "reason": "Only the ALLOWED_ALGORITHMS list is used, at one place in the executor.",
+     "change": "Optionally move the algorithm list to a shared constants class if the FAPI link is unwanted."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/protocol/oidc/grants/ciba/clientpolicy/executor/SecureCibaAuthenticationRequestSigningAlgorithmExecutor.java",
+   "steps": [
+    "Keep the executor in the CIBA clientpolicy executor package.",
+    "Optionally extract the allowed algorithm list from FapiConstant into a neutral class."
+   ],
+   "done_when": "No change is needed. Optionally, the executor no longer imports FapiConstant.",
+   "worth_it": "Moving the class would split CIBA code over two places and gives no benefit.",
+   "caveats": "The reuse of FapiConstant by a CIBA class is a small link to the FAPI feature. The facts do not show if this is a problem."
+  }
+ }
+}

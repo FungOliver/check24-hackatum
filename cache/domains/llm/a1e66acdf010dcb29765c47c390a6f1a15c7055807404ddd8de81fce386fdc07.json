@@ -1,0 +1,58 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/cli/src/modules/engine-v2/credentials/remote-credentials-helper.ts",
+    "line": 1,
+    "quote": "import { UnimplementedError } from '@n8n/engine';",
+    "shows": "cli imports the engine through the public package name."
+   },
+   {
+    "file": "packages/cli/src/modules/engine-v2/credentials/remote-credentials-helper.ts",
+    "line": 2,
+    "quote": "import type { AdditionalDataContext } from '@n8n/node-engine-compatibility';",
+    "shows": "cli imports the compatibility package through its public index."
+   },
+   {
+    "file": "packages/@n8n/node-engine-compatibility/src/item-links.ts",
+    "line": 1,
+    "quote": "import type { StepInputSources, WorkflowGraph } from '@n8n/engine';",
+    "shows": "The compatibility package depends on the engine, mostly for types."
+   },
+   {
+    "file": "packages/@n8n/node-engine-compatibility/src/v1-workflow-converter.ts",
+    "line": 1,
+    "quote": "import { isBatchStepConfig } from '@n8n/engine';",
+    "shows": "The adapter converts v1 workflows to engine types; this is its purpose."
+   }
+  ],
+  "reason": "Grep shows the engine source has no import from cli or the compatibility package. All other imports use the public package names and point from the outer layer to the inner layer.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Engine v2 split across three packages with one-way public imports",
+  "explanation": "The cli package uses the engine and the compatibility package through their public index files. The compatibility package uses the engine. The engine imports neither of them. The layering is clean and one-way.",
+  "suggested_fix": "Keep the current structure; do not change @n8n/engine, @n8n/node-engine-compatibility or cli.",
+  "analysis": {
+   "summary": "The engine v2 feature spans three packages. The cli package imports the engine and the compatibility package. The compatibility package imports the engine. The engine imports neither. All imports use public index files, so the layering is correct.",
+   "expected_direction": "cli depends on node-engine-compatibility, which depends on @n8n/engine. @n8n/engine stays the base layer with no knowledge of the other two.",
+   "targets": [
+    {
+     "target": "index",
+     "assessment": "inherent_to_design",
+     "reason": "The engine index is the published API. Most cli and compatibility imports are type imports from it, such as ActionScope and StepExecutionContext.",
+     "change": "Keep it; the index is the correct entry point."
+    }
+   ],
+   "start_with": "packages/@n8n/engine/src/index.ts",
+   "steps": [
+    "Keep imports on the public package names.",
+    "Add new shared types to the engine index only when cli or the adapter needs them.",
+    "Do not import engine internal files from cli or the compatibility package."
+   ],
+   "done_when": "No change is needed. Check that no file imports an engine internal path and that the engine never imports cli.",
+   "worth_it": "No refactoring is needed. The three-package split keeps the engine free of v1 and cli concerns.",
+   "caveats": "The grep covered the engine source for imports of cli and the compatibility package. It did not check package.json dependency lists. The files change together, which is normal for one feature."
+  }
+ }
+}

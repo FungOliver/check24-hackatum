@@ -1,0 +1,83 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Adapter/Order/CommandHandler/CancelOrderProductHandler.php",
+    "line": 32,
+    "quote": "final class CancelOrderProductHandler extends AbstractOrderCommandHandler implements CancelOrderProductHandlerInterface",
+    "shows": "The adapter handler implements a Domain interface. This is the intended adapter role."
+   },
+   {
+    "file": "src/Adapter/Order/AbstractOrderHandler.php",
+    "line": 39,
+    "quote": "$order = new Order($orderId->getValue());",
+    "shows": "The adapter loads the legacy Order entity from a Domain OrderId value."
+   },
+   {
+    "file": "src/Adapter/Order/AbstractOrderHandler.php",
+    "line": 52,
+    "quote": "throw new OrderNotFoundException($orderId, sprintf('Order with id \"%d\" was not found.', $orderId->getValue()));",
+    "shows": "The adapter throws a Domain exception, so the Domain defines the error contract."
+   },
+   {
+    "file": "src/Adapter/Order/CommandHandler/AbstractOrderCommandHandler.php",
+    "line": 93,
+    "quote": "$cart = new Cart($order->id_cart);",
+    "shows": "The adapter uses the legacy Cart class to do the work."
+   }
+  ],
+  "reason": "The code shows handlers that implement Domain interfaces and wrap legacy ObjectModel classes. Imports go from the adapter to the other two modules only, so the layering is correct.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Order adapter handlers use legacy classes and Domain contracts as designed",
+  "explanation": "The Adapter/Order handlers implement Domain/Order interfaces and throw Domain exceptions. They also use legacy classes such as Order and Cart to do the work. This is the normal adapter role. Domain/Order does not import the adapter or the legacy classes.",
+  "suggested_fix": "Keep the layering; optionally remove the unused PrestaShopDatabaseException imports in AbstractOrderCommandHandler and AddProductToOrderHandler.",
+  "analysis": {
+   "summary": "Adapter/Order holds the command handlers. They implement interfaces from Domain/Order and use legacy classes from the classes folder, such as Order, Cart, Customer and Currency. All imports go from the adapter to the other two modules. Domain/Order does not depend on the adapter. The scatter in the group follows the normal split between contract and implementation.",
+   "expected_direction": "Adapter/Order depends on Domain/Order for interfaces, exceptions and constants. It also depends on the legacy classes for data and behavior. This is the direction found in the code.",
+   "targets": [
+    {
+     "target": "Order",
+     "assessment": "inherent_to_design",
+     "reason": "The handlers create and read legacy Order objects, for example in AbstractOrderHandler. The adapter exists to wrap this legacy model.",
+     "change": "Keep it, because the adapter must call the legacy entity."
+    },
+    {
+     "target": "Cart",
+     "assessment": "inherent_to_design",
+     "reason": "AbstractOrderCommandHandler builds a Cart from the order to set the context. Legacy code needs this object.",
+     "change": "Keep it until the legacy model is replaced."
+    },
+    {
+     "target": "OrderException",
+     "assessment": "inherent_to_design",
+     "reason": "Handlers throw this Domain exception. The Domain defines the error contract.",
+     "change": "Keep it, because the adapter must use the Domain exceptions."
+    },
+    {
+     "target": "CancelOrderProductHandlerInterface",
+     "assessment": "inherent_to_design",
+     "reason": "The handler implements this published Domain interface. The adapter must know the contract that it implements.",
+     "change": "Keep it."
+    },
+    {
+     "target": "PrestaShopDatabaseException",
+     "assessment": "easy_to_move",
+     "reason": "The facts show no use of this class in AbstractOrderCommandHandler and AddProductToOrderHandler. The import is dead code.",
+     "change": "Remove the unused import."
+    }
+   ],
+   "start_with": "src/Adapter/Order/CommandHandler/AbstractOrderCommandHandler.php",
+   "steps": [
+    "Open AbstractOrderCommandHandler and find the PrestaShopDatabaseException import.",
+    "Remove the unused import if no code or comment uses it.",
+    "Do the same check in AddProductToOrderHandler.",
+    "Keep all other imports as they are."
+   ],
+   "done_when": "The unused PrestaShopDatabaseException imports no longer exist. The other imports stay unchanged.",
+   "worth_it": "A small cleanup removes dead imports. A move of files would give little value and would hide the layering.",
+   "caveats": "The facts do not show the full legacy classes. CancellationActionType appears only in a Hook::exec line, so its use is not fully clear."
+  }
+ }
+}

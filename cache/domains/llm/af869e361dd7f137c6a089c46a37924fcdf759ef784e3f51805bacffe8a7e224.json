@@ -1,0 +1,90 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/core/web/open/PublicAccountResource.java",
+    "line": 116,
+    "quote": "public PublicAccountResource(AccountService accountService, UserService userService, MailService mailService, UserRepository userRepository,",
+    "shows": "A core resource takes AccountService and other account services as constructor dependencies."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/core/web/open/PublicAccountResource.java",
+    "line": 118,
+    "quote": "UserRecoveryKeyService userRecoveryKeyService, UserAiPreferenceService userAiPreferenceService, AccountSecurityEventService accountSecurityEventService,",
+    "shows": "The core resource also depends on recovery key, AI preference and security event services of account."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/core/dto/UserDTO.java",
+    "line": 1,
+    "quote": "package de.tum.cit.aet.artemis.core.dto;",
+    "shows": "UserDTO lives in core, but it maps the account entities Authority and Organization."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/core/domain/UserCourseAssociation.java",
+    "line": 22,
+    "quote": "protected User user;",
+    "shows": "A core entity holds an account User field. This one is a normal entity link."
+   }
+  ],
+  "reason": "Account-only resources in core web/open inject many account services. The claim is right about User and UserRepository, but wrong that no change is needed.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Core holds account-specific endpoints and DTOs that depend on account",
+  "explanation": "Core imports account 74 times. Some imports are normal, such as User and UserRepository. But account REST resources and UserDTO sit in core and use many account services. This creates a cycle against the layering.",
+  "suggested_fix": "Move PublicAccountResource, PublicEmailChangeResource and PublicUserJwtResource from core to the account module.",
+  "analysis": {
+   "summary": "Core and account import each other. Account uses core 349 times for base types, security tools and the repository base class. This is the expected direction. Core imports account 74 times. Some imports are normal, such as User and UserRepository. But core also holds account-specific REST resources and UserDTO, which depend on many account classes.",
+   "expected_direction": "Account depends on core. Core must not depend on account features. Core can reference the User entity through a small, stable API.",
+   "targets": [
+    {
+     "target": "User",
+     "assessment": "inherent_to_design",
+     "reason": "Core entities such as UserCourseAssociation and CalendarSubscriptionTokenStore hold a User field. This is a normal entity link.",
+     "change": "Keep it."
+    },
+    {
+     "target": "UserRepository",
+     "assessment": "inherent_to_design",
+     "reason": "Core services such as AuthorizationCheckService and WebsocketTopicRegistry need user lookups.",
+     "change": "Keep it, or hide it behind a small API in account later."
+    },
+    {
+     "target": "AgentAccessEnabled",
+     "assessment": "easy_to_move",
+     "reason": "It is only a @Conditional marker for agent services in core. It uses ArtemisConfigHelper from core.",
+     "change": "Move AgentAccessEnabled to core config."
+    },
+    {
+     "target": "EmailChangeService",
+     "assessment": "needs_refactoring",
+     "reason": "PublicAccountResource and PublicEmailChangeResource in core call it. They are account endpoints.",
+     "change": "Move the two resources to the account module."
+    },
+    {
+     "target": "SAML2Service",
+     "assessment": "needs_refactoring",
+     "reason": "PublicUserJwtResource in core injects it with other login services of account.",
+     "change": "Move PublicUserJwtResource to the account module."
+    },
+    {
+     "target": "Authority",
+     "assessment": "needs_refactoring",
+     "reason": "UserDTO in core maps Authority and Organization entities of account.",
+     "change": "Move UserDTO to account, or build it with plain values."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/core/web/open/PublicAccountResource.java",
+   "steps": [
+    "Move PublicAccountResource to the account web package.",
+    "Move PublicEmailChangeResource to the account web package.",
+    "Move PublicUserJwtResource to the account web package.",
+    "Move AgentAccessEnabled to the core config package.",
+    "Move UserDTO to account or remove its Authority and Organization imports."
+   ],
+   "done_when": "No class in core imports account.service, account.dto, account.security or account.exception. Only User and UserRepository imports remain.",
+   "worth_it": "The module cycle becomes smaller. Developers find account endpoints in the account module.",
+   "caveats": "Moving UserDTO touches many files, because account already imports it from core. User and UserRepository in core are inherent to the design and should stay. Frontend imports were not checked in detail."
+  }
+ }
+}

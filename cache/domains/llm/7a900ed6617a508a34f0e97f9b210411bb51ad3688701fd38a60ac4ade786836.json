@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 65,
+    "comment": "Field uses localvc VersionControlService, against the layering. Move the interface to programming, then change this type."
+   }
+  ]
+ }
+}

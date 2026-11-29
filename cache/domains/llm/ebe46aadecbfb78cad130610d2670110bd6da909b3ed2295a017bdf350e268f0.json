@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 95,
+    "comment": "This catch depends on a localvc exception, against the layering. Catch a programming-owned exception instead."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 86,
+    "comment": "The getter returns a localvc class, against the layering. Return VcsRepositoryUri from this getter instead."
+   }
+  ]
+ }
+}

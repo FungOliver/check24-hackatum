@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/PrestaShopBundle/Form/Admin/Sell/BusinessEntity/BusinessEntityType.php",
+    "line": 45,
+    "quote": "$defaultAddressData = $data[self::BILLING_ADDRESS_TYPE][BusinessEntityFormDataProvider::DEFAULT_BILLING_ADDRESS_INDEX] ?? [];",
+    "shows": "The bundle type depends on the Core provider, so the two modules form a cycle."
+   },
+   {
+    "file": "src/Core/Form/IdentifiableObject/DataProvider/BusinessEntityFormDataProvider.php",
+    "line": 86,
+    "quote": "BusinessEntityAddressType::FIELD_COUNTRY_ID => $this->defaultCountryId,",
+    "shows": "The Core provider uses only a field-name constant of the bundle type."
+   },
+   {
+    "file": "src/Core/Form/IdentifiableObject/DataHandler/DiscountFormDataHandler.php",
+    "line": 287,
+    "quote": "if ($data['conditions'][DiscountConditionsType::DELIVERY_CONDITIONS]['children_selector'] === DeliveryConditionsType::CARRIERS) {",
+    "shows": "The Core handler reads form structure keys and selector values from bundle types."
+   },
+   {
+    "file": "src/PrestaShopBundle/Form/Admin/Improve/International/Locations/AddressFormatType.php",
+    "line": 42,
+    "quote": "public const DEFAULT_LAYOUT = \"firstname lastname\\ncompany\\nvat_number\\naddress1\\naddress2\\npostcode city\\nCountry:name\\nphone\";",
+    "shows": "CountryFormDataProvider imports a whole form type only for a default value constant."
+   }
+  ],
+  "reason": "The code uses only class constants (FIELD_NAME, NONE, CARRIERS, DEFAULT_LAYOUT) from the bundle types, so the fix is to move constants, not classes. The claimed cycle is real, but it is only one constant, DEFAULT_BILLING_ADDRESS_INDEX.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Core data handlers and providers use constants from bundle form types",
+  "explanation": "Five Core Form classes import form types from PrestaShopBundle only to read constants such as field names and selector values. This goes against the layering. The cycle is real but small: BusinessEntityType reads one constant from a Core provider.",
+  "suggested_fix": "Move the shared field-name constants to Core classes, and make the bundle form types read them from Core.",
+  "analysis": {
+   "summary": "Five Core Form classes (Discount and BusinessEntity data handlers and providers, and CountryFormDataProvider) import PrestaShopBundle form types. They use only class constants: field names, selector values and a default layout. The bundle form types import Core Form interfaces many times, which is the expected direction. The back direction creates a cycle, and BusinessEntityType also reads a constant from a Core provider.",
+   "expected_direction": "PrestaShopBundle/Form should depend on Core Form. Core data handlers and providers should not know the bundle form type classes.",
+   "targets": [
+    {
+     "target": "DiscountConditionsType",
+     "assessment": "easy_to_move",
+     "reason": "The Discount handler and provider use it only for key constants such as PRODUCT_CONDITIONS and CART_CONDITIONS.",
+     "change": "Move the shared key and selector constants to a Core class and make the form types use it."
+    },
+    {
+     "target": "BusinessEntityType",
+     "assessment": "needs_refactoring",
+     "reason": "The Core classes use its constants, and it reads DEFAULT_BILLING_ADDRESS_INDEX from the Core provider, so a cycle exists.",
+     "change": "Put all BusinessEntity field constants in one Core class used by both sides."
+    },
+    {
+     "target": "AddressFormatType",
+     "assessment": "easy_to_move",
+     "reason": "CountryFormDataProvider uses only DEFAULT_LAYOUT, a plain string constant.",
+     "change": "Move DEFAULT_LAYOUT to a Core class or to the provider."
+    },
+    {
+     "target": "FormDataProviderInterface",
+     "assessment": "inherent_to_design",
+     "reason": "The bundle form classes implement this Core interface. This is the expected direction.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/Form/IdentifiableObject/DataProvider/DiscountFormDataProvider.php",
+   "steps": [
+    "Create a Core constants class for the Discount form keys and selector values.",
+    "Change DiscountFormDataProvider and DiscountFormDataHandler to use the new Core constants.",
+    "Change the Discount form types to reference the Core constants.",
+    "Do the same for the BusinessEntity field constants and DEFAULT_BILLING_ADDRESS_INDEX.",
+    "Move DEFAULT_LAYOUT out of AddressFormatType for CountryFormDataProvider."
+   ],
+   "done_when": "No file in src/Core/Form imports a class from PrestaShopBundle\\Form, and BusinessEntityType no longer imports a Core provider.",
+   "worth_it": "The Core layer no longer depends on the bundle, and the cycle ends. Developers can change form types without touching Core handlers.",
+   "caveats": "I checked only the constants and the one cycle link. Other uses of the same constants in tests or in other files may exist and need a change."
+  }
+ }
+}

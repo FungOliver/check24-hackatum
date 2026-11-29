@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/Exercise.java",
+    "line": 85,
+    "quote": "    @JsonSubTypes.Type(value = ProgrammingExercise.class, name = \"programming\"),",
+    "shows": "The base class lists ProgrammingExercise as one subtype for JSON mapping."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/Exercise.java",
+    "line": 89,
+    "quote": "    @JsonSubTypes.Type(value = FileUploadExercise.class, name = \"file-upload\")",
+    "shows": "All other exercise types are listed in the same way, so the link is not special to programming."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/ExerciseLifecycle.java",
+    "line": 62,
+    "quote": "            if (!(exercise instanceof ProgrammingExercise)) {",
+    "shows": "A real leak: the lifecycle enum checks the concrete programming type."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseService.java",
+    "line": 243,
+    "quote": "numberOfSubmissions = new DueDateStat(programmingExerciseRepository.countSubmissionsByExerciseIdSubmitted(exerciseId), 0L);",
+    "shows": "A real leak: the generic service calls a programming repository."
+   }
+  ],
+  "reason": "Exercise lists ProgrammingExercise next to four other subtypes in JsonSubTypes, so this is hierarchy mapping. ExerciseLifecycle and ExerciseService are small real leaks.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Base exercise classes list their subtypes; only a few real leaks remain",
+  "explanation": "Exercise, Participation and Submission name ProgrammingExercise and its related types as JSON and JPA subtypes. This is inherent to the class hierarchy. Only a few places, such as ExerciseLifecycle and ExerciseService, use programming code directly.",
+  "suggested_fix": "Keep the subtype lists; move the programming checks in ExerciseLifecycle and ExerciseService into the programming module.",
+  "analysis": {
+   "summary": "The exercise module imports programming classes 212 times. Many imports come from the domain hierarchy. Exercise, Participation and Submission name every concrete subtype in JSON subtype lists. Programming imports exercise more often (415), which is the expected direction.",
+   "expected_direction": "Programming depends on exercise. The exercise base types may name their subtypes for JSON and JPA mapping. Behaviour that is specific to programming should stay in the programming module.",
+   "targets": [
+    {
+     "target": "ProgrammingExercise",
+     "assessment": "inherent_to_design",
+     "reason": "Exercise lists it in JsonSubTypes with four other subtypes. ExerciseLifecycle also uses instanceof on it, which is a small leak.",
+     "change": "Keep the JsonSubTypes entry; replace the instanceof check in ExerciseLifecycle with a method on Exercise."
+    },
+    {
+     "target": "ProgrammingExerciseRepository",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseService and other services call it directly for programming-specific data.",
+     "change": "Move programming-specific queries behind a programming service or a shared interface."
+    },
+    {
+     "target": "ProgrammingSubmission",
+     "assessment": "inherent_to_design",
+     "reason": "Submission lists it in JsonSubTypes, and DetailedSubmissionDTO switches on it.",
+     "change": "Keep it for the type mapping."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/ExerciseLifecycle.java",
+   "steps": [
+    "Add an overridable method for the build date to Exercise.",
+    "Override that method in ProgrammingExercise.",
+    "Change ExerciseLifecycle to call the new method without instanceof.",
+    "Move the programmingExerciseRepository use in ExerciseService to a programming service."
+   ],
+   "done_when": "ExerciseLifecycle no longer imports ProgrammingExercise, and ExerciseService no longer imports ProgrammingExerciseRepository.",
+   "worth_it": "Developers get a smaller back dependency with little work. The base module becomes easier to change.",
+   "caveats": "I read only a few files. I did not check the other importing files or the TypeScript imports. Subtype lists in base classes and DTO type switches will probably stay."
+  }
+ }
+}

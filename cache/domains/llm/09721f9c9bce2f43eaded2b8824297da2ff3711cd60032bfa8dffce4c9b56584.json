@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 20,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 35,
+    "comment": "This import couples exercise to a course overview component, against the layering. Move the component and its constant into exercise."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 36,
+    "comment": "This import couples exercise to a course overview button, against the layering. Move the component into the exercise module."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 36,
+    "comment": ""
+   }
+  ]
+ }
+}

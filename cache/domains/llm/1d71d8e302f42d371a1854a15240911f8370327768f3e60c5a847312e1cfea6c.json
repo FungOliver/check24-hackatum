@@ -1,0 +1,73 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/nodes-base/utils/sendAndWait/utils.ts",
+    "line": 13,
+    "quote": "import { formFieldsProperties } from '../../nodes/Form/Form.node';",
+    "shows": "Shared utils imports a constant from a node class file."
+   },
+   {
+    "file": "packages/nodes-base/nodes/Form/Form.node.ts",
+    "line": 58,
+    "quote": "export const formFieldsProperties: INodeProperties[] = [",
+    "shows": "The constant is defined inside the node file, so it is not a shared module."
+   },
+   {
+    "file": "packages/nodes-base/nodes/Form/Form.node.ts",
+    "line": 20,
+    "quote": "import { limitWaitTimeProperties } from '../../utils/sendAndWait/descriptions';",
+    "shows": "Form.node imports back from send-and-wait utils, which makes a cycle."
+   },
+   {
+    "file": "packages/nodes-base/utils/sendAndWait/utils.ts",
+    "line": 12,
+    "quote": "import { cssVariables } from '../../nodes/Form/cssVariables';",
+    "shows": "Shared utils also depends on Form CSS."
+   }
+  ],
+  "reason": "The code confirms the reverse import. A shared utils file depends on the Form node, and the Form node depends on shared send-and-wait files. The dependency is real, but a small move can fix it.",
+  "decision": "confirm",
+  "verdict": "likely_violation",
+  "title": "Send-and-wait utils import from the Form node, which imports back",
+  "explanation": "A shared utils file imports a node file, Form.node, and two Form helper files. Form.node also imports shared send-and-wait code. This creates a cycle between a shared module and one node.",
+  "suggested_fix": "Move formFieldsProperties, cssVariables and the shared form helpers into a neutral shared folder, then import them from there.",
+  "analysis": {
+   "summary": "The send-and-wait utils.ts file in nodes-base/utils imports Form.node, cssVariables and Form utils. It uses them to build a custom form response. Form.node imports other send-and-wait files from utils. So the two modules depend on each other. A shared module should not depend on one node.",
+   "expected_direction": "Nodes such as Form import shared helpers from utils. The reverse direction, from utils to a node, is the wrong one.",
+   "targets": [
+    {
+     "target": "Form.node",
+     "assessment": "needs_refactoring",
+     "reason": "utils.ts imports formFieldsProperties from the node class file. This constant is plain data and does not need the node class.",
+     "change": "Move formFieldsProperties to a separate file, for example Form/common or a shared folder, and import it from there."
+    },
+    {
+     "target": "cssVariables",
+     "assessment": "easy_to_move",
+     "reason": "It is a CSS string used only as a default value at line 284 of utils.ts.",
+     "change": "Move cssVariables to a neutral shared folder and import it from both places."
+    },
+    {
+     "target": "utils",
+     "assessment": "needs_refactoring",
+     "reason": "The Form utils file gives parseFormFields, prepareFormData and related helpers. Send-and-wait uses them to build form responses.",
+     "change": "Move the shared form helpers to a neutral folder, or move the form response code into the Form module."
+    }
+   ],
+   "start_with": "packages/nodes-base/nodes/Form/Form.node.ts",
+   "steps": [
+    "Move formFieldsProperties out of Form.node.ts into its own file.",
+    "Move cssVariables to a neutral shared location.",
+    "Identify which Form utils functions utils.ts uses.",
+    "Move those functions to a shared form helper file.",
+    "Update the imports in utils.ts and the Form files.",
+    "Run the Form and send-and-wait tests."
+   ],
+   "done_when": "utils/sendAndWait/utils.ts has no import from nodes/Form, and no import cycle remains between the two modules.",
+   "worth_it": "Developers get a clear one-way layering and fewer cycle problems when they change Form or send-and-wait code.",
+   "caveats": "Only the import lines and the use of cssVariables were read. The Form utils functions may need a careful split. The send-and-wait form feature may be a deliberate reuse of Form."
+  }
+ }
+}

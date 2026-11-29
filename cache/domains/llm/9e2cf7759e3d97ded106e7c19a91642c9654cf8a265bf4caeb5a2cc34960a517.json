@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 207,
+    "comment": "Line 207 uses a protocol constant in the util package, against the layering. Move UserSessionUtil to the OIDC package, or use a neutral constant."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 221,
+    "comment": "Line 221 calls TokenManager from the util package, against the layering. Move UserSessionUtil into the OIDC package next to TokenManager."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 42,
+    "comment": "Line 42 uses an OIDC encode type in the util package, against the layering. Move UserSessionUtil into the OIDC package."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 61,
+    "comment": "Line 61 gets an OIDC encoder provider in the util package, against the layering. Move UserSessionUtil into the OIDC package."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 221,
+    "comment": ""
+   }
+  ]
+ }
+}

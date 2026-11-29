@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 30,
+    "comment": "This line couples the generic enum to quiz batch logic. Move the method to quiz and remove it from IExerciseLifecycle."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 18,
+    "comment": "This signature couples the generic enum to QuizExercise. Remove the quiz-only method from IExerciseLifecycle."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 18,
+    "comment": ""
+   }
+  ]
+ }
+}

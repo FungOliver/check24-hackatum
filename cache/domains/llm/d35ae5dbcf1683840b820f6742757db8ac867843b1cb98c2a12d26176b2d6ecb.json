@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Protocol-only helper classes sit in the generic utils module",
+  "explanation": "RoleResolveUtil and QRCodeUtils in utils are imported only by protocol files (7 imports). The utils module imports nothing from protocol. These classes belong to protocol code, not to shared utilities.",
+  "suggested_fix": "Move RoleResolveUtil and QRCodeUtils from the utils module into the protocol module, next to the code that uses them."
+ }
+}

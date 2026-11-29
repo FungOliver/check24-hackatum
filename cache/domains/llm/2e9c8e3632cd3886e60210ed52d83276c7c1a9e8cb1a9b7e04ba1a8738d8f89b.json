@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 311,
+    "comment": "Line 311 checks for QuizExercise in the exercise web layer, so exercise depends on quiz. Replace the check with a generic hook defined in exercise."
+   }
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Presenters use core classes; the small reverse link is a factory",
+  "explanation": "Adapter/Presenter files import Language, Link and Store from classes. This is normal for presenters. Only ProductPresenterFactory in classes imports two presenters, which is a small reverse link.",
+  "suggested_fix": "Keep the structure; optionally move ProductPresenterFactory next to the presenters in Adapter/Presenter to remove the reverse import."
+ }
+}

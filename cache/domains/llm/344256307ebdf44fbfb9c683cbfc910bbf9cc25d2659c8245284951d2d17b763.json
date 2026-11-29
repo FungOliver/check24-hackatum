@@ -1,0 +1,83 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "classes/ProductPresenterFactory.php",
+    "line": 70,
+    "quote": "return new ProductListingPresenter(",
+    "shows": "The legacy factory only creates the presenter. This is the single reverse use."
+   },
+   {
+    "file": "classes/ProductPresenterFactory.php",
+    "line": 79,
+    "quote": "return new ProductPresenter(",
+    "shows": "The second reverse use is also a plain construction in the factory."
+   },
+   {
+    "file": "src/Adapter/Presenter/Cart/CartProductPresenter.php",
+    "line": 27,
+    "quote": "public function present(ProductPresentationSettings $settings, array $product, Language $language)",
+    "shows": "Presenters take the legacy Language as a type. This is the expected direction."
+   },
+   {
+    "file": "src/Adapter/Presenter/Order/OrderLazyArray.php",
+    "line": 226,
+    "quote": "OrderReturn::addReturnedQuantity($orderProducts, $order->id);",
+    "shows": "Presenters call legacy entity code to build the view data."
+   }
+  ],
+  "reason": "Presenter files use Language, Link, Store, OrderReturn and ProductAssembler as types or static calls. The reverse link is only two \"new\" calls in ProductPresenterFactoryCore.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Presenters use legacy core classes; the factory link is a normal bridge",
+  "explanation": "Presenters import legacy classes such as Language, Link and Store. This is the expected direction. The only reverse link is a factory in classes that builds two presenters. This is a normal factory role.",
+  "suggested_fix": "Keep the structure; optionally move ProductPresenterFactory into Adapter/Presenter later, with a legacy class alias kept.",
+  "analysis": {
+   "summary": "The Adapter/Presenter files import legacy classes (Language, Link, Store, OrderReturn, ProductAssembler) from classes. The legacy ProductPresenterFactoryCore imports two presenters to create them. The main direction is the expected layering. The reverse link is small and only a factory.",
+   "expected_direction": "Adapter/Presenter depends on classes. The adapter layer wraps legacy entities, so this direction is intended.",
+   "targets": [
+    {
+     "target": "Language",
+     "assessment": "inherent_to_design",
+     "reason": "Cart presenters use Language as a parameter type, for example in CartProductPresenter.present.",
+     "change": "Keep it, because the presenter needs the legacy language entity."
+    },
+    {
+     "target": "Link",
+     "assessment": "inherent_to_design",
+     "reason": "CartLazyArray stores a Link in a private property to build URLs.",
+     "change": "Keep it, because the presenter needs the legacy link builder."
+    },
+    {
+     "target": "OrderReturn",
+     "assessment": "inherent_to_design",
+     "reason": "OrderLazyArray calls OrderReturn::addReturnedQuantity to add data to the products.",
+     "change": "Keep it, because the presenter wraps this legacy entity."
+    },
+    {
+     "target": "ProductPresenter",
+     "assessment": "easy_to_move",
+     "reason": "ProductPresenterFactoryCore only creates it with new, inside getPresenter.",
+     "change": "Optionally move the factory next to the presenters and keep a legacy alias."
+    },
+    {
+     "target": "ProductListingPresenter",
+     "assessment": "easy_to_move",
+     "reason": "ProductPresenterFactoryCore creates it only when the controller is a listing controller.",
+     "change": "Optionally move the factory next to the presenters and keep a legacy alias."
+    }
+   ],
+   "start_with": "classes/ProductPresenterFactory.php",
+   "steps": [
+    "Keep the presenter imports of legacy classes as they are.",
+    "Check which code calls ProductPresenterFactory in the legacy classes.",
+    "Decide if a move of the factory is worth the change.",
+    "If you move it, keep a legacy class alias for old callers."
+   ],
+   "done_when": "No change is needed. If you move the factory, classes no longer imports the Adapter/Presenter classes.",
+   "worth_it": "Low value. A move only removes two reverse imports and can break the legacy class loading.",
+   "caveats": "The facts do not show all callers of the factory. The legacy Core class naming can make a move risky."
+  }
+ }
+}

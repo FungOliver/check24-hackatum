@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Shared utils module imports from the Form node module",
+  "explanation": "The Form node correctly uses shared helpers from utils. But one file in utils, utils.ts, imports Form.node, cssVariables and the Form utils file. A shared module must not depend on one node.",
+  "suggested_fix": "Move the shared parts of Form.node, cssVariables and Form utils out of the Form module, or move utils.ts into the Form module."
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 4146,
+ "output_tokens": 3524,
+ "cost_usd": 0.002508,
+ "output": {
+  "verdict": "degraded",
+  "headline": "Shopware became measurably less healthy after March 2025, with coupling, cycles, bugfix share, and rework all rising.",
+  "narrative": "Every directional structural metric that moved worsened: file coupling per KLOC rose from 12.3 to 18.75, mutual cycles per 10 modules from 0.33 to 1.53, and the share of modules in the largest cycle from 10% to 31.9%. Healthy drift is real but largely additive, with 7 healthy stories (impact 789.74) mostly consisting of new modules added without net-new cycles, while 8 risky stories carry impact 423.5. Upward and layering violations stayed at zero and 13 hotspots resolved, but all 13 cooled rather than being refactored, bugfix share climbed from 36.7% to 56.5%, and monthly 30-day rework more than doubled from 15.6% to 34.5%. AI-marked changes show 74.2% 30-day bugfix rework versus 31.0% for unmarked changes, with a same-file mean gap of about 19.6 points, though AI commits are only 3.3% of post-period months, so this is a directional signal rather than a settled cause.",
+  "top_improvements": [
+   "Upward foundation-to-feature references and layering violations per 100 KLOC both remained at 0.0 before and after the cutoff.",
+   "Seven healthy drift stories (impact 789.74) added new modules such as scripts/generate-public-api and module/sw-settings-services without net-new cycles.",
+   "13 hotspots cooled off after the cutoff, while only 3 persisted."
+  ],
+  "top_risks": [
+   "Mutual cycles per 10 modules rose from 0.33 to 1.53, and the share of modules in the largest cycle rose from 10% to 31.9%.",
+   "Change concentration is predictable: top-decile backtest precision is 0.6 against a 0.18 baseline, with bugfix lift of 5.14x (p=0.0033).",
+   "AI-marked 30-day bugfix rework is 74.2% (23 of 31 eligible) versus 31.0% for unmarked changes, with a same-file mean delta of 19.6 points across 34 shared files."
+  ],
+  "recommended_actions": [
+   "Break the largest cycle and the mutual pairs, starting with adapter-core and module/sw-extension to store, before adding new cross-module edges.",
+   "Prioritize refactoring over cooling for the 7 surged emerging hotspots and gate new hidden coupling, such as the Storefront-scripts co-change pattern, in code review.",
+   "Add extra review and test coverage for AI-marked changes and re-measure their 30-day rework on a larger sample, since only 31 eligible observations exist."
+  ]
+ }
+}

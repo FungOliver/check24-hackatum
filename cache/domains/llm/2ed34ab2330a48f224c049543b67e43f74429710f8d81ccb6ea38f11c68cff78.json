@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 81,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 79,
+    "comment": "Field type couples programming to the localvc GitService class, against the layering. Define a Git operations interface in programming and let GitService implement it."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 662,
+    "comment": "Constant read from a localvc class, against the layering. Move MAX_BLOB_SIZE_BYTES to a shared programming or common class."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 171,
+    "comment": "Method parameter couples programming to the localvc LocalVCRepositoryUri type, against the layering. Accept VcsRepositoryUri from programming instead."
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 83,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 949,
+    "comment": ""
+   }
+  ]
+ }
+}

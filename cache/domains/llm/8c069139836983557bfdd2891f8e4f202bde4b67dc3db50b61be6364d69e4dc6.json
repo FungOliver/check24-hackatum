@@ -1,0 +1,90 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "classes/Address.php",
+    "line": 123,
+    "quote": "'other' => ['type' => self::TYPE_STRING, 'validate' => 'isMessage', 'size' => FormattedTextareaType::LIMIT_MEDIUMTEXT_UTF8_MB4],",
+    "shows": "The legacy entity uses the form type only to get a size number for its field definition."
+   },
+   {
+    "file": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+    "line": 46,
+    "quote": "public const LIMIT_MEDIUMTEXT_UTF8_MB4 = 4194303;",
+    "shows": "The constant is a database size limit, not form logic, but it lives in the form type."
+   },
+   {
+    "file": "src/PrestaShopBundle/Form/Admin/Sell/Product/Pricing/RetailPriceType.php",
+    "line": 114,
+    "quote": "$country = new Country($this->contextCountryId);",
+    "shows": "The Form-to-classes direction is normal use of a legacy entity."
+   },
+   {
+    "file": "src/PrestaShopBundle/Form/Admin/Configure/ShopParameters/TrafficSeo/Meta/MetaSettingsShopUrlsFormDataProvider.php",
+    "line": 83,
+    "quote": " * @throws PrestaShopException",
+    "shows": "Some PrestaShopException imports are only for docblocks."
+   }
+  ],
+  "reason": "Address.php uses FormattedTextareaType only for the constant LIMIT_MEDIUMTEXT_UTF8_MB4 in its field definition. A data model should not depend on a UI form type. The Form-to-classes imports are mostly harmless.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Legacy entities import a form type only to read a size constant",
+  "explanation": "The Form to classes imports are normal use of legacy entities and exceptions. The real problem is the other direction: 21 legacy classes import FormattedTextareaType only to read a database size limit constant.",
+  "suggested_fix": "Move LIMIT_MEDIUMTEXT_UTF8_MB4 to a neutral constants class in classes and update FormattedTextareaType and the 21 entities.",
+  "analysis": {
+   "summary": "Two directions exist. Form types import legacy classes such as Currency, Country, Validate and PrestaShopException. This is normal, because the Symfony layer wraps the legacy layer. In the other direction, 21 legacy entities import FormattedTextareaType only to read one size constant. A data model then depends on a UI form type.",
+   "expected_direction": "The Form layer should depend on classes (the legacy model). The classes module should not depend on a form type. A shared constant must live in a neutral place.",
+   "targets": [
+    {
+     "target": "FormattedTextareaType",
+     "assessment": "easy_to_move",
+     "reason": "Address.php uses only the constant LIMIT_MEDIUMTEXT_UTF8_MB4 for a field size. The constant is a database limit, not form logic.",
+     "change": "Move the constant to a neutral class in classes and keep a reference in FormattedTextareaType."
+    },
+    {
+     "target": "Currency",
+     "assessment": "inherent_to_design",
+     "reason": "CombinationItemType and CombinationPriceImpactType use Currency only as a typed constructor argument for the default currency.",
+     "change": "Keep it."
+    },
+    {
+     "target": "PrestaShopException",
+     "assessment": "easy_to_move",
+     "reason": "Two data providers import it only for a @throws docblock. UrlSchemaType also lists it in a docblock.",
+     "change": "Remove the unused imports or keep them for docs."
+    },
+    {
+     "target": "Country",
+     "assessment": "inherent_to_design",
+     "reason": "RetailPriceType creates a Country object to read country data.",
+     "change": "Keep it."
+    },
+    {
+     "target": "Validate",
+     "assessment": "easy_to_move",
+     "reason": "CustomerType uses only Validate::MYSQL_UNSIGNED_INT_MAX as a limit value.",
+     "change": "Keep it, or use a shared constant later."
+    },
+    {
+     "target": "PrestaShopLogger",
+     "assessment": "inherent_to_design",
+     "reason": "LogSeverityChoiceType maps labels to the PrestaShopLogger severity constants.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/PrestaShopBundle/Form/Admin/Type/FormattedTextareaType.php",
+   "steps": [
+    "Create a neutral constants class in classes for text size limits.",
+    "Move LIMIT_MEDIUMTEXT_UTF8_MB4 to the new class.",
+    "Keep the old constant in FormattedTextareaType as an alias to the new one.",
+    "Update the 21 legacy classes to use the new constant.",
+    "Remove the FormattedTextareaType imports from classes."
+   ],
+   "done_when": "No file in classes imports PrestaShopBundle\\Form\\Admin\\Type\\FormattedTextareaType.",
+   "worth_it": "Legacy entities no longer depend on the Symfony form layer. This removes the import cycle and helps maintainers of both modules.",
+   "caveats": "I read only Address.php in classes; the other 20 files probably use the same constant, but I did not check. Form-to-classes imports should stay."
+  }
+ }
+}

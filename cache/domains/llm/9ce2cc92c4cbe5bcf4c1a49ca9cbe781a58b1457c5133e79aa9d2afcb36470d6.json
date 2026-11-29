@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 85,
+    "comment": "Framework/Api creates a System class here, against the layering. Move ResponseFields into Framework/Api."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 30,
+    "comment": "The constructor type StructEncoder couples Framework/Api to System. Define an encoder interface in Framework/Api."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 85,
+    "comment": ""
+   }
+  ]
+ }
+}

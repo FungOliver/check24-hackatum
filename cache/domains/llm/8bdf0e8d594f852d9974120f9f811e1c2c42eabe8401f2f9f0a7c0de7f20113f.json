@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "S3.node.ts sits in the S3 folder but uses only Aws/S3 code",
+  "explanation": "S3.node.ts imports four files from the Aws module: BucketDescription, FileDescription, FolderDescription and utils. The Aws module imports nothing from S3. The file seems to be in the wrong folder.",
+  "suggested_fix": "Move S3.node.ts into the Aws/S3 module, next to BucketDescription, FileDescription, FolderDescription and utils."
+ }
+}

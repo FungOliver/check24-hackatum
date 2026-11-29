@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 38,
+    "comment": "Programming service field depends on localvc service UserVcsAccessTokenService, against the layering. Define a programming interface for token access and inject that instead."
+   }
+  ]
+ }
+}

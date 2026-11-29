@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "authz/policy/common/src/main/java/org/keycloak/authorization/policy/provider/client/ClientPolicyProvider.java",
+    "line": 19,
+    "quote": "public class ClientPolicyProvider implements PolicyProvider {",
+    "shows": "authz implements an SPI interface that server-spi-private defines."
+   },
+   {
+    "file": "authz/policy/common/src/main/java/org/keycloak/authorization/policy/provider/client/ClientPolicyProvider.java",
+    "line": 8,
+    "quote": "import org.keycloak.authorization.model.Policy;",
+    "shows": "authz uses the SPI model class Policy from server-spi-private."
+   },
+   {
+    "file": "authz/policy/common/src/main/java/org/keycloak/authorization/policy/provider/client/ClientPolicyProvider.java",
+    "line": 14,
+    "quote": "import org.keycloak.representations.idm.authorization.ClientPolicyRepresentation;",
+    "shows": "authz uses a shared representation class from core."
+   },
+   {
+    "file": "authz/client/src/main/java/org/keycloak/authorization/client/resource/AuthorizationResource.java",
+    "line": 32,
+    "quote": "import org.keycloak.authorization.client.resource.AuthorizationResource; import org.keycloak.representations.idm.authorization.AuthorizationRequest;",
+    "shows": "The authz client uses core representations as shared data types."
+   }
+  ],
+  "reason": "The code shows policy providers that implement PolicyProvider and use Policy, Evaluation and core representations. This is the usual SPI, implementation and shared-DTO layering, not a wrong dependency.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Authorization code split across authz, server-spi-private and core is layered",
+  "explanation": "The authz module implements policy providers against the interfaces in server-spi-private. Both use shared representation classes from core. All imports run from implementation to SPI to shared model. No import runs in the reverse direction.",
+  "suggested_fix": "Keep the current module layout; no code change is needed.",
+  "analysis": {
+   "summary": "Keycloak authorization code lives in three modules. Core holds shared representation classes. The server-spi-private module holds the SPI and the model, such as Policy and PolicyProvider. The authz module holds the policy providers and the client. Imports run authz to server-spi-private to core, which matches the layering.",
+   "expected_direction": "The expected direction is authz to server-spi-private to core. Implementations depend on the SPI. The SPI depends on shared representations. Core must not depend on the other two modules.",
+   "targets": [
+    {
+     "target": "Policy",
+     "assessment": "inherent_to_design",
+     "reason": "Every policy provider in authz works on the Policy model that the SPI defines. It is the base type of the SPI.",
+     "change": "Keep it; the SPI must expose the Policy model to providers."
+    },
+    {
+     "target": "PolicyProvider",
+     "assessment": "inherent_to_design",
+     "reason": "Provider classes in authz implement this interface. This is how the plug-in system works.",
+     "change": "Keep it; implementing the SPI interface is the purpose of authz."
+    },
+    {
+     "target": "PolicyRepresentation",
+     "assessment": "inherent_to_design",
+     "reason": "Factories in authz and SPI classes use these shared data classes. The authz client also uses them, so they must stay in core.",
+     "change": "Keep it in core because the client and the server share it."
+    },
+    {
+     "target": "ClientCredentialsProvider",
+     "assessment": "inherent_to_design",
+     "reason": "The authz client uses this class from core for client authentication. It is a general adapter class.",
+     "change": "Keep it; the client needs a shared authentication class."
+    }
+   ],
+   "start_with": "authz/policy/common/src/main/java/org/keycloak/authorization/policy/provider/client/ClientPolicyProvider.java",
+   "steps": [
+    "Keep the present module layout.",
+    "Do not add imports from core to server-spi-private or authz.",
+    "Do not add imports from server-spi-private to authz.",
+    "Document the layering in the module readme if new developers ask."
+   ],
+   "done_when": "No import runs from core to server-spi-private or authz, and no import runs from server-spi-private to authz.",
+   "worth_it": "A change gives little benefit. A merge of the modules would break the split between shared client code and server code.",
+   "caveats": "The analysis counted imports only. It did not check how often these files change together, so it cannot show hidden coupling in change history."
+  }
+ }
+}

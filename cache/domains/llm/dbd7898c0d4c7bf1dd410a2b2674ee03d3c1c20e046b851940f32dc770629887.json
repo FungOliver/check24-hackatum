@@ -1,0 +1,55 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 104,
+    "comment": "Line couples the data layer to the Checkout CalculatedPrice struct. Move CalculatedPriceFieldSerializer to Checkout and register it as a field serializer."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 95,
+    "comment": "Line builds a Checkout ListPrice inside the data layer. Move this serializer to Checkout and register it as a field serializer."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 84,
+    "comment": "Line builds a Checkout ReferencePrice inside the data layer. Move this serializer to Checkout and register it as a field serializer."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 101,
+    "comment": "Line builds a Checkout RegulationPrice inside the data layer. Move this serializer to Checkout and register it as a field serializer."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 71,
+    "comment": "Line builds a Checkout CalculatedTax inside the data layer. Move this serializer to Checkout and register it as a field serializer."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 107,
+    "comment": "Line builds a Checkout CalculatedTaxCollection inside the data layer. Move this serializer to Checkout and register it as a field serializer."
+   },
+   {
+    "id": "c7",
+    "relevant": true,
+    "line": 63,
+    "comment": "Line builds a Checkout TaxRule inside the data layer. Move this serializer to Checkout and register it as a field serializer."
+   },
+   {
+    "id": "c8",
+    "relevant": true,
+    "line": 108,
+    "comment": "Line builds a Checkout TaxRuleCollection inside the data layer. Move this serializer to Checkout and register it as a field serializer."
+   }
+  ]
+ }
+}

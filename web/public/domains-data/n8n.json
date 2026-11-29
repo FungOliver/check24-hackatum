@@ -3,7 +3,7 @@
  "url": "https://github.com/n8n-io/n8n",
  "sha": "5de543b001de93f1bb0169aa52c3a96236605025",
  "date": 1795876924,
- "generated": 1795890075,
+ "generated": 1795917854,
  "stats": {
   "files": 14612,
   "languages": {
@@ -12,61 +12,425 @@
   },
   "commits": 10352,
   "domains": 330,
-  "modules": 437,
-  "candidates": 17,
+  "modules": 438,
+  "candidates": 14,
   "llm": {
-   "model": "claude-haiku-5-5",
-   "calls": 17,
+   "model": "claude-sonnet-5-5",
+   "calls": 14,
    "cached": 0,
-   "cost_usd": 0.0105,
+   "cost_usd": 0.0728,
    "review": {
     "model": "claude-sonnet-5-5",
-    "calls": 22,
+    "calls": 34,
     "cached": 0,
-    "cost_usd": 0.4488
+    "cost_usd": 0.6562
+   },
+   "annotate": {
+    "model": "claude-haiku-5-5",
+    "calls": 2,
+    "cached": 0,
+    "cost_usd": 0.0016
    }
   },
-  "reviewed": 7,
-  "discarded": 6
+  "reviewed": 14,
+  "discarded": 13,
+  "clustering": {
+   "mode": "static",
+   "files": 14066,
+   "seed": 42
+  },
+  "window": {
+   "human_commits": 14619,
+   "used_commits": 10352,
+   "skipped": {
+    "large": 122
+   },
+   "since": 1732822585
+  }
  },
  "discarded": [
   {
-   "id": "misplaced-8",
-   "title": "Push event classes in api-types are imported only by editor-ui",
-   "reason": "The two files feed the PushMessage union, and the backend uses that union. Only the frontend imports the single types directly. The package is meant for shared contracts."
+   "id": "misplaced-1",
+   "title": "Shared stores in @n8n/stores are used by editor-ui as designed",
+   "reason": "useRootStore imports only shared packages (constants, rest-api-client, workflow, pinia, vue), not editor-ui. Zero imports go from @n8n/stores to editor-ui."
+  },
+  {
+   "id": "misplaced-2",
+   "title": "editor-ui uses shared composables from @n8n/composables as designed",
+   "reason": "useTelemetry uses a registry and an injection key, so the package does not depend on editor-ui. The @n8n/stores package also imports useTelemetry and useToast, so the code is shared and not local to editor-ui."
+  },
+  {
+   "id": "misplaced-3",
+   "title": "Shared helpers in @n8n/utils are used only by editor-ui",
+   "reason": "Many packages outside editor-ui use these helpers, so the \"only editor-ui\" signal comes from the counting, not from the code. The helpers have no editor-ui knowledge."
+  },
+  {
+   "id": "misplaced-4",
+   "title": "Push handler files in editor-ui belong with the push types in @n8n/api-types",
+   "reason": "The types are part of the PushMessage union, which the cli server uses to send messages. They are a shared contract, so the one-way import from editor-ui is correct."
+  },
+  {
+   "id": "misplaced-5",
+   "title": "Three constants files may belong in editor-ui, not frontend-constants",
+   "reason": "The facts counted only editor-ui imports, but a search shows many other packages import the same files. Moving them into editor-ui would force those packages to depend on the app."
+  },
+  {
+   "id": "scattered-7",
+   "title": "Engine integration code spans three packages through public entry points",
+   "reason": "Grep shows the engine source has no import from cli or the compatibility package. All other imports use the public package names and point from the outer layer to the inner layer."
+  },
+  {
+   "id": "scattered-8",
+   "title": "Execute Workflow files spread over three modules",
+   "reason": "The code shows the langchain ToolWorkflow also imports GenericFunctions from n8n-nodes-base, so the helpers have more than one user. The claim to move them next to ExecuteWorkflow would break this sharing."
+  },
+  {
+   "id": "scattered-9",
+   "title": "ESLint rule files sit in separate node and utils folders",
+   "reason": "A comment in eslint.config.mjs says the fragments live under nodes/ so they sit next to the code they govern. The root lint config must import them."
   },
   {
    "id": "misplaced-10",
-   "title": "Constant files in frontend-constants are used only by editor-ui",
-   "reason": "Comments in editor-ui say the constants moved so outside modules can use them. The package is also imported by @n8n/composables and @n8n/stores. It is not editor-ui-only code."
+   "title": "The devcontainer start script uses shared helper scripts",
+   "reason": "post-start.mjs is a Codespace hook and belongs in .devcontainer. The helpers have other users and tests in scripts, so they must stay shared. The \"misplaced\" flag comes from only one file."
   },
   {
-   "id": "misplaced-12",
-   "title": "Microsoft node helpers sit in the shared utils module",
-   "reason": "query-escaping is imported by Google Drive, Aws Cognito, SendGrid, ServiceNow, Freshservice and QuickBase nodes too. So it is a shared helper, not a Microsoft helper. Microsoft transport is already grouped under utils/microsoft."
+   "id": "misplaced-11",
+   "title": "S3.node.ts sits in the S3 folder but uses only Aws/S3 code",
+   "reason": "S3.node.ts has its own GenericFunctions, its own 's3' credentials and its own icon. It imports only shared UI descriptions and one helper from Aws/S3, so moving it would merge two separate nodes."
   },
   {
-   "id": "misplaced-14",
-   "title": "S3 node imports four non-public Aws description classes",
-   "reason": "S3.node.ts is a separate node with its own GenericFunctions, credentials and icon. It only reuses V1 description arrays and one helper from the Aws/S3 folder."
+   "id": "scattered-12",
+   "title": "Code and ItemLists nodes share one coupled group across three modules",
+   "reason": "The code shows one import used to run user sort code. Other nodes also import the same class, so it works as a shared helper that sits in the Code folder. No link to the Python runner appears."
   },
   {
-   "id": "scattered-15",
-   "title": "Form and Github import internal files from the Webhook module",
-   "reason": "The code shows Form uses Webhook authentication helpers and Github uses the default webhook description. Wait also imports it, so Webhook is the base for webhook nodes. No reverse dependency exists."
+   "id": "misplaced-13",
+   "title": "Azure Storage credential imports one helper from its Microsoft node",
+   "reason": "The credential signs requests with the same helpers as the Storage node. Other credentials also import from their own node folders, so the claim is right."
   },
   {
-   "id": "scattered-16",
-   "title": "Nine app files are split across three modules",
-   "reason": "The composables are a subfolder of the apps frontend package, so they import their own API file. The editor-ui uses the published index to get one constant."
+   "id": "scattered-14",
+   "title": "CodeMirror language files spread across three packages use a shared public API",
+   "reason": "The code shows consumers import exported parsers from the public index of @n8n/codemirror-lang. The direction is correct and the coupling is small."
   }
  ],
+ "drift": {
+  "months": 24,
+  "recent_months": 6,
+  "history_start": 1732822585,
+  "shallow": true,
+  "snapshots": [
+   {
+    "sha": "8d71307da0398e7e39bf53e8e1cfa21ac1ceaf69",
+    "date": 1732893245,
+    "files": 4482,
+    "loc": 689146,
+    "placed": 0.9752,
+    "imports": 3636,
+    "cross": 3287,
+    "against": 0,
+    "share": 0.0,
+    "mutual": 0
+   },
+   {
+    "sha": "4e9f2b3b9a43630fcd87c0d99fa8c361e739350d",
+    "date": 1735652317,
+    "files": 4554,
+    "loc": 693169,
+    "placed": 0.9758,
+    "imports": 3757,
+    "cross": 3407,
+    "against": 2,
+    "share": 0.0006,
+    "mutual": 0
+   },
+   {
+    "sha": "1a915239c6571d7744023c6df6242dabe97c912e",
+    "date": 1738343330,
+    "files": 4644,
+    "loc": 705376,
+    "placed": 0.9767,
+    "imports": 3870,
+    "cross": 3519,
+    "against": 2,
+    "share": 0.0006,
+    "mutual": 0
+   },
+   {
+    "sha": "2cb9d9e29fc961a417d06c1449b79d4a0a66658e",
+    "date": 1740754250,
+    "files": 4723,
+    "loc": 710728,
+    "placed": 0.9801,
+    "imports": 3974,
+    "cross": 3621,
+    "against": 3,
+    "share": 0.0008,
+    "mutual": 0
+   },
+   {
+    "sha": "c5e2d2dddcea53c9896113e41eb66ca4d01e124b",
+    "date": 1743432470,
+    "files": 4840,
+    "loc": 719120,
+    "placed": 0.9787,
+    "imports": 4060,
+    "cross": 3707,
+    "against": 3,
+    "share": 0.0008,
+    "mutual": 0
+   },
+   {
+    "sha": "5fa41bd73ae57fa0d957541643f0bf9c64a53d8f",
+    "date": 1746053642,
+    "files": 5018,
+    "loc": 732135,
+    "placed": 0.9761,
+    "imports": 4337,
+    "cross": 3981,
+    "against": 3,
+    "share": 0.0008,
+    "mutual": 0
+   },
+   {
+    "sha": "3f9a271e69c0ab6ec1a4f35f57e736e566877adb",
+    "date": 1748616818,
+    "files": 5183,
+    "loc": 747980,
+    "placed": 0.9767,
+    "imports": 4817,
+    "cross": 4447,
+    "against": 3,
+    "share": 0.0007,
+    "mutual": 0
+   },
+   {
+    "sha": "9517d11a7e02a524727ced022e9ad1779409d74b",
+    "date": 1751304648,
+    "files": 5277,
+    "loc": 756495,
+    "placed": 0.9774,
+    "imports": 5000,
+    "cross": 4626,
+    "against": 4,
+    "share": 0.0009,
+    "mutual": 1
+   },
+   {
+    "sha": "22f505de691b926f9e56122bbd07c63128e5703e",
+    "date": 1753990938,
+    "files": 5482,
+    "loc": 775121,
+    "placed": 0.9803,
+    "imports": 5229,
+    "cross": 4851,
+    "against": 4,
+    "share": 0.0008,
+    "mutual": 1
+   },
+   {
+    "sha": "a8be824b572d5b62079e348d86327bd74fbfd247",
+    "date": 1756585824,
+    "files": 5697,
+    "loc": 799772,
+    "placed": 0.9816,
+    "imports": 5377,
+    "cross": 4998,
+    "against": 4,
+    "share": 0.0008,
+    "mutual": 1
+   },
+   {
+    "sha": "b98f32559d74fb35bfea5e2b95ac276af5b13bcc",
+    "date": 1759270326,
+    "files": 5841,
+    "loc": 815351,
+    "placed": 0.9822,
+    "imports": 5508,
+    "cross": 5123,
+    "against": 5,
+    "share": 0.001,
+    "mutual": 1
+   },
+   {
+    "sha": "7e1f07dfd6afbdf0726364295228f09e90ac6465",
+    "date": 1761933963,
+    "files": 6123,
+    "loc": 843766,
+    "placed": 0.9941,
+    "imports": 5821,
+    "cross": 5427,
+    "against": 5,
+    "share": 0.0009,
+    "mutual": 1
+   },
+   {
+    "sha": "b6f8050dfab80647fa2ed336c23566654918f936",
+    "date": 1764543397,
+    "files": 6296,
+    "loc": 862235,
+    "placed": 0.9943,
+    "imports": 5980,
+    "cross": 5586,
+    "against": 6,
+    "share": 0.0011,
+    "mutual": 1
+   },
+   {
+    "sha": "9329d55c644fd756c16e25b95c8ea3819a5987ce",
+    "date": 1767185188,
+    "files": 6434,
+    "loc": 877180,
+    "placed": 0.9991,
+    "imports": 6150,
+    "cross": 5756,
+    "against": 6,
+    "share": 0.001,
+    "mutual": 1
+   },
+   {
+    "sha": "89f8fb04ca401517500b6b6100a95ed7578ca0f5",
+    "date": 1769861255,
+    "files": 6614,
+    "loc": 901631,
+    "placed": 0.9991,
+    "imports": 6342,
+    "cross": 5941,
+    "against": 4,
+    "share": 0.0007,
+    "mutual": 1
+   },
+   {
+    "sha": "e01ce10f206cdbbfce531d34ab83b06dc26cac68",
+    "date": 1772232732,
+    "files": 7004,
+    "loc": 953663,
+    "placed": 0.9991,
+    "imports": 6685,
+    "cross": 6283,
+    "against": 4,
+    "share": 0.0006,
+    "mutual": 1
+   },
+   {
+    "sha": "5ee0e842b8becb2f926129e2fbab5047a4ad15e0",
+    "date": 1774968851,
+    "files": 7415,
+    "loc": 991196,
+    "placed": 0.9992,
+    "imports": 6982,
+    "cross": 6577,
+    "against": 4,
+    "share": 0.0006,
+    "mutual": 1
+   },
+   {
+    "sha": "221c7f7410d25b89b052e89d745184675b69dc53",
+    "date": 1777577126,
+    "files": 8141,
+    "loc": 1078878,
+    "placed": 0.9931,
+    "imports": 7569,
+    "cross": 7162,
+    "against": 4,
+    "share": 0.0006,
+    "mutual": 1
+   },
+   {
+    "sha": "ec83a0a944f7dca2f47c0b0725905ffc7e4b6629",
+    "date": 1780263890,
+    "files": 8809,
+    "loc": 1168666,
+    "placed": 0.9934,
+    "imports": 8260,
+    "cross": 7854,
+    "against": 5,
+    "share": 0.0006,
+    "mutual": 1
+   },
+   {
+    "sha": "96093a2c1f1014494f22d2d3bbc83b10fbab832b",
+    "date": 1782842567,
+    "files": 9889,
+    "loc": 1286417,
+    "placed": 0.994,
+    "imports": 9187,
+    "cross": 8788,
+    "against": 5,
+    "share": 0.0006,
+    "mutual": 1
+   },
+   {
+    "sha": "10a7422757196cdb0dd072253cb1d2f51129c4b5",
+    "date": 1785516668,
+    "files": 10742,
+    "loc": 1380007,
+    "placed": 0.9944,
+    "imports": 10218,
+    "cross": 9802,
+    "against": 5,
+    "share": 0.0005,
+    "mutual": 1
+   },
+   {
+    "sha": "7700b7630d9d2391867c812bd762b5c93d3fb56d",
+    "date": 1788207234,
+    "files": 11320,
+    "loc": 1451610,
+    "placed": 0.9947,
+    "imports": 11055,
+    "cross": 10633,
+    "against": 5,
+    "share": 0.0005,
+    "mutual": 1
+   },
+   {
+    "sha": "0976d925b91c0652f2fd774737d0cc3ae620f59b",
+    "date": 1790812690,
+    "files": 12232,
+    "loc": 1561484,
+    "placed": 0.995,
+    "imports": 12786,
+    "cross": 12355,
+    "against": 5,
+    "share": 0.0004,
+    "mutual": 1
+   },
+   {
+    "sha": "c44bd78f3834fb4e5a14cdcee96d552a9c4e4e92",
+    "date": 1793469919,
+    "files": 13407,
+    "loc": 1714417,
+    "placed": 1.0,
+    "imports": 14705,
+    "cross": 14194,
+    "against": 6,
+    "share": 0.0004,
+    "mutual": 1
+   },
+   {
+    "sha": "5de543b001de93f1bb0169aa52c3a96236605025",
+    "date": 1795876924,
+    "files": 14612,
+    "loc": 1854805,
+    "placed": 1.0,
+    "imports": 16606,
+    "cross": 16029,
+    "against": 6,
+    "share": 0.0004,
+    "mutual": 1
+   }
+  ],
+  "resolved": [],
+  "resolved_total": 0
+ },
  "issues": [
   {
    "rank": 1,
-   "id": "back-1",
+   "id": "back-6",
    "kind": "back",
-   "title": "Send-and-wait utils import the Form node file",
+   "title": "Send-and-wait utils import from the Form node, which imports back",
    "modules": [
     "nodes-base/utils",
     "nodes-base/nodes/Form"
@@ -74,75 +438,289 @@
    "verdict": "likely_violation",
    "judged": true,
    "summary": "nodes-base/utils → nodes-base/nodes/Form: 3 imports of 3 files (Form.node, cssVariables, utils) from 1 file. The main direction, nodes-base/nodes/Form → nodes-base/utils, has 5 imports from 4 files.",
-   "explanation": "One shared file, sendAndWait/utils.ts, imports Form code. Form.node also imports sendAndWait files. The worst import is Form.node, a node class file that holds the shared formFieldsProperties constant. The other two imports are plain helpers.",
-   "suggested_fix": "Move formFieldsProperties from Form.node into a separate Form file, then import it in sendAndWait/utils.ts.",
+   "explanation": "A shared utils file imports a node file, Form.node, and two Form helper files. Form.node also imports shared send-and-wait code. This creates a cycle between a shared module and one node.",
+   "suggested_fix": "Move formFieldsProperties, cssVariables and the shared form helpers into a neutral shared folder, then import them from there.",
    "detail": {
-    "summary": "sendAndWait/utils.ts builds a form response for send-and-wait nodes. It reuses Form code: formFieldsProperties, cssVariables and form helper functions. Form.node also imports sendAndWait files. This makes a module-level cycle. The Form.node import is the weakest, because it pulls a whole node class file into shared utils.",
-    "expected_direction": "Form nodes import the shared utils. Shared utils should not import a node class file. Shared form pieces should sit in a neutral file.",
+    "summary": "The send-and-wait utils.ts file in nodes-base/utils imports Form.node, cssVariables and Form utils. It uses them to build a custom form response. Form.node imports other send-and-wait files from utils. So the two modules depend on each other. A shared module should not depend on one node.",
+    "expected_direction": "Nodes such as Form import shared helpers from utils. The reverse direction, from utils to a node, is the wrong one.",
     "targets": [
      {
       "target": "Form.node",
-      "assessment": "easy_to_move",
-      "reason": "Only the constant formFieldsProperties is used, and it is a plain INodeProperties list defined in Form.node.ts.",
-      "change": "Move formFieldsProperties to a separate Form file and import it from there."
+      "assessment": "needs_refactoring",
+      "reason": "utils.ts imports formFieldsProperties from the node class file. This constant is plain data and does not need the node class.",
+      "change": "Move formFieldsProperties to a separate file, for example Form/common or a shared folder, and import it from there."
      },
      {
       "target": "cssVariables",
       "assessment": "easy_to_move",
-      "reason": "It is a constant used once as a default value at line 284.",
-      "change": "Keep it in Form, or move it to shared utils if other nodes need it."
+      "reason": "It is a CSS string used only as a default value at line 284 of utils.ts.",
+      "change": "Move cssVariables to a neutral shared folder and import it from both places."
      },
      {
       "target": "utils",
-      "assessment": "inherent_to_design",
-      "reason": "The form helpers (parseFormFields, prepareFormData and others) are Form logic that the custom form response reuses.",
-      "change": "Keep it, because the reuse is intended and the helper file is not a node class."
+      "assessment": "needs_refactoring",
+      "reason": "The Form utils file gives parseFormFields, prepareFormData and related helpers. Send-and-wait uses them to build form responses.",
+      "change": "Move the shared form helpers to a neutral folder, or move the form response code into the Form module."
      }
     ],
     "start_with": "packages/nodes-base/nodes/Form/Form.node.ts",
     "steps": [
-     "Create a new file in the Form folder for formFieldsProperties.",
-     "Move formFieldsProperties out of Form.node.ts into this file.",
-     "Import the new file in Form.node.ts and in sendAndWait/utils.ts.",
-     "Remove the Form.node import from sendAndWait/utils.ts.",
-     "Run the build and the existing Form and sendAndWait tests."
+     "Move formFieldsProperties out of Form.node.ts into its own file.",
+     "Move cssVariables to a neutral shared location.",
+     "Identify which Form utils functions utils.ts uses.",
+     "Move those functions to a shared form helper file.",
+     "Update the imports in utils.ts and the Form files.",
+     "Run the Form and send-and-wait tests."
     ],
-    "done_when": "sendAndWait/utils.ts no longer imports Form.node, and the tests pass.",
-    "worth_it": "The cycle between the two modules is smaller, and developers can load the shared utils without loading a node class.",
-    "caveats": "The cssVariables and Form utils imports can stay. The facts do not show how many other files use formFieldsProperties."
+    "done_when": "utils/sendAndWait/utils.ts has no import from nodes/Form, and no import cycle remains between the two modules.",
+    "worth_it": "Developers get a clear one-way layering and fewer cycle problems when they change Form or send-and-wait code.",
+    "caveats": "Only the import lines and the use of cssVariables were read. The Form utils functions may need a careful split. The send-and-wait form feature may be a deliberate reuse of Form."
    },
    "review": {
-    "decision": "revise",
-    "reason": "The claim is right that utils depends on Form, but the real problem is mainly the Form.node import. The cssVariables and Form utils imports are plain helpers, and Form uses sendAndWait on purpose.",
+    "decision": "confirm",
+    "reason": "The code confirms the reverse import. A shared utils file depends on the Form node, and the Form node depends on shared send-and-wait files. The dependency is real, but a small move can fix it.",
     "evidence": [
      {
       "file": "packages/nodes-base/utils/sendAndWait/utils.ts",
       "line": 13,
       "quote": "import { formFieldsProperties } from '../../nodes/Form/Form.node';",
-      "shows": "The shared utils file imports a constant from a node class file."
+      "shows": "Shared utils imports a constant from a node class file."
      },
      {
       "file": "packages/nodes-base/nodes/Form/Form.node.ts",
       "line": 58,
       "quote": "export const formFieldsProperties: INodeProperties[] = [",
-      "shows": "The constant is defined inside the Form node file."
+      "shows": "The constant is defined inside the node file, so it is not a shared module."
      },
      {
       "file": "packages/nodes-base/nodes/Form/Form.node.ts",
       "line": 20,
       "quote": "import { limitWaitTimeProperties } from '../../utils/sendAndWait/descriptions';",
-      "shows": "Form.node imports back from the sendAndWait folder, so the modules form a cycle."
+      "shows": "Form.node imports back from send-and-wait utils, which makes a cycle."
      },
      {
       "file": "packages/nodes-base/utils/sendAndWait/utils.ts",
       "line": 12,
       "quote": "import { cssVariables } from '../../nodes/Form/cssVariables';",
-      "shows": "A Form CSS constant is also used by the shared utils (line 284)."
+      "shows": "Shared utils also depends on Form CSS."
      }
     ],
     "first_verdict": "likely_violation",
     "unverified_evidence": 0
    },
+   "drift": {
+    "series": [
+     0,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "main_series": [
+     2,
+     2,
+     2,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     5,
+     5
+    ],
+    "status": "stable",
+    "then": 3,
+    "then_date": 1777577126,
+    "now": 3,
+    "since": 1735652317,
+    "before_window": false,
+    "origin": [
+     {
+      "sha": "759e5559931779a2adb8a6c47e85947fac09950a",
+      "date": 1750084974,
+      "subject": "fix(n8n Form Node): Prevent XSS with video and source tags (#16329)",
+      "pr": 16329,
+      "imports": 1,
+      "before_history": false
+     },
+     {
+      "sha": "3f4810615b54896e8e0900c7e68e68d819fb3b15",
+      "date": 1749112491,
+      "subject": "feat: Add custom CSS to response form for HITL nodes (#15807)",
+      "pr": 15807,
+      "imports": 1,
+      "before_history": false
+     },
+     {
+      "sha": "e98c7f160b018243dc88490d46fb1047a4d7fcdc",
+      "date": 1734363011,
+      "subject": "feat: Send and wait operation - freeText and customForm response types (#12106)",
+      "pr": 12106,
+      "imports": 1,
+      "before_history": false
+     }
+    ],
+    "blamed": 3
+   },
+   "impact": {
+    "score": 100.0,
+    "files": 4,
+    "changes": 96,
+    "imports": 3,
+    "internal": 3,
+    "reason": "3 imports connect 4 files, which changed 96 times in 2 years"
+   },
+   "tour": [
+    {
+     "path": "packages/nodes-base/utils/sendAndWait/utils.ts",
+     "module": "nodes-base/utils",
+     "checked": true,
+     "marks": [
+      {
+       "line": 12,
+       "kind": "import",
+       "text": "import { cssVariables } from '../../nodes/Form/cssVariables';",
+       "target": "cssVariables"
+      },
+      {
+       "line": 12,
+       "kind": "evidence",
+       "text": "import { cssVariables } from '../../nodes/Form/cssVariables';"
+      },
+      {
+       "line": 13,
+       "kind": "import",
+       "text": "import { formFieldsProperties } from '../../nodes/Form/Form.node';",
+       "target": "Form.node"
+      },
+      {
+       "line": 13,
+       "kind": "evidence",
+       "text": "import { formFieldsProperties } from '../../nodes/Form/Form.node';"
+      },
+      {
+       "line": 20,
+       "kind": "import",
+       "text": "} from '../../nodes/Form/utils/utils';",
+       "target": "utils"
+      },
+      {
+       "line": 284,
+       "kind": "use",
+       "text": "\t\t\t\t\tdefault: cssVariables.trim(),",
+       "target": "cssVariables"
+      }
+     ],
+     "notes": [
+      {
+       "line": 12,
+       "text": "Shared utils also depends on Form CSS.",
+       "by": "review"
+      },
+      {
+       "line": 13,
+       "text": "Shared utils imports a constant from a node class file.",
+       "by": "review"
+      },
+      {
+       "line": 13,
+       "text": "The shared utils import a constant from the Form.node class file. This couples shared code to a node. Move formFieldsProperties to a separate file and update the import.",
+       "by": "model",
+       "target": "Form.node",
+       "assessment": "needs_refactoring"
+      },
+      {
+       "line": 20,
+       "text": "The shared utils import form helpers from a node folder. This couples shared code to a node. Move the shared form helpers to a neutral folder.",
+       "by": "model",
+       "target": "utils",
+       "assessment": "needs_refactoring"
+      },
+      {
+       "line": 284,
+       "text": "The shared utils use Form CSS as a default value. This couples shared code to a node. Move cssVariables to a neutral shared folder and update the import.",
+       "by": "model",
+       "target": "cssVariables",
+       "assessment": "easy_to_move"
+      }
+     ]
+    },
+    {
+     "path": "packages/nodes-base/nodes/Form/Form.node.ts",
+     "module": "nodes-base/nodes/Form",
+     "start": true,
+     "checked": true,
+     "marks": [
+      {
+       "line": 1,
+       "kind": "start",
+       "text": "import type {"
+      },
+      {
+       "line": 20,
+       "kind": "evidence",
+       "text": "import { limitWaitTimeProperties } from '../../utils/sendAndWait/descriptions';"
+      },
+      {
+       "line": 58,
+       "kind": "evidence",
+       "text": "export const formFieldsProperties: INodeProperties[] = ["
+      }
+     ],
+     "notes": [
+      {
+       "line": 1,
+       "text": "Move formFieldsProperties out of Form.node.ts into its own file.",
+       "by": "plan"
+      },
+      {
+       "line": 20,
+       "text": "Form.node imports back from send-and-wait utils, which makes a cycle.",
+       "by": "review"
+      },
+      {
+       "line": 58,
+       "text": "The constant is defined inside the node file, so it is not a shared module.",
+       "by": "review"
+      }
+     ]
+    }
+   ],
    "directions": [
     {
      "from": "nodes-base/utils",
@@ -448,100 +1026,479 @@
       "to": "nodes-base/utils",
       "imports": 30,
       "files": 24,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       20,
+       20,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       26,
+       26,
+       26,
+       26,
+       26,
+       26,
+       26,
+       26,
+       26,
+       26,
+       30,
+       30,
+       30,
+       30
+      ]
      },
      {
       "from": "nodes-base/nodes/Discord",
       "to": "workflow",
       "imports": 35,
       "files": 35,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       30,
+       30,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       31,
+       35,
+       35,
+       35,
+       35
+      ]
      },
      {
       "from": "nodes-base/nodes/Form",
       "to": "nodes-base/utils",
       "imports": 5,
       "files": 4,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       2,
+       2,
+       2,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       5,
+       5
+      ]
      },
      {
       "from": "nodes-base/nodes/Form",
       "to": "workflow",
       "imports": 9,
       "files": 9,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       6,
+       6,
+       6,
+       8,
+       8,
+       8,
+       8,
+       8,
+       8,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9
+      ]
      },
      {
       "from": "nodes-base/nodes/Google",
       "to": "nodes-base/utils",
       "imports": 56,
       "files": 44,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       40,
+       40,
+       45,
+       48,
+       48,
+       48,
+       48,
+       49,
+       49,
+       49,
+       50,
+       50,
+       50,
+       50,
+       50,
+       50,
+       50,
+       50,
+       50,
+       49,
+       49,
+       50,
+       56,
+       56,
+       56
+      ]
      },
      {
       "from": "nodes-base/nodes/Google",
       "to": "workflow",
       "imports": 187,
       "files": 187,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       179,
+       180,
+       180,
+       180,
+       180,
+       180,
+       183,
+       184,
+       184,
+       184,
+       185,
+       185,
+       185,
+       185,
+       185,
+       185,
+       185,
+       185,
+       186,
+       186,
+       187,
+       187,
+       187,
+       187,
+       187
+      ]
      },
      {
       "from": "nodes-base/nodes/Microsoft",
       "to": "nodes-base/utils",
       "imports": 171,
       "files": 150,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       81,
+       81,
+       86,
+       91,
+       91,
+       91,
+       91,
+       91,
+       91,
+       91,
+       91,
+       93,
+       93,
+       93,
+       93,
+       93,
+       93,
+       93,
+       94,
+       94,
+       128,
+       128,
+       169,
+       171,
+       171
+      ]
      },
      {
       "from": "nodes-base/nodes/Microsoft",
       "to": "workflow",
       "imports": 331,
       "files": 331,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       159,
+       159,
+       164,
+       169,
+       169,
+       187,
+       210,
+       210,
+       210,
+       210,
+       210,
+       210,
+       210,
+       210,
+       210,
+       210,
+       210,
+       210,
+       210,
+       213,
+       280,
+       280,
+       326,
+       330,
+       331
+      ]
      },
      {
       "from": "nodes-base/nodes/Pipedrive",
       "to": "nodes-base/utils",
       "imports": 50,
       "files": 50,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       50,
+       50,
+       50,
+       50,
+       50,
+       50,
+       50,
+       50
+      ]
      },
      {
       "from": "nodes-base/nodes/Pipedrive",
       "to": "workflow",
       "imports": 72,
       "files": 72,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       72,
+       72,
+       72,
+       72,
+       72,
+       72,
+       72,
+       72
+      ]
      },
      {
       "from": "nodes-base/nodes/TheHiveProject",
       "to": "nodes-base/utils",
       "imports": 48,
       "files": 48,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48,
+       48
+      ]
      },
      {
       "from": "nodes-base/nodes/TheHiveProject",
       "to": "workflow",
       "imports": 70,
       "files": 70,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ]
      },
      {
       "from": "nodes-base/utils",
       "to": "nodes-base/nodes/Form",
       "imports": 3,
       "files": 1,
-      "highlight": true
+      "highlight": true,
+      "series": [
+       0,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3
+      ]
      },
      {
       "from": "nodes-base/utils",
       "to": "workflow",
       "imports": 22,
       "files": 22,
-      "highlight": false
+      "highlight": false,
+      "series": [
+       6,
+       8,
+       9,
+       10,
+       10,
+       10,
+       10,
+       11,
+       12,
+       12,
+       12,
+       12,
+       12,
+       12,
+       12,
+       12,
+       12,
+       14,
+       14,
+       14,
+       15,
+       18,
+       19,
+       21,
+       22
+      ]
      }
-    ]
+    ],
+    "removed": []
    },
    "file_graph": {
     "nodes": [
@@ -1649,7 +2606,7 @@
      "share": 0.457
     },
     {
-     "module": "src",
+     "module": "backend/src",
      "share": 0.106
     },
     {
@@ -4209,7 +5166,7 @@
    "size": 10,
    "modules": [
     {
-     "module": "src",
+     "module": "frontend/src",
      "share": 0.5
     },
     {
@@ -5488,5 +6445,445 @@
    ],
    "entities": []
   }
- ]
+ ],
+ "overview": {
+  "nodes": [
+   {
+    "id": "cli",
+    "files": 2660,
+    "loc": 377781,
+    "issues": []
+   },
+   {
+    "id": "editor-ui",
+    "files": 1350,
+    "loc": 160036,
+    "issues": []
+   },
+   {
+    "id": "@n8n/instance-ai",
+    "files": 481,
+    "loc": 82321,
+    "issues": []
+   },
+   {
+    "id": "@n8n/nodes-langchain",
+    "files": 599,
+    "loc": 72811,
+    "issues": []
+   },
+   {
+    "id": "nodes-base/nodes/Microsoft",
+    "files": 356,
+    "loc": 49318,
+    "issues": []
+   },
+   {
+    "id": "nodes-base/nodes/Google",
+    "files": 199,
+    "loc": 48359,
+    "issues": []
+   },
+   {
+    "id": "@n8n/db",
+    "files": 714,
+    "loc": 42556,
+    "issues": []
+   },
+   {
+    "id": "@n8n/typeorm",
+    "files": 424,
+    "loc": 32742,
+    "issues": []
+   },
+   {
+    "id": "@n8n/ai-workflow-builder.ee",
+    "files": 274,
+    "loc": 31857,
+    "issues": []
+   },
+   {
+    "id": "@n8n/agents",
+    "files": 219,
+    "loc": 31026,
+    "issues": []
+   },
+   {
+    "id": "@n8n/api-types",
+    "files": 533,
+    "loc": 29194,
+    "issues": []
+   },
+   {
+    "id": "scripts",
+    "files": 156,
+    "loc": 27501,
+    "issues": []
+   },
+   {
+    "id": "@n8n/workflow-sdk",
+    "files": 186,
+    "loc": 25396,
+    "issues": []
+   },
+   {
+    "id": "workflow",
+    "files": 138,
+    "loc": 24079,
+    "issues": []
+   },
+   {
+    "id": "nodes-base/credentials",
+    "files": 427,
+    "loc": 23551,
+    "issues": []
+   },
+   {
+    "id": "nodes-base/nodes/Hubspot",
+    "files": 25,
+    "loc": 22782,
+    "issues": []
+   },
+   {
+    "id": "quality",
+    "files": 188,
+    "loc": 19792,
+    "issues": []
+   },
+   {
+    "id": "@n8n/design-system",
+    "files": 287,
+    "loc": 19679,
+    "issues": []
+   },
+   {
+    "id": "core",
+    "files": 159,
+    "loc": 17930,
+    "issues": []
+   },
+   {
+    "id": ".github",
+    "files": 126,
+    "loc": 17181,
+    "issues": []
+   },
+   {
+    "id": "nodes-base/nodes/Aws",
+    "files": 91,
+    "loc": 16894,
+    "issues": []
+   },
+   {
+    "id": "nodes-base/nodes/Pipedrive",
+    "files": 77,
+    "loc": 12773,
+    "issues": []
+   },
+   {
+    "id": "nodes-base/nodes/MondayCom",
+    "files": 40,
+    "loc": 11791,
+    "issues": []
+   },
+   {
+    "id": "nodes-base/nodes/Slack",
+    "files": 26,
+    "loc": 11733,
+    "issues": []
+   },
+   {
+    "id": "nodes-base/utils",
+    "files": 32,
+    "loc": 5588,
+    "issues": [
+     "back-6"
+    ]
+   },
+   {
+    "id": "nodes-base/nodes/Form",
+    "files": 10,
+    "loc": 3193,
+    "issues": [
+     "back-6"
+    ]
+   }
+  ],
+  "edges": [
+   {
+    "from": "cli",
+    "to": "@n8n/db",
+    "imports": 1053,
+    "files": 1053,
+    "issues": []
+   },
+   {
+    "from": "cli",
+    "to": "@n8n/api-types",
+    "imports": 872,
+    "files": 872,
+    "issues": []
+   },
+   {
+    "from": "cli",
+    "to": "workflow",
+    "imports": 633,
+    "files": 633,
+    "issues": []
+   },
+   {
+    "from": "@n8n/nodes-langchain",
+    "to": "workflow",
+    "imports": 490,
+    "files": 490,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/credentials",
+    "to": "workflow",
+    "imports": 418,
+    "files": 418,
+    "issues": []
+   },
+   {
+    "from": "editor-ui",
+    "to": "@n8n/api-types",
+    "imports": 390,
+    "files": 387,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/Microsoft",
+    "to": "workflow",
+    "imports": 331,
+    "files": 331,
+    "issues": []
+   },
+   {
+    "from": "editor-ui",
+    "to": "workflow",
+    "imports": 298,
+    "files": 298,
+    "issues": []
+   },
+   {
+    "from": "cli",
+    "to": "core",
+    "imports": 291,
+    "files": 291,
+    "issues": []
+   },
+   {
+    "from": "cli",
+    "to": "@n8n/typeorm",
+    "imports": 249,
+    "files": 249,
+    "issues": []
+   },
+   {
+    "from": "cli",
+    "to": "@n8n/agents",
+    "imports": 187,
+    "files": 187,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/Google",
+    "to": "workflow",
+    "imports": 187,
+    "files": 187,
+    "issues": []
+   },
+   {
+    "from": "@n8n/db",
+    "to": "@n8n/typeorm",
+    "imports": 181,
+    "files": 181,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/Microsoft",
+    "to": "nodes-base/utils",
+    "imports": 171,
+    "files": 150,
+    "issues": []
+   },
+   {
+    "from": "@n8n/instance-ai",
+    "to": "@n8n/api-types",
+    "imports": 137,
+    "files": 137,
+    "issues": []
+   },
+   {
+    "from": "core",
+    "to": "workflow",
+    "imports": 101,
+    "files": 101,
+    "issues": []
+   },
+   {
+    "from": "@n8n/instance-ai",
+    "to": "@n8n/agents",
+    "imports": 97,
+    "files": 97,
+    "issues": []
+   },
+   {
+    "from": "cli",
+    "to": "@n8n/instance-ai",
+    "imports": 90,
+    "files": 90,
+    "issues": []
+   },
+   {
+    "from": "editor-ui",
+    "to": "@n8n/design-system",
+    "imports": 90,
+    "files": 89,
+    "issues": []
+   },
+   {
+    "from": "@n8n/ai-workflow-builder.ee",
+    "to": "workflow",
+    "imports": 84,
+    "files": 84,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/Aws",
+    "to": "workflow",
+    "imports": 83,
+    "files": 83,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/Pipedrive",
+    "to": "workflow",
+    "imports": 72,
+    "files": 72,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/Google",
+    "to": "nodes-base/utils",
+    "imports": 56,
+    "files": 44,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/Pipedrive",
+    "to": "nodes-base/utils",
+    "imports": 50,
+    "files": 50,
+    "issues": []
+   },
+   {
+    "from": "@n8n/api-types",
+    "to": "workflow",
+    "imports": 44,
+    "files": 44,
+    "issues": []
+   },
+   {
+    "from": "@n8n/db",
+    "to": "workflow",
+    "imports": 44,
+    "files": 44,
+    "issues": []
+   },
+   {
+    "from": "@n8n/instance-ai",
+    "to": "@n8n/workflow-sdk",
+    "imports": 44,
+    "files": 44,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/MondayCom",
+    "to": "workflow",
+    "imports": 37,
+    "files": 37,
+    "issues": []
+   },
+   {
+    "from": "@n8n/instance-ai",
+    "to": "workflow",
+    "imports": 33,
+    "files": 33,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/Hubspot",
+    "to": "workflow",
+    "imports": 24,
+    "files": 24,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/Slack",
+    "to": "workflow",
+    "imports": 24,
+    "files": 24,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/Form",
+    "to": "workflow",
+    "imports": 9,
+    "files": 9,
+    "issues": []
+   },
+   {
+    "from": "quality",
+    "to": "workflow",
+    "imports": 6,
+    "files": 6,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/nodes/Form",
+    "to": "nodes-base/utils",
+    "imports": 5,
+    "files": 4,
+    "issues": [
+     "back-6"
+    ]
+   },
+   {
+    "from": "scripts",
+    "to": "quality",
+    "imports": 4,
+    "files": 4,
+    "issues": []
+   },
+   {
+    "from": "nodes-base/utils",
+    "to": "nodes-base/nodes/Form",
+    "imports": 3,
+    "files": 1,
+    "issues": [
+     "back-6"
+    ]
+   },
+   {
+    "from": ".github",
+    "to": "scripts",
+    "imports": 2,
+    "files": 1,
+    "issues": []
+   }
+  ],
+  "covered": {
+   "modules": 26,
+   "files": 9777,
+   "loc": 1217864
+  },
+  "total": {
+   "modules": 438,
+   "files": 14612,
+   "loc": 1854805,
+   "links": 62
+  }
+ }
 }

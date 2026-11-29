@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import './how.css'
 import type { IndexEntry } from './Landing'
 import { HeroStory } from './HeroStory'
+import { Footer } from './Footer'
 import { Nav } from './Nav'
 import type { Report } from './types'
 
@@ -324,6 +325,38 @@ function Plan() {
   )
 }
 
+/** Illustration of the drift history: Billing → Orders imports at the end of each month (made-up numbers). */
+function History() {
+  const v = [2, 2, 2, 3, 3, 3, 5, 5, 6, 8, 8, 9]
+  const W = 360
+  const H = 150
+  const x = (i: number) => 14 + (i * (W - 50)) / (v.length - 1)
+  const y = (n: number) => H - 22 - (n / 10) * (H - 40)
+  const line = v.map((n, i) => `${i ? 'L' : 'M'}${x(i)},${y(n)}`).join('')
+  return (
+    <div className="hist-anim">
+      <div className="hist-head">
+        <span>Billing → Orders, imports per month</span>
+        <span className="hist-chip" style={d(1500)}>
+          ↑ Growing
+        </span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        <line x1={14} x2={W - 36} y1={y(0)} y2={y(0)} className="base" />
+        <path d={`${line}L${x(v.length - 1)},${y(0)}L${x(0)},${y(0)}Z`} className="area" style={d(900)} />
+        <path d={line} pathLength={1} className="hline" style={d(200)} />
+        <circle cx={x(v.length - 1)} cy={y(v[v.length - 1])} r={5} className="hdot" style={d(1300)} />
+        <text x={x(v.length - 1) + 10} y={y(v[v.length - 1]) + 4} className="hval" style={d(1300)}>
+          9
+        </text>
+      </svg>
+      <div className="hist-blame" style={d(1700)}>
+        <b>5 of 9</b> import lines come from one commit: <code>Add invoice reminders (#412)</code>
+      </div>
+    </div>
+  )
+}
+
 // ------------------------------------------------------------------------------------------- page
 
 function Step(props: { n: number; title: string; children: ReactNode; visual: ReactNode; flip?: boolean }) {
@@ -430,21 +463,26 @@ export function HowItWorks(props: { repos: IndexEntry[] }) {
       <Step n={3} title="Find the domains." visual={<FoldersToDomains />}>
         <p>
           A community detection algorithm (Louvain) groups the files that are strongly connected. Each group is a domain: the
-          real structure of the code.
+          real structure of the code. The algorithm runs ten times with different starting points, so a result does not
+          depend on chance.
         </p>
         <p>Most files stay with their folder. Some do not, and they are the interesting ones.</p>
       </Step>
 
       <Step n={4} flip title="Find where domains and folders disagree." visual={<Kinds />}>
         <p>Three exact rules find the candidates. Every number is a count of real import lines, not an estimate.</p>
+        <p>
+          A candidate stays only if most of the ten runs find it. The candidates are ranked by impact: how many files the
+          wrong imports connect, and how often those files changed.
+        </p>
       </Step>
 
-      <Step n={5} title="Judge each candidate quickly." visual={<Candidates />}>
+      <Step n={5} title="Judge each candidate from the facts." visual={<Candidates />}>
         <p>
-          A fast language model reads only the counted facts for each candidate. It gives a first verdict, a title and a short
+          A language model reads only the counted facts for each candidate. It gives a first verdict, a title and a short
           fix.
         </p>
-        <p>This step is cheap, but it sees no code. It can be wrong.</p>
+        <p>This step sees no code, so it can be wrong. It removes nothing: the next step tests every candidate.</p>
       </Step>
 
       <Step n={6} flip title="Check each problem in the code." visual={<div className="stack"><CodeCard scan marks={[4, 10]} /><Candidates review /></div>}>
@@ -459,8 +497,18 @@ export function HowItWorks(props: { repos: IndexEntry[] }) {
       </Step>
 
       <Step n={7} title="Get a plan for each problem." visual={<Plan />}>
-        <p>You get the five most important problems. Each one has the file to change first, the steps, and a check that tells you when the work is complete.</p>
+        <p>You get the five problems with the highest impact. Each one has the file to change first, the steps, and a check that tells you when the work is complete.</p>
         <p>You can step through each file with a problem line. The page highlights the line and shows a short comment from the model under it.</p>
+      </Step>
+
+      <Step n={8} flip title="See how each problem changed." visual={<History />}>
+        <p>
+          The analysis counts the imports again at the end of each month of the last two years. It keeps the folders and
+          domains of today, so the numbers compare. A renamed folder is not a change.
+        </p>
+        <p>
+          Each problem shows if it is new, growing, stable or shrinking. Git blame names the commits that wrote its import lines.
+        </p>
       </Step>
 
       {s && example && (
@@ -511,6 +559,7 @@ export function HowItWorks(props: { repos: IndexEntry[] }) {
           </a>
         </Reveal>
       </section>
+      <Footer />
     </div>
   )
 }

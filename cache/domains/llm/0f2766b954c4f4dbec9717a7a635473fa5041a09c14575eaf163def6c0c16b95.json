@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "techdocs-cli and techdocs-backend use the techdocs-node public API",
+  "explanation": "Both techdocs-cli and techdocs-backend import only the published index file of techdocs-node. This is normal layering: a shared library with two clients. No import goes the other way.",
+  "suggested_fix": "Keep the current structure; no change is necessary to techdocs-node, techdocs-cli or techdocs-backend."
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 40,
+    "comment": "Exercise imports a programming subtype, against the layering. Use the base Submission type instead."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 41,
+    "comment": "Exercise imports a course route file, against the layering. Move participation-child-route into exercise."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 41,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 55,
+    "comment": "Core endpoint returns account DTO EmailChangeConfirmationResultDTO. Move this resource to the account module, so the DTO stays in account."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 55,
+    "comment": "Core endpoint takes account DTO EmailChangeKeyDTO as request body. Move this resource to the account module to remove the core-to-account import."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 37,
+    "comment": "Core constructor injects account service EmailChangeService. Move this resource to the account module, so the service is used locally."
+   }
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Course and exercise depend on each other, mostly course to exercise",
+  "explanation": "Course imports exercise 273 times. Exercise imports course 80 times. An exercise belongs to a course, so Exercise.java must know Course. The Course and CourseRepository imports are inherent to this design.",
+  "suggested_fix": "Keep the structure; optionally move exercise UI code that imports course components, such as request-feedback-button.component, into the exercise module."
+ }
+}

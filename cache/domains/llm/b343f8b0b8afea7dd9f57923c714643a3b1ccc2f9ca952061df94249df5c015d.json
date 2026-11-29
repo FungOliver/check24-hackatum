@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Elasticsearch and Product code use the Data Abstraction Layer as designed",
+  "explanation": "Elasticsearch and Content/Product import shared tools from Framework/DataAbstractionLayer, such as IterableQuery and EntityWrittenContainerEvent. This is the normal direction. Elasticsearch also imports a few Product classes, like ProductIndexer, because it indexes products.",
+  "suggested_fix": "Keep the structure; optionally move shared helpers like IteratorFactory into a stable public API to reduce use of non-published classes."
+ }
+}

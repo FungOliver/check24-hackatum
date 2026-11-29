@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Assessment module imports programming classes while programming depends on assessment",
+  "explanation": "Programming imports assessment 186 times, which is the expected direction. Assessment imports programming 48 times, for example ProgrammingExercise and ProgrammingExerciseTestCase. Some of these imports may be inherent, but the facts do not show which.",
+  "suggested_fix": "Review whether Result, Feedback and ResultService can use a shared interface instead of ProgrammingExercise and ProgrammingExerciseTestCase."
+ }
+}

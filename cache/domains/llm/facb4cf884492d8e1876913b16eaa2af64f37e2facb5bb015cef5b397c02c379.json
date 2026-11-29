@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 55,
+    "comment": "Line 55 reads quiz batches inside exercise code, which is quiz logic. Move the batch mapping into the quiz module behind a hook."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 54,
+    "comment": "Line 54 checks for QuizExercise with instanceof, so exercise code depends on quiz. Replace this branch with a generic hook that quiz implements."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 53,
+    "comment": "Line 53 holds the quiz batch DTO type for quiz logic in exercise. Move this mapping behind a generic hook in exercise."
+   }
+  ]
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/programming/domain/ProgrammingExercise.java",
+    "line": 501,
+    "quote": "public LocalVCRepositoryUri getVcsTemplateRepositoryUri() {",
+    "shows": "A programming entity exposes a localvc type in its public API."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/programming/domain/ProgrammingExercise.java",
+    "line": 510,
+    "quote": "catch (LocalVCInternalException e) {",
+    "shows": "The entity also depends on a localvc exception."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/localvc/service/LocalVCRepositoryUri.java",
+    "line": 19,
+    "quote": "public class LocalVCRepositoryUri extends VcsRepositoryUri {",
+    "shows": "LocalVCRepositoryUri extends a base class that programming already owns, so a base type can replace it."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/programming/exception/VersionControlException.java",
+    "line": 11,
+    "quote": "import de.tum.cit.aet.artemis.localvc.service.vcs.VersionControlService;",
+    "shows": "This import only serves a Javadoc link and has no code use."
+   }
+  ],
+  "reason": "ProgrammingExercise returns LocalVCRepositoryUri and catches LocalVCInternalException, although programming already has the base class VcsRepositoryUri. Other imports are small helpers or an unused import.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Programming imports localvc classes, but the fix needs more than one interface",
+  "explanation": "The cycle is real. Programming domain classes use localvc types, and some small helpers sit in the wrong module. The claim wants one interface for two classes. The code needs several different, smaller moves.",
+  "suggested_fix": "Return VcsRepositoryUri from ProgrammingExercise and AuxiliaryRepository, and move HashUtils, BranchRegexSyntax and LocalVCReceivePackLimits to programming.",
+  "analysis": {
+   "summary": "Programming and localvc import each other. Localvc uses programming entities, which is the expected direction. The 69 reverse imports go from programming to localvc. Domain classes such as ProgrammingExercise and AuxiliaryRepository use LocalVCRepositoryUri and LocalVCInternalException. Some services use GitService and other localvc services. This makes programming depend on one VCS implementation.",
+   "expected_direction": "Localvc should depend on programming. Programming should own the abstract types, such as VcsRepositoryUri, and localvc should implement or extend them.",
+   "targets": [
+    {
+     "target": "LocalVCRepositoryUri",
+     "assessment": "needs_refactoring",
+     "reason": "ProgrammingExercise and AuxiliaryRepository create it and return it. It extends VcsRepositoryUri, which programming already owns.",
+     "change": "Return VcsRepositoryUri from the entity getters and create the localvc subtype in localvc."
+    },
+    {
+     "target": "GitService",
+     "assessment": "needs_refactoring",
+     "reason": "Six programming services inject it directly, for example ProgrammingExerciseCreationUpdateService and ProgrammingExerciseExportService.",
+     "change": "Define a Git operations interface in programming and let GitService implement it."
+    },
+    {
+     "target": "VersionControlService",
+     "assessment": "easy_to_move",
+     "reason": "VersionControlException imports it only for a Javadoc link. Other services already use it as Optional<VersionControlService>.",
+     "change": "Remove the Javadoc import in VersionControlException and move the interface to programming."
+    },
+    {
+     "target": "LocalVCReceivePackLimits",
+     "assessment": "easy_to_move",
+     "reason": "RepositoryService and RepositoryResource only read the MAX_BLOB_SIZE_BYTES constant.",
+     "change": "Move the constant to a shared programming or common class."
+    },
+    {
+     "target": "HashUtils",
+     "assessment": "easy_to_move",
+     "reason": "SharingConnectorService and PublicProgrammingExerciseResultResource only import the static hashSha256 method.",
+     "change": "Move HashUtils to a common utility package."
+    },
+    {
+     "target": "LocalVCPushProcessingService",
+     "assessment": "inherent_to_design",
+     "reason": "The repository resources take it as an Optional, so it is an optional feature hook.",
+     "change": "Keep it for now, or hide it behind an interface in programming later."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/programming/domain/ProgrammingExercise.java",
+   "steps": [
+    "Change the ProgrammingExercise getters to return VcsRepositoryUri instead of LocalVCRepositoryUri.",
+    "Do the same change in AuxiliaryRepository.",
+    "Replace the LocalVCInternalException catch with a programming exception.",
+    "Remove the unused VersionControlService import in VersionControlException.",
+    "Move HashUtils, BranchRegexSyntax and LocalVCReceivePackLimits to a shared programming package.",
+    "Add a Git operations interface in programming and use it in the services."
+   ],
+   "done_when": "No file in the programming domain package imports a localvc class, and the small helpers no longer come from localvc.",
+   "worth_it": "Programming can compile without localvc. Developers can see clearly which module owns the VCS abstractions.",
+   "caveats": "The facts do not show how many GitService methods programming calls. One interface may be large. Some imports, such as the Optional services and the Angular routes, may stay as they are."
+  }
+ }
+}

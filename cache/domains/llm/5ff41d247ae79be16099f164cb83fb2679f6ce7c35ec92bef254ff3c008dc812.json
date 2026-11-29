@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Resource, model and db files for courts and tournaments change together",
+  "explanation": "The resources and model classes import db entities, repositories and user models. This is the normal layering of a REST service. The same courts and tournaments concept appears in several modules.",
+  "suggested_fix": "Keep the structure; optionally group the Court and Tournament classes by feature, for example CourtResource, TournamentResource, jUserCourt and jUserTournament."
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 43,
+    "comment": "This instanceof check adds quiz logic to the exercise module. Move the DragAndDropQuestion branch into a quiz hook."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 40,
+    "comment": "This instanceof check adds quiz logic to the exercise module. Move the MultipleChoiceQuestion branch into a quiz hook."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 55,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 24,
+    "comment": ""
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 33,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 37,
+    "comment": "This instanceof check adds quiz logic to the exercise module. Move the ShortAnswerQuestion branch into a quiz hook."
+   },
+   {
+    "id": "c7",
+    "relevant": false,
+    "line": 30,
+    "comment": ""
+   },
+   {
+    "id": "c8",
+    "relevant": false,
+    "line": 30,
+    "comment": ""
+   },
+   {
+    "id": "c9",
+    "relevant": false,
+    "line": 29,
+    "comment": ""
+   }
+  ]
+ }
+}

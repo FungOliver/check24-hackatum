@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 36,
+    "comment": "Line 36 makes a data layer serializer depend on the System config service. Pass the needed config values through a small data layer interface."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 36,
+    "comment": ""
+   }
+  ]
+ }
+}

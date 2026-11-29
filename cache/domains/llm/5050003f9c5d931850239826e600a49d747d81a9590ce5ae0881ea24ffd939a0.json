@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout and Product depend on each other, mostly in the expected direction",
+  "explanation": "Product code imports 73 times from Checkout, mainly cart and price classes. Checkout imports Product entities 37 times, mostly for line items and wishlist. This mutual coupling is normal for shop code.",
+  "suggested_fix": "Keep the structure; optionally move shared product type and state classes used by Checkout, such as State and ProductDefinition, behind a small interface."
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "docs-ui/src/app/components/button/components.tsx",
+    "line": 3,
+    "quote": "import { Button } from '../../../../../packages/ui/src/components/Button/Button';",
+    "shows": "The docs page imports the ui Button to render it as a demo."
+   },
+   {
+    "file": "docs-ui/src/app/components/alert/components.tsx",
+    "line": 15,
+    "quote": "<Flex direction=\"column\" gap=\"4\">",
+    "shows": "Flex is used to lay out demo content in the docs page."
+   },
+   {
+    "file": "docs-ui/src/app/components/button/snippets.ts",
+    "line": 1,
+    "quote": "export const buttonSnippetUsage = `import { Button } from '@backstage/ui';",
+    "shows": "The docs show users the public package import, so the docs are a consumer of ui."
+   }
+  ],
+  "reason": "Each components.tsx file renders a ui component as a demo. The dependency runs one way, from docs to ui, which is the expected layering.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Docs site imports UI components to show them: normal direction",
+  "explanation": "The docs-ui files render ui components as live examples. The ui module imports nothing from docs-ui. The files belong in docs-ui. Only the deep relative import paths are untidy.",
+  "suggested_fix": "Keep the files in docs-ui; optionally replace deep relative imports with a package alias for @backstage/ui.",
+  "analysis": {
+   "summary": "The docs-ui module holds the documentation site. Its components.tsx files import ui components such as Flex, Button and Text to show live examples. The ui module does not import docs-ui. The direction is correct. Only the long relative paths into packages/ui/src are untidy.",
+   "expected_direction": "docs-ui depends on ui. The ui package must never depend on docs-ui.",
+   "targets": [
+    {
+     "target": "Flex",
+     "assessment": "inherent_to_design",
+     "reason": "The doc pages use Flex to lay out the demo content, so the docs must import it.",
+     "change": "Keep it."
+    },
+    {
+     "target": "Button",
+     "assessment": "inherent_to_design",
+     "reason": "The button page and other pages render Button as the demonstrated component.",
+     "change": "Keep it."
+    },
+    {
+     "target": "Text",
+     "assessment": "inherent_to_design",
+     "reason": "The accordion and avatar demos use Text for demo labels.",
+     "change": "Keep it."
+    },
+    {
+     "target": "index",
+     "assessment": "easy_to_move",
+     "reason": "The table page imports the Table and RadioGroup index files and story mock data by deep relative path from packages/ui/src.",
+     "change": "Import from the public package entry point, or expose the mock data in a clear way."
+    }
+   ],
+   "start_with": "docs-ui/src/app/components/table/components.tsx",
+   "steps": [
+    "Check if docs-ui can resolve the @backstage/ui package name.",
+    "Replace the relative imports of ui components with the package import where possible.",
+    "Move the mocked-data1 and mocked-data4 imports to a shared docs data file."
+   ],
+   "done_when": "No docs-ui file imports from a relative path that contains packages/ui/src.",
+   "worth_it": "Docs examples then match what users write, and ui internal file moves do not break the docs.",
+   "caveats": "The docs-ui package.json has no @backstage/ui entry, so the relative imports may be a deliberate build choice. The facts do not show why."
+  }
+ }
+}

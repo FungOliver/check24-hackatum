@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Category handlers in Adapter implement Domain command handler interfaces",
+  "explanation": "Eleven handler files in Adapter/Category import 43 times from Domain/Category. They implement handler interfaces and throw domain exceptions. Domain/Category does not import Adapter/Category. The direction is correct.",
+  "suggested_fix": "No change needed; keep the handlers in Adapter/Category and keep Domain/Category free of Adapter imports."
+ }
+}

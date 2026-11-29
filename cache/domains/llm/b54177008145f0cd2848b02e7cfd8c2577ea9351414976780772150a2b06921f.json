@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 59,
+    "comment": "Core class uses account marker AgentAccessEnabled, against the layering. Move AgentAccessEnabled to core config."
+   }
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "EntitySchemaGenerator in Api reads DataAbstractionLayer types, as expected",
+  "explanation": "EntitySchemaGenerator.php makes an API schema from entity definitions and fields. It must know these classes. No imports go from DataAbstractionLayer to Api, so the layering is correct.",
+  "suggested_fix": "Keep EntitySchemaGenerator in Framework/Api; no change is necessary unless the team wants to group schema code with DataAbstractionLayer."
+ }
+}

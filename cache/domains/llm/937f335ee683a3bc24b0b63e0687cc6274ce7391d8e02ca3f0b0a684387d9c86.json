@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 33,
+    "comment": "This line makes exercise depend on programming, against the layering. Move generic helpers such as isResultPreliminary to exercise. Keep programming-only helpers in programming."
+   }
+  ]
+ }
+}

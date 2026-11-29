@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 57,
+    "comment": "Line 57 couples exercise to quiz with a type check, against the layering. Replace the check with a generic hook implemented by quiz."
+   }
+  ]
+ }
+}

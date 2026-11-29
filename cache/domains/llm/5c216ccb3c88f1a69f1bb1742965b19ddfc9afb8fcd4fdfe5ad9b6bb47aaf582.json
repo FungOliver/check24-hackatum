@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 142,
+    "comment": "Line 142 maps the System class NumberRangeField to a column type in generic data layer code. Add a data layer interface for number range fields."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 142,
+    "comment": ""
+   }
+  ]
+ }
+}

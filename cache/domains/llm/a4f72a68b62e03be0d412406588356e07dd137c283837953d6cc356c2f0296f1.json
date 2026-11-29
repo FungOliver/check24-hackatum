@@ -1,0 +1,49 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 171,
+    "comment": "This line extends AbstractOIDCProtocolMapper, an OIDC class, from the util package. Move MtlsHoKTokenUtil into the OIDC protocol package."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 171,
+    "comment": "This line implements OIDCAccessTokenMapper, an OIDC interface, in the util package. Move MtlsHoKTokenUtil into the OIDC protocol package."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 172,
+    "comment": "This line implements OIDCAccessTokenResponseMapper, an OIDC interface, in the util package. Move MtlsHoKTokenUtil into the OIDC protocol package."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 172,
+    "comment": "This line implements OIDCIDTokenMapper, an OIDC interface, in the util package. Move MtlsHoKTokenUtil into the OIDC protocol package."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 172,
+    "comment": "This line implements TokenIntrospectionTokenMapper, an OIDC interface, in the util package. Move MtlsHoKTokenUtil into the OIDC protocol package."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 172,
+    "comment": "This line implements UserInfoTokenMapper, an OIDC interface, in the util package. Move MtlsHoKTokenUtil into the OIDC protocol package."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 171,
+    "comment": ""
+   }
+  ]
+ }
+}

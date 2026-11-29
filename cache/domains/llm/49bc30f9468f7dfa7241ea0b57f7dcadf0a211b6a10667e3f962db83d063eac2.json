@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Workflow code in two modules implements SPI interfaces from server-spi-private",
+  "explanation": "The model/jpa and models modules import workflow interfaces such as WorkflowEventProvider and WorkflowConditionProvider from server-spi-private. This is normal layering: implementations depend on the SPI. The workflow files are only spread over three modules.",
+  "suggested_fix": "Optionally group the workflow implementation classes in one module, such as the classes that implement WorkflowEventProvider and WorkflowConditionProvider."
+ }
+}

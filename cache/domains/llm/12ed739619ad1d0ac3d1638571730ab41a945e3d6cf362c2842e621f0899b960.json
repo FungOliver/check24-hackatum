@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Framework/Api depends back on System classes for sales channels and encoding",
+  "explanation": "Framework/Api imports 32 times from System. JsonApiEncoder and the JSON types use ResponseFields and StructEncoder, and SalesChannelProxyController uses sales channel context classes. System imports Framework/Api 44 times, so the modules form a cycle.",
+  "suggested_fix": "Move ResponseFields and StructEncoder into Framework/Api, and move SalesChannelProxyController out of Framework/Api into System."
+ }
+}

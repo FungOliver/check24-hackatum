@@ -1,0 +1,72 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/services/resources/admin/ClientResource.java",
+    "line": 175,
+    "quote": "session.clientPolicy().triggerOnEvent(new AdminClientUpdateContext(rep, client, auth.adminAuth()));",
+    "shows": "The admin resource triggers a policy event and passes the caller identity."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/clientpolicy/context/AdminClientUpdateContext.java",
+    "line": 30,
+    "quote": "public AdminClientUpdateContext(ClientRepresentation proposedClientRepresentation, ClientModel targetClient, AdminAuth adminAuth) {",
+    "shows": "The context only stores AdminAuth as data about the caller."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/resources/admin/ProtocolMappersResource.java",
+    "line": 316,
+    "quote": "triggerClientPolicy(new ClientProtocolMapperRemoveContext(client, model, auth.adminAuth()));",
+    "shows": "Admin hooks are the entry points for policy checks on protocol mapper changes."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/clientpolicy/executor/RejectMayActClaimExecutor.java",
+    "line": 22,
+    "quote": "import org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator;",
+    "shows": "One executor uses the admin permission API directly, a small separate dependency."
+   }
+  ],
+  "reason": "The code shows admin resources calling triggerOnEvent with contexts, and the contexts hold AdminAuth as data. Both are required by the feature, so the cycle is a design choice.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Admin resources trigger client policy events; contexts carry AdminAuth",
+  "explanation": "Admin REST resources create client policy event contexts so policies run on admin actions. The admin-specific contexts take AdminAuth to describe the caller. Both links follow from the design of the feature.",
+  "suggested_fix": "Keep the design; optionally hide AdminAuth behind a small interface in the clientpolicy contexts.",
+  "analysis": {
+   "summary": "Admin REST resources (ClientResource, ClientsResource, ProtocolMappersResource) create client policy contexts and trigger policy events. The clientpolicy contexts import AdminAuth to record who made the admin call. RejectMayActClaimExecutor also uses AdminPermissionEvaluator and AdminPermissions. Both modules are in the same services package tree, so the cycle is by design.",
+   "expected_direction": "Clientpolicy to admin (14 imports) is the main direction, as contexts describe admin actions. Admin to clientpolicy (12 imports) is the hook call, and the feature needs it.",
+   "targets": [
+    {
+     "target": "AdminAuth",
+     "assessment": "inherent_to_design",
+     "reason": "Admin-specific contexts carry AdminAuth as the caller identity; the code only stores and returns it.",
+     "change": "Keep it; optionally add a small caller-identity interface if the cycle must be broken."
+    },
+    {
+     "target": "AdminPermissionEvaluator",
+     "assessment": "needs_refactoring",
+     "reason": "RejectMayActClaimExecutor imports it and AdminPermissions directly, so an executor depends on admin permission code.",
+     "change": "Keep it unless a permission check abstraction is introduced for executors."
+    },
+    {
+     "target": "ClientNodeRegistrationContext",
+     "assessment": "inherent_to_design",
+     "reason": "Admin resources create it to trigger policy checks when nodes are registered.",
+     "change": "Keep it; this is the hook call."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/services/clientpolicy/context/AbstractAdminClientCRUDContext.java",
+   "steps": [
+    "Review whether the cycle causes real build or test problems.",
+    "If it does, define a small caller-identity interface in clientpolicy.",
+    "Make AdminAuth implement that interface.",
+    "Change AbstractAdminClientCRUDContext to use the interface.",
+    "Review RejectMayActClaimExecutor for its use of AdminPermissions."
+   ],
+   "done_when": "No class in the clientpolicy context package imports AdminAuth, if the team chooses to break the cycle.",
+   "worth_it": "The gain is small. It only helps if the team wants a strict one-way layering.",
+   "caveats": "Both packages sit in the same services module, so the cycle causes no module-level build problem. AdminAuth is not a published API."
+  }
+ }
+}

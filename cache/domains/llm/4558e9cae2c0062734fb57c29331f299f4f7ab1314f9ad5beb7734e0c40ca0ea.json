@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 64,
+    "comment": "The constructor injects GitService from localvc into a programming resource. Define a Git operations interface in programming. Let GitService implement it."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 66,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 81,
+    "comment": "The method returns LocalVCRepositoryUri, a localvc type, to programming. Return VcsRepositoryUri from the method instead."
+   }
+  ]
+ }
+}

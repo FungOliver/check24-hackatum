@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Exercise module imports concrete quiz classes while quiz extends exercise",
+  "explanation": "Quiz imports Exercise, Submission and StudentParticipation (136 imports), which is the expected layering. Exercise imports QuizExercise, QuizSubmission and QuizBatch (70 imports). Some of these may be needed for type lists, but others show direct quiz logic.",
+  "suggested_fix": "Replace the quiz imports in Exercise, ExerciseLifecycleService and ExerciseService with generic exercise interfaces that QuizExercise implements."
+ }
+}

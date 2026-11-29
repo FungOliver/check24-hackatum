@@ -1,0 +1,103 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/FieldSerializer/CartPriceFieldSerializer.php",
+    "line": 5,
+    "quote": "use Shopware\\Core\\Checkout\\Cart\\Price\\Struct\\CartPrice;",
+    "shows": "A data layer serializer imports a Checkout price struct."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/FieldSerializer/CartPriceFieldSerializer.php",
+    "line": 73,
+    "quote": "new CalculatedTaxCollection($calculatedTaxes),",
+    "shows": "The serializer builds Checkout tax objects when it decodes data."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/TechnicalNameExceptionHandler.php",
+    "line": 26,
+    "quote": "return PaymentException::duplicateTechnicalName($matches['technicalName']);",
+    "shows": "A data layer handler knows Payment table names and Payment exceptions."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/TechnicalNameExceptionHandler.php",
+    "line": 11,
+    "quote": "#[Package('checkout')]",
+    "shows": "The class belongs to the checkout package, but it sits in the data layer folder."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Dbal/FieldAccessorBuilder/PriceFieldAccessorBuilder.php",
+    "line": 37,
+    "quote": "if ($context->getTaxState() === CartPrice::TAX_STATE_GROSS) {",
+    "shows": "This import only needs a constant, which is easy to move."
+   }
+  ],
+  "reason": "The code shows the data layer creating Checkout structs and calling Checkout exceptions directly. The Checkout to data layer direction (1112 imports) is normal, so only the 28 back imports are a problem.",
+  "decision": "confirm",
+  "verdict": "likely_violation",
+  "title": "Data layer depends on Checkout price, tax and exception classes",
+  "explanation": "The DataAbstractionLayer imports Checkout classes 28 times. Price serializers build CartPrice, TaxRule and CalculatedTax objects. Other files use Checkout exceptions and a customer email helper. A low-level layer should not depend on a business module.",
+  "suggested_fix": "Move the price serializers and TechnicalNameExceptionHandler into Checkout, and register them through existing extension points.",
+  "analysis": {
+   "summary": "Framework/DataAbstractionLayer imports Checkout 28 times. Most imports are in the price field serializers, which create CartPrice, CalculatedPrice, TaxRule and price definition objects. Other imports are small: exceptions, a tax fingerprint and an email helper. This makes the low-level data layer depend on a business module, and Checkout depends on the data layer in return.",
+   "expected_direction": "Checkout should depend on the data layer (1112 imports, normal). The data layer should not know Checkout classes. Checkout code or a shared framework module should own the price types and their serializers.",
+   "targets": [
+    {
+     "target": "CartPrice",
+     "assessment": "easy_to_move",
+     "reason": "PriceFieldAccessorBuilder uses only the TAX_STATE_GROSS constant. EntityGenerator uses the class name as a string. CartPriceFieldSerializer builds the object.",
+     "change": "Move the tax state constants to a framework class, and let Checkout own the CartPrice serializer."
+    },
+    {
+     "target": "TaxRule",
+     "assessment": "needs_refactoring",
+     "reason": "Three serializers build TaxRule, CalculatedTax and their collections when they decode JSON.",
+     "change": "Move the price serializers to Checkout, or move the tax and price structs to a shared module."
+    },
+    {
+     "target": "CalculatedPrice",
+     "assessment": "needs_refactoring",
+     "reason": "CalculatedPriceFieldSerializer decodes to CalculatedPrice with ListPrice, ReferencePrice and RegulationPrice parts.",
+     "change": "Move CalculatedPriceFieldSerializer to Checkout and register it as a field serializer."
+    },
+    {
+     "target": "QuantityPriceDefinition",
+     "assessment": "needs_refactoring",
+     "reason": "PriceDefinitionFieldSerializer switches on the TYPE constants of all price definition classes.",
+     "change": "Move PriceDefinitionFieldSerializer to Checkout with the price definition classes."
+    },
+    {
+     "target": "PaymentException",
+     "assessment": "easy_to_move",
+     "reason": "TechnicalNameExceptionHandler matches Payment and Shipping table names. It is already marked with Package('checkout').",
+     "change": "Move TechnicalNameExceptionHandler to Checkout and tag it as an exception handler."
+    },
+    {
+     "target": "EmailIdnConverter",
+     "assessment": "easy_to_move",
+     "reason": "EmailFieldSerializer calls one static encode method of a customer service.",
+     "change": "Move EmailIdnConverter to a framework utility namespace."
+    },
+    {
+     "target": "TaxRuleFingerprint",
+     "assessment": "easy_to_move",
+     "reason": "EntityCacheKeyGenerator calls one static build method with the context.",
+     "change": "Move TaxRuleFingerprint to a framework or context namespace."
+    }
+   ],
+   "start_with": "src/Core/Framework/DataAbstractionLayer/TechnicalNameExceptionHandler.php",
+   "steps": [
+    "Move TechnicalNameExceptionHandler to Checkout and keep its service tag.",
+    "Move EmailIdnConverter to a framework utility namespace and update EmailFieldSerializer.",
+    "Move TaxRuleFingerprint out of Checkout and update EntityCacheKeyGenerator.",
+    "Move the tax state constants used by PriceFieldAccessorBuilder to a framework class.",
+    "Move the price field serializers to Checkout, or move price and tax structs to a shared module.",
+    "Change EntityGenerator to use class name strings for the price types."
+   ],
+   "done_when": "No file in Framework/DataAbstractionLayer has a use statement for Shopware\\Core\\Checkout.",
+   "worth_it": "The data layer no longer depends on a business module. Developers can change Checkout price code without changing framework code.",
+   "caveats": "The price field types are part of the entity definitions, so the serializers need a registration point. The price structs may be public API, so moves need deprecation aliases. I read only two of the nine importing files."
+  }
+ }
+}

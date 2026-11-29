@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/course/shared/directives/course-title-bar-title.directive.ts",
+    "line": 2,
+    "quote": "import { CourseTitleBarService } from 'app/course/shared/services/course-title-bar.service';",
+    "shows": "The directive is a thin wrapper around a course service, so it is course UI infrastructure."
+   },
+   {
+    "file": "src/main/webapp/app/assessment/manage/grading/grading.component.ts",
+    "line": 22,
+    "quote": "import { Course } from 'app/course/shared/entities/course.model';",
+    "shows": "Assessment already depends on the course entity, so importing course title bar parts adds no new direction."
+   },
+   {
+    "file": "src/main/webapp/app/assessment/manage/grading/bonus/bonus.component.ts",
+    "line": 9,
+    "quote": "import { BonusApi } from 'app/openapi/api/bonus-api';",
+    "shows": "Assessment uses generated API classes, which is the expected direction."
+   },
+   {
+    "file": "src/main/webapp/app/course/manage/course-scores/course-scores.component.ts",
+    "line": 18,
+    "quote": "import { GradingService } from 'app/assessment/manage/grading/grading-service';",
+    "shows": "Course scores need grading data, so this import follows the data flow."
+   }
+  ],
+  "reason": "The title bar directives only set a template in a course service. Assessment already imports Course and CourseManagementService in many files, so the added coupling is small and follows the usual direction.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Grading, bonus and course score files form one group across four modules",
+  "explanation": "Assessment pages use the course title bar and generated OpenAPI bonus classes. Course scores use assessment grading models and shared export tools. Assessment already depends on course in many files, so this coupling is normal.",
+  "suggested_fix": "Keep the structure; optionally move the course title bar directives to shared-ui.",
+  "analysis": {
+   "summary": "Four modules are linked by the grading and course scores features. Assessment pages use the course title bar and the generated OpenAPI bonus classes. Course scores use assessment grading models and shared export tools. The links are normal for this feature, and no import goes against the layering.",
+   "expected_direction": "Assessment may depend on course, openapi and shared-ui. Course may use assessment grading models. The generated openapi and shared-ui modules must not import from the feature modules.",
+   "targets": [
+    {
+     "target": "course-title-bar-title.directive",
+     "assessment": "easy_to_move",
+     "reason": "The directive only sets a template in CourseTitleBarService. Grading and bonus pages in assessment use it. Assessment already imports Course in many files.",
+     "change": "Keep it; optionally move the title bar directives and component to shared-ui."
+    },
+    {
+     "target": "bonus-api",
+     "assessment": "inherent_to_design",
+     "reason": "Generated OpenAPI client classes are made to be imported by feature code.",
+     "change": "Keep it, because the generated client is the intended API."
+    },
+    {
+     "target": "grading-service",
+     "assessment": "inherent_to_design",
+     "reason": "Course scores need grading scale data, which assessment owns.",
+     "change": "Keep it, because course scores need grading data."
+    },
+    {
+     "target": "export-button.component",
+     "assessment": "inherent_to_design",
+     "reason": "The shared-ui export tools are built for reuse by feature modules such as course scores.",
+     "change": "Keep it, because this is normal use of shared UI."
+    }
+   ],
+   "start_with": "src/main/webapp/app/course/shared/directives/course-title-bar-title.directive.ts",
+   "steps": [
+    "Decide if the title bar parts are course-only or general UI.",
+    "If general, move the two directives to shared-ui.",
+    "Move CourseTitleBarTitleComponent with them if needed.",
+    "Update the imports in bonus.component.ts, grading.component.ts and assessment-dashboard.component.ts."
+   ],
+   "done_when": "Optional: assessment files no longer import the title bar directives from the course folder.",
+   "worth_it": "A small gain in clarity for developers. The current structure is acceptable.",
+   "caveats": "The facts do not show the CourseTitleBarService internals. The move is optional and brings little benefit."
+  }
+ }
+}

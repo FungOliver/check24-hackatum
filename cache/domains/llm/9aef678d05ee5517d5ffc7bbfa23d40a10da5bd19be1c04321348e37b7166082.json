@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Payment state handling is spread over Checkout, System and Framework/App",
+  "explanation": "Checkout uses the System state machine, and Framework/App uses both. This is normal. But System imports three Order collections in StateMachineStateEntity, which goes against the layering. The facts do not show if this is a real problem.",
+  "suggested_fix": "Review StateMachineStateEntity and decide if the three Order collection imports are necessary, or move the relation to Checkout."
+ }
+}

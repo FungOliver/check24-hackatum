@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 510,
+    "comment": "Line 510 catches a localvc exception in a programming entity. Move the URI creation and its catch block to localvc."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 501,
+    "comment": "Line 501 returns a localvc type from a programming entity getter. Return VcsRepositoryUri instead."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 501,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 510,
+    "comment": ""
+   }
+  ]
+ }
+}

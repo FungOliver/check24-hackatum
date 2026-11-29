@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 59,
+    "comment": "This use couples a core service to an account class, against the layering. Move AgentAccessEnabled to the core config package."
+   }
+  ]
+ }
+}

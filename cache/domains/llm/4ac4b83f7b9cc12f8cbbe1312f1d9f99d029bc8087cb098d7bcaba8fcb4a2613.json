@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "jUserConfig in model/user depends only on db config entities",
+  "explanation": "The file jUserConfig.java imports Config and DefaultConfig from db. Nothing in db imports model/user. The facts show only two imports, so they do not prove a wrong placement.",
+  "suggested_fix": "Review jUserConfig and decide if it belongs in db next to Config and DefaultConfig."
+ }
+}

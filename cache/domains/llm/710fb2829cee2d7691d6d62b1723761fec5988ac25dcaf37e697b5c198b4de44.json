@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 10,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 45,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 54,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 73,
+    "comment": "The exercise module imports the concrete programming submission type. Use the base Submission type, or a type guard that programming provides."
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 74,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 82,
+    "comment": ""
+   }
+  ]
+ }
+}

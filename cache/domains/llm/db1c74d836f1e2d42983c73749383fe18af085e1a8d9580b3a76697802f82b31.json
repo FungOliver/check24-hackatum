@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Backend packages form one layered group across several modules",
+  "explanation": "The imports run from backend-defaults to backend-app-api, then to backend-plugin-api and connections. This is a normal layered structure. No import goes against this direction. The group is only split across packages.",
+  "suggested_fix": "Keep the layering; if the group must stay together, document the link between backend-app-api, backend-plugin-api and connections."
+ }
+}

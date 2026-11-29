@@ -1,0 +1,90 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/course/service/CourseMaterialImportService.java",
+    "line": 298,
+    "quote": "SubmissionPolicy sourcePolicy = submissionPolicyRepository.findByProgrammingExerciseId(originalExercise.getId());",
+    "shows": "The course service reads programming submission policy data directly."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/course/service/CourseMaterialImportService.java",
+    "line": 305,
+    "quote": "return Optional.of(programmingExerciseImportService.importProgrammingExercise(originalExercise, newExercise, false, false));",
+    "shows": "The course service calls the programming import service directly."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/course/service/CourseMaterialImportService.java",
+    "line": 269,
+    "quote": "case PROGRAMMING -> importProgrammingExercise((ProgrammingExercise) exercise, targetCourse);",
+    "shows": "The course service switches on programming exercise type and casts."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/course/domain/Course.java",
+    "line": 94,
+    "quote": "private ProgrammingLanguage defaultProgrammingLanguage;",
+    "shows": "A course setting that uses a programming enum. This is a small, normal coupling."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/course/service/CourseArchiveService.java",
+    "line": 210,
+    "quote": "if (exercise instanceof ProgrammingExercise) {",
+    "shows": "Archive service only does a type check. This is a small coupling."
+   }
+  ],
+  "reason": "The claim is partly right. A generic exercise interface is not the right fix, because the service copies programming-specific data (policies, tasks, repositories).",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Course import service uses programming internals; most other imports are fine",
+  "explanation": "Most imports from course to programming are normal: a course stores a default language and lists exercises. The real problem is CourseMaterialImportService. It uses programming repositories, DTOs and an import service directly, so it knows how programming exercises are copied.",
+  "suggested_fix": "Move the programming copy logic from CourseMaterialImportService into a programming API class, and call only that API.",
+  "analysis": {
+   "summary": "Course and programming import each other. Programming depends on course 64 times, which is normal because an exercise belongs to a course. Course depends on programming 52 times. Many of these are small type uses or UI pieces. A few are deeper: CourseMaterialImportService copies programming exercises with programming internals.",
+   "expected_direction": "Programming depends on course. Course should know programming only through small types or a programming API, not through its repositories and import service.",
+   "targets": [
+    {
+     "target": "ProgrammingExerciseImportService",
+     "assessment": "needs_refactoring",
+     "reason": "CourseMaterialImportService calls it directly and builds a new ProgrammingExercise itself.",
+     "change": "Hide the programming copy logic behind one programming API method that the course service calls."
+    },
+    {
+     "target": "SubmissionPolicyRepository",
+     "assessment": "needs_refactoring",
+     "reason": "The course service reads programming submission policies and tasks directly to copy them.",
+     "change": "Move the policy and task copy into the programming module."
+    },
+    {
+     "target": "ProgrammingLanguage",
+     "assessment": "inherent_to_design",
+     "reason": "Course stores a default programming language as a setting, and DTOs carry it.",
+     "change": "Keep it; this is a simple course setting."
+    },
+    {
+     "target": "programming-exercise.model",
+     "assessment": "inherent_to_design",
+     "reason": "The course exercise list and create dialog in the client show programming exercises next to other types.",
+     "change": "Keep it; the course exercise screens need this model."
+    },
+    {
+     "target": "ProgrammingExercise",
+     "assessment": "inherent_to_design",
+     "reason": "CourseRepository, CourseArchiveService and CourseManagementExerciseDTO use it for type checks and mapping to a DTO.",
+     "change": "Keep it for type checks; replace later with an exercise-type flag if wanted."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/course/service/CourseMaterialImportService.java",
+   "steps": [
+    "Add a method in a programming API class that copies one programming exercise into a target course.",
+    "Move the submission policy and task copy code from CourseMaterialImportService into that method.",
+    "Replace the direct ProgrammingExerciseImportService call with the new API call.",
+    "Remove the SubmissionPolicy, SubmissionPolicyDTO and ProgrammingExerciseTaskRepository imports from the course module.",
+    "Check the architecture tests still pass."
+   ],
+   "done_when": "CourseMaterialImportService no longer imports programming repositories, SubmissionPolicy, SubmissionPolicyDTO or ProgrammingExerciseImportService.",
+   "worth_it": "Programming developers can change the copy logic without editing course code. Course code becomes simpler.",
+   "caveats": "The facts do not show whether an API pattern for programming already exists. Client imports in course screens and the Course.defaultProgrammingLanguage field should stay."
+  }
+ }
+}

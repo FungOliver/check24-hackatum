@@ -1,0 +1,70 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Adapter/CMS/PageCategory/CommandHandler/AddCmsPageCategoryHandler.php",
+    "line": 23,
+    "quote": "final class AddCmsPageCategoryHandler extends AbstractCmsPageCategoryHandler implements AddCmsPageCategoryHandlerInterface",
+    "shows": "The adapter handler implements a domain interface, which is the intended layering."
+   },
+   {
+    "file": "src/Adapter/CMS/Page/CommandHandler/AddCmsPageHandler.php",
+    "line": 22,
+    "quote": "final class AddCmsPageHandler extends AbstractCmsPageHandler implements AddCmsPageHandlerInterface",
+    "shows": "The CmsPage handler also implements a domain contract."
+   },
+   {
+    "file": "src/Adapter/CMS/Page/CommandHandler/AbstractCmsPageHandler.php",
+    "line": 61,
+    "quote": "throw new CmsPageCategoryNotFoundException(sprintf('Cms page category with id \"%s\" not found', $cmsCategoryId));",
+    "shows": "The adapter throws domain exceptions. A page handler checks the category, so it needs the category domain."
+   },
+   {
+    "file": "src/Adapter/CMS/Page/QueryHandler/GetCmsCategoryIdForRedirectionHandler.php",
+    "line": 32,
+    "quote": "$categoryId = CmsPageCategoryId::ROOT_CMS_PAGE_CATEGORY_ID;",
+    "shows": "A page handler uses the category value object. A page belongs to a category, so this link is natural."
+   }
+  ],
+  "reason": "The code shows handlers that implement domain interfaces and throw domain exceptions, so the imports run in the expected direction (adapter to domain). The claim is correct.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "CMS adapter implements CmsPage and CmsPageCategory domain contracts",
+  "explanation": "The Adapter/CMS handlers implement handler interfaces from the domain and throw domain exceptions. This is the normal layering: the adapter depends on the domain. The small link from CmsPage to CmsPageCategory is also normal.",
+  "suggested_fix": "Keep the structure; make no change to the imports from Adapter/CMS into the two domain modules.",
+  "analysis": {
+   "summary": "Adapter/CMS holds the handlers for CMS pages and CMS page categories. They implement interfaces and use queries and exceptions from Domain/CmsPage and Domain/CmsPageCategory. The imports run from the adapter to the domain. Domain/CmsPage imports only CmsPageCategoryId and CmsPageCategoryException from Domain/CmsPageCategory.",
+   "expected_direction": "Adapter code depends on domain contracts. The domain does not depend on the adapter. A CMS page belongs to a category, so CmsPage may depend on CmsPageCategory.",
+   "targets": [
+    {
+     "target": "CmsPageCategoryException",
+     "assessment": "inherent_to_design",
+     "reason": "Adapter handlers throw it, and EditableCmsPage in the domain uses it. A page handler uses it when the category lookup fails.",
+     "change": "Keep it: domain exceptions belong in the domain and the adapter throws them."
+    },
+    {
+     "target": "CmsPageCategoryId",
+     "assessment": "inherent_to_design",
+     "reason": "The adapter handlers and the CmsPage domain use it as a typed ID. A page refers to its category by this value object.",
+     "change": "Keep it: it is a shared value object for the category link."
+    },
+    {
+     "target": "AddCmsPageHandlerInterface",
+     "assessment": "inherent_to_design",
+     "reason": "AddCmsPageHandler implements it. This is how the adapter provides the domain contract.",
+     "change": "Keep it: this is the intended contract between domain and adapter."
+    }
+   ],
+   "start_with": "src/Adapter/CMS/Page/CommandHandler/AbstractCmsPageHandler.php",
+   "steps": [
+    "Keep the imports from Adapter/CMS to the domain modules as they are.",
+    "Remove the unused CmsPageCategoryException import in EditCmsPageHandler.",
+    "Remove the unused CmsPageNotFoundException import in BulkDisableCmsPageHandler."
+   ],
+   "done_when": "The two unused imports no longer exist. All other imports stay as they are.",
+   "worth_it": "The change is small. It only removes dead imports and keeps the layering clear for new developers.",
+   "caveats": "The facts show two imports with no usage in the CODE list. The check may miss uses in docblocks, so confirm before removal. The scattered-group finding comes from change history, not from a layering fault."
+  }
+ }
+}

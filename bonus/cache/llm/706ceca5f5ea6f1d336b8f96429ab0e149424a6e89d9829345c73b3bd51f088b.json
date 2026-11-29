@@ -1,0 +1,44 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 1770,
+ "output_tokens": 1837,
+ "cost_usd": 0.00138,
+ "output": {
+  "intent": "accidental_coupling",
+  "drift_assessment": "acceptable_tradeoff",
+  "summary": "Both the Administration and Storefront runNpmAudit.ts scripts now import one shared helper from .github/bin/js/run-npm-audit.ts, which links the two packages through CI tooling. The recent commits are repeated npm audit remediations that touch this shared path, so the nine co-changes follow from that dependency. The coupling is confined to CI tooling rather than runtime code, so it is a real but low-risk dependency.",
+  "cited_commits": [
+   "dc99ea85b5",
+   "7e22bd51f4",
+   "2a78a04c57",
+   "5ac382fe45"
+  ],
+  "claims": [
+   {
+    "claim": "The Administration audit script imports the shared run-npm-audit helper through a relative path into the repository's .github directory.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/runNpmAudit.ts",
+    "start": 2,
+    "end": 2,
+    "quote": "import { runNpmAudit } from '../../../../../../.github/bin/js/run-npm-audit.ts';"
+   },
+   {
+    "claim": "The Storefront audit script imports the same shared run-npm-audit helper from the same .github path.",
+    "snapshot": "after",
+    "file": "src/Storefront/Resources/app/storefront/scripts/runNpmAudit.ts",
+    "start": 2,
+    "end": 2,
+    "quote": "import { runNpmAudit } from '../../../../../../.github/bin/js/run-npm-audit.ts';"
+   },
+   {
+    "claim": "The Administration script documents a shared policy that prefers fixing vulnerabilities via package.json overrides before adding ignore entries.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/runNpmAudit.ts",
+    "start": 7,
+    "end": 7,
+    "quote": "When a new vulnerability is reported, prefer fixing it over ignoring:"
+   }
+  ]
+ }
+}

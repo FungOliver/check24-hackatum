@@ -3,24 +3,4119 @@
  "url": "https://github.com/backstage/backstage",
  "sha": "3e7b88dd5439be33672b146831f49c8d5a98b3da",
  "date": 1795808285,
- "generated": 1795885062,
+ "generated": 1795917770,
  "stats": {
   "files": 5560,
   "languages": {
    "typescript": 5560
   },
-  "commits": 5204,
+  "commits": 5206,
   "domains": 54,
-  "modules": 257,
+  "modules": 260,
   "candidates": 9,
   "llm": {
-   "model": "claude-haiku-5-5",
+   "model": "claude-sonnet-5-5",
    "calls": 9,
    "cached": 0,
-   "cost_usd": 0.0025
+   "cost_usd": 0.0453,
+   "review": {
+    "model": "claude-sonnet-5-5",
+    "calls": 22,
+    "cached": 0,
+    "cost_usd": 0.4192
+   },
+   "annotate": {
+    "model": "claude-haiku-5-5",
+    "calls": 6,
+    "cached": 0,
+    "cost_usd": 0.0035
+   }
+  },
+  "reviewed": 9,
+  "discarded": 8,
+  "clustering": {
+   "mode": "static",
+   "files": 5210,
+   "seed": 42
+  },
+  "window": {
+   "human_commits": 10588,
+   "used_commits": 5206,
+   "skipped": {
+    "large": 21
+   },
+   "since": 1732791652
   }
  },
- "issues": [],
+ "discarded": [
+  {
+   "id": "misplaced-1",
+   "title": "Docs files import UI components, which is normal for a documentation module",
+   "reason": "Each components.tsx file renders a ui component as a demo. The dependency runs one way, from docs to ui, which is the expected layering."
+  },
+  {
+   "id": "back-3",
+   "title": "frontend-internal and frontend-plugin-api import each other through their public index files",
+   "reason": "The back imports are type-only (import type) uses of public types such as ApiRef and TranslationApi. The internal package builds Opaque wrappers around these public types. The code does not show a layering fault."
+  },
+  {
+   "id": "scattered-4",
+   "title": "techdocs-cli and techdocs-backend use the techdocs-node public API",
+   "reason": "The CLI imports only the package '@backstage/plugin-techdocs-node'. The node code has no imports from the CLI or the backend, only comments and a package-name string."
+  },
+  {
+   "id": "scattered-5",
+   "title": "Three modules use the config-loader public API as expected",
+   "reason": "All imports use the package name '@backstage/config-loader' and no internal path. Many other packages do the same, so this is a shared library, not a hidden module group."
+  },
+  {
+   "id": "scattered-6",
+   "title": "Incremental MS Graph module builds on two other modules through their public APIs",
+   "reason": "Both imports use published package names. They bring the Graph client, transformers and config readers from msgraph, and the provider interface from incremental-ingestion. Nothing runs in the reverse direction."
+  },
+  {
+   "id": "scattered-7",
+   "title": "Elasticsearch module uses the public API of search-backend-node",
+   "reason": "The imports use the package name '@backstage/plugin-search-backend-node' for SearchEngine, BatchSearchEngineIndexer and MissingIndexError. The core has no import back to the engine module."
+  },
+  {
+   "id": "scattered-8",
+   "title": "Toast, frontend-defaults and apis files change together across three modules",
+   "reason": "The code shows one import of a public API reference inside the same plugin. The shared change history comes from one feature split by technical role."
+  },
+  {
+   "id": "scattered-9",
+   "title": "Theme tools and test helpers use the public theme API",
+   "reason": "Both imports use the package name '@backstage/theme', which is the public entry point. Each use is small and fits the purpose of the importing file."
+  }
+ ],
+ "drift": {
+  "months": 24,
+  "recent_months": 6,
+  "history_start": 1705821349,
+  "shallow": true,
+  "snapshots": [
+   {
+    "sha": "c28afe55203d41ffee777a975a694b6cea3d30e4",
+    "date": 1733005110,
+    "files": 4068,
+    "loc": 224969,
+    "placed": 0.9887,
+    "imports": 3756,
+    "cross": 3105,
+    "against": 39,
+    "share": 0.0126,
+    "mutual": 0
+   },
+   {
+    "sha": "ffe93e7aa7ebcc429ed98bfd02810314a6f27c73",
+    "date": 1735664474,
+    "files": 4098,
+    "loc": 226676,
+    "placed": 0.99,
+    "imports": 3781,
+    "cross": 3128,
+    "against": 39,
+    "share": 0.0125,
+    "mutual": 0
+   },
+   {
+    "sha": "1a1e6e9eb91fe8e08cc36b8c671b8536752a3c74",
+    "date": 1738336656,
+    "files": 4216,
+    "loc": 232652,
+    "placed": 0.9796,
+    "imports": 3818,
+    "cross": 3160,
+    "against": 40,
+    "share": 0.0127,
+    "mutual": 0
+   },
+   {
+    "sha": "92de48f1ce55434c5d165abe4338f6aff121a474",
+    "date": 1740776099,
+    "files": 4221,
+    "loc": 233559,
+    "placed": 0.9794,
+    "imports": 3860,
+    "cross": 3203,
+    "against": 37,
+    "share": 0.0116,
+    "mutual": 0
+   },
+   {
+    "sha": "c8f4ba7044d46870f17e7c19ec69cd917136a2be",
+    "date": 1743409224,
+    "files": 4279,
+    "loc": 237481,
+    "placed": 0.9794,
+    "imports": 3904,
+    "cross": 3237,
+    "against": 37,
+    "share": 0.0114,
+    "mutual": 0
+   },
+   {
+    "sha": "bd33e5f34f8c1d4408956b846cd2a6f33d04d8bb",
+    "date": 1746051253,
+    "files": 4299,
+    "loc": 242429,
+    "placed": 0.9786,
+    "imports": 3923,
+    "cross": 3273,
+    "against": 37,
+    "share": 0.0113,
+    "mutual": 0
+   },
+   {
+    "sha": "f827debb478bbaa63f0aa716226a18305ffd996d",
+    "date": 1748732461,
+    "files": 4328,
+    "loc": 245300,
+    "placed": 0.9776,
+    "imports": 3994,
+    "cross": 3331,
+    "against": 37,
+    "share": 0.0111,
+    "mutual": 0
+   },
+   {
+    "sha": "722cc99c00209ff6ea2e82b57eb145889a73810c",
+    "date": 1751325880,
+    "files": 4388,
+    "loc": 248676,
+    "placed": 0.9761,
+    "imports": 4070,
+    "cross": 3404,
+    "against": 35,
+    "share": 0.0103,
+    "mutual": 0
+   },
+   {
+    "sha": "484e500f4944f1b6c45f829801e552f847c585d7",
+    "date": 1753875524,
+    "files": 4430,
+    "loc": 251984,
+    "placed": 0.9971,
+    "imports": 4133,
+    "cross": 3449,
+    "against": 35,
+    "share": 0.0101,
+    "mutual": 0
+   },
+   {
+    "sha": "6bf7c028a80b7fdc14e116f34f592e414aaab2b5",
+    "date": 1756632888,
+    "files": 4438,
+    "loc": 254071,
+    "placed": 0.9977,
+    "imports": 4171,
+    "cross": 3467,
+    "against": 38,
+    "share": 0.011,
+    "mutual": 0
+   },
+   {
+    "sha": "f799bef6ec3af1f01059f059aec3f0919cef86d1",
+    "date": 1759245438,
+    "files": 4517,
+    "loc": 259159,
+    "placed": 0.9976,
+    "imports": 4225,
+    "cross": 3510,
+    "against": 38,
+    "share": 0.0108,
+    "mutual": 0
+   },
+   {
+    "sha": "aa12b107ec51730227b65c68fb1d82c5c2690cc4",
+    "date": 1761903197,
+    "files": 4517,
+    "loc": 262388,
+    "placed": 0.9978,
+    "imports": 4241,
+    "cross": 3521,
+    "against": 38,
+    "share": 0.0108,
+    "mutual": 0
+   },
+   {
+    "sha": "c353de0b9bea7703f8c8420ae3fe8a8126f12d0f",
+    "date": 1764335237,
+    "files": 4585,
+    "loc": 266417,
+    "placed": 0.9978,
+    "imports": 4233,
+    "cross": 3514,
+    "against": 38,
+    "share": 0.0108,
+    "mutual": 0
+   },
+   {
+    "sha": "46bfd1a48540c7a094dffbbea2a07556482cf392",
+    "date": 1767133367,
+    "files": 4623,
+    "loc": 269289,
+    "placed": 0.9978,
+    "imports": 4278,
+    "cross": 3553,
+    "against": 36,
+    "share": 0.0101,
+    "mutual": 0
+   },
+   {
+    "sha": "0fd688a452a54451ca3014b0da17e071e8bfebee",
+    "date": 1769857058,
+    "files": 4752,
+    "loc": 278488,
+    "placed": 0.9979,
+    "imports": 4400,
+    "cross": 3656,
+    "against": 36,
+    "share": 0.0098,
+    "mutual": 0
+   },
+   {
+    "sha": "4f001bf553985c08412265f96ee80aae71db0979",
+    "date": 1772305275,
+    "files": 4835,
+    "loc": 287159,
+    "placed": 0.9992,
+    "imports": 4572,
+    "cross": 3788,
+    "against": 33,
+    "share": 0.0087,
+    "mutual": 0
+   },
+   {
+    "sha": "8270f88fda491349733034cdcaf25a91cf9645f8",
+    "date": 1774975061,
+    "files": 5054,
+    "loc": 307319,
+    "placed": 0.9992,
+    "imports": 4875,
+    "cross": 3982,
+    "against": 9,
+    "share": 0.0023,
+    "mutual": 0
+   },
+   {
+    "sha": "e5f31ff3a25e37df17d40d37b19ea64ba846a3e7",
+    "date": 1777556265,
+    "files": 5150,
+    "loc": 314980,
+    "placed": 0.9992,
+    "imports": 4951,
+    "cross": 4049,
+    "against": 8,
+    "share": 0.002,
+    "mutual": 0
+   },
+   {
+    "sha": "0d8d90b3518e2d9e1ab08c3a6132d948d4193894",
+    "date": 1780080848,
+    "files": 5255,
+    "loc": 323419,
+    "placed": 0.9992,
+    "imports": 5046,
+    "cross": 4129,
+    "against": 8,
+    "share": 0.0019,
+    "mutual": 0
+   },
+   {
+    "sha": "eb510d9f4ab38129f1bbf30a25774da2b0cf3630",
+    "date": 1782835125,
+    "files": 5338,
+    "loc": 331122,
+    "placed": 0.9993,
+    "imports": 5109,
+    "cross": 4182,
+    "against": 11,
+    "share": 0.0026,
+    "mutual": 0
+   },
+   {
+    "sha": "9138f3422d62140580b282680eeb30a9bff4dc7e",
+    "date": 1785541369,
+    "files": 5343,
+    "loc": 331576,
+    "placed": 0.9993,
+    "imports": 5124,
+    "cross": 4197,
+    "against": 6,
+    "share": 0.0014,
+    "mutual": 0
+   },
+   {
+    "sha": "b80a9f3b9b865027f22116188223cb2c5b3d578a",
+    "date": 1788200986,
+    "files": 5377,
+    "loc": 337693,
+    "placed": 1.0,
+    "imports": 5185,
+    "cross": 4243,
+    "against": 6,
+    "share": 0.0014,
+    "mutual": 0
+   },
+   {
+    "sha": "3a335173b09eda40f6da016c8ce5a1761ccf3d9b",
+    "date": 1790806503,
+    "files": 5430,
+    "loc": 342656,
+    "placed": 1.0,
+    "imports": 5238,
+    "cross": 4270,
+    "against": 6,
+    "share": 0.0014,
+    "mutual": 0
+   },
+   {
+    "sha": "24deeed9605d2afa54c2e7456912317fa8a1dcee",
+    "date": 1793487881,
+    "files": 5478,
+    "loc": 347749,
+    "placed": 1.0,
+    "imports": 5295,
+    "cross": 4318,
+    "against": 6,
+    "share": 0.0014,
+    "mutual": 0
+   },
+   {
+    "sha": "3e7b88dd5439be33672b146831f49c8d5a98b3da",
+    "date": 1795808285,
+    "files": 5560,
+    "loc": 356947,
+    "placed": 1.0,
+    "imports": 5412,
+    "cross": 4368,
+    "against": 6,
+    "share": 0.0014,
+    "mutual": 0
+   }
+  ],
+  "resolved": [],
+  "resolved_total": 0
+ },
+ "issues": [
+  {
+   "rank": 1,
+   "id": "scattered-2",
+   "kind": "scattered",
+   "title": "backend-app-api reaches into backend-plugin-api source with relative paths",
+   "modules": [
+    "connections",
+    "backend-test-utils",
+    "backend-defaults",
+    "backend-plugin-api",
+    "backend-app-api"
+   ],
+   "verdict": "likely_violation",
+   "judged": true,
+   "summary": "backend-app-api → backend-plugin-api: 4 imports of 2 files (types, types) from 3 files.",
+   "explanation": "The package layering is correct. But backend-app-api imports internal files of backend-plugin-api through relative paths, not through the package entry point. This breaks the package boundary and creates hidden coupling.",
+   "suggested_fix": "Expose the internal types from a package sub-path of backend-plugin-api, or move them, and remove the relative imports.",
+   "detail": {
+    "summary": "The packages are layered as expected: backend-defaults uses backend-app-api, which uses backend-plugin-api and connections. The problem is how backend-app-api reaches backend-plugin-api. Three files import its internal src files by relative path, which bypasses the package boundary. Changes inside backend-plugin-api can then break backend-app-api without any public API change.",
+    "expected_direction": "backend-app-api may depend on backend-plugin-api, but only through its package entry points. The imports to connections and from backend-defaults already use package names and are correct.",
+    "targets": [
+     {
+      "target": "types",
+      "assessment": "needs_refactoring",
+      "reason": "InternalServiceFactory and wiring types come from backend-plugin-api/src by relative path, with the lint rule disabled in ServiceRegistry.ts.",
+      "change": "Export these internal types through a package sub-path and import them by package name."
+     },
+     {
+      "target": "index",
+      "assessment": "inherent_to_design",
+      "reason": "The imports of ConnectionsService and createSpecializedBackend use package names and follow the layering.",
+      "change": "Keep it; these use public package entry points."
+     }
+    ],
+    "start_with": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+    "steps": [
+     "Choose a package sub-path in backend-plugin-api for internal types, such as InternalServiceFactory.",
+     "Export InternalServiceFactory and the wiring types from that sub-path.",
+     "Change ServiceRegistry.ts to import from the package name.",
+     "Change validateBackendFeature.ts and BackendInitializer.ts in the same way.",
+     "Remove the eslint-disable comment and the 'keep in sync' note."
+    ],
+    "done_when": "No file in backend-app-api imports '../../../backend-plugin-api/src/...' and no no-relative-monorepo-imports disable comment remains for it.",
+    "worth_it": "Maintainers of backend-plugin-api can change internals safely, and the lint rule protects the package boundary again.",
+    "caveats": "The comment 'Direct internal import to avoid duplication' shows the choice was deliberate, possibly to keep types out of the public API. I did not check API report rules."
+   },
+   "review": {
+    "decision": "revise",
+    "reason": "The direction is expected, so the claim is partly right. But three files use '../../../backend-plugin-api/src/...' and disable the no-relative-monorepo-imports lint rule. The claim of \"normal layering\" misses this.",
+    "evidence": [
+     {
+      "file": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+      "line": 26,
+      "quote": "import { InternalServiceFactory } from '../../../backend-plugin-api/src/services/system/types';",
+      "shows": "A relative import goes into the source of another package."
+     },
+     {
+      "file": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+      "line": 25,
+      "quote": "// eslint-disable-next-line @backstage/no-relative-monorepo-imports",
+      "shows": "The lint rule against this pattern is switched off on purpose."
+     },
+     {
+      "file": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+      "line": 37,
+      "quote": "* Keep in sync with `@backstage/backend-plugin-api/src/services/system/types.ts`",
+      "shows": "Types are copied by hand and need manual sync, a sign of hidden coupling."
+     },
+     {
+      "file": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "line": 42,
+      "quote": "} from '../../../backend-plugin-api/src/wiring/types';",
+      "shows": "A second file also imports backend-plugin-api internals."
+     },
+     {
+      "file": "packages/backend-plugin-api/src/alpha/refs.ts",
+      "line": 26,
+      "quote": "import('@backstage/connections').ConnectionsService",
+      "shows": "The connections link uses the public package name, so it is fine."
+     }
+    ],
+    "first_verdict": "intended",
+    "unverified_evidence": 0
+   },
+   "drift": {
+    "series": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4
+    ],
+    "main_series": null,
+    "status": "stable",
+    "then": 3,
+    "then_date": 1777556265,
+    "now": 4,
+    "since": 1733005110,
+    "before_window": true,
+    "origin": [
+     {
+      "sha": "03133fcc8287cfcffd30c40376cd17730e904165",
+      "date": 1786370549,
+      "subject": "fix(backend-app-api): validate installed feature shapes",
+      "pr": null,
+      "imports": 2,
+      "before_history": false
+     },
+     {
+      "sha": "b664b2ae09381b952868b841923e996f741e7a29",
+      "date": 1734642260,
+      "subject": "internal type fixes",
+      "pr": null,
+      "imports": 1,
+      "before_history": false
+     },
+     {
+      "sha": "c7126d657bfddba371f18f2dc975cc7f73dbd5e6",
+      "date": 1722944522,
+      "subject": "review fixes",
+      "pr": null,
+      "imports": 1,
+      "before_history": false
+     }
+    ],
+    "blamed": 4
+   },
+   "impact": {
+    "score": 88.1,
+    "files": 10,
+    "changes": 131,
+    "imports": 8,
+    "internal": 4,
+    "reason": "8 imports connect 10 files, which changed 131 times in 2 years; 50% reach internal classes"
+   },
+   "tour": [
+    {
+     "path": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+     "module": "backend-app-api",
+     "start": true,
+     "checked": true,
+     "marks": [
+      {
+       "line": 25,
+       "kind": "evidence",
+       "text": "// eslint-disable-next-line @backstage/no-relative-monorepo-imports"
+      },
+      {
+       "line": 26,
+       "kind": "import",
+       "text": "import { InternalServiceFactory } from '../../../backend-plugin-api/src/services/system/types';",
+       "target": "types"
+      },
+      {
+       "line": 26,
+       "kind": "evidence",
+       "text": "import { InternalServiceFactory } from '../../../backend-plugin-api/src/services/system/types';"
+      },
+      {
+       "line": 37,
+       "kind": "evidence",
+       "text": " * Keep in sync with `@backstage/backend-plugin-api/src/services/system/types.ts`"
+      },
+      {
+       "line": 82,
+       "kind": "start",
+       "text": "export class ServiceRegistry {"
+      }
+     ],
+     "notes": [
+      {
+       "line": 25,
+       "text": "The lint rule against this pattern is switched off on purpose.",
+       "by": "review"
+      },
+      {
+       "line": 26,
+       "text": "A relative import goes into the source of another package.",
+       "by": "review"
+      },
+      {
+       "line": 26,
+       "text": "Imports types from backend-plugin-api by relative path, which bypasses its package boundary. Export these types through a package sub-path. Import them by package name.",
+       "by": "model",
+       "target": "types",
+       "assessment": "needs_refactoring"
+      },
+      {
+       "line": 37,
+       "text": "Types are copied by hand and need manual sync, a sign of hidden coupling.",
+       "by": "review"
+      },
+      {
+       "line": 82,
+       "text": "Choose a package sub-path in backend-plugin-api for internal types, such as InternalServiceFactory.",
+       "by": "plan"
+      }
+     ]
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+     "module": "backend-app-api",
+     "checked": true,
+     "marks": [
+      {
+       "line": 32,
+       "kind": "use",
+       "text": "} from './types';",
+       "target": "types"
+      },
+      {
+       "line": 42,
+       "kind": "import",
+       "text": "} from '../../../backend-plugin-api/src/wiring/types';",
+       "target": "types"
+      },
+      {
+       "line": 42,
+       "kind": "evidence",
+       "text": "} from '../../../backend-plugin-api/src/wiring/types';"
+      }
+     ],
+     "notes": [
+      {
+       "line": 42,
+       "text": "A second file also imports backend-plugin-api internals.",
+       "by": "review"
+      },
+      {
+       "line": 42,
+       "text": "This relative import uses backend-plugin-api src files, which breaks the package boundary. Export the types through a package sub-path and import them by package name.",
+       "by": "model",
+       "target": "types",
+       "assessment": "needs_refactoring"
+      }
+     ]
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/validateBackendFeature.ts",
+     "module": "backend-app-api",
+     "marks": [
+      {
+       "line": 23,
+       "kind": "import",
+       "text": "} from '../../../backend-plugin-api/src/wiring/types';",
+       "target": "types"
+      },
+      {
+       "line": 23,
+       "kind": "use",
+       "text": "} from '../../../backend-plugin-api/src/wiring/types';",
+       "target": "types"
+      },
+      {
+       "line": 25,
+       "kind": "import",
+       "text": "import type { InternalServiceFactory } from '../../../backend-plugin-api/src/services/system/types';",
+       "target": "types"
+      }
+     ],
+     "notes": [
+      {
+       "line": 23,
+       "text": "This use imports internal types by relative path, bypassing the backend-plugin-api package boundary. Export these types through a package sub-path and import them by package name.",
+       "by": "model",
+       "target": "types",
+       "assessment": "needs_refactoring"
+      }
+     ]
+    }
+   ],
+   "directions": [
+    {
+     "from": "backend-app-api",
+     "to": "backend-plugin-api",
+     "imports": 4,
+     "source_files": 3,
+     "target_files": 2,
+     "into_internal_files": 4,
+     "targets": [
+      {
+       "file": "packages/backend-plugin-api/src/services/system/types.ts",
+       "name": "types",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+        "packages/backend-app-api/src/wiring/validateBackendFeature.ts"
+       ]
+      },
+      {
+       "file": "packages/backend-plugin-api/src/wiring/types.ts",
+       "name": "types",
+       "imports": 2,
+       "public_api": false,
+       "from_files": [
+        "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+        "packages/backend-app-api/src/wiring/validateBackendFeature.ts"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+       "line": 26,
+       "dst": "packages/backend-plugin-api/src/services/system/types.ts"
+      },
+      {
+       "src": "packages/backend-app-api/src/wiring/validateBackendFeature.ts",
+       "line": 25,
+       "dst": "packages/backend-plugin-api/src/services/system/types.ts"
+      },
+      {
+       "src": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+       "line": 42,
+       "dst": "packages/backend-plugin-api/src/wiring/types.ts"
+      },
+      {
+       "src": "packages/backend-app-api/src/wiring/validateBackendFeature.ts",
+       "line": 23,
+       "dst": "packages/backend-plugin-api/src/wiring/types.ts"
+      }
+     ]
+    },
+    {
+     "from": "backend-app-api",
+     "to": "connections",
+     "imports": 2,
+     "source_files": 2,
+     "target_files": 1,
+     "into_internal_files": 0,
+     "targets": [
+      {
+       "file": "packages/connections/src/index.ts",
+       "name": "index",
+       "imports": 2,
+       "public_api": true,
+       "from_files": [
+        "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+        "packages/backend-app-api/src/wiring/withDeclaredConnections.ts"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+       "line": 52,
+       "dst": "packages/connections/src/index.ts"
+      },
+      {
+       "src": "packages/backend-app-api/src/wiring/withDeclaredConnections.ts",
+       "line": 17,
+       "dst": "packages/connections/src/index.ts"
+      }
+     ]
+    },
+    {
+     "from": "backend-defaults",
+     "to": "backend-app-api",
+     "imports": 1,
+     "source_files": 1,
+     "target_files": 1,
+     "into_internal_files": 0,
+     "targets": [
+      {
+       "file": "packages/backend-app-api/src/index.ts",
+       "name": "index",
+       "imports": 1,
+       "public_api": true,
+       "from_files": [
+        "packages/backend-defaults/src/CreateBackend.ts"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "packages/backend-defaults/src/CreateBackend.ts",
+       "line": 17,
+       "dst": "packages/backend-app-api/src/index.ts"
+      }
+     ]
+    },
+    {
+     "from": "backend-plugin-api",
+     "to": "connections",
+     "imports": 1,
+     "source_files": 1,
+     "target_files": 1,
+     "into_internal_files": 0,
+     "targets": [
+      {
+       "file": "packages/connections/src/index.ts",
+       "name": "index",
+       "imports": 1,
+       "public_api": true,
+       "from_files": [
+        "packages/backend-plugin-api/src/alpha/refs.ts"
+       ]
+      }
+     ],
+     "sites": [
+      {
+       "src": "packages/backend-plugin-api/src/alpha/refs.ts",
+       "line": 26,
+       "dst": "packages/connections/src/index.ts"
+      }
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "a": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+     "b": "packages/backend-plugin-api/src/services/system/types.ts",
+     "line": 26,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+     "b": "packages/backend-plugin-api/src/wiring/types.ts",
+     "line": 42,
+     "import": true,
+     "cochanges": 7,
+     "commits": [
+      {
+       "sha": "98371d157f3123bd14c7735b8fc690efa5e3b913",
+       "date": 1791386127,
+       "subject": "fix(connections): keep declarations and service identity experimental\u0000"
+      },
+      {
+       "sha": "f6054acc2bf25c86cff74a1ae7ec99fab3644197",
+       "date": 1791360684,
+       "subject": "feat(connections): expose experimental backend service wiring\u0000"
+      },
+      {
+       "sha": "6d10bd7f814af166c8c3346f8b3f91348589c351",
+       "date": 1781018732,
+       "subject": "(connections): stopped ConnectionRegistration being public\u0000"
+      }
+     ]
+    },
+    {
+     "a": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+     "b": "packages/connections/src/index.ts",
+     "line": 52,
+     "import": true,
+     "cochanges": 3,
+     "commits": [
+      {
+       "sha": "e5755a2d3e1f780020d44d0ffd40fb98350a9b51",
+       "date": 1783699732,
+       "subject": "refactor(connections): rename the Node.js package\u0000"
+      },
+      {
+       "sha": "64cea291c6d49af1c008619d6f1b596806ff869b",
+       "date": 1783690763,
+       "subject": "refactor(connections): move backend APIs to a dedicated package\u0000"
+      },
+      {
+       "sha": "40da4bd607fffb8fb649898cc5846a3eeb23d6a9",
+       "date": 1781008384,
+       "subject": "(connections): made connections types & methods public for api report\u0000"
+      }
+     ]
+    },
+    {
+     "a": "packages/backend-defaults/src/CreateBackend.ts",
+     "b": "packages/backend-app-api/src/index.ts",
+     "line": 17,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    },
+    {
+     "a": "packages/backend-plugin-api/src/alpha/refs.ts",
+     "b": "packages/connections/src/index.ts",
+     "line": 26,
+     "import": true,
+     "cochanges": 0,
+     "commits": []
+    }
+   ],
+   "totals": {
+    "files": 120,
+    "loc": 8393,
+    "by_module": [
+     {
+      "module": "connections",
+      "files": 38,
+      "loc": 2036
+     },
+     {
+      "module": "backend-test-utils",
+      "files": 21,
+      "loc": 1875
+     },
+     {
+      "module": "backend-defaults",
+      "files": 17,
+      "loc": 1110
+     },
+     {
+      "module": "backend-app-api",
+      "files": 14,
+      "loc": 2005
+     },
+     {
+      "module": "backend-plugin-api",
+      "files": 14,
+      "loc": 798
+     },
+     {
+      "module": "backend-internal",
+      "files": 4,
+      "loc": 46
+     },
+     {
+      "module": "connections-node",
+      "files": 3,
+      "loc": 216
+     },
+     {
+      "module": "connections-example-backend",
+      "files": 3,
+      "loc": 100
+     },
+     {
+      "module": "integration",
+      "files": 2,
+      "loc": 10
+     },
+     {
+      "module": "gateway-backend",
+      "files": 2,
+      "loc": 73
+     },
+     {
+      "module": "config-loader",
+      "files": 1,
+      "loc": 123
+     },
+     {
+      "module": "connections-example-backend-module-gitlab",
+      "files": 1,
+      "loc": 1
+     }
+    ]
+   },
+   "files": [
+    {
+     "path": "packages/backend-app-api/src/index.ts",
+     "module": "backend-app-api",
+     "loc": 1,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 0
+    },
+    {
+     "path": "packages/backend-app-api/src/lib/DependencyGraph.ts",
+     "module": "backend-app-api",
+     "loc": 187,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 2
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+     "module": "backend-app-api",
+     "loc": 751,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 53
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/BackendStartupError.ts",
+     "module": "backend-app-api",
+     "loc": 37,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/BackstageBackend.ts",
+     "module": "backend-app-api",
+     "loc": 34,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 7
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+     "module": "backend-app-api",
+     "loc": 326,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 5
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/createAllowBootFailurePredicate.ts",
+     "module": "backend-app-api",
+     "loc": 57,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/createInitializationResultCollector.ts",
+     "module": "backend-app-api",
+     "loc": 208,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 5
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/createSpecializedBackend.ts",
+     "module": "backend-app-api",
+     "loc": 30,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 2
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/helpers.ts",
+     "module": "backend-app-api",
+     "loc": 9,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 4
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/index.ts",
+     "module": "backend-app-api",
+     "loc": 11,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 5
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/types.ts",
+     "module": "backend-app-api",
+     "loc": 57,
+     "tags": [],
+     "imported_by": 6,
+     "commits": 11
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/validateBackendFeature.ts",
+     "module": "backend-app-api",
+     "loc": 274,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-app-api/src/wiring/withDeclaredConnections.ts",
+     "module": "backend-app-api",
+     "loc": 23,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 5
+    },
+    {
+     "path": "packages/backend-defaults/src/CreateBackend.ts",
+     "module": "backend-defaults",
+     "loc": 69,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 19
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/actions/DefaultActionsService.ts",
+     "module": "backend-defaults",
+     "loc": 213,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 6
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/actions/actionsServiceFactory.ts",
+     "module": "backend-defaults",
+     "loc": 20,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/actions/index.ts",
+     "module": "backend-defaults",
+     "loc": 1,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/DefaultActionsRegistryService.ts",
+     "module": "backend-defaults",
+     "loc": 275,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 22
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/actionFilters.ts",
+     "module": "backend-defaults",
+     "loc": 78,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/actionsRegistryServiceFactory.ts",
+     "module": "backend-defaults",
+     "loc": 41,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 4
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/index.ts",
+     "module": "backend-defaults",
+     "loc": 1,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/connections/connectionsServiceFactory.ts",
+     "module": "backend-defaults",
+     "loc": 22,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/instanceMetadata/instanceMetadataServiceFactory.ts",
+     "module": "backend-defaults",
+     "loc": 49,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 4
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/metrics/DefaultMetricsService.ts",
+     "module": "backend-defaults",
+     "loc": 77,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/metrics/index.ts",
+     "module": "backend-defaults",
+     "loc": 1,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/metrics/metricsServiceFactory.ts",
+     "module": "backend-defaults",
+     "loc": 24,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/tracing/DefaultTracingService.ts",
+     "module": "backend-defaults",
+     "loc": 199,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 5
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/tracing/index.ts",
+     "module": "backend-defaults",
+     "loc": 1,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/entrypoints/tracing/tracingServiceFactory.ts",
+     "module": "backend-defaults",
+     "loc": 34,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-defaults/src/alpha/index.ts",
+     "module": "backend-defaults",
+     "loc": 5,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 8
+    },
+    {
+     "path": "packages/backend-internal/src/index.ts",
+     "module": "backend-internal",
+     "loc": 2,
+     "tags": [],
+     "imported_by": 5,
+     "commits": 2
+    },
+    {
+     "path": "packages/backend-internal/src/wiring/OpaqueExtensionPointFactoryMiddleware.ts",
+     "module": "backend-internal",
+     "loc": 12,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-internal/src/wiring/helpers.ts",
+     "module": "backend-internal",
+     "loc": 30,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 2
+    },
+    {
+     "path": "packages/backend-internal/src/wiring/index.ts",
+     "module": "backend-internal",
+     "loc": 2,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 2
+    },
+    {
+     "path": "packages/backend-plugin-api/src/alpha/ActionsRegistryService.ts",
+     "module": "backend-plugin-api",
+     "loc": 69,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 6
+    },
+    {
+     "path": "packages/backend-plugin-api/src/alpha/ActionsService.ts",
+     "module": "backend-plugin-api",
+     "loc": 37,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 5
+    },
+    {
+     "path": "packages/backend-plugin-api/src/alpha/MetricsService.ts",
+     "module": "backend-plugin-api",
+     "loc": 99,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-plugin-api/src/alpha/TracingService.ts",
+     "module": "backend-plugin-api",
+     "loc": 66,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 4
+    },
+    {
+     "path": "packages/backend-plugin-api/src/alpha/declareConnection.ts",
+     "module": "backend-plugin-api",
+     "loc": 20,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-plugin-api/src/alpha/index.ts",
+     "module": "backend-plugin-api",
+     "loc": 47,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 20
+    },
+    {
+     "path": "packages/backend-plugin-api/src/alpha/refs.ts",
+     "module": "backend-plugin-api",
+     "loc": 27,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 11
+    },
+    {
+     "path": "packages/backend-plugin-api/src/services/system/types.ts",
+     "module": "backend-plugin-api",
+     "loc": 205,
+     "tags": [],
+     "imported_by": 4,
+     "commits": 4
+    },
+    {
+     "path": "packages/backend-plugin-api/src/types.ts",
+     "module": "backend-plugin-api",
+     "loc": 9,
+     "tags": [],
+     "imported_by": 6,
+     "commits": 0
+    },
+    {
+     "path": "packages/backend-plugin-api/src/wiring/constants.ts",
+     "module": "backend-plugin-api",
+     "loc": 2,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 3
+    },
+    {
+     "path": "packages/backend-plugin-api/src/wiring/createBackendFeatureLoader.ts",
+     "module": "backend-plugin-api",
+     "loc": 42,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 0
+    },
+    {
+     "path": "packages/backend-plugin-api/src/wiring/createExtensionPoint.ts",
+     "module": "backend-plugin-api",
+     "loc": 16,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 2
+    },
+    {
+     "path": "packages/backend-plugin-api/src/wiring/index.ts",
+     "module": "backend-plugin-api",
+     "loc": 21,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 5
+    },
+    {
+     "path": "packages/backend-plugin-api/src/wiring/types.ts",
+     "module": "backend-plugin-api",
+     "loc": 138,
+     "tags": [],
+     "imported_by": 10,
+     "commits": 9
+    },
+    {
+     "path": "packages/backend-test-utils/src/alpha/index.ts",
+     "module": "backend-test-utils",
+     "loc": 1,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-test-utils/src/alpha/services/ActionsRegistryServiceMock.ts",
+     "module": "backend-test-utils",
+     "loc": 19,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 4
+    },
+    {
+     "path": "packages/backend-test-utils/src/alpha/services/ActionsServiceMock.ts",
+     "module": "backend-test-utils",
+     "loc": 10,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 4
+    },
+    {
+     "path": "packages/backend-test-utils/src/alpha/services/MetricsServiceMock.ts",
+     "module": "backend-test-utils",
+     "loc": 38,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-test-utils/src/alpha/services/MockActionsRegistry.ts",
+     "module": "backend-test-utils",
+     "loc": 129,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 7
+    },
+    {
+     "path": "packages/backend-test-utils/src/alpha/services/TracingServiceMock.ts",
+     "module": "backend-test-utils",
+     "loc": 144,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 6
+    },
+    {
+     "path": "packages/backend-test-utils/src/alpha/services/alphaCreateServiceMock.ts",
+     "module": "backend-test-utils",
+     "loc": 2,
+     "tags": [],
+     "imported_by": 4,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-test-utils/src/alpha/services/index.ts",
+     "module": "backend-test-utils",
+     "loc": 12,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 6
+    },
+    {
+     "path": "packages/backend-test-utils/src/services/MockAuthService.ts",
+     "module": "backend-test-utils",
+     "loc": 150,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-test-utils/src/services/MockEventsService.ts",
+     "module": "backend-test-utils",
+     "loc": 20,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-test-utils/src/services/MockHttpAuthService.ts",
+     "module": "backend-test-utils",
+     "loc": 105,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-test-utils/src/services/MockPermissionsService.ts",
+     "module": "backend-test-utils",
+     "loc": 32,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-test-utils/src/services/MockRootLoggerService.ts",
+     "module": "backend-test-utils",
+     "loc": 55,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-test-utils/src/services/MockSchedulerService.ts",
+     "module": "backend-test-utils",
+     "loc": 146,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 8
+    },
+    {
+     "path": "packages/backend-test-utils/src/services/MockUserInfoService.ts",
+     "module": "backend-test-utils",
+     "loc": 33,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-test-utils/src/services/createServiceMock.ts",
+     "module": "backend-test-utils",
+     "loc": 38,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-test-utils/src/services/index.ts",
+     "module": "backend-test-utils",
+     "loc": 3,
+     "tags": [],
+     "imported_by": 5,
+     "commits": 4
+    },
+    {
+     "path": "packages/backend-test-utils/src/services/mockCredentials.ts",
+     "module": "backend-test-utils",
+     "loc": 206,
+     "tags": [],
+     "imported_by": 4,
+     "commits": 4
+    },
+    {
+     "path": "packages/backend-test-utils/src/services/mockServices.ts",
+     "module": "backend-test-utils",
+     "loc": 668,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 28
+    },
+    {
+     "path": "packages/backend-test-utils/src/wiring/ServiceFactoryTester.ts",
+     "module": "backend-test-utils",
+     "loc": 58,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/backend-test-utils/src/wiring/index.ts",
+     "module": "backend-test-utils",
+     "loc": 6,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/config-loader/src/sources/ObservableConfigProxy.ts",
+     "module": "config-loader",
+     "loc": 123,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 0
+    },
+    {
+     "path": "packages/connections-node/src/DefaultConnectionsService.ts",
+     "module": "connections-node",
+     "loc": 175,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 31
+    },
+    {
+     "path": "packages/connections-node/src/index.ts",
+     "module": "connections-node",
+     "loc": 1,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 2
+    },
+    {
+     "path": "packages/connections-node/src/lookup.ts",
+     "module": "connections-node",
+     "loc": 40,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 3
+    },
+    {
+     "path": "packages/connections/src/api/Connection.ts",
+     "module": "connections",
+     "loc": 32,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 24
+    },
+    {
+     "path": "packages/connections/src/api/ConnectionType.ts",
+     "module": "connections",
+     "loc": 88,
+     "tags": [],
+     "imported_by": 10,
+     "commits": 37
+    },
+    {
+     "path": "packages/connections/src/api/ConnectionsService.ts",
+     "module": "connections",
+     "loc": 25,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 15
+    },
+    {
+     "path": "packages/connections/src/config/buildConnectionsFromConfig.ts",
+     "module": "connections",
+     "loc": 236,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 7
+    },
+    {
+     "path": "packages/connections/src/config/combineConnectionSources.ts",
+     "module": "connections",
+     "loc": 26,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/connections/src/config/getLegacyIntegrations.ts",
+     "module": "connections",
+     "loc": 430,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 2
+    },
+    {
+     "path": "packages/connections/src/config/index.ts",
+     "module": "connections",
+     "loc": 13,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 3
+    },
+    {
+     "path": "packages/connections/src/config/lookup.ts",
+     "module": "connections",
+     "loc": 17,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 4
+    },
+    {
+     "path": "packages/connections/src/config/types.ts",
+     "module": "connections",
+     "loc": 20,
+     "tags": [],
+     "imported_by": 3,
+     "commits": 2
+    },
+    {
+     "path": "packages/connections/src/definitions/index.ts",
+     "module": "connections",
+     "loc": 22,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 9
+    },
+    {
+     "path": "packages/connections/src/definitions/types.ts",
+     "module": "connections",
+     "loc": 56,
+     "tags": [],
+     "imported_by": 6,
+     "commits": 16
+    },
+    {
+     "path": "packages/connections/src/index.ts",
+     "module": "connections",
+     "loc": 9,
+     "tags": [],
+     "imported_by": 10,
+     "commits": 24
+    },
+    {
+     "path": "packages/connections/src/schema/argocd.ts",
+     "module": "connections",
+     "loc": 22,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 1
+    },
+    {
+     "path": "packages/connections/src/schema/aws.ts",
+     "module": "connections",
+     "loc": 137,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 3
+    },
+    {
+     "path": "packages/connections/src/schema/awsCodeCommit.ts",
+     "module": "connections",
+     "loc": 30,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 7
+    },
+    {
+     "path": "packages/connections/src/schema/awsS3.ts",
+     "module": "connections",
+     "loc": 36,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 6
+    },
+    {
+     "path": "packages/connections/src/schema/azure.ts",
+     "module": "connections",
+     "loc": 43,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 8
+    },
+    {
+     "path": "packages/connections/src/schema/azureBlobStorage.ts",
+     "module": "connections",
+     "loc": 51,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 6
+    },
+    {
+     "path": "packages/connections/src/schema/bitbucketCloud.ts",
+     "module": "connections",
+     "loc": 39,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 7
+    },
+    {
+     "path": "packages/connections/src/schema/bitbucketServer.ts",
+     "module": "connections",
+     "loc": 34,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 7
+    },
+    {
+     "path": "packages/connections/src/schema/datadog.ts",
+     "module": "connections",
+     "loc": 23,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 2
+    },
+    {
+     "path": "packages/connections/src/schema/gerrit.ts",
+     "module": "connections",
+     "loc": 28,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 7
+    },
+    {
+     "path": "packages/connections/src/schema/gitea.ts",
+     "module": "connections",
+     "loc": 23,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 7
+    },
+    {
+     "path": "packages/connections/src/schema/github.ts",
+     "module": "connections",
+     "loc": 56,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 14
+    },
+    {
+     "path": "packages/connections/src/schema/gitlab.ts",
+     "module": "connections",
+     "loc": 26,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 7
+    },
+    {
+     "path": "packages/connections/src/schema/googleGcs.ts",
+     "module": "connections",
+     "loc": 23,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 6
+    },
+    {
+     "path": "packages/connections/src/schema/grafana.ts",
+     "module": "connections",
+     "loc": 34,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 1
+    },
+    {
+     "path": "packages/connections/src/schema/harness.ts",
+     "module": "connections",
+     "loc": 18,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 8
+    },
+    {
+     "path": "packages/connections/src/schema/jenkins.ts",
+     "module": "connections",
+     "loc": 33,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 1
+    },
+    {
+     "path": "packages/connections/src/schema/jira.ts",
+     "module": "connections",
+     "loc": 61,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 1
+    },
+    {
+     "path": "packages/connections/src/schema/pagerduty.ts",
+     "module": "connections",
+     "loc": 24,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 2
+    },
+    {
+     "path": "packages/connections/src/schema/snyk.ts",
+     "module": "connections",
+     "loc": 24,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 2
+    },
+    {
+     "path": "packages/connections/src/schema/sonarqube.ts",
+     "module": "connections",
+     "loc": 28,
+     "tags": [],
+     "imported_by": 2,
+     "commits": 1
+    },
+    {
+     "path": "packages/connections/src/system/connectionBaseUrlSchema.ts",
+     "module": "connections",
+     "loc": 21,
+     "tags": [],
+     "imported_by": 10,
+     "commits": 3
+    },
+    {
+     "path": "packages/connections/src/system/createConnectionType.ts",
+     "module": "connections",
+     "loc": 154,
+     "tags": [],
+     "imported_by": 21,
+     "commits": 42
+    },
+    {
+     "path": "packages/connections/src/system/getHostLookupIdentity.ts",
+     "module": "connections",
+     "loc": 9,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/connections/src/system/withBaseUrl.ts",
+     "module": "connections",
+     "loc": 11,
+     "tags": [],
+     "imported_by": 20,
+     "commits": 1
+    },
+    {
+     "path": "packages/connections/src/system/withConnectionBaseUrl.ts",
+     "module": "connections",
+     "loc": 74,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 6
+    },
+    {
+     "path": "packages/integration/src/alpha/github/createGitHubCredentialsProviderFromConnection.ts",
+     "module": "integration",
+     "loc": 9,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "packages/integration/src/alpha/index.ts",
+     "module": "integration",
+     "loc": 1,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 1
+    },
+    {
+     "path": "plugins/connections-example-backend-module-gitlab/src/index.ts",
+     "module": "connections-example-backend-module-gitlab",
+     "loc": 1,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 1
+    },
+    {
+     "path": "plugins/connections-example-backend/dev/index.ts",
+     "module": "connections-example-backend",
+     "loc": 25,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 5
+    },
+    {
+     "path": "plugins/connections-example-backend/src/index.ts",
+     "module": "connections-example-backend",
+     "loc": 1,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 1
+    },
+    {
+     "path": "plugins/connections-example-backend/src/router.ts",
+     "module": "connections-example-backend",
+     "loc": 74,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 15
+    },
+    {
+     "path": "plugins/gateway-backend/src/index.ts",
+     "module": "gateway-backend",
+     "loc": 1,
+     "tags": [],
+     "imported_by": 0,
+     "commits": 2
+    },
+    {
+     "path": "plugins/gateway-backend/src/router.ts",
+     "module": "gateway-backend",
+     "loc": 72,
+     "tags": [],
+     "imported_by": 1,
+     "commits": 7
+    }
+   ],
+   "module_graph": {
+    "nodes": [
+     {
+      "id": "auth-backend",
+      "files": 44,
+      "loc": 4118,
+      "highlight": false
+     },
+     {
+      "id": "backend-app-api",
+      "files": 15,
+      "loc": 2006,
+      "highlight": true
+     },
+     {
+      "id": "backend-defaults",
+      "files": 169,
+      "loc": 14680,
+      "highlight": true
+     },
+     {
+      "id": "backend-plugin-api",
+      "files": 49,
+      "loc": 1815,
+      "highlight": true
+     },
+     {
+      "id": "backend-test-utils",
+      "files": 48,
+      "loc": 3468,
+      "highlight": true
+     },
+     {
+      "id": "catalog-backend",
+      "files": 171,
+      "loc": 14877,
+      "highlight": false
+     },
+     {
+      "id": "config",
+      "files": 6,
+      "loc": 659,
+      "highlight": false
+     },
+     {
+      "id": "connections",
+      "files": 39,
+      "loc": 2037,
+      "highlight": true
+     },
+     {
+      "id": "errors",
+      "files": 12,
+      "loc": 340,
+      "highlight": false
+     },
+     {
+      "id": "scaffolder-backend",
+      "files": 92,
+      "loc": 8475,
+      "highlight": false
+     },
+     {
+      "id": "types",
+      "files": 8,
+      "loc": 102,
+      "highlight": false
+     }
+    ],
+    "edges": [
+     {
+      "from": "auth-backend",
+      "to": "backend-defaults",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "auth-backend",
+      "to": "backend-plugin-api",
+      "imports": 18,
+      "files": 18,
+      "highlight": false,
+      "series": [
+       13,
+       13,
+       13,
+       13,
+       13,
+       13,
+       13,
+       13,
+       14,
+       14,
+       14,
+       14,
+       14,
+       14,
+       14,
+       18,
+       18,
+       18,
+       18,
+       18,
+       18,
+       18,
+       18,
+       18,
+       18
+      ]
+     },
+     {
+      "from": "auth-backend",
+      "to": "backend-test-utils",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "auth-backend",
+      "to": "config",
+      "imports": 5,
+      "files": 5,
+      "highlight": false,
+      "series": [
+       5,
+       5,
+       5,
+       5,
+       5,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5
+      ]
+     },
+     {
+      "from": "auth-backend",
+      "to": "errors",
+      "imports": 12,
+      "files": 12,
+      "highlight": false,
+      "series": [
+       10,
+       10,
+       10,
+       10,
+       10,
+       6,
+       6,
+       6,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       11,
+       11,
+       12,
+       12,
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ]
+     },
+     {
+      "from": "auth-backend",
+      "to": "types",
+      "imports": 4,
+      "files": 4,
+      "highlight": false,
+      "series": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4
+      ]
+     },
+     {
+      "from": "backend-app-api",
+      "to": "backend-plugin-api",
+      "imports": 10,
+      "files": 7,
+      "highlight": true,
+      "series": [
+       11,
+       11,
+       11,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       9,
+       9,
+       10,
+       10,
+       10,
+       10
+      ]
+     },
+     {
+      "from": "backend-app-api",
+      "to": "config",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       0,
+       0,
+       0,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "backend-app-api",
+      "to": "connections",
+      "imports": 2,
+      "files": 2,
+      "highlight": true,
+      "series": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "from": "backend-app-api",
+      "to": "errors",
+      "imports": 5,
+      "files": 5,
+      "highlight": false,
+      "series": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       4,
+       4,
+       5,
+       5,
+       5,
+       5
+      ]
+     },
+     {
+      "from": "backend-defaults",
+      "to": "backend-app-api",
+      "imports": 1,
+      "files": 1,
+      "highlight": true,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "backend-defaults",
+      "to": "backend-plugin-api",
+      "imports": 102,
+      "files": 102,
+      "highlight": false,
+      "series": [
+       80,
+       81,
+       85,
+       85,
+       84,
+       84,
+       88,
+       88,
+       88,
+       89,
+       90,
+       90,
+       91,
+       93,
+       93,
+       94,
+       94,
+       95,
+       98,
+       98,
+       97,
+       98,
+       99,
+       100,
+       102
+      ]
+     },
+     {
+      "from": "backend-defaults",
+      "to": "backend-test-utils",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "backend-defaults",
+      "to": "config",
+      "imports": 28,
+      "files": 28,
+      "highlight": false,
+      "series": [
+       18,
+       20,
+       20,
+       20,
+       20,
+       20,
+       20,
+       25,
+       25,
+       25,
+       24,
+       24,
+       24,
+       26,
+       28,
+       27,
+       27,
+       27,
+       27,
+       27,
+       27,
+       28,
+       28,
+       28,
+       28
+      ]
+     },
+     {
+      "from": "backend-defaults",
+      "to": "errors",
+      "imports": 38,
+      "files": 38,
+      "highlight": false,
+      "series": [
+       31,
+       32,
+       33,
+       34,
+       34,
+       37,
+       39,
+       39,
+       39,
+       39,
+       39,
+       39,
+       39,
+       39,
+       39,
+       38,
+       38,
+       38,
+       38,
+       38,
+       38,
+       37,
+       37,
+       37,
+       38
+      ]
+     },
+     {
+      "from": "backend-defaults",
+      "to": "types",
+      "imports": 24,
+      "files": 24,
+      "highlight": false,
+      "series": [
+       15,
+       17,
+       19,
+       19,
+       19,
+       20,
+       21,
+       22,
+       22,
+       21,
+       23,
+       23,
+       23,
+       23,
+       23,
+       23,
+       23,
+       23,
+       23,
+       23,
+       23,
+       23,
+       24,
+       24,
+       24
+      ]
+     },
+     {
+      "from": "backend-plugin-api",
+      "to": "config",
+      "imports": 2,
+      "files": 2,
+      "highlight": false,
+      "series": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "from": "backend-plugin-api",
+      "to": "connections",
+      "imports": 1,
+      "files": 1,
+      "highlight": true,
+      "series": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "backend-plugin-api",
+      "to": "errors",
+      "imports": 2,
+      "files": 2,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "from": "backend-plugin-api",
+      "to": "types",
+      "imports": 7,
+      "files": 7,
+      "highlight": false,
+      "series": [
+       5,
+       5,
+       6,
+       6,
+       6,
+       6,
+       7,
+       8,
+       8,
+       8,
+       8,
+       8,
+       8,
+       8,
+       8,
+       8,
+       8,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7
+      ]
+     },
+     {
+      "from": "backend-test-utils",
+      "to": "backend-app-api",
+      "imports": 2,
+      "files": 2,
+      "highlight": false,
+      "series": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "from": "backend-test-utils",
+      "to": "backend-plugin-api",
+      "imports": 16,
+      "files": 15,
+      "highlight": false,
+      "series": [
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       15,
+       15,
+       16,
+       16,
+       16,
+       16,
+       16,
+       16,
+       15,
+       15,
+       15,
+       16,
+       16,
+       16,
+       16,
+       16,
+       16,
+       16
+      ]
+     },
+     {
+      "from": "backend-test-utils",
+      "to": "config",
+      "imports": 2,
+      "files": 2,
+      "highlight": false,
+      "series": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "from": "backend-test-utils",
+      "to": "errors",
+      "imports": 6,
+      "files": 6,
+      "highlight": false,
+      "series": [
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       7,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6
+      ]
+     },
+     {
+      "from": "backend-test-utils",
+      "to": "types",
+      "imports": 5,
+      "files": 5,
+      "highlight": false,
+      "series": [
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       4,
+       4,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5,
+       5
+      ]
+     },
+     {
+      "from": "catalog-backend",
+      "to": "backend-defaults",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "catalog-backend",
+      "to": "backend-plugin-api",
+      "imports": 30,
+      "files": 30,
+      "highlight": false,
+      "series": [
+       28,
+       29,
+       30,
+       31,
+       31,
+       29,
+       29,
+       29,
+       29,
+       29,
+       29,
+       29,
+       29,
+       29,
+       30,
+       31,
+       31,
+       32,
+       33,
+       33,
+       33,
+       33,
+       30,
+       30,
+       30
+      ]
+     },
+     {
+      "from": "catalog-backend",
+      "to": "backend-test-utils",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "catalog-backend",
+      "to": "config",
+      "imports": 9,
+      "files": 9,
+      "highlight": false,
+      "series": [
+       10,
+       10,
+       11,
+       12,
+       12,
+       10,
+       10,
+       9,
+       9,
+       9,
+       10,
+       10,
+       10,
+       10,
+       10,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       9,
+       9,
+       9
+      ]
+     },
+     {
+      "from": "catalog-backend",
+      "to": "errors",
+      "imports": 43,
+      "files": 43,
+      "highlight": false,
+      "series": [
+       31,
+       32,
+       32,
+       32,
+       32,
+       32,
+       32,
+       33,
+       33,
+       33,
+       34,
+       34,
+       34,
+       36,
+       37,
+       41,
+       41,
+       41,
+       42,
+       42,
+       42,
+       43,
+       42,
+       43,
+       43
+      ]
+     },
+     {
+      "from": "catalog-backend",
+      "to": "types",
+      "imports": 13,
+      "files": 13,
+      "highlight": false,
+      "series": [
+       10,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       12,
+       12,
+       13,
+       13,
+       13,
+       13,
+       13,
+       13,
+       13,
+       13
+      ]
+     },
+     {
+      "from": "config",
+      "to": "errors",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "config",
+      "to": "types",
+      "imports": 4,
+      "files": 4,
+      "highlight": false,
+      "series": [
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4
+      ]
+     },
+     {
+      "from": "connections",
+      "to": "config",
+      "imports": 2,
+      "files": 2,
+      "highlight": false,
+      "series": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "from": "connections",
+      "to": "errors",
+      "imports": 5,
+      "files": 5,
+      "highlight": false,
+      "series": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       1,
+       4,
+       4,
+       4,
+       5
+      ]
+     },
+     {
+      "from": "connections",
+      "to": "types",
+      "imports": 5,
+      "files": 5,
+      "highlight": false,
+      "series": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       2,
+       2,
+       4,
+       5,
+       5,
+       5
+      ]
+     },
+     {
+      "from": "errors",
+      "to": "types",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "scaffolder-backend",
+      "to": "backend-defaults",
+      "imports": 1,
+      "files": 1,
+      "highlight": false,
+      "series": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "scaffolder-backend",
+      "to": "backend-plugin-api",
+      "imports": 28,
+      "files": 28,
+      "highlight": false,
+      "series": [
+       20,
+       20,
+       21,
+       21,
+       22,
+       26,
+       26,
+       24,
+       24,
+       24,
+       24,
+       26,
+       26,
+       26,
+       27,
+       27,
+       29,
+       29,
+       29,
+       29,
+       28,
+       28,
+       28,
+       28,
+       28
+      ]
+     },
+     {
+      "from": "scaffolder-backend",
+      "to": "config",
+      "imports": 10,
+      "files": 10,
+      "highlight": false,
+      "series": [
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       5,
+       5,
+       6,
+       6,
+       6,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       10,
+       10,
+       10,
+       10
+      ]
+     },
+     {
+      "from": "scaffolder-backend",
+      "to": "errors",
+      "imports": 17,
+      "files": 17,
+      "highlight": false,
+      "series": [
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       11,
+       12,
+       12,
+       12,
+       12,
+       12,
+       14,
+       14,
+       14,
+       17
+      ]
+     },
+     {
+      "from": "scaffolder-backend",
+      "to": "types",
+      "imports": 17,
+      "files": 17,
+      "highlight": false,
+      "series": [
+       13,
+       13,
+       13,
+       13,
+       14,
+       14,
+       13,
+       13,
+       13,
+       14,
+       14,
+       15,
+       16,
+       16,
+       16,
+       16,
+       18,
+       18,
+       18,
+       18,
+       17,
+       17,
+       17,
+       17,
+       17
+      ]
+     }
+    ],
+    "removed": [
+     {
+      "from": "backend-app-api",
+      "to": "backend-defaults",
+      "highlight": false,
+      "series": [
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "from": "connections",
+      "to": "backend-plugin-api",
+      "highlight": false,
+      "series": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "file_graph": {
+    "nodes": [
+     {
+      "id": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+      "module": "backend-app-api",
+      "loc": 326,
+      "highlight": true
+     },
+     {
+      "id": "packages/backend-plugin-api/src/services/system/types.ts",
+      "module": "backend-plugin-api",
+      "loc": 205,
+      "highlight": true
+     },
+     {
+      "id": "packages/backend-app-api/src/wiring/validateBackendFeature.ts",
+      "module": "backend-app-api",
+      "loc": 274,
+      "highlight": true
+     },
+     {
+      "id": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "module": "backend-app-api",
+      "loc": 751,
+      "highlight": true
+     },
+     {
+      "id": "packages/backend-plugin-api/src/wiring/types.ts",
+      "module": "backend-plugin-api",
+      "loc": 138,
+      "highlight": true
+     },
+     {
+      "id": "packages/connections/src/index.ts",
+      "module": "connections",
+      "loc": 9,
+      "highlight": true
+     },
+     {
+      "id": "packages/backend-app-api/src/wiring/withDeclaredConnections.ts",
+      "module": "backend-app-api",
+      "loc": 23,
+      "highlight": true
+     },
+     {
+      "id": "packages/backend-defaults/src/CreateBackend.ts",
+      "module": "backend-defaults",
+      "loc": 69,
+      "highlight": true
+     },
+     {
+      "id": "packages/backend-app-api/src/index.ts",
+      "module": "backend-app-api",
+      "loc": 1,
+      "highlight": true
+     },
+     {
+      "id": "packages/backend-plugin-api/src/alpha/refs.ts",
+      "module": "backend-plugin-api",
+      "loc": 27,
+      "highlight": true
+     },
+     {
+      "id": "packages/backend-app-api/src/lib/DependencyGraph.ts",
+      "module": "backend-app-api",
+      "loc": 187,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-app-api/src/wiring/BackendStartupError.ts",
+      "module": "backend-app-api",
+      "loc": 37,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-app-api/src/wiring/BackstageBackend.ts",
+      "module": "backend-app-api",
+      "loc": 34,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-app-api/src/wiring/createAllowBootFailurePredicate.ts",
+      "module": "backend-app-api",
+      "loc": 57,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-app-api/src/wiring/createInitializationResultCollector.ts",
+      "module": "backend-app-api",
+      "loc": 208,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-app-api/src/wiring/createSpecializedBackend.ts",
+      "module": "backend-app-api",
+      "loc": 30,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-app-api/src/wiring/helpers.ts",
+      "module": "backend-app-api",
+      "loc": 9,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-app-api/src/wiring/index.ts",
+      "module": "backend-app-api",
+      "loc": 11,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-app-api/src/wiring/types.ts",
+      "module": "backend-app-api",
+      "loc": 57,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/actions/DefaultActionsService.ts",
+      "module": "backend-defaults",
+      "loc": 213,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/actions/actionsServiceFactory.ts",
+      "module": "backend-defaults",
+      "loc": 20,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/actions/index.ts",
+      "module": "backend-defaults",
+      "loc": 1,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/DefaultActionsRegistryService.ts",
+      "module": "backend-defaults",
+      "loc": 275,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/actionFilters.ts",
+      "module": "backend-defaults",
+      "loc": 78,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/actionsRegistryServiceFactory.ts",
+      "module": "backend-defaults",
+      "loc": 41,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/index.ts",
+      "module": "backend-defaults",
+      "loc": 1,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/connections/connectionsServiceFactory.ts",
+      "module": "backend-defaults",
+      "loc": 22,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/instanceMetadata/instanceMetadataServiceFactory.ts",
+      "module": "backend-defaults",
+      "loc": 49,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/metrics/DefaultMetricsService.ts",
+      "module": "backend-defaults",
+      "loc": 77,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/metrics/index.ts",
+      "module": "backend-defaults",
+      "loc": 1,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/metrics/metricsServiceFactory.ts",
+      "module": "backend-defaults",
+      "loc": 24,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/tracing/DefaultTracingService.ts",
+      "module": "backend-defaults",
+      "loc": 199,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/tracing/index.ts",
+      "module": "backend-defaults",
+      "loc": 1,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/entrypoints/tracing/tracingServiceFactory.ts",
+      "module": "backend-defaults",
+      "loc": 34,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-defaults/src/alpha/index.ts",
+      "module": "backend-defaults",
+      "loc": 5,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-internal/src/index.ts",
+      "module": "backend-internal",
+      "loc": 2,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-internal/src/wiring/OpaqueExtensionPointFactoryMiddleware.ts",
+      "module": "backend-internal",
+      "loc": 12,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-internal/src/wiring/helpers.ts",
+      "module": "backend-internal",
+      "loc": 30,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-internal/src/wiring/index.ts",
+      "module": "backend-internal",
+      "loc": 2,
+      "highlight": false
+     },
+     {
+      "id": "packages/backend-plugin-api/src/alpha/ActionsRegistryService.ts",
+      "module": "backend-plugin-api",
+      "loc": 69,
+      "highlight": false
+     }
+    ],
+    "edges": [
+     {
+      "from": "packages/backend-app-api/src/index.ts",
+      "to": "packages/backend-app-api/src/wiring/index.ts",
+      "line": 23,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/backend-plugin-api/src/wiring/types.ts",
+      "line": 42,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/backend-app-api/src/lib/DependencyGraph.ts",
+      "line": 44,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/backend-app-api/src/wiring/BackendStartupError.ts",
+      "line": 50,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+      "line": 45,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/backend-app-api/src/wiring/createAllowBootFailurePredicate.ts",
+      "line": 51,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/backend-app-api/src/wiring/createInitializationResultCollector.ts",
+      "line": 46,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/backend-app-api/src/wiring/helpers.ts",
+      "line": 47,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/backend-app-api/src/wiring/types.ts",
+      "line": 32,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/backend-app-api/src/wiring/validateBackendFeature.ts",
+      "line": 65,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/backend-app-api/src/wiring/withDeclaredConnections.ts",
+      "line": 55,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/connections/src/index.ts",
+      "line": 52,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "to": "packages/backend-internal/src/index.ts",
+      "line": 36,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackendStartupError.ts",
+      "to": "packages/backend-app-api/src/wiring/types.ts",
+      "line": 18,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackstageBackend.ts",
+      "to": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+      "line": 19,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackstageBackend.ts",
+      "to": "packages/backend-app-api/src/wiring/types.ts",
+      "line": 24,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/BackstageBackend.ts",
+      "to": "packages/backend-internal/src/index.ts",
+      "line": 18,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+      "to": "packages/backend-plugin-api/src/services/system/types.ts",
+      "line": 26,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+      "to": "packages/backend-app-api/src/lib/DependencyGraph.ts",
+      "line": 27,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+      "to": "packages/backend-app-api/src/wiring/validateBackendFeature.ts",
+      "line": 34,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/createInitializationResultCollector.ts",
+      "to": "packages/backend-app-api/src/wiring/createAllowBootFailurePredicate.ts",
+      "line": 18,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/createInitializationResultCollector.ts",
+      "to": "packages/backend-app-api/src/wiring/types.ts",
+      "line": 23,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/createSpecializedBackend.ts",
+      "to": "packages/backend-app-api/src/wiring/BackstageBackend.ts",
+      "line": 18,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/createSpecializedBackend.ts",
+      "to": "packages/backend-app-api/src/wiring/types.ts",
+      "line": 19,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/index.ts",
+      "to": "packages/backend-app-api/src/wiring/BackendStartupError.ts",
+      "line": 27,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/index.ts",
+      "to": "packages/backend-app-api/src/wiring/createSpecializedBackend.ts",
+      "line": 26,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/index.ts",
+      "to": "packages/backend-app-api/src/wiring/types.ts",
+      "line": 24,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/types.ts",
+      "to": "packages/backend-internal/src/index.ts",
+      "line": 23,
+      "cross": true,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/validateBackendFeature.ts",
+      "to": "packages/backend-plugin-api/src/services/system/types.ts",
+      "line": 25,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/validateBackendFeature.ts",
+      "to": "packages/backend-plugin-api/src/wiring/types.ts",
+      "line": 23,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "packages/backend-app-api/src/wiring/withDeclaredConnections.ts",
+      "to": "packages/connections/src/index.ts",
+      "line": 17,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "packages/backend-defaults/src/CreateBackend.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/instanceMetadata/instanceMetadataServiceFactory.ts",
+      "line": 47,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/CreateBackend.ts",
+      "to": "packages/backend-app-api/src/index.ts",
+      "line": 17,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/entrypoints/actions/actionsServiceFactory.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/actions/DefaultActionsService.ts",
+      "line": 18,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/entrypoints/actions/index.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/actions/actionsServiceFactory.ts",
+      "line": 16,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/DefaultActionsRegistryService.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/actionFilters.ts",
+      "line": 38,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/actionsRegistryServiceFactory.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/DefaultActionsRegistryService.ts",
+      "line": 21,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/index.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/actionsRegistryServiceFactory.ts",
+      "line": 16,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/entrypoints/metrics/index.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/metrics/metricsServiceFactory.ts",
+      "line": 16,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/entrypoints/metrics/metricsServiceFactory.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/metrics/DefaultMetricsService.ts",
+      "line": 22,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/entrypoints/tracing/index.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/tracing/tracingServiceFactory.ts",
+      "line": 16,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/entrypoints/tracing/tracingServiceFactory.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/tracing/DefaultTracingService.ts",
+      "line": 22,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/index.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/actions/index.ts",
+      "line": 18,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/index.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/actionsRegistry/index.ts",
+      "line": 17,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/index.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/connections/connectionsServiceFactory.ts",
+      "line": 21,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/index.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/metrics/index.ts",
+      "line": 19,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-defaults/src/alpha/index.ts",
+      "to": "packages/backend-defaults/src/alpha/entrypoints/tracing/index.ts",
+      "line": 20,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-internal/src/index.ts",
+      "to": "packages/backend-internal/src/wiring/index.ts",
+      "line": 17,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-internal/src/wiring/index.ts",
+      "to": "packages/backend-internal/src/wiring/OpaqueExtensionPointFactoryMiddleware.ts",
+      "line": 18,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-internal/src/wiring/index.ts",
+      "to": "packages/backend-internal/src/wiring/helpers.ts",
+      "line": 17,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-plugin-api/src/alpha/refs.ts",
+      "to": "packages/backend-plugin-api/src/alpha/ActionsRegistryService.ts",
+      "line": 57,
+      "cross": false,
+      "highlight": false
+     },
+     {
+      "from": "packages/backend-plugin-api/src/alpha/refs.ts",
+      "to": "packages/connections/src/index.ts",
+      "line": 26,
+      "cross": true,
+      "highlight": true
+     },
+     {
+      "from": "packages/backend-plugin-api/src/wiring/types.ts",
+      "to": "packages/backend-plugin-api/src/services/system/types.ts",
+      "line": 17,
+      "cross": false,
+      "highlight": false
+     }
+    ]
+   }
+  }
+ ],
  "domains": [
   {
    "id": 0,
@@ -108,10 +4203,6 @@
      "share": 0.017
     },
     {
-     "module": "app",
-     "share": 0.008
-    },
-    {
      "module": "api-docs",
      "share": 0.004
     },
@@ -125,6 +4216,10 @@
     },
     {
      "module": "app-defaults",
+     "share": 0.004
+    },
+    {
+     "module": "app-example-plugin",
      "share": 0.004
     }
    ],
@@ -617,7 +4712,7 @@
      "share": 0.033
     },
     {
-     "module": "src",
+     "module": "packages/app/src",
      "share": 0.011
     }
    ],
@@ -1108,5 +5203,488 @@
    ],
    "entities": []
   }
- ]
+ ],
+ "overview": {
+  "nodes": [
+   {
+    "id": "docs-ui",
+    "files": 232,
+    "loc": 18344,
+    "issues": []
+   },
+   {
+    "id": "ui",
+    "files": 268,
+    "loc": 14920,
+    "issues": []
+   },
+   {
+    "id": "catalog-backend",
+    "files": 171,
+    "loc": 14877,
+    "issues": []
+   },
+   {
+    "id": "backend-defaults",
+    "files": 169,
+    "loc": 14680,
+    "issues": [
+     "scattered-2"
+    ]
+   },
+   {
+    "id": "scaffolder",
+    "files": 177,
+    "loc": 14032,
+    "issues": []
+   },
+   {
+    "id": "core-components",
+    "files": 187,
+    "loc": 12590,
+    "issues": []
+   },
+   {
+    "id": "catalog",
+    "files": 139,
+    "loc": 8771,
+    "issues": []
+   },
+   {
+    "id": "scaffolder-backend",
+    "files": 92,
+    "loc": 8475,
+    "issues": []
+   },
+   {
+    "id": "catalog-react",
+    "files": 133,
+    "loc": 7514,
+    "issues": []
+   },
+   {
+    "id": "kubernetes-react",
+    "files": 137,
+    "loc": 6781,
+    "issues": []
+   },
+   {
+    "id": "catalog-backend-module-gitlab",
+    "files": 18,
+    "loc": 6584,
+    "issues": []
+   },
+   {
+    "id": "scaffolder-backend-module-github",
+    "files": 38,
+    "loc": 6431,
+    "issues": []
+   },
+   {
+    "id": "techdocs",
+    "files": 112,
+    "loc": 5985,
+    "issues": []
+   },
+   {
+    "id": "core-app-api",
+    "files": 124,
+    "loc": 5844,
+    "issues": []
+   },
+   {
+    "id": "frontend-plugin-api",
+    "files": 103,
+    "loc": 5826,
+    "issues": []
+   },
+   {
+    "id": "scaffolder-react",
+    "files": 138,
+    "loc": 5785,
+    "issues": []
+   },
+   {
+    "id": "scaffolder-backend-module-gitlab",
+    "files": 34,
+    "loc": 5425,
+    "issues": []
+   },
+   {
+    "id": "cli-module-build",
+    "files": 58,
+    "loc": 5405,
+    "issues": []
+   },
+   {
+    "id": "repo-tools",
+    "files": 61,
+    "loc": 5280,
+    "issues": []
+   },
+   {
+    "id": "frontend-app-api",
+    "files": 34,
+    "loc": 5043,
+    "issues": []
+   },
+   {
+    "id": "catalog-backend-module-github",
+    "files": 28,
+    "loc": 4972,
+    "issues": []
+   },
+   {
+    "id": "catalog-model",
+    "files": 100,
+    "loc": 4348,
+    "issues": []
+   },
+   {
+    "id": "kubernetes-backend",
+    "files": 46,
+    "loc": 4278,
+    "issues": []
+   },
+   {
+    "id": "techdocs-node",
+    "files": 30,
+    "loc": 4258,
+    "issues": []
+   },
+   {
+    "id": "connections",
+    "files": 39,
+    "loc": 2037,
+    "issues": [
+     "scattered-2"
+    ]
+   },
+   {
+    "id": "backend-test-utils",
+    "files": 48,
+    "loc": 3468,
+    "issues": [
+     "scattered-2"
+    ]
+   },
+   {
+    "id": "backend-plugin-api",
+    "files": 49,
+    "loc": 1815,
+    "issues": [
+     "scattered-2"
+    ]
+   },
+   {
+    "id": "backend-app-api",
+    "files": 15,
+    "loc": 2006,
+    "issues": [
+     "scattered-2"
+    ]
+   }
+  ],
+  "edges": [
+   {
+    "from": "docs-ui",
+    "to": "ui",
+    "imports": 117,
+    "files": 47,
+    "issues": []
+   },
+   {
+    "from": "backend-defaults",
+    "to": "backend-plugin-api",
+    "imports": 102,
+    "files": 102,
+    "issues": []
+   },
+   {
+    "from": "catalog-react",
+    "to": "catalog-model",
+    "imports": 59,
+    "files": 59,
+    "issues": []
+   },
+   {
+    "from": "scaffolder",
+    "to": "scaffolder-react",
+    "imports": 57,
+    "files": 57,
+    "issues": []
+   },
+   {
+    "from": "catalog",
+    "to": "catalog-react",
+    "imports": 45,
+    "files": 45,
+    "issues": []
+   },
+   {
+    "from": "catalog-backend",
+    "to": "catalog-model",
+    "imports": 41,
+    "files": 41,
+    "issues": []
+   },
+   {
+    "from": "catalog",
+    "to": "catalog-model",
+    "imports": 39,
+    "files": 39,
+    "issues": []
+   },
+   {
+    "from": "catalog",
+    "to": "core-components",
+    "imports": 34,
+    "files": 34,
+    "issues": []
+   },
+   {
+    "from": "frontend-app-api",
+    "to": "frontend-plugin-api",
+    "imports": 33,
+    "files": 25,
+    "issues": []
+   },
+   {
+    "from": "scaffolder",
+    "to": "core-components",
+    "imports": 33,
+    "files": 33,
+    "issues": []
+   },
+   {
+    "from": "catalog-backend",
+    "to": "backend-plugin-api",
+    "imports": 30,
+    "files": 30,
+    "issues": []
+   },
+   {
+    "from": "kubernetes-react",
+    "to": "core-components",
+    "imports": 30,
+    "files": 30,
+    "issues": []
+   },
+   {
+    "from": "scaffolder-backend",
+    "to": "backend-plugin-api",
+    "imports": 28,
+    "files": 28,
+    "issues": []
+   },
+   {
+    "from": "techdocs",
+    "to": "catalog-model",
+    "imports": 27,
+    "files": 27,
+    "issues": []
+   },
+   {
+    "from": "scaffolder-react",
+    "to": "ui",
+    "imports": 23,
+    "files": 23,
+    "issues": []
+   },
+   {
+    "from": "techdocs",
+    "to": "core-components",
+    "imports": 23,
+    "files": 23,
+    "issues": []
+   },
+   {
+    "from": "scaffolder",
+    "to": "ui",
+    "imports": 21,
+    "files": 21,
+    "issues": []
+   },
+   {
+    "from": "techdocs",
+    "to": "catalog-react",
+    "imports": 20,
+    "files": 20,
+    "issues": []
+   },
+   {
+    "from": "scaffolder-react",
+    "to": "core-components",
+    "imports": 19,
+    "files": 19,
+    "issues": []
+   },
+   {
+    "from": "kubernetes-backend",
+    "to": "backend-plugin-api",
+    "imports": 18,
+    "files": 18,
+    "issues": []
+   },
+   {
+    "from": "catalog-react",
+    "to": "core-components",
+    "imports": 17,
+    "files": 17,
+    "issues": []
+   },
+   {
+    "from": "scaffolder",
+    "to": "catalog-react",
+    "imports": 17,
+    "files": 17,
+    "issues": []
+   },
+   {
+    "from": "techdocs-node",
+    "to": "backend-plugin-api",
+    "imports": 17,
+    "files": 17,
+    "issues": []
+   },
+   {
+    "from": "backend-test-utils",
+    "to": "backend-plugin-api",
+    "imports": 16,
+    "files": 15,
+    "issues": []
+   },
+   {
+    "from": "catalog-react",
+    "to": "frontend-plugin-api",
+    "imports": 16,
+    "files": 16,
+    "issues": []
+   },
+   {
+    "from": "catalog",
+    "to": "frontend-plugin-api",
+    "imports": 15,
+    "files": 15,
+    "issues": []
+   },
+   {
+    "from": "scaffolder",
+    "to": "catalog-model",
+    "imports": 15,
+    "files": 15,
+    "issues": []
+   },
+   {
+    "from": "scaffolder",
+    "to": "frontend-plugin-api",
+    "imports": 15,
+    "files": 15,
+    "issues": []
+   },
+   {
+    "from": "scaffolder-react",
+    "to": "frontend-plugin-api",
+    "imports": 15,
+    "files": 15,
+    "issues": []
+   },
+   {
+    "from": "techdocs-node",
+    "to": "catalog-model",
+    "imports": 15,
+    "files": 15,
+    "issues": []
+   },
+   {
+    "from": "catalog-backend-module-github",
+    "to": "backend-plugin-api",
+    "imports": 14,
+    "files": 14,
+    "issues": []
+   },
+   {
+    "from": "backend-app-api",
+    "to": "backend-plugin-api",
+    "imports": 10,
+    "files": 7,
+    "issues": [
+     "scattered-2"
+    ]
+   },
+   {
+    "from": "catalog-backend-module-gitlab",
+    "to": "backend-plugin-api",
+    "imports": 9,
+    "files": 9,
+    "issues": []
+   },
+   {
+    "from": "scaffolder-backend-module-github",
+    "to": "backend-plugin-api",
+    "imports": 5,
+    "files": 5,
+    "issues": []
+   },
+   {
+    "from": "repo-tools",
+    "to": "backend-plugin-api",
+    "imports": 4,
+    "files": 4,
+    "issues": []
+   },
+   {
+    "from": "scaffolder-backend-module-gitlab",
+    "to": "backend-plugin-api",
+    "imports": 4,
+    "files": 4,
+    "issues": []
+   },
+   {
+    "from": "core-app-api",
+    "to": "ui",
+    "imports": 3,
+    "files": 3,
+    "issues": []
+   },
+   {
+    "from": "backend-app-api",
+    "to": "connections",
+    "imports": 2,
+    "files": 2,
+    "issues": [
+     "scattered-2"
+    ]
+   },
+   {
+    "from": "backend-defaults",
+    "to": "backend-app-api",
+    "imports": 1,
+    "files": 1,
+    "issues": [
+     "scattered-2"
+    ]
+   },
+   {
+    "from": "backend-plugin-api",
+    "to": "connections",
+    "imports": 1,
+    "files": 1,
+    "issues": [
+     "scattered-2"
+    ]
+   }
+  ],
+  "covered": {
+   "modules": 28,
+   "files": 2780,
+   "loc": 205774
+  },
+  "total": {
+   "modules": 260,
+   "files": 5560,
+   "loc": 356947,
+   "links": 67
+  }
+ }
 }

@@ -1,0 +1,76 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Adapter/Feature/CommandHandler/AddFeatureHandler.php",
+    "line": 20,
+    "quote": "class AddFeatureHandler extends AbstractObjectModelHandler implements AddFeatureHandlerInterface",
+    "shows": "The Adapter class implements a Domain interface. This is the expected direction."
+   },
+   {
+    "file": "src/Adapter/Feature/CommandHandler/AddFeatureHandler.php",
+    "line": 43,
+    "quote": "return new FeatureId((int) $feature->id);",
+    "shows": "The Adapter builds the Domain ID value object from the legacy object."
+   },
+   {
+    "file": "src/Adapter/Feature/Repository/FeatureRepository.php",
+    "line": 66,
+    "quote": "$this->addObjectModelToShops($feature, $associatedShopIds, CannotAddFeatureException::class);",
+    "shows": "The Adapter repository throws Domain exceptions."
+   },
+   {
+    "file": "src/Adapter/Feature/QueryHandler/GetFeatureForEditingHandler.php",
+    "line": 20,
+    "quote": "final class GetFeatureForEditingHandler implements GetFeatureForEditingHandlerInterface",
+    "shows": "Query handlers also implement Domain interfaces."
+   }
+  ],
+  "reason": "The Adapter handlers implement Domain interfaces and use Domain exceptions and IDs. No Domain/Feature code imports the Adapter, so the layering holds. The Product use is small and limited to ID value objects.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Feature Domain and Adapter split follows the normal layering",
+  "explanation": "Adapter/Feature implements the handler interfaces and uses the exceptions and ID value objects of Domain/Feature. This is the planned direction. Domain/Product uses two Feature ID value objects to link products to features. This is normal.",
+  "suggested_fix": "Keep the structure; make no change to Adapter/Feature or Domain/Product imports.",
+  "analysis": {
+   "summary": "Adapter/Feature holds the implementation of the Feature use cases. Domain/Feature holds the interfaces, commands, queries, exceptions and ID value objects. Adapter/Feature imports Domain/Feature in 37 statements. Domain/Product imports only FeatureId and FeatureValueId. The direction is correct and the split is by design.",
+   "expected_direction": "Adapter/Feature depends on Domain/Feature. Domain/Feature must not depend on Adapter/Feature. Domain/Product may use the Feature ID value objects to refer to features.",
+   "targets": [
+    {
+     "target": "FeatureId",
+     "assessment": "inherent_to_design",
+     "reason": "Adapter handlers and the repository use it as the typed ID. Domain/Product uses it in ProductFeatureValue and CombinationFeatureValue.",
+     "change": "Keep it, because a shared ID value object is the normal way to link domains."
+    },
+    {
+     "target": "FeatureValueId",
+     "assessment": "inherent_to_design",
+     "reason": "Adapter handlers return it. Domain/Product uses it in the SetProductFeatureValues and SetCombinationFeatureValues handler interfaces.",
+     "change": "Keep it, because products must refer to feature values by ID."
+    },
+    {
+     "target": "AddFeatureHandlerInterface",
+     "assessment": "inherent_to_design",
+     "reason": "AddFeatureHandler implements it. This is the port and adapter pattern.",
+     "change": "Keep it, because the Adapter must implement the Domain interface."
+    },
+    {
+     "target": "FeatureNotFoundException",
+     "assessment": "inherent_to_design",
+     "reason": "The Adapter repository and query handler throw it. The Domain defines the error.",
+     "change": "Keep it, because the Domain owns its exceptions."
+    }
+   ],
+   "start_with": "src/Core/Domain/Feature/ValueObject/FeatureId.php",
+   "steps": [
+    "Keep Domain/Feature interfaces and exceptions where they are.",
+    "Keep Adapter/Feature handlers implementing the Domain interfaces.",
+    "Keep the FeatureId and FeatureValueId imports in Domain/Product."
+   ],
+   "done_when": "No change is needed. Domain/Feature must still have no import from Adapter/Feature.",
+   "worth_it": "A change would add work and no benefit. The current layering is clear for developers.",
+   "caveats": "The facts do not show co-change history in detail. One unused import, InvalidFeatureValueIdException in FeatureValueRepository, can be removed as a small cleanup."
+  }
+ }
+}

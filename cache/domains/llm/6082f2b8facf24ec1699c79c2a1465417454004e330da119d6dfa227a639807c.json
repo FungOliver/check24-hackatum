@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Managers and protocol modules import each other by design",
+  "explanation": "Protocol code uses managers 61 times, which is the expected direction. The 18 imports from managers to protocol come from login, logout, realm setup and client setup, which must know OIDC and SAML.",
+  "suggested_fix": "Keep the design; if needed, move shared OIDC helpers used by AuthenticationManager and RealmManager behind an interface."
+ }
+}

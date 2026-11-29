@@ -1,0 +1,82 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/director/jDirectorPlayer.java",
+    "line": 7,
+    "quote": "public class jDirectorPlayer extends jUserPlayer {",
+    "shows": "The director model extends the user model, so the link to model/user is inheritance."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/director/jDirectorPlayer.java",
+    "line": 11,
+    "quote": "public jDirectorPlayer(Player p) {",
+    "shows": "The model copies data from the Player entity; the model depends on the db layer."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserPlayer.java",
+    "line": 18,
+    "quote": "public jUserPlayer(Player p) {",
+    "shows": "The user model is built from the entity; this is the expected direction."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/db/entities/Player.java",
+    "line": 60,
+    "quote": "private Sex sex;",
+    "shows": "The entity uses a shared enum; the enum does not import the entity."
+   }
+  ],
+  "reason": "The code shows DTO classes that read from the Player entity, and the entity that uses shared enums. The director DTO extends the user DTO, which is a normal inheritance link.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Player code across db, enums and model modules follows normal layering",
+  "explanation": "The Player entity uses the enums Sex and Language. The model classes use Player and extend the user models. All imports go from outer layers to inner layers. No import goes against the layering.",
+  "suggested_fix": "Keep the structure; optionally group the player classes in one package if the team wants this.",
+  "analysis": {
+   "summary": "The Player entity in db uses the enums Sex and Language. The model classes jUserPlayer and jDirectorPlayer read data from Player. jDirectorPlayer extends jUserPlayer. All imports go from outer layers to inner layers. The group is spread over four folders, but no import goes the wrong way.",
+   "expected_direction": "Models depend on db entities, and db entities depend on enums. Director models extend user models. This is the direction in the code.",
+   "targets": [
+    {
+     "target": "Player",
+     "assessment": "inherent_to_design",
+     "reason": "The model classes use Player only in constructors to copy fields into the data object.",
+     "change": "Keep it; the model to entity link is the normal mapping."
+    },
+    {
+     "target": "jUserPlayer",
+     "assessment": "inherent_to_design",
+     "reason": "jDirectorPlayer extends jUserPlayer to add the sex field.",
+     "change": "Keep it; the inheritance is the reason for the link."
+    },
+    {
+     "target": "jUserPlayerRegistrationForm",
+     "assessment": "inherent_to_design",
+     "reason": "jDirectorPlayerUpdateForm extends this form to add director fields.",
+     "change": "Keep it; this is normal reuse."
+    },
+    {
+     "target": "Sex",
+     "assessment": "easy_to_move",
+     "reason": "Player and PlayerRepository use Sex as a field and parameter type; the enum has no dependency back.",
+     "change": "Keep it in enums; it is a shared value type."
+    },
+    {
+     "target": "Language",
+     "assessment": "easy_to_move",
+     "reason": "Player uses Language as a field type only.",
+     "change": "Keep it in enums."
+    }
+   ],
+   "start_with": "src/main/java/de/secretj12/turnierplaner/model/director/jDirectorPlayer.java",
+   "steps": [
+    "Decide if the team wants one player package.",
+    "If yes, move Player and the player models only with their tests.",
+    "Keep the enums in the enums package."
+   ],
+   "done_when": "No change is needed. If the team regroups, the imports still go from model to db to enums.",
+   "worth_it": "A regroup gives little gain. The current layering is clear for developers.",
+   "caveats": "The facts show only the import direction and a few reads. They do not show how often the files change together."
+  }
+ }
+}

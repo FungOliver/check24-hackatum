@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "SqlManager adapter handlers implement the SqlManagement domain contracts",
+  "explanation": "The 8 handler files in Adapter/SqlManager import domain commands, queries, exceptions and handler interfaces from Domain/SqlManagement. The domain imports nothing from the adapter. This is the normal direction for an adapter layer.",
+  "suggested_fix": "Keep the structure; if needed, rename the handler folder so it shows that these classes are domain handlers."
+ }
+}

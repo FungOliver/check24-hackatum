@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 75,
+    "comment": "The Framework/Api encoder creates the System class ResponseFields. Move ResponseFields into Framework/Api, then update the import on line 18."
+   }
+  ]
+ }
+}

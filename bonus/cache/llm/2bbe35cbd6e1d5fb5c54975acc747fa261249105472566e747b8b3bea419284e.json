@@ -1,0 +1,35 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 791,
+ "output_tokens": 1388,
+ "cost_usd": 0.001026,
+ "output": {
+  "intent": "feature_workaround",
+  "drift_assessment": "concerning",
+  "summary": "A new mutual cycle links typescript/core and typescript/component, with one net new reference from core to component. The core factory file imports a type from the component shim module, which is erased at runtime, so the coupling is type-level rather than runtime. The likely driver is the human-authored shim commit for v-if/v-else chains, though the excerpts alone don't prove that commit added this import.",
+  "cited_commits": [
+   "1c03d52fad",
+   "f0eab4e604",
+   "94c02dbf25"
+  ],
+  "claims": [
+   {
+    "claim": "The core factory file imports a type from a component-layer shim module.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/core/factory/transform-legacy-block-conditionals.ts",
+    "start": 5,
+    "end": 5,
+    "quote": "import type { LegacyConditionRenderOrderSegment } from 'src/app/component/structure/sw-block-override/shim/legacy-condition-context';"
+   },
+   {
+    "claim": "The file is annotated as owned by the framework package.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/core/factory/transform-legacy-block-conditionals.ts",
+    "start": 2,
+    "end": 2,
+    "quote": "@sw-package framework"
+   }
+  ]
+ }
+}

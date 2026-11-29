@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 57,
+    "comment": "The programming web resource holds the localvc service RepositoryVcsAccessTokenService directly, against the layering. Define a programming interface for the token contract; localvc implements it."
+   }
+  ]
+ }
+}

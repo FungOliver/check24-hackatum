@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared helpers in @n8n/utils are used only by editor-ui",
+  "explanation": "The 9 files in @n8n/utils are generic helpers like is-record and event-bus. editor-ui imports them 90 times, and @n8n/utils imports nothing from editor-ui. This is the normal direction.",
+  "suggested_fix": "Keep the files in @n8n/utils; move a helper to editor-ui only if no other package needs it."
+ }
+}

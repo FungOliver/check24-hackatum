@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 129,
+    "comment": "Line casts to QuizExercise and calls a quiz method, so exercise depends on quiz. Add a generic method on Exercise and remove the cast."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 66,
+    "comment": ""
+   }
+  ]
+ }
+}

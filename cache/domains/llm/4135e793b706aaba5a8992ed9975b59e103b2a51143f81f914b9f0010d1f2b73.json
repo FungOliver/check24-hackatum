@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 440,
+    "comment": "Line 440 uses the localvc class BranchRegexSyntax in programming validation. Move BranchRegexSyntax to the programming module."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 146,
+    "comment": "Line 146 injects localvc's VersionControlService into programming, against the layering. Move the interface to the programming module."
+   }
+  ]
+ }
+}

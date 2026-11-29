@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/services/clienttype/DefaultClientTypeManager.java",
+    "line": 44,
+    "quote": "public class DefaultClientTypeManager implements ClientTypeManager {",
+    "shows": "The implementation depends on the SPI interface, which is the expected direction."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/clienttype/impl/DefaultClientTypeProvider.java",
+    "line": 33,
+    "quote": "public class DefaultClientTypeProvider implements ClientTypeProvider {",
+    "shows": "The default provider implements the SPI interface."
+   },
+   {
+    "file": "server-spi-private/src/main/java/org/keycloak/client/clienttype/ClientTypeProvider.java",
+    "line": 22,
+    "quote": "import org.keycloak.representations.idm.ClientTypeRepresentation;",
+    "shows": "The SPI uses a core data class, which is the normal direction."
+   },
+   {
+    "file": "server-spi-private/src/main/java/org/keycloak/client/clienttype/ClientTypeManager.java",
+    "line": 25,
+    "quote": "import org.keycloak.representations.idm.ClientTypesRepresentation;",
+    "shows": "The SPI imports only core representations, not the implementation."
+   }
+  ],
+  "reason": "The code shows Default* classes implement the SPI interfaces. The SPI interfaces import only the core representations. No import runs against the layering.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Client type feature spans SPI, services and core by design",
+  "explanation": "The SPI interfaces are in server-spi-private. The default implementations are in the services clienttype package. The data classes are in core. Imports run from implementation to interface to data class, which is normal layering for a provider feature.",
+  "suggested_fix": "Keep the layout; optionally add a short note that the client type feature spans three modules.",
+  "analysis": {
+   "summary": "The client type feature uses three modules. The server-spi-private module holds the SPI interfaces such as ClientTypeManager and ClientTypeProvider. The clienttype code in services implements them. The core module holds the representation classes. Imports run from implementation to SPI to data, so the layering is correct.",
+   "expected_direction": "The implementation (clienttype) depends on the SPI (server-spi-private). Both depend on the representations in core. Nothing in core or the SPI imports the implementation.",
+   "targets": [
+    {
+     "target": "ClientType",
+     "assessment": "inherent_to_design",
+     "reason": "DefaultClientTypeManager and TypeAwareClientModelDelegate use ClientType as the SPI type they return and hold.",
+     "change": "Keep it in server-spi-private."
+    },
+    {
+     "target": "ClientTypeProvider",
+     "assessment": "inherent_to_design",
+     "reason": "DefaultClientTypeProvider implements it and DefaultClientTypeManager looks it up from the session.",
+     "change": "Keep it, because it is the SPI contract."
+    },
+    {
+     "target": "ClientTypeRepresentation",
+     "assessment": "inherent_to_design",
+     "reason": "It is the shared data class used by the SPI and by the implementation to read the global types.",
+     "change": "Keep it in core, because it is a published representation."
+    },
+    {
+     "target": "ClientTypeException",
+     "assessment": "inherent_to_design",
+     "reason": "The implementation throws it through its Message enum for load failures.",
+     "change": "Keep it with the SPI."
+    }
+   ],
+   "start_with": "server-spi-private/src/main/java/org/keycloak/client/clienttype/ClientTypeManager.java",
+   "steps": [
+    "Keep the SPI interfaces in server-spi-private.",
+    "Keep the Default* classes in the services clienttype package.",
+    "Keep the representation classes in core.",
+    "Optionally add a short package note that names the three modules."
+   ],
+   "done_when": "No change is needed. The feature stays in three modules and no import runs from the SPI or core to the implementation.",
+   "worth_it": "A change gives little benefit. The split follows the normal Keycloak provider pattern, so developers know where to look.",
+   "caveats": "The facts do not show how often these files change together. The group may look scattered only because it follows the provider pattern."
+  }
+ }
+}

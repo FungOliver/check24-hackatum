@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Legacy classes use Adapter/Product price helpers; main direction is expected",
+  "explanation": "Adapter/Product imports classes 118 times, which is the expected layering. The 6 imports back, such as PriceFormatter and PriceCalculator, are few. Legacy code like Cart uses these price helpers.",
+  "suggested_fix": "Optionally move PriceFormatter and PriceCalculator out of Adapter/Product, or call them through an interface, to remove the cycle."
+ }
+}

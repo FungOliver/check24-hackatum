@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Quiz data export service sits in admin but depends only on quiz",
+  "explanation": "DataExportQuizExerciseCreationService is in the admin module. It imports 13 quiz classes, and QuizExerciseWithSubmissionsExportService in quiz imports it back. The service belongs to the quiz domain.",
+  "suggested_fix": "Move DataExportQuizExerciseCreationService from the admin module to the quiz module, next to QuizExerciseWithSubmissionsExportService."
+ }
+}

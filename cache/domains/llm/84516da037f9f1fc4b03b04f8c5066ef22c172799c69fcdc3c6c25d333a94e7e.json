@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Protocol code calls client policy hooks, and policies read protocol data",
+  "explanation": "Protocol endpoints must call client policy checks with context objects, such as AuthorizationRequestContext. Policy executors must read protocol types, such as TokenManager. Both directions follow from the design of this feature.",
+  "suggested_fix": "Keep the design; if needed, move the shared FapiConstant out of the clientpolicy executor package into a neutral module."
+ }
+}

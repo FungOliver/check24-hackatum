@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 39,
+    "comment": "Line 39 checks for AdminApiSource, an Api class, inside the data layer. Use a neutral source identifier, or move the context source classes to a shared module."
+   }
+  ]
+ }
+}

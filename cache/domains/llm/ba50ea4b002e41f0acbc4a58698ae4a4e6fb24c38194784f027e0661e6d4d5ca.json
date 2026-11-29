@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 70,
+    "comment": "Constructor takes GitService directly, so programming depends on localvc. Add a Git operations interface in programming instead."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 44,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 89,
+    "comment": "Method returns localvc type LocalVCRepositoryUri, but programming owns VcsRepositoryUri. Return VcsRepositoryUri instead."
+   }
+  ]
+ }
+}

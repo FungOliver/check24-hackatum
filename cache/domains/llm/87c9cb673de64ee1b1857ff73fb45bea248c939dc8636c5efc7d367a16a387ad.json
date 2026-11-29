@@ -1,0 +1,91 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/assessment/domain/Result.java",
+    "line": 300,
+    "quote": "if (getSubmission().getParticipation().getExercise() instanceof ProgrammingExercise) {",
+    "shows": "Result checks the exercise type to add a grace period. This is a small type check that polymorphism can replace."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/assessment/domain/Feedback.java",
+    "line": 95,
+    "quote": "private ProgrammingExerciseTestCase testCaseTransient;",
+    "shows": "The generic Feedback entity holds a programming-specific test case. This is a real domain coupling."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/assessment/service/ResultService.java",
+    "line": 157,
+    "quote": "ScaFeedbackRepository scaFeedbackRepository, ProgrammingFeedbackSynthesizerService programmingFeedbackSynthesizerService,",
+    "shows": "ResultService injects programming services directly. This is a service-level dependency against the layering."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/assessment/service/ResultService.java",
+    "line": 154,
+    "quote": "StudentParticipationRepository studentParticipationRepository, ProgrammingExerciseTaskService programmingExerciseTaskService,",
+    "shows": "ResultService also needs ProgrammingExerciseTaskService, one more programming service dependency."
+   }
+  ],
+  "reason": "The code shows a mix. Some imports are small type checks, and others are real service dependencies in ResultService. A shared interface does not fix all of them.",
+  "decision": "revise",
+  "verdict": "unclear",
+  "title": "Assessment code depends on programming classes, against the main direction",
+  "explanation": "Programming uses assessment 186 times, which is the expected direction. The 48 imports from assessment to programming are mixed. Some are small type checks. Others are real service and repository dependencies in ResultService.",
+  "suggested_fix": "Move programming-specific logic out of ResultService and Result into the programming module, called through a hook or event.",
+  "analysis": {
+   "summary": "The assessment module imports programming classes 48 times. Programming imports assessment 186 times, which is the expected direction. In the reverse direction, ResultService, Result and Feedback know programming-specific classes. The two modules form a cycle. This makes each module harder to change alone.",
+   "expected_direction": "Programming should depend on assessment, because programming exercises produce results and feedback. Assessment should not know about programming exercises, test cases or programming services.",
+   "targets": [
+    {
+     "target": "ProgrammingExercise",
+     "assessment": "easy_to_move",
+     "reason": "Result and ExerciseCourseScoreDTO use it only in instanceof checks, for example to add a grace period to the due date.",
+     "change": "Add a method on Exercise that returns the grace period, and remove the instanceof checks."
+    },
+    {
+     "target": "ProgrammingExerciseTestCase",
+     "assessment": "needs_refactoring",
+     "reason": "Feedback and TestCaseFeedback hold a test case field. Programming test cases are part of the feedback data model.",
+     "change": "Store a test case id or a small interface in Feedback, and resolve the test case in programming."
+    },
+    {
+     "target": "ProgrammingFeedbackSynthesizerService",
+     "assessment": "needs_refactoring",
+     "reason": "ResultService, ResultResource and ResultWebsocketService call this service directly. LongFeedbackTextResource uses its static synthetic-id helpers.",
+     "change": "Hide the service behind an assessment-side interface that programming implements."
+    },
+    {
+     "target": "ProgrammingExerciseRepository",
+     "assessment": "needs_refactoring",
+     "reason": "ResultService and AssessmentDashboardService inject the repository directly to read programming exercise data.",
+     "change": "Replace direct use with a published API in programming, or an interface."
+    },
+    {
+     "target": "ProgrammingExerciseStudentParticipation",
+     "assessment": "easy_to_move",
+     "reason": "It is used only in instanceof checks, for the repository URI and the LTI call.",
+     "change": "Use a method on the participation base type instead of the check."
+    },
+    {
+     "target": "ResultDTO",
+     "assessment": "easy_to_move",
+     "reason": "Result imports the programming ResultDTO without any use, so the import is unused.",
+     "change": "Remove the unused import from Result."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/assessment/service/ResultService.java",
+   "steps": [
+    "Remove the unused ResultDTO import from Result.java.",
+    "Replace the instanceof ProgrammingExercise checks in Result with a method on Exercise.",
+    "Define an assessment-side interface for programming feedback synthesis and task lookup.",
+    "Implement the interface in programming and inject it into ResultService as an optional bean.",
+    "Replace ProgrammingExerciseRepository in AssessmentDashboardService with a call to a programming API.",
+    "Check whether Feedback can store a test case id instead of the entity."
+   ],
+   "done_when": "The assessment Java packages no longer import programming service, repository and DTO classes. Only a few entity types remain, if any.",
+   "worth_it": "The cycle between the two modules becomes smaller. Developers can change programming feedback logic without edits in assessment.",
+   "caveats": "Feedback and the test case are linked in the data model, so some domain imports may stay. The frontend imports (assessment dashboard use of programming components) need separate review. I did not read every file."
+  }
+ }
+}
