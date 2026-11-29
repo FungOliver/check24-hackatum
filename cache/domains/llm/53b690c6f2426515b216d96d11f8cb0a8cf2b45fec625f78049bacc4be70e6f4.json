@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Build agent and local CI depend on each other's internals",
+  "explanation": "The buildagent module imports non-public localci classes such as LocalCIException and DistributedDataAccessService (23 imports). The core module also imports localci parser classes. These reverse imports weaken the module boundaries.",
+  "suggested_fix": "Move LocalCIException and DistributedDataAccessService to a shared module, or expose them through a public API, so buildagent does not import localci."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "System state machine entity imports Checkout order transaction collections",
+  "explanation": "The System module imports three Checkout collections in StateMachineStateEntity. Checkout normally depends on System, so this reverse import goes against the layering.",
+  "suggested_fix": "Remove the Checkout collection imports from StateMachineStateEntity."
+ }
+}

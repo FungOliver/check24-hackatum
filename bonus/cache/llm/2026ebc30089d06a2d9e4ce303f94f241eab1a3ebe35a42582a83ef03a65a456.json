@@ -1,0 +1,44 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 3079,
+ "output_tokens": 1846,
+ "cost_usd": 0.00137,
+ "output": {
+  "intent": "modular_extraction",
+  "drift_assessment": "beneficial",
+  "summary": "The SSF transmitter code is in a new module, ssf/transmitter, with 82 files. The metrics show no net-new cycles and no exposed references. Recent commits on these files change SSF event and stream behavior.",
+  "cited_commits": [
+   "0b881862c6",
+   "cf58f2e3b0",
+   "da800c322b",
+   "31ab984a23"
+  ],
+  "claims": [
+   {
+    "claim": "The transmitter event listener imports the core Ssf package from the SSF library.",
+    "snapshot": "after",
+    "file": "ssf/transmitter/src/main/java/org/keycloak/ssf/transmitter/event/SsfTransmitterEventListener.java",
+    "start": 21,
+    "end": 21,
+    "quote": "import org.keycloak.ssf.Ssf;"
+   },
+   {
+    "claim": "The client stream store depends on the transmitter's own provider interface, inside the same module.",
+    "snapshot": "after",
+    "file": "ssf/transmitter/src/main/java/org/keycloak/ssf/transmitter/stream/storage/client/ClientStreamStore.java",
+    "start": 23,
+    "end": 23,
+    "quote": "import org.keycloak.ssf.transmitter.SsfTransmitterProvider;"
+   },
+   {
+    "claim": "The purged user snapshot class uses the shared SSF subject identifier type from the SSF library.",
+    "snapshot": "after",
+    "file": "ssf/transmitter/src/main/java/org/keycloak/ssf/transmitter/subject/PurgedUserSnapshot.java",
+    "start": 23,
+    "end": 23,
+    "quote": "import org.keycloak.ssf.subject.SubjectId;"
+   }
+  ]
+ }
+}

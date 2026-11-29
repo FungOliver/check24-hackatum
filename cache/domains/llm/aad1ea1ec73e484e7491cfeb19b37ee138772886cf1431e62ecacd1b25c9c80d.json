@@ -1,0 +1,64 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Adapter/SqlManager/CommandHandler/AddSqlRequestHandler.php",
+    "line": 24,
+    "quote": "final class AddSqlRequestHandler extends AbstractSqlRequestHandler implements AddSqlRequestHandlerInterface",
+    "shows": "The adapter handler implements a domain interface, which is the intended layering."
+   },
+   {
+    "file": "src/Adapter/SqlManager/QueryHandler/GetDatabaseTablesListHandler.php",
+    "line": 21,
+    "quote": "final class GetDatabaseTablesListHandler implements GetDatabaseTablesListHandlerInterface",
+    "shows": "Query handlers also implement domain contracts."
+   },
+   {
+    "file": "src/Adapter/SqlManager/CommandHandler/DeleteSqlRequestHandler.php",
+    "line": 45,
+    "quote": "throw new CannotDeleteSqlRequestException(sprintf('Could not delete SqlRequest with id %s', var_export($entityId, true)), CannotDeleteSqlRequestException::CANNO",
+    "shows": "The adapter throws domain exceptions, so callers can handle errors without knowing the adapter."
+   }
+  ],
+  "reason": "Every import goes from the adapter to the domain, and the handlers implement domain interfaces. A grep found no Adapter import in the domain folder and no SqlManagement use in Export.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "SqlManager adapter implements SqlManagement domain contracts",
+  "explanation": "The adapter handlers implement domain interfaces and throw domain exceptions. This is the normal direction of layering. The domain does not import the adapter, so no coupling goes against the design.",
+  "suggested_fix": "Keep the structure; make no code change.",
+  "analysis": {
+   "summary": "The Adapter/SqlManager handlers import 34 times from Domain/SqlManagement. They implement its handler interfaces, accept its query objects, return its value objects and throw its exceptions. The domain does not import the adapter. Export has no link to SqlManagement in the code I searched.",
+   "expected_direction": "Adapter depends on Domain. The domain defines the contracts (interfaces, queries, exceptions, value objects), and the adapter implements them with the legacy database code.",
+   "targets": [
+    {
+     "target": "SqlRequestException",
+     "assessment": "inherent_to_design",
+     "reason": "The handlers wrap low-level errors in this domain exception, for example in AddSqlRequestHandler and BulkDeleteSqlRequestHandler.",
+     "change": "Keep it: the adapter must throw domain exceptions."
+    },
+    {
+     "target": "AddSqlRequestHandlerInterface",
+     "assessment": "inherent_to_design",
+     "reason": "AddSqlRequestHandler implements this interface. This is the standard command handler pattern.",
+     "change": "Keep it: the adapter must implement the domain contract."
+    },
+    {
+     "target": "SqlRequestId",
+     "assessment": "inherent_to_design",
+     "reason": "The handlers build this value object from the entity id and return it to callers.",
+     "change": "Keep it: it is the domain result type."
+    }
+   ],
+   "start_with": "src/Adapter/SqlManager/CommandHandler/AddSqlRequestHandler.php",
+   "steps": [
+    "Make no code change to the imports.",
+    "Optionally document that Domain/SqlManagement and Adapter/SqlManager form one feature.",
+    "Check that Domain/SqlManagement never imports from Adapter."
+   ],
+   "done_when": "No change is needed. The domain has no import from Adapter/SqlManager.",
+   "worth_it": "A change would give no gain. The structure already follows the layering.",
+   "caveats": "The facts show only the Adapter to Domain direction. A grep found no link between Export and SqlManagement. The 'scattered' group may come from files that change together."
+  }
+ }
+}

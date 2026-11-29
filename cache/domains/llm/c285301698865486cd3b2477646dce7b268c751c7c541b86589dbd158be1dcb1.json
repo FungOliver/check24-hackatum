@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Framework/Mcp imports System platform concepts for its tools",
+  "explanation": "Framework/Mcp imports System classes such as SalesChannelContext and SystemConfigService, mostly from MCP tool and resource files. These classes are platform concepts that the MCP tools must read, so the coupling is inherent.",
+  "suggested_fix": "Review the imports in OrderStateTool and SystemConfigReadTool only if the coupling grows."
+ }
+}

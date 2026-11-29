@@ -1,0 +1,44 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2582,
+ "output_tokens": 1473,
+ "cost_usd": 0.001111,
+ "output": {
+  "intent": "modular_extraction",
+  "drift_assessment": "beneficial",
+  "summary": "The new module sw-settings-services adds 17 files. The change adds no net-new cycles to the codebase. The module groups service settings code into one isolated place.",
+  "cited_commits": [
+   "b70e3b98c8",
+   "08b5b0de94",
+   "879f35cc03",
+   "7d1258d8f5"
+  ],
+  "claims": [
+   {
+    "claim": "The dashboard banner component is marked deprecated for removal in tag v6.8.0.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-settings-services/component/sw-settings-services-dashboard-banner/index.ts",
+    "start": 5,
+    "end": 5,
+    "quote": "@deprecated tag:v6.8.0 - Will be removed, the services banner is no longer shown on the dashboard."
+   },
+   {
+    "claim": "The service card maps each service state to a status color and label.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-settings-services/component/sw-settings-services-service-card/index.ts",
+    "start": 10,
+    "end": 10,
+    "quote": "const STATUS_BY_STATE: Record<ServiceState, { color: string; label: string }> = {"
+   },
+   {
+    "claim": "The permissions composable exposes a reload wrapper that is only for testing.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-settings-services/composables/permissions.ts",
+    "start": 19,
+    "end": 19,
+    "quote": "For testing only."
+   }
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "SAML code is split into core, API and protocol modules in a normal layered way",
+  "explanation": "The imports go one way: protocol uses saml-core, and both use saml-core-api. This is a normal split of SAML types, builders and server code. No import goes against this layering.",
+  "suggested_fix": "Make no change; optionally document that saml-core-api, saml-core and protocol form one SAML layer."
+ }
+}

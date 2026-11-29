@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Legacy classes and Adapter layer import each other by design",
+  "explanation": "The Adapter wraps legacy classes, so it imports Context, Db and Shop. Legacy classes call back to SymfonyContainer, ContainerFinder and ServiceLocator to reach Symfony services. This is a normal bridge between old and new code.",
+  "suggested_fix": "Keep the bridge; optionally reduce direct calls to ServiceLocator and ContainerFinder in ObjectModel, Cart and Hook by using injected services."
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 2713,
+ "output_tokens": 548,
+ "cost_usd": 0.02432,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "The team added the new module server/ssf/core with 66 files and no net-new cycles. The module holds typed SSF, CAEP and RISC event classes for the Shared Signals Framework. Recent commits add RISC account events and revise the SSF event structure.",
+  "cited_commits": [
+   "13f76e3601",
+   "f24a1a5237",
+   "b6b4eaf84e",
+   "ebcb4e96e0"
+  ],
+  "claims": [
+   {
+    "claim": "The DefaultSsfEventProviderFactory registers built-in CAEP, RISC and stream events from the new module packages.",
+    "snapshot": "after",
+    "file": "ssf/core/src/main/java/org/keycloak/ssf/event/DefaultSsfEventProviderFactory.java",
+    "start": 13,
+    "end": 19,
+    "quote": "import org.keycloak.ssf.event.risc.RiscAccountPurged;"
+   },
+   {
+    "claim": "SsfEvent is a generic event type that follows RFC 8417.",
+    "snapshot": "after",
+    "file": "ssf/core/src/main/java/org/keycloak/ssf/event/SsfEvent.java",
+    "start": 19,
+    "end": 23,
+    "quote": "Represents a generic SSF event."
+   },
+   {
+    "claim": "CaepEvent extends SsfEvent inside the same module, so the dependencies stay local to ssf/core.",
+    "snapshot": "after",
+    "file": "ssf/core/src/main/java/org/keycloak/ssf/event/caep/CaepEvent.java",
+    "start": 19,
+    "end": 19,
+    "quote": "public abstract class CaepEvent extends SsfEvent implements InitiatingEntityAware {"
+   }
+  ]
+ }
+}

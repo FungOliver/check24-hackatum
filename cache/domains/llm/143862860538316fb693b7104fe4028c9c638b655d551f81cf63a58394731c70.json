@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 50,
+    "comment": "Line 50 injects the System state machine into the Framework layer. Move the transition call to a System service, or move this tool."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 253,
+    "comment": "Line 253 creates a System Transition object in the Framework layer. Move the state transition code to System, or pass a System service."
+   }
+  ]
+ }
+}

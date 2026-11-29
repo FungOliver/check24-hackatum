@@ -1,0 +1,84 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/SalesChannel/Api/ResponseFields.php",
+    "line": 27,
+    "quote": "    public static function fromRequest(Request $request): self",
+    "shows": "ResponseFields only reads includes and excludes from a request, so it is generic."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/Api/StructEncoder.php",
+    "line": 39,
+    "quote": "        private readonly DefinitionRegistryChain $registry,",
+    "shows": "StructEncoder depends on the sales channel definition registry, so it is hard to move."
+   },
+   {
+    "file": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+    "line": 88,
+    "quote": "new ManyToManyAssociationField('users', UserDefinition::class, AclUserRoleDefinition::class, 'acl_role_id', 'user_id'),",
+    "shows": "Entity associations between ACL role and user are two-way by design."
+   },
+   {
+    "file": "src/Core/Framework/Api/Response/Type/Api/JsonType.php",
+    "line": 85,
+    "quote": "        $fields = new ResponseFields(",
+    "shows": "The JSON type creates a System class directly."
+   }
+  ],
+  "reason": "ResponseFields is a generic request-field filter with no sales channel logic. StructEncoder depends on sales channel classes, so it is hard to move. The claim's fix is too broad.",
+  "decision": "revise",
+  "verdict": "unclear",
+  "title": "Framework/Api and System cycle: mostly inherent, two encoder classes are movable",
+  "explanation": "Most of the 32 imports from Framework/Api to System are entity links (ACL role to user and integration) and the sales channel proxy controller. These are inherent. Only ResponseFields, and maybe StructEncoder, are encoder code in the wrong module.",
+  "suggested_fix": "Move ResponseFields into Framework/Api. Decide separately if StructEncoder can follow, because it needs DefinitionRegistryChain.",
+  "analysis": {
+   "summary": "Framework/Api imports System 32 times, and System imports Framework/Api 44 times. Most back imports are entity links: AclRoleDefinition links to UserDefinition and IntegrationDefinition, and AclRoleEntity uses the collections. The JSON encoders use ResponseFields and StructEncoder, which live in System. SalesChannelProxyController uses sales channel context classes.",
+   "expected_direction": "System should depend on Framework/Api, as the larger direction does. Framework/Api should not need System for encoding code. Entity links between ACL role, user and integration are two-way by design.",
+   "targets": [
+    {
+     "target": "ResponseFields",
+     "assessment": "easy_to_move",
+     "reason": "It only reads includes and excludes from a Request. It has no sales channel logic. It uses SalesChannelException only for errors.",
+     "change": "Move ResponseFields into Framework/Api and keep the error in an Api exception."
+    },
+    {
+     "target": "StructEncoder",
+     "assessment": "needs_refactoring",
+     "reason": "It uses DefinitionRegistryChain, SalesChannelApiSource and CategoryDefinition. It is tied to sales channel definitions.",
+     "change": "Define a small encoder interface in Framework/Api and keep StructEncoder in System as the implementation."
+    },
+    {
+     "target": "UserDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "AclRoleDefinition uses it in a ManyToManyAssociationField. Entity definitions must name each other.",
+     "change": "Keep it because both sides of the association must exist."
+    },
+    {
+     "target": "SalesChannelContextService",
+     "assessment": "inherent_to_design",
+     "reason": "SalesChannelProxyController is an admin API route that creates sales channel contexts. It needs these classes.",
+     "change": "Keep it, or move the controller to System in a later step."
+    },
+    {
+     "target": "SalesChannelDefinitionInterface",
+     "assessment": "inherent_to_design",
+     "reason": "The API definition generators describe the sales channel API. They must know this interface.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/System/SalesChannel/Api/ResponseFields.php",
+   "steps": [
+    "Move ResponseFields into Framework/Api/Response.",
+    "Replace the SalesChannelException calls in ResponseFields with Api exceptions.",
+    "Update JsonApiType, JsonType and JsonApiEncoder to import the new ResponseFields.",
+    "Add an encoder interface in Framework/Api for StructEncoder.",
+    "Make JsonApiType and JsonType depend on the interface, not on StructEncoder."
+   ],
+   "done_when": "JsonApiType, JsonType and JsonApiEncoder no longer import any class from System\\SalesChannel\\Api.",
+   "worth_it": "The API layer no longer needs sales channel encoding code. This lowers the cycle for developers who change the API response types.",
+   "caveats": "I did not read every importing file. The ACL and user entity imports, and the proxy controller, probably stay. I did not check the Framework/Api usage of StructEncoder beyond its constructor field."
+  }
+ }
+}

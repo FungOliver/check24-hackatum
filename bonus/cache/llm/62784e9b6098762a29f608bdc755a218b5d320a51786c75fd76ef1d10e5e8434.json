@@ -1,0 +1,42 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2714,
+ "output_tokens": 1683,
+ "cost_usd": 0.001428,
+ "output": {
+  "intent": "modular_extraction",
+  "drift_assessment": "beneficial",
+  "summary": "The new module typescript/discount was added. It adds no net-new dependency cycles across six files. Shared selectors and separate form scripts keep each feature in its own file.",
+  "cited_commits": [
+   "780e53fef6",
+   "7212d796a5"
+  ],
+  "claims": [
+   {
+    "claim": "The discount page selectors are exported from one shared map module.",
+    "snapshot": "after",
+    "file": "admin-dev/themes/new-theme/js/pages/discount/discount-map.ts",
+    "start": 7,
+    "end": 7,
+    "quote": "export default {"
+   },
+   {
+    "claim": "The free gift form reads its search container from the shared discount selector map.",
+    "snapshot": "after",
+    "file": "admin-dev/themes/new-theme/js/pages/discount/form/create-free-gift-discount.ts",
+    "start": 16,
+    "end": 16,
+    "quote": "this.$freeGiftSearchInput = $(DiscountMap.freeGiftProductSearchContainer);"
+   },
+   {
+    "claim": "The form entry point imports the free gift and specific products modules as separate files.",
+    "snapshot": "after",
+    "file": "admin-dev/themes/new-theme/js/pages/discount/form/index.ts",
+    "start": 8,
+    "end": 9,
+    "quote": "import CreateFreeGiftDiscount from '@pages/discount/form/create-free-gift-discount';"
+   }
+  ]
+ }
+}

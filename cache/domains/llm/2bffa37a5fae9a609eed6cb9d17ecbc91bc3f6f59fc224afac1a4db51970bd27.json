@@ -1,0 +1,70 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/communication/course-conversations-components/layout/conversation-thread-sidebar/conversation-thread-sidebar.component.html",
+    "line": 67,
+    "quote": "<jhi-tutor-suggestion [post]=\"post()\" [course]=\"course()\" />",
+    "shows": "The component is embedded in the communication thread sidebar and receives a Post."
+   },
+   {
+    "file": "src/main/webapp/app/communication/course-conversations/tutor-suggestion/tutor-suggestion.component.ts",
+    "line": 11,
+    "quote": "import { Post } from 'app/communication/shared/entities/post.model';",
+    "shows": "The component also depends on the communication Post model."
+   },
+   {
+    "file": "src/main/webapp/app/communication/course-conversations/tutor-suggestion/tutor-suggestion.component.ts",
+    "line": 97,
+    "quote": "post = input<Post>();",
+    "shows": "The component input is a communication Post, so it is built around a communication concept."
+   },
+   {
+    "file": "src/main/webapp/app/communication/course-conversations/tutor-suggestion/tutor-suggestion.component.ts",
+    "line": 40,
+    "quote": "protected readonly chatService = inject(IrisChatService);",
+    "shows": "Iris is used as a service by the host feature."
+   }
+  ],
+  "reason": "The component takes a Post input and is shown in the thread sidebar. It also uses communication types, so it is a communication feature that calls Iris. Iris does not import communication.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Tutor suggestion is a communication feature that uses Iris services",
+  "explanation": "The component is part of the communication thread sidebar. It uses Iris chat services as a client, in the expected direction. Moving it to iris would make iris depend on communication.",
+  "suggested_fix": "Keep TutorSuggestionComponent in communication; optionally expose a small Iris facade for chat and settings access.",
+  "analysis": {
+   "summary": "TutorSuggestionComponent lives in communication and imports 8 Iris classes. It is a client of Iris chat, status and settings services. It shows suggestions for a Post inside the conversation thread sidebar. Iris has no imports back into communication.",
+   "expected_direction": "Communication, as the host feature, may use Iris services. Iris must not depend on communication. The current direction is correct.",
+   "targets": [
+    {
+     "target": "iris-chat.service",
+     "assessment": "inherent_to_design",
+     "reason": "The component calls openTutorSuggestionChat and reads messages. This is the core use of Iris by the feature.",
+     "change": "Keep it; the host needs the chat service."
+    },
+    {
+     "target": "iris-base-chatbot.component",
+     "assessment": "inherent_to_design",
+     "reason": "The component embeds the Iris chatbot UI in its template for follow-up chat.",
+     "change": "Keep it as a reused Iris widget."
+    },
+    {
+     "target": "iris-settings.service",
+     "assessment": "easy_to_move",
+     "reason": "The component only reads course settings to see whether Iris is enabled.",
+     "change": "Optionally hide it behind a small Iris facade or public API."
+    }
+   ],
+   "start_with": "src/main/webapp/app/communication/course-conversations/tutor-suggestion/tutor-suggestion.component.ts",
+   "steps": [
+    "Keep TutorSuggestionComponent in the communication module.",
+    "Optionally define a public API barrel in iris for chat, status and model types.",
+    "Optionally change the imports to use that API only."
+   ],
+   "done_when": "No change is needed. If you add an Iris public API, the component imports Iris only through it.",
+   "worth_it": "A move would only add an Iris dependency on communication. A public API gives a small gain for maintainers.",
+   "caveats": "The facts do not show other Iris consumers. A public API for Iris could help all of them, but it is not required to fix a misplacement."
+  }
+ }
+}

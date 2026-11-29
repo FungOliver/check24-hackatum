@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Validators in Checkout and System use DataAbstractionLayer write events as designed",
+  "explanation": "Checkout and System validators import PreWriteValidationEvent and related classes from the DataAbstractionLayer. Domain modules hook into the write process through these events. The imports run in the expected direction.",
+  "suggested_fix": "Keep the structure; optionally group the validator classes with PreWriteValidationEvent and WriteOutcome only if the team wants one shared validation area."
+ }
+}

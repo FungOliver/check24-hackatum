@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 389,
+    "comment": "The exercise service runs quiz-only filtering for QuizExercise, against the layering. Move this filtering into a quiz hook called by exercise."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 130,
+    "comment": "The exercise service loads quiz batches with QuizBatchService, which is quiz logic. Load the batches through a quiz hook instead."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 395,
+    "comment": ""
+   }
+  ]
+ }
+}

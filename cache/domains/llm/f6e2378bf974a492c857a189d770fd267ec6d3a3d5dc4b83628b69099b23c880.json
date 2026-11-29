@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Infinispan-specific helpers sit in the common util module",
+  "explanation": "Retry, MultiSiteUtils and ConcurrentMultivaluedHashMap are in common/util, but only model/infinispan imports them (22 imports). Nothing in common/util imports model/infinispan. The files seem to belong with the Infinispan code.",
+  "suggested_fix": "Move Retry, MultiSiteUtils and ConcurrentMultivaluedHashMap from the common util module to the model/infinispan module."
+ }
+}

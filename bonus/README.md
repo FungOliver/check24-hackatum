@@ -39,8 +39,14 @@ uv run codedrift analyze artemis --out /tmp/codedrift_run2
 diff -rq ../out/artemis /tmp/codedrift_run2 && echo "BYTE-IDENTICAL"
 ```
 
-## Integrating into the main app later
+## In the main app (Domains page)
 
-1. Copy `bonus/web/src/components/{OverviewView,DriftMap,DriftPanel,HotspotsView,AiRiskView,TimelineChart,CodeDrawer}.tsx` and `bonus/web/src/types.ts` into `web/src/`.
-2. Mount them behind a `"Before vs After AI"` top-level view in `web/src/App.tsx` loading `<repo>/drift.json`.
-3. Optionally call `codedrift.pipeline.run_bonus_analysis` from a unified CLI to emit `drift.json` alongside `issues.json`.
+The Domains page (`web/domains.html`) shows this analysis as the **Code drift** tab of every analysed repository
+(`?repo=<name>&page=codedrift`, code in `web/src/domains/codedrift/`). It runs only when that tab is opened and no
+result exists yet: the page asks the analysis server (`cd analyzer && uv run domains serve`) to run it, shows the
+progress, and loads `web/public/domains-data/codedrift/<name>/drift.json` when done. By hand:
+`cd analyzer && uv run domains codedrift <name>`.
+
+Repositories with a config in `bonus/repos/` use it; any other repository gets one derived from its paths (Java and
+TypeScript production files, grouped into the Domains folder modules). The LLM verdict uses Haiku, with a $1 budget
+per run (`DOMAINS_CODEDRIFT_BUDGET_USD`).

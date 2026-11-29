@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 67,
+    "comment": "The writer checks the Api class SyncOperation with instanceof. Move SyncOperation to the DataAbstractionLayer Write namespace."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 77,
+    "comment": ""
+   }
+  ]
+ }
+}

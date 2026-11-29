@@ -1,0 +1,76 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Elasticsearch/Product/ProductSearchBuilder.php",
+    "line": 16,
+    "quote": "class ProductSearchBuilder implements ProductSearchBuilderInterface",
+    "shows": "Elasticsearch decorates a Product extension interface, which is the intended extension point."
+   },
+   {
+    "file": "src/Elasticsearch/Product/ProductUpdater.php",
+    "line": 30,
+    "quote": "ProductIndexerEvent::class => 'update',",
+    "shows": "Elasticsearch reacts to published Product events instead of being called by Product."
+   },
+   {
+    "file": "src/Elasticsearch/Product/ProductUpdater.php",
+    "line": 35,
+    "quote": "public function update(ProductIndexerEvent|ProductStockAlteredEvent $event): void",
+    "shows": "The two Product imports are event types used as subscriber input."
+   },
+   {
+    "file": "src/Elasticsearch/Admin/Indexer/ProductAdminSearchIndexer.php",
+    "line": 572,
+    "quote": "if (\\count($familyIds) >= ProductIndexer::UPDATE_IDS_CHUNK_SIZE) {",
+    "shows": "The only direct class use is a chunk size constant, a small coupling."
+   }
+  ],
+  "reason": "The code shows ProductSearchBuilder decorating ProductSearchBuilderInterface, and ProductUpdater listening to Product events. This is normal for a search add-on. Only one constant import is a small coupling.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Elasticsearch depends on Product and DAL as an add-on layer",
+  "explanation": "Elasticsearch is an add-on that extends Product search and the data layer. It listens to Product events and decorates a Product interface. The four imports to Content/Product follow this layering. No import goes from Product to Elasticsearch.",
+  "suggested_fix": "Keep the structure; optionally move UPDATE_IDS_CHUNK_SIZE from ProductIndexer to a shared constant used by ProductAdminSearchIndexer.",
+  "analysis": {
+   "summary": "Elasticsearch is an add-on module that builds search on top of Product and the data abstraction layer. Most imports go to Framework/DataAbstractionLayer, which is the expected direction. The four imports to Content/Product are two events, one interface and one constant. The facts show no import from Product to Elasticsearch.",
+   "expected_direction": "Elasticsearch depends on Content/Product and Framework/DataAbstractionLayer. Product and the data layer must not depend on Elasticsearch. The facts match this direction.",
+   "targets": [
+    {
+     "target": "ProductIndexer",
+     "assessment": "easy_to_move",
+     "reason": "ProductAdminSearchIndexer uses only the constant UPDATE_IDS_CHUNK_SIZE from it, in two places.",
+     "change": "Keep it, or move the chunk size constant to a small shared class."
+    },
+    {
+     "target": "ProductIndexerEvent",
+     "assessment": "inherent_to_design",
+     "reason": "ProductUpdater subscribes to this published event to update the search index.",
+     "change": "Keep it because the event is the extension point."
+    },
+    {
+     "target": "ProductStockAlteredEvent",
+     "assessment": "inherent_to_design",
+     "reason": "ProductUpdater subscribes to this published event to refresh stock data in the index.",
+     "change": "Keep it because the event is the extension point."
+    },
+    {
+     "target": "ProductSearchBuilderInterface",
+     "assessment": "inherent_to_design",
+     "reason": "ProductSearchBuilder decorates this published interface to replace the keyword search.",
+     "change": "Keep it because decoration needs the interface."
+    }
+   ],
+   "start_with": "src/Elasticsearch/Admin/Indexer/ProductAdminSearchIndexer.php",
+   "steps": [
+    "Check the use of ProductIndexer::UPDATE_IDS_CHUNK_SIZE in ProductAdminSearchIndexer.",
+    "Define a local chunk size constant in ProductAdminSearchIndexer if the value need not match Product.",
+    "Keep the event and interface imports in ProductUpdater and ProductSearchBuilder."
+   ],
+   "done_when": "ProductAdminSearchIndexer no longer imports ProductIndexer, or the team accepts the constant import as it is.",
+   "worth_it": "The gain is small: Elasticsearch no longer depends on one internal Product class. The main structure needs no change.",
+   "caveats": "The facts do not show the import count from Product to Elasticsearch. The facts also do not show if the chunk size value must stay equal in both places."
+  }
+ }
+}

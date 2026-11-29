@@ -1,0 +1,83 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Checkout/Cart/Address/AddressValidator.php",
+    "line": 49,
+    "quote": "$isPhysicalLineItem = $cart->getLineItems()->hasLineItemWithProductType(ProductDefinition::TYPE_PHYSICAL);",
+    "shows": "Checkout uses the product type constant to decide whether a cart has physical goods, which is core cart logic."
+   },
+   {
+    "file": "src/Core/Checkout/Cart/CustomCartProcessor.php",
+    "line": 68,
+    "quote": "$isDownloadLineItem = $isDownloadLineItem || $lineItem->hasState(State::IS_DOWNLOAD);",
+    "shows": "Checkout reads the product state constant to detect downloadable line items."
+   },
+   {
+    "file": "src/Core/Checkout/Cart/Order/RecalculationService.php",
+    "line": 32,
+    "quote": "use Shopware\\Core\\Content\\Product\\ProductCollection;",
+    "shows": "This import is listed with no usage in the analysed code, so it can be removed."
+   },
+   {
+    "file": "src/Core/Checkout/Cart/Order/LineItemDownloadLoader.php",
+    "line": 6,
+    "quote": "use Shopware\\Core\\Content\\Product\\Aggregate\\ProductDownload\\ProductDownloadCollection;",
+    "shows": "This import has no usage listed in the analysed code, so it is a cleanup candidate."
+   }
+  ],
+  "reason": "The Checkout code uses product types and states as part of cart logic, which is inherent to a shop. The claim's verdict of unclear is too weak, and its fix (new published interfaces) does not match the real problem, which is a few unused imports.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Checkout uses product types and states; mostly intended, few unused imports",
+  "explanation": "Checkout imports product constants and entities to handle product line items. Most of this is normal, but a few imports are unused and can be removed.",
+  "suggested_fix": "Remove the unused ProductCollection import from RecalculationService and the unused ProductDownloadCollection import from LineItemDownloadLoader.",
+  "analysis": {
+   "summary": "Checkout and Content/Product import each other. Content/Product imports Checkout more often, which is the expected direction. Checkout imports product entities, product types and product states, which it needs to handle cart line items. Most of this coupling is inherent to a shop, because products are core to a cart.",
+   "expected_direction": "The main direction (Content/Product importing Checkout, 73 statements) reflects the cart integration, such as ProductCartProcessor implementing the Checkout processor interfaces. The back direction is smaller, but its main uses are product type and state constants, which are core concepts.",
+   "targets": [
+    {
+     "target": "ProductDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "Checkout reads the product type constants, such as TYPE_PHYSICAL, to classify cart line items. These constants are shared product vocabulary.",
+     "change": "Keep it, because the product type is a core shop concept."
+    },
+    {
+     "target": "State",
+     "assessment": "inherent_to_design",
+     "reason": "Checkout checks product states such as IS_DOWNLOAD and IS_PHYSICAL on line items to set cart rules.",
+     "change": "Keep it, because product states drive cart behaviour."
+    },
+    {
+     "target": "ProductEntity",
+     "assessment": "inherent_to_design",
+     "reason": "LineItemTransformer and ProductShippingCostRoute need the product entity to copy product data into line items and load products.",
+     "change": "Keep it, because the order and cart code work with product data."
+    },
+    {
+     "target": "ProductCollection",
+     "assessment": "easy_to_move",
+     "reason": "RecalculationService imports ProductCollection with no usage listed. Other uses, such as the wishlist, return product collections, which is a normal use.",
+     "change": "Remove the unused import from RecalculationService."
+    },
+    {
+     "target": "ProductDownloadCollection",
+     "assessment": "easy_to_move",
+     "reason": "LineItemDownloadLoader imports ProductDownloadCollection with no usage listed.",
+     "change": "Remove the unused import from LineItemDownloadLoader."
+    }
+   ],
+   "start_with": "src/Core/Checkout/Cart/Order/RecalculationService.php",
+   "steps": [
+    "Open RecalculationService and remove the unused ProductCollection import.",
+    "Open LineItemDownloadLoader and remove the unused ProductDownloadCollection import.",
+    "Run the static checks and the Checkout unit tests to confirm nothing breaks.",
+    "Keep the product type and state constant imports in Checkout, because they are core shop vocabulary."
+   ],
+   "done_when": "The two unused product imports are gone and the Checkout tests still pass.",
+   "worth_it": "Removing two unused imports gives a small clean-up. It does not change the design, because the remaining coupling is expected.",
+   "caveats": "The facts list imports, not calls, so an import with no usage in the listed code could still be used elsewhere in the file. Check each file before removing an import."
+  }
+ }
+}

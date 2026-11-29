@@ -33,17 +33,41 @@ def _json(text: str) -> dict:
         return {}
 
 
+TYPE_STMT = re.compile(r"^(?:import|export)\s+type\b")
+NAMED_IMPORT = re.compile(r"^(?:import|export)\s*\{([^}]*)\}\s*from\b", re.S)
+
+
+def _is_type_only(stmt_text: str) -> bool:
+    s = stmt_text.strip()
+    if TYPE_STMT.match(s):
+        return True
+    m = NAMED_IMPORT.match(s)
+    if m:
+        items = [x.strip() for x in m.group(1).split(",") if x.strip()]
+        return bool(items) and all(re.match(r"^type\s+\w", x) for x in items)
+    return False
+
+
 class TypeScriptPlugin(LanguagePlugin):
-    name, version, extensions = "typescript", 3, EXTS
+    name, version, extensions = "typescript", 4, EXTS
     aux_names = ("package.json", "tsconfig.json", "tsconfig.base.json", "tsconfig.app.json")
 
     def parse(self, path: str, text: str) -> FileFacts:
         lang = "tsx" if path.endswith((".tsx", ".jsx")) else "typescript" if path.endswith((".ts", ".mts", ".cts")) else "javascript"
         q = Q if lang == "javascript" else Q + Q_DYNAMIC
         lines: dict[str, int] = {}
+        runtime: set[str] = set()
+        type_only: set[str] = set()
         for n in _ts.captures(lang, q, text.encode()).get("spec", []):
-            lines.setdefault(_ts.text(n), n.start_point[0] + 1)
-        return FileFacts(path, "typescript", count_loc(text), sorted(lines), {"lines": lines})
+            spec = _ts.text(n)
+            lines.setdefault(spec, n.start_point[0] + 1)
+            stmt = n.parent.parent if n.parent and n.parent.parent else None
+            if stmt is not None and stmt.type in ("import_statement", "export_statement") and _is_type_only(_ts.text(stmt)):
+                type_only.add(spec)
+            else:
+                runtime.add(spec)
+        only_type = sorted(type_only - runtime)
+        return FileFacts(path, "typescript", count_loc(text), sorted(lines), {"lines": lines, "type_only": only_type})
 
     def resolve(self, files, aux):
         packages = {}  # package name -> package dir
@@ -77,6 +101,7 @@ class TypeScriptPlugin(LanguagePlugin):
 
         for p, f in files.items():
             d = posixpath.dirname(p)
+            type_only = set(f.raw.get("type_only") or ())
             for spec in f.imports:
                 t, public = None, False
                 if spec.startswith("."):
@@ -102,4 +127,7 @@ class TypeScriptPlugin(LanguagePlugin):
                             root = packages[name]
                             t = find(posixpath.join(root, sub)) if sub else (find(posixpath.join(root, "src/index")) or find(posixpath.join(root, "index")))
                 if t and t != p:
-                    yield Edge(p, t, "public" if public else "import", line=f.raw.get("lines", {}).get(spec, 0))
+                    if spec in type_only:
+                        yield Edge(p, t, "type", 0.25, line=f.raw.get("lines", {}).get(spec, 0))
+                    else:
+                        yield Edge(p, t, "public" if public else "import", line=f.raw.get("lines", {}).get(spec, 0))

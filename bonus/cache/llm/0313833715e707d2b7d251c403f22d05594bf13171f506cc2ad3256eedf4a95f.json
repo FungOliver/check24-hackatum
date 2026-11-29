@@ -1,0 +1,44 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 5607,
+ "output_tokens": 629,
+ "cost_usd": 0.035008,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "acceptable_tradeoff",
+  "summary": "The scim/model module implements SPI types from scim/core, for example AbstractScimResourceTypeProvider and MembershipChange. The 79 new references come from SCIM feature work such as membership admin events and permission checks. The coupling follows an SPI pattern, but the facts flag it as hidden coupling.",
+  "cited_commits": [
+   "b7dbefc02d",
+   "0cbbed9f94",
+   "8511ead9ef",
+   "8ccf3887c7"
+  ],
+  "claims": [
+   {
+    "claim": "UserResourceTypeProvider in scim/model extends the core SPI class AbstractScimResourceTypeProvider.",
+    "snapshot": "after",
+    "file": "scim/model/src/main/java/org/keycloak/scim/model/user/UserResourceTypeProvider.java",
+    "start": 58,
+    "end": 58,
+    "quote": "public class UserResourceTypeProvider extends AbstractScimResourceTypeProvider<UserModel, User> implements ScimAttributeJpaExpressionResolver {"
+   },
+   {
+    "claim": "The core SPI interface adds pollMembershipChanges so that callers can emit GROUP_MEMBERSHIP admin events.",
+    "snapshot": "after",
+    "file": "scim/core/src/main/java/org/keycloak/scim/resource/spi/ScimResourceTypeProvider.java",
+    "start": 153,
+    "end": 157,
+    "quote": "default List<MembershipChange> pollMembershipChanges() {"
+   },
+   {
+    "claim": "The model provider imports several scim/core SPI types, which include MembershipChange and SearchOptions.",
+    "snapshot": "after",
+    "file": "scim/model/src/main/java/org/keycloak/scim/model/user/UserResourceTypeProvider.java",
+    "start": 41,
+    "end": 44,
+    "quote": "import org.keycloak.scim.resource.spi.MembershipChange;"
+   }
+  ]
+ }
+}

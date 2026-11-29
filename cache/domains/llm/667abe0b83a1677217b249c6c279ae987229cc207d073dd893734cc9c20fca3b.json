@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 27,
+    "comment": "The Domain query result type uses the bundle enum BusinessEntityStatus. Domain should own it. Move the enum to Core/Domain/BusinessEntity/ValueObject and update this import."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 12,
+    "comment": ""
+   }
+  ]
+ }
+}

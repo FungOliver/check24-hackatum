@@ -1,0 +1,39 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 535,
+ "output_tokens": 1856,
+ "cost_usd": 0.001096,
+ "output": {
+  "intent": "planned_refactoring",
+  "drift_assessment": "acceptable_tradeoff",
+  "summary": "Two composables import types from the store, which creates a new mutual dependency cycle. The imports use the import type syntax, so they add no runtime dependency. The composables provide alternatives to the notification mixins behind the ADMIN_MIXIN_COMPOSABLES flag.",
+  "cited_commits": [],
+  "claims": [
+   {
+    "claim": "The translation composable imports a type from the store module.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/app/composables/use-notification-translation.ts",
+    "start": 8,
+    "end": 8,
+    "quote": "import type { NotificationType } from '../store/notification.store';"
+   },
+   {
+    "claim": "The notification composable imports types from the store module using the import type syntax.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/app/composables/use-notification.ts",
+    "start": 6,
+    "end": 6,
+    "quote": "import type { NotificationType, NotificationVariant } from '../store/notification.store';"
+   },
+   {
+    "claim": "The notification composable is a documented alternative to the notification mixin.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/app/composables/use-notification.ts",
+    "start": 9,
+    "end": 9,
+    "quote": "Composable alternative to the `notification` mixin."
+   }
+  ]
+ }
+}

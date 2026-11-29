@@ -1,0 +1,102 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "server-spi-private/src/main/java/org/keycloak/models/utils/ModelToRepresentation.java",
+    "line": 1122,
+    "quote": "CredentialScopeModel credentialScope = new CredentialScopeModel(clientScope);",
+    "shows": "server-spi-private code itself uses CredentialScopeModel, so it cannot move out."
+   },
+   {
+    "file": "server-spi-private/src/main/java/org/keycloak/models/utils/KeycloakModelUtils.java",
+    "line": 1495,
+    "quote": "acceptedClientProtocols = List.of(\"openid-connect\", OID4VCIConstants.OID4VC_PROTOCOL);",
+    "shows": "OID4VCIConstants is used inside server-spi-private."
+   },
+   {
+    "file": "server-spi-private/src/main/java/org/keycloak/protocol/oidc/grants/OAuth2GrantTypeSpi.java",
+    "line": 45,
+    "quote": "return OAuth2GrantType.class;",
+    "shows": "OAuth2GrantType is the SPI interface, so it belongs in the SPI module."
+   },
+   {
+    "file": "server-spi-private/src/main/java/org/keycloak/events/EventBuilder.java",
+    "line": 34,
+    "quote": "import org.keycloak.models.ImpersonationSessionNote;",
+    "shows": "ImpersonationSessionNote is also used by other server-spi-private code."
+   },
+   {
+    "file": "tests/base/src/test/java/org/keycloak/tests/oauth/DeviceGrantBruteForceTest.java",
+    "line": 11,
+    "quote": "import org.keycloak.models.OAuth2DeviceCodeModel;",
+    "shows": "OAuth2DeviceCodeModel is otherwise used only by services and a test."
+   }
+  ],
+  "reason": "The claim treats all eight classes the same. Code in server-spi-private uses CredentialScopeModel, OID4VCIConstants and ImpersonationSessionNote, and OAuth2GrantType is an SPI interface.",
+  "decision": "revise",
+  "verdict": "unclear",
+  "title": "Some protocol-only classes in server-spi-private could move; others must stay",
+  "explanation": "The protocol code imports these classes, but server-spi-private also uses some of them. Moving all of them is wrong. The device-code models are the best candidates.",
+  "suggested_fix": "Move OAuth2DeviceCodeModel and OAuth2DeviceUserCodeModel to services; keep CredentialScopeModel, OID4VCIConstants, OAuth2GrantType and ImpersonationSessionNote.",
+  "analysis": {
+   "summary": "Eight classes in server-spi-private are imported by the protocol code in services, and none import back. But the claim is too broad. Some of these classes are used by server-spi-private itself, and one is an SPI interface. Only a few are real candidates to move.",
+   "expected_direction": "services (protocol) depends on server-spi-private. Shared model and SPI types stay in the SPI module. Types used only by one protocol implementation can live in services.",
+   "targets": [
+    {
+     "target": "CredentialScopeModel",
+     "assessment": "inherent_to_design",
+     "reason": "ModelToRepresentation in server-spi-private creates it. A move would make the SPI depend on services.",
+     "change": "Keep it in server-spi-private."
+    },
+    {
+     "target": "OID4VCIConstants",
+     "assessment": "inherent_to_design",
+     "reason": "KeycloakModelUtils, ModelToRepresentation and DefaultRequiredActions in server-spi-private use it.",
+     "change": "Keep it in server-spi-private."
+    },
+    {
+     "target": "OAuth2GrantType",
+     "assessment": "inherent_to_design",
+     "reason": "It is the SPI interface, and OAuth2GrantTypeSpi refers to it.",
+     "change": "Keep it: it is a published SPI."
+    },
+    {
+     "target": "ImpersonationSessionNote",
+     "assessment": "inherent_to_design",
+     "reason": "EventBuilder in server-spi-private also imports it.",
+     "change": "Keep it in server-spi-private."
+    },
+    {
+     "target": "OAuth2DeviceCodeModel",
+     "assessment": "easy_to_move",
+     "reason": "Only device and CIBA code in services use it, plus one test. No server-spi-private file imports it.",
+     "change": "Move it to the device grant package in services."
+    },
+    {
+     "target": "OAuth2DeviceUserCodeModel",
+     "assessment": "easy_to_move",
+     "reason": "Only BackchannelAuthenticationEndpoint, DeviceGrantType and DeviceEndpoint use it.",
+     "change": "Move it with OAuth2DeviceCodeModel."
+    },
+    {
+     "target": "TokenVerifierProviderManager",
+     "assessment": "needs_refactoring",
+     "reason": "Three services classes use it. The facts do not show whether other modules need it.",
+     "change": "Check all users, then move it to services if none are outside."
+    }
+   ],
+   "start_with": "server-spi-private/src/main/java/org/keycloak/models/OAuth2DeviceCodeModel.java",
+   "steps": [
+    "Search the whole repository for users of OAuth2DeviceCodeModel and OAuth2DeviceUserCodeModel.",
+    "Move OAuth2DeviceCodeModel to the device grant package in services.",
+    "Move OAuth2DeviceUserCodeModel to the same package.",
+    "Update imports in DeviceGrantType, CibaGrantType and DeviceEndpoint.",
+    "Update the import in DeviceGrantBruteForceTest."
+   ],
+   "done_when": "server-spi-private has no OAuth2DeviceCodeModel or OAuth2DeviceUserCodeModel, and services and tests compile.",
+   "worth_it": "The SPI module gets smaller and holds only shared types. Developers find device-grant code in one place.",
+   "caveats": "A move may break external code that uses these classes. The facts do not show if other modules, such as extensions, need TokenVerifierProviderManager or InvalidScopeParameterException."
+  }
+ }
+}

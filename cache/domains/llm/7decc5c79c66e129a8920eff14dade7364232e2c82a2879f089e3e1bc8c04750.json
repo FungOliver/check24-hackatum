@@ -1,0 +1,75 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Administration/Controller/AdminExtensionApiController.php",
+    "line": 27,
+    "quote": " * @internal Only to be used by the admin-extension-sdk.",
+    "shows": "The controller is a dedicated admin endpoint for the SDK."
+   },
+   {
+    "file": "src/Administration/Controller/AdminExtensionApiController.php",
+    "line": 101,
+    "quote": "        return $this->executor->execute($action, $context);",
+    "shows": "The controller delegates the work to the App Executor."
+   },
+   {
+    "file": "src/Administration/Controller/AdminExtensionApiController.php",
+    "line": 44,
+    "quote": "    #[Route(path: '/api/_action/extension-sdk/run-action', name: 'api.action.extension-sdk.run-action', methods: ['POST'])]",
+    "shows": "The class is a thin HTTP route that uses App services."
+   },
+   {
+    "file": "src/Administration/Controller/AdminExtensionApiController.php",
+    "line": 63,
+    "quote": "            throw AppException::appNotFoundByName($appName);",
+    "shows": "AppException is used only to throw errors."
+   }
+  ],
+  "reason": "The code is a thin admin API endpoint that uses App services. The imports go from the Administration bundle to Core, which is the expected direction.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "AdminExtensionApiController correctly sits in the Administration bundle",
+  "explanation": "The controller serves the admin-extension-sdk. It must call App services, so it imports them. The Administration bundle depends on Core, and Core does not import it. This is the normal layering.",
+  "suggested_fix": "Keep AdminExtensionApiController in Administration/Controller; make no move.",
+  "analysis": {
+   "summary": "AdminExtensionApiController is in Administration/Controller and imports six classes from Framework/App. It is an HTTP endpoint for the admin-extension-sdk. It runs app action buttons and signs URIs. Framework/App does not import it, so the direction is from the Administration bundle to Core.",
+   "expected_direction": "Administration/Controller depends on Core Framework/App. This is the expected layering, because the Administration bundle builds on Core.",
+   "targets": [
+    {
+     "target": "Executor",
+     "assessment": "inherent_to_design",
+     "reason": "The controller calls executor->execute with an AppAction. This is the core job of the endpoint.",
+     "change": "Keep it, because the endpoint must run app actions."
+    },
+    {
+     "target": "AppPayloadServiceHelper",
+     "assessment": "inherent_to_design",
+     "reason": "The controller uses it to build the source for the AppAction.",
+     "change": "Keep it, because it is needed to build the action."
+    },
+    {
+     "target": "AppException",
+     "assessment": "inherent_to_design",
+     "reason": "The controller uses it only to throw errors. This is normal for a controller.",
+     "change": "Keep it, because the exception belongs to the App domain."
+    },
+    {
+     "target": "QuerySigner",
+     "assessment": "inherent_to_design",
+     "reason": "The signUri route uses it to sign URIs for apps.",
+     "change": "Keep it, because the route needs it."
+    }
+   ],
+   "start_with": "src/Administration/Controller/AdminExtensionApiController.php",
+   "steps": [
+    "Keep AdminExtensionApiController in Administration/Controller.",
+    "Do not move it into Framework/App."
+   ],
+   "done_when": "No change is needed. The controller stays in Administration/Controller.",
+   "worth_it": "A move gives little value. It would put an admin-only route into Core, and Core would then know about the Administration bundle.",
+   "caveats": "The class has the Package('framework') attribute, so the team may want it in Core one day. The facts do not show a clear plan for that. The remaining lines of the file (121-148) were not read."
+  }
+ }
+}

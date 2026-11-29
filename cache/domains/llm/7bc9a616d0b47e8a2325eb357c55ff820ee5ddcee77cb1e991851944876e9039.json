@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Push handler files in editor-ui belong with the push types in @n8n/api-types",
+  "explanation": "Two files in @n8n/api-types, execution.ts and workflow.ts, receive 14 imports from editor-ui and import nothing from it. They are push message types used only by the editor-ui.",
+  "suggested_fix": "Move the push types execution and workflow from @n8n/api-types into editor-ui, or confirm they are shared API types."
+ }
+}

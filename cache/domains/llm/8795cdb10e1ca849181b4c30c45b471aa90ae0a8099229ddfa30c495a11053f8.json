@@ -1,0 +1,55 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 104,
+    "comment": "Line 104 builds a Checkout CalculatedPrice inside a DAL field class. Move struct construction behind an interface in the DAL."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 6,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 7,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 8,
+    "comment": ""
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 9,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 10,
+    "comment": ""
+   },
+   {
+    "id": "c7",
+    "relevant": false,
+    "line": 11,
+    "comment": ""
+   },
+   {
+    "id": "c8",
+    "relevant": false,
+    "line": 12,
+    "comment": ""
+   }
+  ]
+ }
+}

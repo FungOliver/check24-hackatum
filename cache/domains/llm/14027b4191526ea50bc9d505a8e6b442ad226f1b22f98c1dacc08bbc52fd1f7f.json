@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/social/bitbucket/BitbucketIdentityProvider.java",
+    "line": 44,
+    "quote": "public class BitbucketIdentityProvider extends AbstractOAuth2IdentityProvider implements SocialIdentityProvider {",
+    "shows": "Social provider extends the broker base class and implements the SPI interface, which is the expected direction."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/broker/oidc/mappers/UsernameTemplateMapper.java",
+    "line": 73,
+    "quote": "BitbucketIdentityProviderFactory.PROVIDER_ID,",
+    "shows": "The broker mapper reads only the provider ID constant from social factories."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/broker/oidc/mappers/UsernameTemplateMapper.java",
+    "line": 70,
+    "quote": "public static final String[] COMPATIBLE_PROVIDERS = {",
+    "shows": "The imports only fill a list of compatible providers."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/broker/oidc/mappers/AbstractClaimMapper.java",
+    "line": 41,
+    "quote": "public abstract class AbstractClaimMapper extends AbstractIdentityProviderMapper {",
+    "shows": "Broker mappers extend SPI base classes from server-spi-private."
+   }
+  ],
+  "reason": "The code shows social classes extending broker base classes and implementing SPI interfaces. The broker to social link is only a list of provider IDs in UsernameTemplateMapper.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Identity broker code spans three modules by design",
+  "explanation": "The broker and social code both build on the identity provider contracts in server-spi-private. Social providers extend the OAuth2 and OIDC base classes. The only reverse link is one mapper that lists provider IDs.",
+  "suggested_fix": "Keep the layout; optionally let UsernameTemplateMapper use plain provider ID strings instead of importing social factories.",
+  "analysis": {
+   "summary": "The broker module (OIDC, OAuth2, SPIFFE, mappers) and the social module (Google, GitHub, and others) both implement the identity provider contracts in server-spi-private. Social providers also extend broker classes such as AbstractOAuth2IdentityProvider. All of this runs in the expected direction. One small reverse link exists: UsernameTemplateMapper imports 12 social factories.",
+   "expected_direction": "social depends on broker, and both depend on server-spi-private. The broker module should not know about single social providers.",
+   "targets": [
+    {
+     "target": "BitbucketIdentityProviderFactory",
+     "assessment": "easy_to_move",
+     "reason": "UsernameTemplateMapper uses it only to read PROVIDER_ID for the COMPATIBLE_PROVIDERS list.",
+     "change": "Replace the 12 social factory imports with string constants or a registration from the social side."
+    },
+    {
+     "target": "AbstractOAuth2IdentityProvider",
+     "assessment": "inherent_to_design",
+     "reason": "Social providers extend this base class to reuse OAuth2 login logic.",
+     "change": "Keep it."
+    },
+    {
+     "target": "BrokeredIdentityContext",
+     "assessment": "inherent_to_design",
+     "reason": "Every provider returns this context from user lookup; it is a core SPI type.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/broker/oidc/mappers/UsernameTemplateMapper.java",
+   "steps": [
+    "Open UsernameTemplateMapper and find the COMPATIBLE_PROVIDERS array.",
+    "Replace each social factory PROVIDER_ID reference with a string constant.",
+    "Remove the 12 imports of social factories from the broker package.",
+    "Run the broker and social tests to check that mapper lists stay the same."
+   ],
+   "done_when": "No file in the broker package imports a class from org.keycloak.social.",
+   "worth_it": "A small gain: the broker code no longer knows each social provider. The module layering becomes cleaner for maintainers.",
+   "caveats": "Provider ID strings can drift from the factory constants if they are copied. The three-module split itself should stay. This analysis covers only sampled files."
+  }
+ }
+}

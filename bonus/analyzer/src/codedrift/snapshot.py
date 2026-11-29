@@ -778,9 +778,15 @@ def analyze_snapshot(cfg: RepoConfig, repo: Path, rev: str, log=print) -> Snapsh
     all_paths = gitio.ls_files(repo, sha)
     scope = [p for p in all_paths if cfg.in_scope(p)]
     blobs = gitio.read_blobs(repo, sha, scope)
+    hooks = cfg.language_hooks()
     parsed: dict[str, ParsedFile] = {}
     for p in scope:
-        pf = parse_file(p, blobs[p]) if p in blobs else None
+        if p not in blobs:
+            continue
+        pf = parse_file(p, blobs[p])
+        if pf is None:
+            hook = next((h for h in hooks if h.handles(p)), None)
+            pf = hook.parse(p, blobs[p]) if hook is not None else None
         if pf is not None:
             parsed[p] = pf
     log(f"[{cfg.name}]   parsed {len(parsed)} files, {sum(f.loc for f in parsed.values()):,} LOC")
@@ -792,7 +798,14 @@ def analyze_snapshot(cfg: RepoConfig, repo: Path, rev: str, log=print) -> Snapsh
     pkg_paths = [p for p in all_paths if p.endswith("package.json") and "node_modules/" not in p]
     pkgs = {p: b.decode("utf-8", errors="replace") for p, b in gitio.read_blobs(repo, sha, pkg_paths).items()}
     edges = resolve_java(parsed) + resolve_ts(parsed, TsResolver(set(parsed), tsconfigs, pkgs))
-    edges.sort()
+    for h in hooks:
+        mine = {p: f for p, f in parsed.items() if f.lang == h.name}
+        if not mine:
+            continue
+        aux_paths = [p for p in all_paths if posixpath.basename(p) in h.aux_names]
+        aux = {p: b.decode("utf-8", errors="replace") for p, b in gitio.read_blobs(repo, sha, aux_paths).items()}
+        edges += [e for e in h.resolve(mine, aux) if e.dst in parsed and e.dst != e.src]
+    edges = sorted(set(edges))
 
     hist = load_window_history(repo, sha, when, cfg, set(parsed))
     log(

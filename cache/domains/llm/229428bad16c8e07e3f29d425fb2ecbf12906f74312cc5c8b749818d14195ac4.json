@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 40,
+    "comment": "Line 40 uses account class AgentAccessEnabled as a @Conditional marker, so core depends on account. Move AgentAccessEnabled to core config."
+   }
+  ]
+ }
+}

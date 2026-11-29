@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Form types and legacy classes import each other in a normal layered way",
+  "explanation": "The classes module imports FormattedTextareaType 21 times, which is the main direction. The Form module imports Currency, PrestaShopException and others from classes 10 times. These are common legacy helpers and entities.",
+  "suggested_fix": "Keep the structure; if needed, make Form types use a Currency interface instead of the Currency class in classes."
+ }
+}

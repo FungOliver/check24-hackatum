@@ -1,0 +1,58 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "plugins/app/src/components/Toast/ToastDisplay.tsx",
+    "line": 21,
+    "quote": "import { toastApiForwarderRef } from '../../apis';",
+    "shows": "The only cross-folder import uses the public index of apis."
+   },
+   {
+    "file": "plugins/app/src/components/Toast/ToastDisplay.tsx",
+    "line": 88,
+    "quote": "const toastApi = useApi(toastApiForwarderRef);",
+    "shows": "The component uses the reference only to get the API, which is normal use."
+   },
+   {
+    "file": "plugins/app/src/defaultApis.ts",
+    "line": 134,
+    "quote": "api: toastApiForwarderRef,",
+    "shows": "The default API setup registers the same reference, so these files change together by design."
+   },
+   {
+    "file": "plugins/app/src/apis/index.ts",
+    "line": 18,
+    "quote": "export { toastApiForwarderRef } from './toastApiForwarderRef';",
+    "shows": "The reference is an exported public item of apis."
+   }
+  ],
+  "reason": "The code shows one import of a public API reference inside the same plugin. The shared change history comes from one feature split by technical role.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Toast display uses the toast API reference in the same plugin",
+  "explanation": "The three folders are parts of one plugin and one feature. ToastDisplay reads an API reference from the apis index, and defaultApis registers the same reference. This is normal wiring, not a layering problem.",
+  "suggested_fix": "Keep the current structure; do not move Toast, frontend-defaults or apis files.",
+  "analysis": {
+   "summary": "ToastDisplay in the Toast folder imports toastApiForwarderRef from the apis folder. Both folders are in the same app plugin. The defaultApis file registers the same reference. The files change together because they are parts of one toast feature.",
+   "expected_direction": "A component depends on the API reference from the apis index. This is the intended direction. The apis folder does not import from the Toast component.",
+   "targets": [
+    {
+     "target": "index",
+     "assessment": "inherent_to_design",
+     "reason": "ToastDisplay calls useApi with toastApiForwarderRef to get the forwarder. A component must know the reference of the API it uses.",
+     "change": "Keep it. The import uses the public index file."
+    }
+   ],
+   "start_with": "plugins/app/src/components/Toast/ToastDisplay.tsx",
+   "steps": [
+    "Make no code change for this import.",
+    "Keep the import of toastApiForwarderRef from the apis index.",
+    "Keep the registration in defaultApis.ts together with the apis folder."
+   ],
+   "done_when": "No change is needed; the import from Toast to the apis index stays.",
+   "worth_it": "A move would add work and no benefit. The current split follows normal technical roles in the plugin.",
+   "caveats": "The facts show only one import. They do not show the other files in the group of 18 files, so no other coupling was checked."
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Feature code in Domain and Adapter layers is split by design",
+  "explanation": "Adapter/Feature imports Domain/Feature handler interfaces, exceptions and ID value objects. This is the normal layering. Domain/Product uses FeatureId and FeatureValueId to link products to features.",
+  "suggested_fix": "Keep the structure; optionally document that Adapter/Feature implements the Domain/Feature interfaces and that Domain/Product uses FeatureId and FeatureValueId."
+ }
+}

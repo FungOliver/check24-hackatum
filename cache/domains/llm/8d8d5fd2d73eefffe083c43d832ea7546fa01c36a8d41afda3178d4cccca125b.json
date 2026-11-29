@@ -1,0 +1,79 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/programming/shared/routes/programming-exercise-repository.route.ts",
+    "line": 7,
+    "quote": "loadComponent: () => import('app/localvc/repository-view/repository-view.component').then((m) => m.RepositoryViewComponent),",
+    "shows": "A programming route is the user of the component."
+   },
+   {
+    "file": "src/main/webapp/app/programming/overview/programming-repository.route.ts",
+    "line": 8,
+    "quote": "loadComponent: () => import('app/localvc/repository-view/repository-view.component').then((m) => m.RepositoryViewComponent),",
+    "shows": "A second programming route also loads it, and no other module does."
+   },
+   {
+    "file": "src/main/webapp/app/localvc/repository-view/repository-view.component.ts",
+    "line": 8,
+    "quote": "import { CodeEditorContainerComponent } from 'app/programming/manage/code-editor/container/code-editor-container.component';",
+    "shows": "The component embeds the programming code editor."
+   },
+   {
+    "file": "src/main/webapp/app/localvc/repository-view/repository-view.component.ts",
+    "line": 5,
+    "quote": "import { ProgrammingExercise } from 'app/programming/shared/entities/programming-exercise.model';",
+    "shows": "It works on the programming exercise entity."
+   }
+  ],
+  "reason": "Code shows the component only uses programming classes and only programming routes load it. The localvc folder has only this component and a commit-history component that also imports programming.",
+  "decision": "confirm",
+  "verdict": "likely_violation",
+  "title": "Repository view component sits in localvc but belongs to programming",
+  "explanation": "The repository view component imports nine programming classes. Only programming route files load it. The component is a programming UI screen, so the localvc folder is the wrong place for it.",
+  "suggested_fix": "Move repository-view.component (ts, html, spec) from localvc into the programming module and update the two route imports.",
+  "analysis": {
+   "summary": "RepositoryViewComponent sits in localvc but imports nine classes from programming: editor, services, download actions and models. Only programming route files load it. The component is a programming screen. The folder name suggests version control, but the code is programming UI.",
+   "expected_direction": "The direction should be one way: routes in programming load a component that also lives in programming. Programming may import localvc only for generic version control code, and this component is not that.",
+   "targets": [
+    {
+     "target": "code-editor-container.component",
+     "assessment": "inherent_to_design",
+     "reason": "The repository view embeds the code editor container to show repository files.",
+     "change": "Keep it; move the importing component next to it."
+    },
+    {
+     "target": "programming-exercise.service",
+     "assessment": "inherent_to_design",
+     "reason": "The component loads exercise data through this service, so it is a programming feature.",
+     "change": "Keep it; move the importing component into programming."
+    },
+    {
+     "target": "programming-exercise-participation.service",
+     "assessment": "inherent_to_design",
+     "reason": "The component needs participation data for programming repositories.",
+     "change": "Keep it; move the importing component into programming."
+    },
+    {
+     "target": "programming-exercise.model",
+     "assessment": "easy_to_move",
+     "reason": "The component uses the exercise entity directly; it is a plain type import.",
+     "change": "Keep it; the import path stays valid after the move."
+    }
+   ],
+   "start_with": "src/main/webapp/app/localvc/repository-view/repository-view.component.ts",
+   "steps": [
+    "Choose a folder in programming, for example next to the repository routes.",
+    "Move repository-view.component.ts, its html file and its spec file.",
+    "Update the loadComponent path in programming-exercise-repository.route.ts.",
+    "Update the loadComponent path in programming-repository.route.ts.",
+    "Fix the import path in the spec file.",
+    "Check commit-history.component for the same problem."
+   ],
+   "done_when": "No file in programming imports from app/localvc/repository-view, and repository-view.component.ts has no import from programming across modules.",
+   "worth_it": "Developers find the code where they expect it. The cyclic dependency between localvc and programming goes away.",
+   "caveats": "The commit-history component in localvc also imports programming classes, so the whole localvc folder may belong in programming. Check other users, such as the Angular route config, before the move."
+  }
+ }
+}

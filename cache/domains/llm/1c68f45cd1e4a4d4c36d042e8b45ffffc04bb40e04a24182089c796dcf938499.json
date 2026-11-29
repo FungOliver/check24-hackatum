@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Editor-ui imports shared utilities from @n8n/utils, as expected",
+  "explanation": "The editor-ui module imports 9 utility files from @n8n/utils in 90 import statements. No import goes the other way, so this is the normal direction for a shared utility package.",
+  "suggested_fix": "No change needed. Keep is-record and event-bus in @n8n/utils as shared utilities."
+ }
+}

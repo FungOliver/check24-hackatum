@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "System and Product import each other mainly through entity definitions",
+  "explanation": "Product code uses System concepts such as SalesChannelContext and LanguageEntity (176 imports). The 41 back imports come from System entities and definitions that declare their links to Product. This is normal for a data model.",
+  "suggested_fix": "Keep the structure; if needed, review SalesChannelProductAssigner and SalesChannelProductAssignmentRequest, which use Product classes in System code."
+ }
+}

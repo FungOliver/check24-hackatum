@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 89,
+    "comment": "Line 89 uses a protocol class in the util module, against the layering. Move AuthorizationContextUtil to the OIDC rar package."
+   }
+  ]
+ }
+}

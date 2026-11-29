@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 117,
+    "comment": "Parameter type LocalVCRepositoryUri couples programming to localvc. Change the parameter to VcsRepositoryUri, owned by programming."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 30,
+    "comment": "The field type VersionControlService is a localvc interface used by programming. Move the interface to programming, then update this import."
+   }
+  ]
+ }
+}

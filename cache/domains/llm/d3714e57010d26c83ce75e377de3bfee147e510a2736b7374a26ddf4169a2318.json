@@ -1,0 +1,84 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/core/notification/system-notification/admin-system-notification.service.ts",
+    "line": 5,
+    "quote": "import { SystemNotification } from 'app/admin/system-notification-management/system-notification.model';",
+    "shows": "A core service imports a model that lives in admin."
+   },
+   {
+    "file": "src/main/webapp/app/core/notification/system-notification/admin-system-notification.service.ts",
+    "line": 6,
+    "quote": "import { SystemNotificationService } from 'app/core/notification/system-notification/system-notification.service';",
+    "shows": "The service group is in core, so the model belongs with it."
+   },
+   {
+    "file": "src/main/webapp/app/core/legal/legal-document.service.ts",
+    "line": 5,
+    "quote": "import { LegalDocument, LegalDocumentLanguage, LegalDocumentType } from 'app/admin/legal/legal-document.model';",
+    "shows": "The core legal service depends on the admin legal model."
+   },
+   {
+    "file": "src/main/webapp/app/admin/shared/admin-title-bar-title.directive.ts",
+    "line": 5,
+    "quote": "selector: '[adminTitleBarTitle]',",
+    "shows": "The directive is an admin shell feature; localci pages use it on purpose."
+   }
+  ],
+  "reason": "Core services depend on admin model files, which goes against the layering. The admin-to-core imports and the localci-to-admin imports are normal. The claim is partly right, but its fix is too broad.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Core and admin import each other; models sit in admin",
+  "explanation": "Core services and components import model files from admin, and admin imports core services back. This makes a cycle. The models should live with the core services. The localci use of admin title bar directives is intended.",
+  "suggested_fix": "Move the legal, data export and system notification model files from admin into core, next to their services.",
+  "analysis": {
+   "summary": "Core files for legal documents, data export and system notifications import model files from the admin folder. Admin files import the matching core services. This makes a two-way cycle. The localci module only uses admin title bar directives, which is a normal use of the admin shell.",
+   "expected_direction": "Admin should depend on core. Core should not import from admin. The model files should live in core, with the services that use them.",
+   "targets": [
+    {
+     "target": "legal-document.model",
+     "assessment": "easy_to_move",
+     "reason": "Core imprint.component.ts, privacy.component.ts and legal-document.service.ts import it. It is a plain data model.",
+     "change": "Move legal-document.model, imprint.model and privacy-statement.model to core/legal."
+    },
+    {
+     "target": "system-notification.model",
+     "assessment": "easy_to_move",
+     "reason": "Both core notification services use it for request and response types.",
+     "change": "Move system-notification.model to core/notification/system-notification."
+    },
+    {
+     "target": "data-export.model",
+     "assessment": "easy_to_move",
+     "reason": "Core data-export.component.ts and data-export.service.ts use it. Admin can import it from core.",
+     "change": "Move data-export.model to core/legal/data-export."
+    },
+    {
+     "target": "admin-title-bar-title.directive",
+     "assessment": "inherent_to_design",
+     "reason": "The localci pages show in the admin title bar, so they must use the directive.",
+     "change": "Keep it."
+    },
+    {
+     "target": "admin-system-notification.service",
+     "assessment": "inherent_to_design",
+     "reason": "Admin components use core services. This is the expected direction.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/main/webapp/app/admin/system-notification-management/system-notification.model.ts",
+   "steps": [
+    "Move system-notification.model to the core notification folder.",
+    "Move legal-document.model, imprint.model and privacy-statement.model to core/legal.",
+    "Move data-export.model to core/legal/data-export.",
+    "Update the imports in admin components and in all spec files.",
+    "Run the client tests and the lint check."
+   ],
+   "done_when": "No file in core imports from app/admin, and the model files exist only in core.",
+   "worth_it": "Developers get a one-way dependency from admin to core, and no import cycle between the two modules.",
+   "caveats": "The facts do not show other core-to-admin imports. Admin-to-core imports of services and JhiLanguageHelper are normal and stay."
+  }
+ }
+}

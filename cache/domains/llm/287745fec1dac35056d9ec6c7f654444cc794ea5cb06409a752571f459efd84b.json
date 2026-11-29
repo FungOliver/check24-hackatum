@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 53,
+    "comment": "Line 53 makes the data layer call a Checkout class, against the layering. Move TaxRuleFingerprint to a framework or context namespace."
+   }
+  ]
+ }
+}

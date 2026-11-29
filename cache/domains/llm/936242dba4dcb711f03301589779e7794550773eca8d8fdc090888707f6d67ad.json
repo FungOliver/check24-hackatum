@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 1743,
+    "comment": "This line calls a static helper of a JAX-RS resource class from token code. Move getIdentityProvider to a helper class outside the resources folder."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 1743,
+    "comment": ""
+   }
+  ]
+ }
+}

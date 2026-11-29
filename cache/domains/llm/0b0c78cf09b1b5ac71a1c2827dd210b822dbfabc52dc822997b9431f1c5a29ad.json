@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 51,
+    "comment": "Line 51 checks the admin API source type, so the DAL depends on Api. Move AdminApiSource to a neutral context namespace that both modules import."
+   }
+  ]
+ }
+}

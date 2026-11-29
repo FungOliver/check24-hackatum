@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 13,
+    "comment": "Field extends XmlElement from Framework/App. XmlElement is a generic XML base class, not an app concept. Move XmlElement to a shared Framework XML namespace."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 39,
+    "comment": "Field calls XmlParserUtils parse methods from Framework/App. The helper is generic, not an app concept. Move it to the same shared Framework XML namespace."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 39,
+    "comment": ""
+   }
+  ]
+ }
+}

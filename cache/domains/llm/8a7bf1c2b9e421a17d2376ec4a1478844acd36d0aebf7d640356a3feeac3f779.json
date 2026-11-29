@@ -1,0 +1,77 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/FieldSerializer/CartPriceFieldSerializer.php",
+    "line": 5,
+    "quote": "use Shopware\\Core\\Checkout\\Cart\\Price\\Struct\\CartPrice;",
+    "shows": "The DAL serializer imports the Checkout cart price struct directly."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/FieldSerializer/CartPriceFieldSerializer.php",
+    "line": 52,
+    "quote": "static fn (array $tax) => new TaxRule(",
+    "shows": "The serializer constructs the Checkout TaxRule class while decoding the field value."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Field/CartPriceField.php",
+    "line": 34,
+    "quote": "return CartPriceFieldSerializer::class;",
+    "shows": "The DAL field type CartPriceField owns and names this serializer, so the serializer belongs to the DAL."
+   }
+  ],
+  "reason": "The back-direction imports are real, but they sit in the serializers that the DAL's own price field types use. Moving the serializers to Checkout would break the DAL field classes that reference them.",
+  "decision": "revise",
+  "verdict": "unclear",
+  "title": "DAL price field serializers decode Checkout cart structs",
+  "explanation": "The data abstraction layer decodes cart price JSON into Checkout structs. The serializers belong to DAL field types, so the coupling is tied to how those fields are built.",
+  "suggested_fix": "Keep the serializers in the DAL and reduce coupling by moving struct construction behind an interface.",
+  "analysis": {
+   "summary": "The Framework DataAbstractionLayer imports 28 Checkout classes, against the main direction where Checkout imports the DAL 1112 times. Most imports sit in FieldSerializer classes for the price JSON fields (CartPriceField, CalculatedPriceField, PriceDefinitionField), which decode values into Checkout cart structs such as CartPrice and TaxRule. The DAL owns these field types, so the serializers must stay with them.",
+   "expected_direction": "The Checkout to DAL direction is the intended layering, because Checkout entities are built on DAL definitions. The reverse imports are a smaller, deliberate coupling of typed JSON fields to their value classes, not a sign of misplaced business logic.",
+   "targets": [
+    {
+     "target": "CartPrice",
+     "assessment": "inherent_to_design",
+     "reason": "CartPriceFieldSerializer returns CartPrice from decode, so the typed field needs the struct.",
+     "change": "Keep it; the typed price field needs its value class."
+    },
+    {
+     "target": "TaxRule",
+     "assessment": "inherent_to_design",
+     "reason": "The price serializers build TaxRule objects from stored tax data.",
+     "change": "Keep it; the same reason as CartPrice."
+    },
+    {
+     "target": "CalculatedTax",
+     "assessment": "inherent_to_design",
+     "reason": "The serializers build tax value objects for the decoded price.",
+     "change": "Keep it."
+    },
+    {
+     "target": "EmailIdnConverter",
+     "assessment": "needs_refactoring",
+     "reason": "EmailFieldSerializer calls a Checkout Customer service for a generic email field, which is a small domain leak.",
+     "change": "Consider moving the IDN encoding helper into the DAL or a shared utility."
+    },
+    {
+     "target": "PaymentException",
+     "assessment": "needs_refactoring",
+     "reason": "TechnicalNameExceptionHandler maps a generic DAL duplicate-key error to Payment and Shipping exceptions by name.",
+     "change": "Consider a registration hook so Payment and Shipping supply their own handlers."
+    }
+   ],
+   "start_with": "src/Core/Framework/DataAbstractionLayer/FieldSerializer/CartPriceFieldSerializer.php",
+   "steps": [
+    "Keep the price serializers in the DAL FieldSerializer folder.",
+    "Define an interface in the DAL for price value creation.",
+    "Have Checkout provide the struct implementation through that interface.",
+    "Replace direct Checkout struct calls in the serializers with the interface."
+   ],
+   "done_when": "The DAL FieldSerializer classes no longer import Checkout struct classes directly.",
+   "worth_it": "It reduces the number of framework-to-domain imports. It helps developers who change the cart price structs without touching the framework.",
+   "caveats": "The facts show import counts only. They do not show whether the cart price structs are stable public contracts, so a larger refactor may not be worth the risk."
+  }
+ }
+}

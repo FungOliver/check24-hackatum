@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 5,
+    "comment": "This core interceptor imports an account service, against the layering. Move browser-fingerprint.service to the core module."
+   }
+  ]
+ }
+}

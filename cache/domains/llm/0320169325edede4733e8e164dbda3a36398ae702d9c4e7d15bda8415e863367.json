@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 37,
+    "comment": "Line 37 makes the data layer depend on Checkout's CartPrice constant. Move TAX_STATE_GROSS to a framework class."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 37,
+    "comment": ""
+   }
+  ]
+ }
+}

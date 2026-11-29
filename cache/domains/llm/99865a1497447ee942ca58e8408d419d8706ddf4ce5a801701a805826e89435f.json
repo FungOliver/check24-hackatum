@@ -1,0 +1,52 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "plugins/catalog-backend-module-msgraph-incremental/src/MicrosoftGraphIncrementalEntityProvider.ts",
+    "line": 28,
+    "quote": "} from '@backstage/plugin-catalog-backend-module-incremental-ingestion';",
+    "shows": "The module implements the incremental ingestion provider interface through the package entry point."
+   },
+   {
+    "file": "plugins/catalog-backend-module-msgraph-incremental/src/MicrosoftGraphIncrementalEntityProvider.ts",
+    "line": 46,
+    "quote": "} from '@backstage/plugin-catalog-backend-module-msgraph';",
+    "shows": "The module reuses the msgraph client, transformers and config readers through the public package."
+   },
+   {
+    "file": "plugins/catalog-backend-module-msgraph-incremental/src/clientHelpers.ts",
+    "line": 20,
+    "quote": "} from '@backstage/plugin-catalog-backend-module-msgraph';",
+    "shows": "The helper file imports only the exported MicrosoftGraphClient and ODataQuery."
+   }
+  ],
+  "reason": "Both imports use published package names. They bring the Graph client, transformers and config readers from msgraph, and the provider interface from incremental-ingestion. Nothing runs in the reverse direction.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Incremental MS Graph module builds on two modules through public APIs",
+  "explanation": "The msgraph-incremental module is a small combining module. It imports the public package entry points of the msgraph and incremental-ingestion modules. The imports run in one direction only. This is the intended design.",
+  "suggested_fix": "Keep the imports on the public entry points; make no code change.",
+  "analysis": {
+   "summary": "The msgraph-incremental module combines two other modules. It reuses the Graph client, transformers and config readers from msgraph. It implements the IncrementalEntityProvider interface from incremental-ingestion. All imports use the package public entry points and run in one direction.",
+   "expected_direction": "The combining module (msgraph-incremental) depends on the two base modules. The base modules do not depend on it. This is the direction in the facts.",
+   "targets": [
+    {
+     "target": "index",
+     "assessment": "inherent_to_design",
+     "reason": "The incremental provider must reuse the MicrosoftGraphClient, the transformers and readProviderConfigs from msgraph. Copying them would duplicate code.",
+     "change": "Keep it; the import uses the published API."
+    }
+   ],
+   "start_with": "plugins/catalog-backend-module-msgraph-incremental/src/MicrosoftGraphIncrementalEntityProvider.ts",
+   "steps": [
+    "Keep the imports on the package entry points.",
+    "Do not import deep paths from the msgraph module.",
+    "Do not add imports from the base modules back to msgraph-incremental."
+   ],
+   "done_when": "No change is needed. The imports stay on the two package entry points.",
+   "worth_it": "No change is needed. The current structure keeps the modules separate and easy to maintain.",
+   "caveats": "The facts show only import counts. The shared change history across the three modules may reflect normal feature work and not a design problem."
+  }
+ }
+}

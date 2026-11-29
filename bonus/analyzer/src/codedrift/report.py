@@ -174,12 +174,12 @@ def build_report_md(data: dict) -> str:
         "",
         f"- **Emerging top-20 hotspots:** {hc['emerging']} ({hc['emerging_new_files']} brand-new files, {hc['emerging_surged']} surged)",
         f"- **Persisting:** {hc['persisting']} · **Resolved:** {hc['resolved']} ({hc['resolved_refactored']} refactored/decomposed, {hc['resolved_cooled']} cooled)",
-        f"- **Back-test@10 (pre-March-2025 predictions on post-cutoff 12m bugfixes):** "
+        f"- **Back-test@10 (pre-{m['cutoff'][:10]} predictions on post-cutoff 12m bugfixes):** "
         f"**{bt10['bugfix_lift']}× bugfix lift** ({bt10['avg_bugfixes_predicted']} vs {bt10['avg_bugfixes_baseline']} avg/file), "
         f"**{bt10['precision_top_decile']:.0%}** top-decile precision (random baseline {bt10['baseline_top_decile']:.1%}, p={bt10['p_value_top_decile']:.2e}), "
         f"capturing **{bt10['bugfix_capture_share']:.1%}** of all post-cutoff bugfixes in 10/{data['backtest']['universe_files']:,} files.",
         "",
-        "| # | pre-March-2025 file | status | before pain | post 12m commits | post 12m bugfixes | top-decile hit |",
+        f"| # | pre-{m['cutoff'][:10]} file | status | before pain | post 12m commits | post 12m bugfixes | top-decile hit |",
         "|---:|---|---|---:|---:|---:|---|",
     ]
     for row in data["backtest"]["audit_table"]:

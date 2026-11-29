@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 31,
+    "comment": "This instanceof check makes the framework layer depend on the System sales channel type. Move the type check to a System-side provider."
+   }
+  ]
+ }
+}

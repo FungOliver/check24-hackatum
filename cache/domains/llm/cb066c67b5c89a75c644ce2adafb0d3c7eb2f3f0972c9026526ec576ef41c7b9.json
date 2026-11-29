@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Exercise, programming and course files form one tightly coupled group",
+  "explanation": "Course and programming code import many exercise classes, which fits the layering. But exercise also imports 17 times from programming and 11 times from course, so the cycle makes the module boundaries unclear.",
+  "suggested_fix": "Move the shared parts of participation-websocket.service and request-feedback-button.component out of course, and use exercise.utils interfaces instead of programming-submission.model."
+ }
+}

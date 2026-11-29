@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Mcp/Resource/CurrencyListResource.php",
+    "line": 13,
+    "quote": "use Shopware\\Core\\System\\Currency\\CurrencyCollection;",
+    "shows": "CurrencyCollection is imported in a Framework/Mcp resource file."
+   },
+   {
+    "file": "src/Core/Framework/Mcp/Resource/CurrencyListResource.php",
+    "line": 29,
+    "quote": " * @param EntityRepository<CurrencyCollection> $currencyRepository",
+    "shows": "CurrencyCollection is used only inside a PHPDoc generic, not in executable code."
+   },
+   {
+    "file": "src/Core/Framework/Mcp/Controller/UserMcpAllowlistController.php",
+    "line": 34,
+    "quote": " * @param EntityRepository<UserCollection> $userRepository",
+    "shows": "UserCollection appears only in a docblock, so its import is not needed at runtime."
+   },
+   {
+    "file": "src/Core/Framework/Mcp/Tool/SystemConfigReadTool.php",
+    "line": 32,
+    "quote": "        private readonly SystemConfigService $systemConfigService,",
+    "shows": "SystemConfigService is a real constructor dependency of a Framework/Mcp tool on a System class."
+   },
+   {
+    "file": "src/Core/Framework/Mcp/Context/StoreApiMcpContextProvider.php",
+    "line": 34,
+    "quote": "        return $context instanceof SalesChannelContext ? $context : null;",
+    "shows": "The Framework/Mcp provider runs a type check on the System SalesChannelContext class."
+   }
+  ],
+  "reason": "The claim calls the coupling inherent, but the code shows that six imported Collection classes appear only in docblock generics, not in executable code. The other imports (SystemConfigService, SalesChannelContext) are used in code, and they cross from the framework layer into System, which goes against the expected direction.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Framework/Mcp depends on System domain classes against layering",
+  "explanation": "The Framework/Mcp module imports System classes. Six of these imports are only used in PHPDoc, so they add coupling with no code need.",
+  "suggested_fix": "Remove the unused Collection imports in the MCP resource and controller classes.",
+  "analysis": {
+   "summary": "Framework/Mcp, the lower framework layer, imports 15 statements from the System module. The System module imports Framework/Mcp back 19 times, which is the expected direction. Most of the Framework/Mcp imports are real code dependencies, such as SystemConfigService in the config tools and SalesChannelContext in the context and rate limit classes. Six imports of Collection classes are used only in PHPDoc generics and can be removed.",
+   "expected_direction": "The framework layer should not depend on System domain classes. The System to Framework/Mcp direction is the expected one, so only the Framework/Mcp to System imports need review.",
+   "targets": [
+    {
+     "target": "SystemConfigService",
+     "assessment": "needs_refactoring",
+     "reason": "SystemConfigReadTool and SystemConfigWriteTool take it as a constructor dependency and call it at runtime. It is a System service that a framework tool uses directly.",
+     "change": "Move the config access behind a framework-owned interface, or accept that the tool is a System-level feature."
+    },
+    {
+     "target": "SalesChannelContext",
+     "assessment": "needs_refactoring",
+     "reason": "StoreApiMcpContextProvider and McpRateLimiter check the type at runtime. The framework layer relies on a System sales channel type.",
+     "change": "Keep it only if the context type is a shared framework concept; otherwise move the check to a System-side provider."
+    },
+    {
+     "target": "LanguageLocaleCodeProvider",
+     "assessment": "needs_refactoring",
+     "reason": "AbstractAppMcpLoader and AppMcpToolLoader use it as a constructor dependency to resolve locales.",
+     "change": "Keep it if locale resolution is a framework concept; otherwise define a framework interface."
+    },
+    {
+     "target": "CurrencyCollection",
+     "assessment": "easy_to_move",
+     "reason": "CurrencyListResource uses it only in a PHPDoc generic, not in code.",
+     "change": "Remove the import and keep the type in the docblock as a string, or drop the generic."
+    },
+    {
+     "target": "IntegrationCollection",
+     "assessment": "easy_to_move",
+     "reason": "IntegrationMcpAllowlistController uses it only in a PHPDoc generic.",
+     "change": "Remove the unused import from the controller."
+    },
+    {
+     "target": "UserCollection",
+     "assessment": "easy_to_move",
+     "reason": "UserMcpAllowlistController uses it only in a PHPDoc generic.",
+     "change": "Remove the unused import from the controller."
+    }
+   ],
+   "start_with": "src/Core/Framework/Mcp/Resource/CurrencyListResource.php",
+   "steps": [
+    "Remove the unused CurrencyCollection import from CurrencyListResource.",
+    "Remove the unused IntegrationCollection import from IntegrationMcpAllowlistController.",
+    "Remove the unused UserCollection import from UserMcpAllowlistController.",
+    "Remove the unused LanguageCollection and SalesChannelCollection imports from their resource classes.",
+    "Review SystemConfigService and SalesChannelContext use in the Framework/Mcp tools and providers."
+   ],
+   "done_when": "No Framework/Mcp file imports a System Collection class that it uses only in PHPDoc. Remaining System imports are listed and approved.",
+   "worth_it": "Removing dead imports gives a clearer dependency graph for framework developers. The remaining runtime imports need a separate decision.",
+   "caveats": "The facts do not show whether the framework module is allowed to use core sales channel and config concepts. Shopware may treat them as shared core types, so this needs a team decision."
+  }
+ }
+}

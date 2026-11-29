@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "DataAbstractionLayer imports non-public Checkout cart price classes",
+  "explanation": "The DataAbstractionLayer imports Checkout 28 times, against the main direction. It uses non-public cart price and tax classes, such as CartPrice and TaxRule.",
+  "suggested_fix": "Move CartPriceFieldSerializer, CalculatedPriceFieldSerializer and PriceDefinitionFieldSerializer into Checkout, away from the DataAbstractionLayer."
+ }
+}

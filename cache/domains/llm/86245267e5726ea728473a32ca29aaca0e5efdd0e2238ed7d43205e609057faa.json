@@ -1,0 +1,49 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 139,
+    "comment": "Line reads a bundle form constant in Core Form. Move the NONE selector constant to a Core class."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 140,
+    "comment": "Line reads a bundle form constant in Core Form. Move the NONE selector constant to a Core class."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 104,
+    "comment": "Line reads a bundle form key constant in Core Form. Move the PRODUCT_CONDITIONS key to a Core class."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 83,
+    "comment": "Line reads a bundle form constant in Core Form. Move the ALL_CUSTOMERS selector constant to a Core class."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 131,
+    "comment": "Line reads a bundle form constant in Core Form. Move the MANUFACTURER field name constant to a Core class."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 90,
+    "comment": "Line reads a bundle form constant in Core Form. Move the AUTO_MODE selector constant to a Core class."
+   },
+   {
+    "id": "c7",
+    "relevant": true,
+    "line": 105,
+    "comment": "Line reads a bundle form constant in Core Form. Move the NONE selector constant to a Core class."
+   }
+  ]
+ }
+}

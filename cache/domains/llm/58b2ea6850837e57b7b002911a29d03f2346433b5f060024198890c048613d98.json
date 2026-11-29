@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "S3 node imports four non-public Aws description classes",
+  "explanation": "The S3 node file imports four classes from the Aws S3 folder, and no file in Aws imports from S3. The facts do not show whether this split is intended.",
+  "suggested_fix": "Move S3.node.ts beside BucketDescription, FileDescription, FolderDescription and utils, or document the split."
+ }
+}

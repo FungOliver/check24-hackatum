@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "CodeMirror language files spread across three packages use a shared public API",
+  "explanation": "The SQL language package and editor-ui each import once from the public index of @n8n/codemirror-lang. Imports go from feature packages to a shared base package. This is normal layering.",
+  "suggested_fix": "Keep the structure; optionally group the related files in @n8n/codemirror-lang if the team wants them in one place."
+ }
+}

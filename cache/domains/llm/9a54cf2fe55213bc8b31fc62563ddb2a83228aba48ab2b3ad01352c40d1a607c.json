@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 46,
+    "comment": "Field of type GitService couples programming to localvc implementation. Define a Git operations interface in programming and inject it instead."
+   }
+  ]
+ }
+}

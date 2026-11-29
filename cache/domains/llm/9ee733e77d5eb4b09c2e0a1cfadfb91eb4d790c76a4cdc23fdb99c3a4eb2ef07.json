@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Organization feature spans SPI, JPA and Infinispan modules by design",
+  "explanation": "The model/infinispan and model/jpa modules import organization interfaces from server-spi, such as OrganizationModel and OrganizationProvider. This is the normal layering: the SPI defines the contract and each storage module implements it.",
+  "suggested_fix": "No change needed; keep OrganizationProvider and OrganizationModel in server-spi and the implementations in the model modules."
+ }
+}

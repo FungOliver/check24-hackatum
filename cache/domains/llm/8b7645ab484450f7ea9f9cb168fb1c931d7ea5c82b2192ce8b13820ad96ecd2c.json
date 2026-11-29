@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Course and programming modules import each other",
+  "explanation": "Programming imports Course 64 times, which is expected. Course imports programming 52 times, for example ProgrammingExercise and ProgrammingLanguage. Some of these imports are needed for exercise lists, but import and archive services also depend on programming code.",
+  "suggested_fix": "Review CourseMaterialImportService and CourseArchiveService, and make them use a generic exercise interface instead of ProgrammingExercise and ProgrammingExerciseImportService."
+ }
+}

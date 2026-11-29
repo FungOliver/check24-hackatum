@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 73,
+    "comment": "Line 73 creates the Adapter PriceFormatter with new. The legacy class depends on the adapter layer. Inject PriceFormatter from the container instead."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 74,
+    "comment": "Line 74 creates ProductColorsRetriever with new in a legacy class. The legacy class depends on the adapter layer. Inject ProductColorsRetriever from the container instead."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 73,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 74,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 84,
+    "comment": "Line 84 checks for QuizExercise in the exercise DTO, which couples exercise to quiz. Move the quiz batch mapping to quiz, behind a generic hook."
+   }
+  ]
+ }
+}

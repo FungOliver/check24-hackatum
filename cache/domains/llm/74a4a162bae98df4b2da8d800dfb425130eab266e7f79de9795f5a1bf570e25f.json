@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Startup file in .devcontainer imports helpers from scripts",
+  "explanation": "One startup file in .devcontainer imports two helper modules from scripts. No import goes the other way. This is the expected layering for a startup hook.",
+  "suggested_fix": "Keep the startup file in .devcontainer. Do not change agent-harness or codespace-env."
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/exercise/team/team-owner-search/team-owner-search.component.ts",
+    "line": 13,
+    "quote": "import { deepClone } from 'app/foundation/util/deep-clone.util';",
+    "shows": "A team feature file uses a generic clone helper from foundation."
+   },
+   {
+    "file": "src/main/webapp/app/course/shared/course-group/course-group.component.ts",
+    "line": 18,
+    "quote": "import { CellTemplateRef, ColumnDef, TableViewComponent, TableViewLazyLoadEvent, TableViewOptions } from 'app/shared-ui/table-view/table-view';",
+    "shows": "A course file uses a reusable table component from shared-ui."
+   },
+   {
+    "file": "src/main/webapp/app/shared-ui/table-view/table-view.ts",
+    "line": 31,
+    "quote": "import { cloneWith } from 'app/foundation/util/deep-clone.util';",
+    "shows": "shared-ui depends only on foundation, not on course or exercise. The layering is correct."
+   },
+   {
+    "file": "src/main/webapp/app/foundation/util/course.util.ts",
+    "line": 1,
+    "quote": "import { Course } from 'app/course/shared/entities/course.model';",
+    "shows": "This helper is course-specific but lives in foundation. It is a small reverse link."
+   }
+  ],
+  "reason": "The imported classes are generic helpers. The shared-ui and foundation files do not import the exercise or course files that use them. The only reverse link found is course.util, which is a small side issue.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Course and exercise files use shared-ui and foundation helpers as expected",
+  "explanation": "Course and exercise files import generic table, search and clone helpers from shared-ui and foundation. The imports run from feature modules to shared layers. This is the normal layering, so no fix is needed.",
+  "suggested_fix": "Make no change; optionally move course.util from foundation to the course module.",
+  "analysis": {
+   "summary": "Files in the exercise and course modules import helpers from shared-ui and foundation. The helpers are table-view, search-filter, user-registration-modal and the deep-clone and course utilities. The imports go from feature modules to shared layers. This is the expected direction, and the shared layers do not import the feature files back.",
+   "expected_direction": "Feature modules (exercise, course) depend on shared-ui, and shared-ui depends on foundation. The counted imports follow this order.",
+   "targets": [
+    {
+     "target": "deep-clone.util",
+     "assessment": "inherent_to_design",
+     "reason": "Seven team files in exercise call a generic clone function. The function has no feature knowledge.",
+     "change": "Keep it in foundation."
+    },
+    {
+     "target": "table-view",
+     "assessment": "inherent_to_design",
+     "reason": "Course and exercise files use it as a reusable table component. It does not import them.",
+     "change": "Keep it in shared-ui."
+    },
+    {
+     "target": "user-registration-modal.component",
+     "assessment": "easy_to_move",
+     "reason": "Only course-group.component.ts imports it, so it may be course-specific rather than shared.",
+     "change": "Keep it, or move it to the course module if no other module uses it."
+    },
+    {
+     "target": "course.util",
+     "assessment": "easy_to_move",
+     "reason": "It imports the Course model and only courses.component.ts uses it. This makes foundation depend on course.",
+     "change": "Move sortCourses to the course module."
+    }
+   ],
+   "start_with": "src/main/webapp/app/foundation/util/course.util.ts",
+   "steps": [
+    "Check which files import sortCourses from course.util.",
+    "If only courses.component.ts uses it, move it into the course module.",
+    "Update the import in courses.component.ts.",
+    "Leave the table-view and deep-clone.util imports as they are."
+   ],
+   "done_when": "foundation/util no longer imports the Course model, or the team decides to keep course.util where it is.",
+   "worth_it": "A small gain: foundation stays free of course knowledge. The main imports need no work.",
+   "caveats": "The facts do not show which files change together. The scattered label may come only from co-change history. A few foundation util files also import exercise and course models. They are outside these facts and not checked in depth."
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2250,
+ "output_tokens": 1704,
+ "cost_usd": 0.001389,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "A new Administration extension tooling module adds 32 files and zero net-new cycles. Its shared helpers and sibling modules separate orchestration, selection, and reusable machinery from the CLI.",
+  "cited_commits": [
+   "a62bcaccb3",
+   "8fbc4898b8"
+  ],
+  "claims": [
+   {
+    "claim": "The check module owns orchestration and the CLI entrypoint, while reusable machinery lives in sibling modules.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/extensionTooling/check.ts",
+    "start": 16,
+    "end": 16,
+    "quote": "This module owns the orchestration and the CLI entrypoint;"
+   },
+   {
+    "claim": "The select module separates the pure parseSelection grammar from readline I/O, so it is unit-testable.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/extensionTooling/select.ts",
+    "start": 6,
+    "end": 6,
+    "quote": "separated from the readline I/O in `promptSelection`"
+   },
+   {
+    "claim": "The shared module states that generated files carry a marker, and files without it are never overwritten.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/extensionTooling/shared.ts",
+    "start": 12,
+    "end": 12,
+    "quote": "Every generated file starts with a line containing this marker."
+   }
+  ]
+ }
+}

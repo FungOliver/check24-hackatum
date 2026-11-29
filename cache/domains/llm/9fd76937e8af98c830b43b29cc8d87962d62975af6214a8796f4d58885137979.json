@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout rules correctly depend on the Framework/Rule base classes",
+  "explanation": "Checkout files import Rule, RuleScope, RuleConstraints and RuleConfig 448 times. Framework/Rule imports nothing from Checkout. The framework gives the base for rules, and Checkout builds its rules on it.",
+  "suggested_fix": "Keep the structure; do not move Rule, RuleScope, RuleConstraints, RuleConfig or RuleComparison out of the framework module."
+ }
+}

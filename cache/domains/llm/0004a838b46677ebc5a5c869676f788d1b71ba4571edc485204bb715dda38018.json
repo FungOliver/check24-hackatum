@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Checkout imports Product classes against the main import direction",
+  "explanation": "Checkout imports 37 statements from Content/Product, while Content/Product imports 73 from Checkout. The imports are mostly product entities, such as ProductDefinition and ProductCollection, so the facts do not show if they are needed.",
+  "suggested_fix": "Review the Checkout imports of ProductDefinition and ProductEntity, and move shared contracts to published interfaces."
+ }
+}

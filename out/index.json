@@ -1,0 +1,42 @@
+[
+ {
+  "repo": "artemis",
+  "dir": "artemis",
+  "sha": "d8fc4519563de28366e80edd77d2020a2c7a5157",
+  "commit_date": "2026-11-27",
+  "files": 6653,
+  "loc": 538021
+ },
+ {
+  "repo": "backstage",
+  "dir": "backstage",
+  "sha": "3e7b88dd5439be33672b146831f49c8d5a98b3da",
+  "commit_date": "2026-11-27",
+  "files": 4722,
+  "loc": 308804
+ },
+ {
+  "repo": "express",
+  "dir": "express",
+  "sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "commit_date": "2026-11-02",
+  "files": 7,
+  "loc": 1141
+ },
+ {
+  "repo": "flask",
+  "dir": "flask",
+  "sha": "49943b5a94413a530761350f04e896f76e8d620e",
+  "commit_date": "2026-10-30",
+  "files": 24,
+  "loc": 7009
+ },
+ {
+  "repo": "keycloak",
+  "dir": "keycloak",
+  "sha": "94ec569eb1fb59aa79f5a2dbd5d55621c9436717",
+  "commit_date": "2026-11-27",
+  "files": 6221,
+  "loc": 518823
+ }
+]

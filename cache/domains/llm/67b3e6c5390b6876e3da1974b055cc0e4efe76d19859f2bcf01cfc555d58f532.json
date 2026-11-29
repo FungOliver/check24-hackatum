@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout and System imports follow the expected layering",
+  "explanation": "Checkout, System and Content/Product import the Framework DataAbstractionLayer, which is the expected direction. The Checkout to System imports use platform concepts such as country, currency and sales channel.",
+  "suggested_fix": "Keep SalesChannelDefinition and CountryDefinition unchanged; no action is needed."
+ }
+}

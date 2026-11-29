@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Programming code depends on many localvc classes, against the layering",
+  "explanation": "The localvc module uses programming entities as expected (152 imports). But programming also imports 69 times from localvc, including LocalVCRepositoryUri and GitService in domain classes like ProgrammingExercise and Repository.",
+  "suggested_fix": "Add a version control interface in programming for LocalVCRepositoryUri and GitService, and let localvc implement it."
+ }
+}

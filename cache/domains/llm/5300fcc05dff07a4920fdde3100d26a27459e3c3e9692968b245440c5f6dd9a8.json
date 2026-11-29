@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 1250,
+    "comment": "Line 1250 builds an Api sync exception inside the DAL, against the main direction. Move the sync exception to a neutral namespace."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 6,
+    "comment": ""
+   }
+  ]
+ }
+}

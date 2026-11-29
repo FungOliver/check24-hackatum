@@ -1,0 +1,84 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/buildagent/dto/FinishedBuildJobDTO.java",
+    "line": 15,
+    "quote": "import de.tum.cit.aet.artemis.localci.domain.BuildJob;",
+    "shows": "A buildagent DTO depends on a localci entity, which goes against the layering."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/buildagent/service/BuildAgentDockerService.java",
+    "line": 63,
+    "quote": "import de.tum.cit.aet.artemis.localci.service.DistributedDataAccessService;",
+    "shows": "The build agent uses a localci service to read shared state such as agent status and image cleanup info."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/buildagent/service/BuildJobExecutionService.java",
+    "line": 46,
+    "quote": "import de.tum.cit.aet.artemis.localci.service.scaparser.ReportParser;",
+    "shows": "The build agent parses reports with a localci parser."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/core/config/StaticCodeAnalysisConfigurer.java",
+    "line": 9,
+    "quote": "import de.tum.cit.aet.artemis.localci.service.scaparser.strategy.ParserPolicy;",
+    "shows": "core config depends on localci parser internals."
+   }
+  ],
+  "reason": "The code confirms the reverse imports from buildagent and core into localci. The claim is too broad: the localci to buildagent imports use published DTOs and are fine.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "buildagent imports localci classes and creates a dependency cycle",
+  "explanation": "localci uses public buildagent DTOs, which is the expected direction. The problem is the reverse: buildagent imports localci exceptions, DistributedDataAccessService, scaparser classes and BuildJob. core also imports localci scaparser classes.",
+  "suggested_fix": "Move the localci exceptions, scaparser and DistributedDataAccessService to buildagent or core, and remove BuildJob from FinishedBuildJobDTO.",
+  "analysis": {
+   "summary": "localci and buildagent import each other, so they form a cycle. localci uses buildagent DTOs such as BuildJobQueueItem, which is expected. buildagent also uses localci exceptions, DistributedDataAccessService and scaparser classes. core imports localci scaparser strategy classes, MetricsBean uses localci types, and HazelcastConfiguration imports LocalCIPriorityQueueComparator.",
+   "expected_direction": "localci should depend on buildagent and core. buildagent should depend only on core and its own code. core should not depend on localci.",
+   "targets": [
+    {
+     "target": "LocalCIException",
+     "assessment": "easy_to_move",
+     "reason": "buildagent throws it in 8 places. It is a plain exception with no localci logic.",
+     "change": "Move it to buildagent or core, or replace it with a buildagent exception."
+    },
+    {
+     "target": "DistributedDataAccessService",
+     "assessment": "needs_refactoring",
+     "reason": "buildagent services read agent status and Docker cleanup info through it. It also holds localci queue types.",
+     "change": "Split a buildagent-facing interface in core or buildagent and keep the localci parts in localci."
+    },
+    {
+     "target": "ReportParser",
+     "assessment": "needs_refactoring",
+     "reason": "BuildJobExecutionService on the agent parses reports with it. core also imports scaparser strategy classes.",
+     "change": "Move the scaparser package to a shared place used by buildagent and core."
+    },
+    {
+     "target": "BuildJob",
+     "assessment": "needs_refactoring",
+     "reason": "FinishedBuildJobDTO in buildagent builds itself from the localci BuildJob entity.",
+     "change": "Move the BuildJob mapping into a localci DTO factory."
+    },
+    {
+     "target": "BuildJobQueueItem",
+     "assessment": "inherent_to_design",
+     "reason": "localci uses this published buildagent DTO to queue and store jobs. The direction is expected.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/buildagent/dto/FinishedBuildJobDTO.java",
+   "steps": [
+    "Remove the BuildJob import from FinishedBuildJobDTO and add the mapping in localci.",
+    "Move LocalCIException and the image pull exceptions out of localci.",
+    "Move the scaparser package to a module that buildagent and core can use.",
+    "Extract an interface from DistributedDataAccessService for the buildagent use cases.",
+    "Change StaticCodeAnalysisConfigurer and MetricsBean so they do not import localci."
+   ],
+   "done_when": "No file in buildagent or core imports a class from the localci package.",
+   "worth_it": "Modules can be built, tested and deployed separately. Build agent code stops depending on server-side code.",
+   "caveats": "The facts do not show whether buildagent must run without localci classes. Also, DistributedDataAccessService may be shared by design; check how big the split is."
+  }
+ }
+}

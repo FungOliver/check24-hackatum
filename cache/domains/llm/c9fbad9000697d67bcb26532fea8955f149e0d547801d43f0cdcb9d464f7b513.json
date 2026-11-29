@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Azure Storage credential imports one helper from its Microsoft node",
+  "explanation": "AzureStorageSharedKeyApi.credentials.ts imports GenericFunctions from the Microsoft Storage node. It is one import. A credential that signs requests for its own node must use that node's helper code.",
+  "suggested_fix": "Keep AzureStorageSharedKeyApi.credentials.ts in place; optionally move the shared signing code from GenericFunctions to a common helper module."
+ }
+}

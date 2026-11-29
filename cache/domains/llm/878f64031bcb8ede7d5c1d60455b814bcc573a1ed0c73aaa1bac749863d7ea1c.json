@@ -1,0 +1,83 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Write/Validation/WriteOutcome.php",
+    "line": 26,
+    "quote": " * @internal",
+    "shows": "WriteOutcome is marked internal, so it is not a stable public API."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Write/Validation/OutcomeRow.php",
+    "line": 17,
+    "quote": " * @internal",
+    "shows": "OutcomeRow is also marked internal."
+   },
+   {
+    "file": "src/Core/Checkout/Payment/DataAbstractionLayer/PaymentMethodValidator.php",
+    "line": 25,
+    "quote": "    public function __construct(private WriteOutcome $writeOutcome)",
+    "shows": "The Checkout validator injects the internal WriteOutcome class."
+   },
+   {
+    "file": "src/Core/Checkout/Payment/DataAbstractionLayer/PaymentMethodValidator.php",
+    "line": 35,
+    "quote": "            PreWriteValidationEvent::class => 'validate',",
+    "shows": "The validator subscribes to the framework's published write event, which is the expected extension point."
+   }
+  ],
+  "reason": "The imports run from domain modules to the framework layer, which is the expected direction. Two internal helper classes, WriteOutcome and OutcomeRow, are used by Checkout, which is a weaker point but not a layering violation.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Checkout and System validators use the DAL framework layer",
+  "explanation": "Checkout and System validators subscribe to DAL write events, which is the normal extension pattern. WriteOutcome and OutcomeRow are marked internal, so their use from Checkout is fragile.",
+  "suggested_fix": "Keep the validators on PreWriteValidationEvent; consider a published read helper in place of WriteOutcome.",
+  "analysis": {
+   "summary": "Checkout and System import validation classes from the DataAbstractionLayer framework. The direction is correct: domain modules extend the framework through its write events. The published event PreWriteValidationEvent is the normal entry point. The weaker point is that Checkout also uses WriteOutcome and OutcomeRow, which are marked internal.",
+   "expected_direction": "Domain modules depending on the framework layer is the intended direction, so no reversal is present. The internal helper use is a stability risk, not a reversed import.",
+   "targets": [
+    {
+     "target": "PreWriteValidationEvent",
+     "assessment": "inherent_to_design",
+     "reason": "It is a published API event. Validators must receive it to check writes before they happen.",
+     "change": "Keep it. It is the intended extension point."
+    },
+    {
+     "target": "WriteOutcome",
+     "assessment": "needs_refactoring",
+     "reason": "It is marked internal, but Checkout's PaymentMethodValidator injects it and calls touchedRows on it.",
+     "change": "Provide a published helper for touched rows, then move Checkout validators to it."
+    },
+    {
+     "target": "OutcomeRow",
+     "assessment": "needs_refactoring",
+     "reason": "It is marked internal, but DocumentBaseConfigValidator and PromotionValidator read its fields directly.",
+     "change": "Expose the needed row data through a published type, or copy the fields into a local value."
+    },
+    {
+     "target": "EntityDeleteEvent",
+     "assessment": "inherent_to_design",
+     "reason": "It is published API. System's usage statistics helper reads delete events through it.",
+     "change": "Keep it."
+    },
+    {
+     "target": "PostWriteValidationEvent",
+     "assessment": "inherent_to_design",
+     "reason": "It is published API. LanguageValidator subscribes to the post-write phase.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/Framework/DataAbstractionLayer/Write/Validation/WriteOutcome.php",
+   "steps": [
+    "Find the methods Checkout validators call on WriteOutcome.",
+    "Add a published helper that exposes those touched-row checks.",
+    "Change PaymentMethodValidator to use the new helper instead of WriteOutcome.",
+    "Repeat for OutcomeRow used by DocumentBaseConfigValidator and PromotionValidator."
+   ],
+   "done_when": "Checkout validators no longer import WriteOutcome or OutcomeRow from the internal Validation namespace.",
+   "worth_it": "Checkout would depend only on published DAL API, so framework refactors would not break it. Framework maintainers gain freedom to change internal helpers.",
+   "caveats": "The facts do not show whether WriteOutcome has other callers outside Checkout. The claim's direction is correct; only the internal helper use needs work."
+  }
+ }
+}

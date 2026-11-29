@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 38,
+    "comment": "Line 38 uses AppEntity as a parameter type in a System event. Replace it with a small interface or pass the needed app data instead."
+   }
+  ]
+ }
+}

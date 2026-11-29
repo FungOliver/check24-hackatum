@@ -1,0 +1,63 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "saml-core/src/main/java/org/keycloak/saml/processing/core/parsers/util/SAML11ParserUtil.java",
+    "line": 58,
+    "quote": "import org.keycloak.saml.processing.core.parsers.saml.SAML11SubjectParser;",
+    "shows": "The parser util depends on a parser class that stays in saml-core."
+   },
+   {
+    "file": "saml-core/src/main/java/org/keycloak/saml/processing/core/parsers/util/SAML11ParserUtil.java",
+    "line": 60,
+    "quote": "import org.keycloak.saml.processing.core.saml.v2.util.XMLTimeUtil;",
+    "shows": "The parser util also uses a saml-core utility class."
+   },
+   {
+    "file": "saml-core/src/main/java/org/keycloak/saml/processing/core/saml/v1/writers/SAML11RequestWriter.java",
+    "line": 36,
+    "quote": "import org.keycloak.saml.processing.core.saml.v1.SAML11Constants;",
+    "shows": "The writer uses SAML11Constants from saml-core."
+   }
+  ],
+  "reason": "The imports follow the expected direction: implementation uses API types. The files also depend on saml-core internals (SAML11SubjectParser, SAML11Constants, XMLTimeUtil), so they are not misplaced.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "SAML 1.1 parser and writers correctly use saml-core-api types",
+  "explanation": "The five files in saml-core use DOM types, constants and exceptions from saml-core-api. No import goes back. The files also use saml-core classes, so they belong in saml-core.",
+  "suggested_fix": "Keep SAML11ParserUtil and the SAML 1.1 writers in saml-core. Make no change.",
+  "analysis": {
+   "summary": "Five SAML 1.1 parser and writer files in saml-core import 94 times from saml-core-api. They use DOM types, constants and exceptions. No import goes from saml-core-api to saml-core. This is the normal layering.",
+   "expected_direction": "The implementation module (saml-core) uses the API module (saml-core-api). The current direction is correct.",
+   "targets": [
+    {
+     "target": "JBossSAMLConstants",
+     "assessment": "inherent_to_design",
+     "reason": "Writers and parsers need the shared SAML tag names. These constants are API-level.",
+     "change": "Keep it in saml-core-api."
+    },
+    {
+     "target": "SAML11AttributeType",
+     "assessment": "inherent_to_design",
+     "reason": "It is a DOM type that the parser builds and the writer reads.",
+     "change": "Keep it in saml-core-api."
+    },
+    {
+     "target": "ProcessingException",
+     "assessment": "inherent_to_design",
+     "reason": "The writers declare it in their method signatures. It is a shared exception type.",
+     "change": "Keep it in saml-core-api."
+    }
+   ],
+   "start_with": "saml-core/src/main/java/org/keycloak/saml/processing/core/parsers/util/SAML11ParserUtil.java",
+   "steps": [
+    "Make no move of the SAML 1.1 files.",
+    "Keep the DOM types in saml-core-api."
+   ],
+   "done_when": "No change is needed. The files stay in saml-core and no import goes from saml-core-api to saml-core.",
+   "worth_it": "A move would not help. The files depend on saml-core classes, so a move would add a reverse dependency.",
+   "caveats": "The facts do not show the full module contents. The check covered only the imports of the parser util and the request writer."
+  }
+ }
+}

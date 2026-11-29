@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Checkout imports Framework/App classes against the layering",
+  "explanation": "Checkout files import 18 times from Framework/App, for example AppPaymentMethodDefinition and AppShippingMethodDefinition. Two imported classes are published API, so some coupling may be intended.",
+  "suggested_fix": "Review PaymentMethodDefinition and ShippingMethodDefinition, and move the App links to an extension point."
+ }
+}

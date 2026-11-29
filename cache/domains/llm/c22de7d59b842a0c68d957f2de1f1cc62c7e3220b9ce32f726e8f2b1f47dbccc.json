@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "MailDataSimulator uses framework DAL classes in the expected direction",
+  "explanation": "The MailTemplate module imports 64 Data Abstraction Layer statements, all from one file. This follows the expected direction, because content modules use framework code.",
+  "suggested_fix": "Keep the MailDataSimulator class in its current module; no change is needed."
+ }
+}

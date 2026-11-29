@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 157,
+    "comment": "Checkout cart code types the App entity parameter in the tax call. Move this parameter behind a Checkout-owned interface."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 117,
+    "comment": "Checkout cart code reads the App Tax permission constant. Move this permission check behind a Checkout-owned interface."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 41,
+    "comment": "Checkout constructor injects the App capability check. Move this check behind a Checkout-owned interface that the App implements."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 164,
+    "comment": "Checkout cart code builds the App tax payload itself. Move payload creation behind a Checkout-owned interface."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 40,
+    "comment": "Checkout cart code injects the App payload service directly. Define a Checkout-owned interface and inject that instead."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 40,
+    "comment": ""
+   }
+  ]
+ }
+}

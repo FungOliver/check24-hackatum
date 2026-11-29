@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Admin resources call client policy hooks; policy contexts use AdminAuth",
+  "explanation": "Admin resources like ClientResource and ClientsResource create client policy context objects so policies can run on admin actions. Policy contexts use AdminAuth to know the caller. This two-way link is part of the design.",
+  "suggested_fix": "Keep the design; optionally move AdminAuth behind a small interface so the clientpolicy contexts do not import it directly."
+ }
+}

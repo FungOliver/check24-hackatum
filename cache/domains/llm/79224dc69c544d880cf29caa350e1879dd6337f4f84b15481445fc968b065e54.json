@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout and System validators depend on the DataAbstractionLayer framework",
+  "explanation": "Checkout and System import validation classes from the DataAbstractionLayer framework module, which is the expected direction. WriteOutcome, which is not published API, is used by Checkout validators.",
+  "suggested_fix": "Keep validators depending on PreWriteValidationEvent; consider a published API for WriteOutcome."
+ }
+}

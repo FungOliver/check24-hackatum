@@ -1,0 +1,44 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2927,
+ "output_tokens": 3081,
+ "cost_usd": 0.002221,
+ "output": {
+  "intent": "modular_extraction",
+  "drift_assessment": "beneficial",
+  "summary": "The drift adds a new TypeScript module with 15 files and no net-new cycles. Builder UI and selectors now sit in one shared form map and shared templates. Commits moved markup into Twig templates and put pickers on one shared suggestion dropdown.",
+  "cited_commits": [
+   "76c4a95d31",
+   "6207b4fff9",
+   "a7355a47b8",
+   "fa23a1907d"
+  ],
+  "claims": [
+   {
+    "claim": "The form map centralizes DOM hooks, so components do not hard-code selectors.",
+    "snapshot": "after",
+    "file": "admin-dev/themes/new-theme/js/pages/extra-property-definition/form/extra-property-form-map.ts",
+    "start": 10,
+    "end": 10,
+    "quote": "Components never hard-code a selector."
+   },
+   {
+    "claim": "The constraint builder submits rows as mapped collection entries and adds only UI affordances on top.",
+    "snapshot": "after",
+    "file": "admin-dev/themes/new-theme/js/pages/extra-property-definition/form/constraint-builder.ts",
+    "start": 21,
+    "end": 21,
+    "quote": "The rows ARE the mapped collection entries submitted"
+   },
+   {
+    "claim": "The suggestion dropdown reuses the shared templates module from the same form folder.",
+    "snapshot": "after",
+    "file": "admin-dev/themes/new-theme/js/pages/extra-property-definition/form/suggestion-dropdown.ts",
+    "start": 6,
+    "end": 6,
+    "quote": "import cloneTemplate from '@pages/extra-property-definition/form/templates';"
+   }
+  ]
+ }
+}

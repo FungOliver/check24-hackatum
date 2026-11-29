@@ -1,0 +1,76 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Adapter/Profile/CommandHandler/AddProfileHandler.php",
+    "line": 20,
+    "quote": "final class AddProfileHandler implements AddProfileHandlerInterface",
+    "shows": "The Adapter class implements a Domain interface, which is the intended direction."
+   },
+   {
+    "file": "src/Adapter/Profile/CommandHandler/DeleteProfileHandler.php",
+    "line": 26,
+    "quote": "final class DeleteProfileHandler extends AbstractProfileHandler implements DeleteProfileHandlerInterface",
+    "shows": "The handler is an Adapter implementation of a Domain contract."
+   },
+   {
+    "file": "src/Adapter/Profile/QueryHandler/GetProfileForEditingHandler.php",
+    "line": 56,
+    "quote": "public function handle(GetProfileForEditing $query): EditableProfile",
+    "shows": "The query handler uses the Domain query and the Domain query result."
+   },
+   {
+    "file": "src/Adapter/Profile/CommandHandler/AddProfileHandler.php",
+    "line": 38,
+    "quote": "return new ProfileId((int) $profile->id);",
+    "shows": "The Adapter wraps the legacy object id in a Domain value object."
+   }
+  ],
+  "reason": "The code shows that each Adapter handler implements a Domain handler interface and uses Domain exceptions and value objects. There are no imports in the other direction.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Profile handlers in Adapter implement Domain contracts as designed",
+  "explanation": "The Adapter/Profile handlers implement interfaces from Domain/Profile and throw its exceptions. Domain/Profile does not import Adapter/Profile. This is the normal layering, so the files are not misplaced.",
+  "suggested_fix": "Keep the structure. Do not move the Adapter/Profile handlers.",
+  "analysis": {
+   "summary": "Six files in Adapter/Profile import 24 times from Domain/Profile. They implement the handler interfaces and use the Domain exceptions, queries, results and ProfileId. Domain/Profile has no import of Adapter/Profile. This is the usual ports-and-adapters layering.",
+   "expected_direction": "Adapter/Profile depends on Domain/Profile. The Domain defines the contracts and the Adapter implements them with the legacy code.",
+   "targets": [
+    {
+     "target": "AddProfileHandlerInterface",
+     "assessment": "inherent_to_design",
+     "reason": "AddProfileHandler implements this interface. An implementation must import the contract it implements.",
+     "change": "Keep it in Domain/Profile."
+    },
+    {
+     "target": "ProfileException",
+     "assessment": "inherent_to_design",
+     "reason": "The handlers throw this exception when the legacy code fails. The Domain defines the error type.",
+     "change": "Keep it; the Adapter throws Domain exceptions."
+    },
+    {
+     "target": "ProfileId",
+     "assessment": "inherent_to_design",
+     "reason": "AddProfileHandler returns a ProfileId and EditProfileHandler takes it as a parameter. It is a Domain value object.",
+     "change": "Keep it in Domain/Profile."
+    },
+    {
+     "target": "EditableProfile",
+     "assessment": "inherent_to_design",
+     "reason": "GetProfileForEditingHandler builds this Domain query result from the legacy data.",
+     "change": "Keep it in Domain/Profile."
+    }
+   ],
+   "start_with": "src/Adapter/Profile/CommandHandler/AddProfileHandler.php",
+   "steps": [
+    "Make no change to the Adapter/Profile handlers.",
+    "Keep the interfaces and exceptions in Domain/Profile.",
+    "Do not add imports from Domain/Profile to Adapter/Profile."
+   ],
+   "done_when": "Domain/Profile still has no import from Adapter/Profile, and the handlers still implement the Domain interfaces.",
+   "worth_it": "No work is needed. The layering is clear for developers, and a move would break it.",
+   "caveats": "The facts do not show other modules that use these classes. The check covers only the two named modules."
+  }
+ }
+}

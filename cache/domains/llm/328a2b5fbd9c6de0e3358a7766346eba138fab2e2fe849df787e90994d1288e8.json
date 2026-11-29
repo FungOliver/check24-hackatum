@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/frontend/@n8n/composables/src/useTelemetry.ts",
+    "line": 3,
+    "quote": "import {",
+    "shows": "The telemetry contract comes from a local registry file, so the shared package has no dependency on editor-ui."
+   },
+   {
+    "file": "packages/frontend/@n8n/composables/src/useTelemetry.ts",
+    "line": 51,
+    "quote": "const injected = hasInjectionContext() ? inject(TelemetryKey, null) : null;",
+    "shows": "The composable resolves telemetry by injection, which is a design for shared use by any app."
+   },
+   {
+    "file": "packages/frontend/@n8n/stores/src/versions.store.ts",
+    "line": 3,
+    "quote": "import { useTelemetry } from '@n8n/composables/useTelemetry';",
+    "shows": "A second package, @n8n/stores, also uses useTelemetry, so it is not editor-ui code."
+   },
+   {
+    "file": "packages/frontend/@n8n/stores/src/composables/useBasePageRedirectionHelper.ts",
+    "line": 1,
+    "quote": "import { useTelemetry } from '@n8n/composables/useTelemetry';",
+    "shows": "Another consumer outside editor-ui uses the same shared composable."
+   }
+  ],
+  "reason": "useTelemetry uses a registry and an injection key, so the package does not depend on editor-ui. The @n8n/stores package also imports useTelemetry and useToast, so the code is shared and not local to editor-ui.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "editor-ui uses shared composables from @n8n/composables as designed",
+  "explanation": "editor-ui imports generic helpers such as useTelemetry and useToast from a shared package. The shared package does not import editor-ui. Other packages also use these helpers, so they are not misplaced.",
+  "suggested_fix": "Make no change; keep @n8n/composables free of imports from editor-ui.",
+  "analysis": {
+   "summary": "editor-ui imports 222 times from @n8n/composables. It uses generic helpers such as useTelemetry, useToast, useDebounce and useStorage. The shared package has no import back to editor-ui. Other packages, such as @n8n/stores, also use these helpers.",
+   "expected_direction": "The application module editor-ui depends on the shared library @n8n/composables. The library must not depend on editor-ui. The code follows this rule.",
+   "targets": [
+    {
+     "target": "useTelemetry",
+     "assessment": "inherent_to_design",
+     "reason": "It resolves a telemetry instance by injection or by a registry. It falls back to a no-op, so it needs no editor-ui code. @n8n/stores also uses it.",
+     "change": "Keep it in @n8n/composables."
+    },
+    {
+     "target": "useToast",
+     "assessment": "inherent_to_design",
+     "reason": "It is a generic UI helper. @n8n/stores imports it, so more than one package needs it.",
+     "change": "Keep it in @n8n/composables."
+    },
+    {
+     "target": "useDebounce",
+     "assessment": "easy_to_move",
+     "reason": "It is a small generic helper used by several editor-ui stores and composables. It has no business logic.",
+     "change": "Keep it; no move is needed."
+    }
+   ],
+   "start_with": "packages/frontend/@n8n/composables/src/useTelemetry.ts",
+   "steps": [
+    "Make no code change.",
+    "Keep the telemetry contract in the registries/telemetryRegistry file.",
+    "Add a lint rule that blocks imports from editor-ui inside @n8n/composables.",
+    "Review the finding again if a composable starts to use only editor-ui code."
+   ],
+   "done_when": "No file in @n8n/composables imports from editor-ui, and the shared helpers stay in @n8n/composables.",
+   "worth_it": "A change gives little value. The current layering already lets many packages share the helpers.",
+   "caveats": "The facts show only 7 imported files. I did not check every composable in the package for a single consumer. Some may only serve editor-ui."
+  }
+ }
+}

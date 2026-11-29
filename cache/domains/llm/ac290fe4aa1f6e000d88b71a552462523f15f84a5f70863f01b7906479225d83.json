@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 5,
+    "comment": "Line 5 imports the Checkout class CartException into the data layer, against the layering. Remove this deprecated exception file."
+   }
+  ]
+ }
+}

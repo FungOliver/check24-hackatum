@@ -1,0 +1,86 @@
+{
+ "repo": "flask",
+ "url": "https://github.com/pallets/flask",
+ "sha": "49943b5a94413a530761350f04e896f76e8d620e",
+ "commit_date": "2026-10-30",
+ "window": {
+  "since": "2025-10-30",
+  "until": "2026-10-30",
+  "months": 12
+ },
+ "generator": "codejudge 0.1.0",
+ "counts": {
+  "files": 24,
+  "loc": 7009,
+  "modules": 20,
+  "file_edges": 150,
+  "module_edges": 74,
+  "commits": 61,
+  "skipped_bulk_commits": 0,
+  "skipped_bot_commits": 0,
+  "bugfix_commits": 13,
+  "ai_marked_commits": 0,
+  "findings": 16,
+  "issues": 16
+ },
+ "architecture": {
+  "python": {
+   "modules": 20,
+   "module_dependencies": 74,
+   "largest_cycle": 13,
+   "largest_cycle_modules": [
+    "python/__init__",
+    "python/app",
+    "python/blueprints",
+    "python/cli",
+    "python/ctx",
+    "python/debughelpers",
+    "python/globals",
+    "python/helpers",
+    "python/json",
+    "python/sessions",
+    "python/templating",
+    "python/testing",
+    "python/wrappers"
+   ],
+   "mutual_pairs": 10,
+   "foundation": []
+  }
+ },
+ "detected": {
+  "excluded": {
+   "dir:tests": 41,
+   "dir:examples": 17,
+   "dir:docs": 1
+  },
+  "languages": {
+   "python": {
+    "files": 24,
+    "loc": 7009
+   }
+  },
+  "modules": "auto",
+  "sides": {
+   "python": {
+    "languages": [
+     "python"
+    ],
+    "files": 24,
+    "loc": 7009,
+    "trunk": "src/flask",
+    "modules": 20
+   }
+  },
+  "layers": {}
+ },
+ "llm": {
+  "model": "claude-opus-5-5",
+  "calls": 11,
+  "input_tokens": 19807,
+  "output_tokens": 8627,
+  "cost_usd": 0.276,
+  "refusals": 0,
+  "claims_total": 32,
+  "claims_verified": 32
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 70,
+    "comment": "Line 70 makes the data layer build API error output with ErrorResponseFactory, against the layering. Move this error mapping to a neutral class or the Api module."
+   }
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "BusinessEntity feature is split across layers in the normal way",
+  "explanation": "Adapter handlers import Domain contracts and Entity classes. This is the expected layering. Only 4 imports go from Domain to Entity, and they are enums: BusinessEntityStatus and AddressTypeEnum.",
+  "suggested_fix": "Optionally move BusinessEntityStatus and AddressTypeEnum into the Domain BusinessEntity module, so Domain does not import from Entity."
+ }
+}

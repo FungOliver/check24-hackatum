@@ -21,11 +21,12 @@ Q = """
 (name) @ref
 """
 ATTRIBUTE = re.compile(r"#\[\\?Attribute\b")
+PKG_ATTR = re.compile(r"#\[\\?(?:[\w\\]+\\)?Package\(\s*['\"]([^'\"]+)['\"]\s*\)\]")
 GROUP = re.compile(r"use\s+(?:function\s+|const\s+)?([\\\w]+)\\\s*\{([^}]*)\}", re.S)
 
 
 class PhpPlugin(LanguagePlugin):
-    name, version, extensions = "php", 3, (".php",)
+    name, version, extensions = "php", 4, (".php",)
 
     def parse(self, path: str, text: str) -> FileFacts:
         caps = _ts.captures("php", Q, text.encode())
@@ -47,7 +48,11 @@ class PhpPlugin(LanguagePlugin):
         stem = path.rsplit("/", 1)[-1][:-4]
         surface = stem in {_ts.text(n) for n in caps.get("iface", [])} or stem.endswith(("Interface", "Event", "Struct")) \
             or bool(ATTRIBUTE.search(text))  # attribute classes such as #[Package] are put on everything
-        return FileFacts(path, "php", count_loc(text), sorted(set(uses)), {"ns": ns, "decls": decls, "refs": refs[:500], "lines": lines},
+        pm = PKG_ATTR.search(text)
+        raw = {"ns": ns, "decls": decls, "refs": refs[:500], "lines": lines}
+        if pm:
+            raw["pkg_attr"] = pm.group(1)
+        return FileFacts(path, "php", count_loc(text), sorted(set(uses)), raw,
                          ["api-surface"] if surface else [])
 
     def resolve(self, files, aux):

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 27,
+    "comment": "StorefrontSnippetStorage in System depends on SourceResolver from Framework/App, against the layering. Make a small interface in System that App implements, and inject that instead."
+   }
+  ]
+ }
+}

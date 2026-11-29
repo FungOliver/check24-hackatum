@@ -1,0 +1,84 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/Exercise.java",
+    "line": 142,
+    "quote": "private Course course;",
+    "shows": "An exercise has a course as its parent, so the Course import is inherent."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/web/ExerciseResource.java",
+    "line": 342,
+    "quote": "courseAthenaConfigRepository.attachToCourseOf(exercise);",
+    "shows": "Exercise resources use course configuration to enrich an exercise; this is a small, explicit use."
+   },
+   {
+    "file": "src/main/webapp/app/course/overview/exercise-details/request-feedback-button/request-feedback-button.component.ts",
+    "line": 32,
+    "quote": "export const DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT = 10;",
+    "shows": "A plain constant sits in a course component file, and exercise headers import it."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/exercise-headers/exercise-header/exercise-header.component.ts",
+    "line": 12,
+    "quote": "import { DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT } from 'app/course/overview/exercise-details/request-feedback-button/request-feedback-button.component';",
+    "shows": "The exercise module imports a course UI component file only for a constant."
+   }
+  ],
+  "reason": "The Java imports are inherent (Exercise has a Course parent). The claim is mostly right, but the frontend imports of course overview components by exercise headers are avoidable.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Exercise knows Course by design; a few UI imports can move",
+  "explanation": "Course imports exercise more often, which is the expected layering. Exercise imports of Course and CourseRepository are inherent, because an exercise has a parent course. Some UI imports from course overview components, such as request-feedback-button, go against the layering and can move.",
+  "suggested_fix": "Move DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT and shared exercise-header UI parts from the course module into the exercise module.",
+  "analysis": {
+   "summary": "Course and exercise import each other. Course imports exercise 273 times and exercise imports course 80 times. The Java part of the back direction is inherent, because an exercise belongs to a course. Some frontend imports are avoidable: exercise header components import course overview components and a constant.",
+   "expected_direction": "Course depends on exercise (main direction). Exercise should know only the Course entity and a few course APIs. Exercise UI code should not import course overview components.",
+   "targets": [
+    {
+     "target": "Course",
+     "assessment": "inherent_to_design",
+     "reason": "Exercise.java and ExerciseVariantGroup.java hold a Course field as the parent of the exercise.",
+     "change": "Keep it; the parent relation needs the entity."
+    },
+    {
+     "target": "CourseRepository",
+     "assessment": "inherent_to_design",
+     "reason": "Import and variant group services load the course to link exercises to it.",
+     "change": "Keep it; it is a published repository."
+    },
+    {
+     "target": "CourseAthenaConfigRepository",
+     "assessment": "easy_to_move",
+     "reason": "ExerciseResource and ParticipationResource only call attachToCourseOf(exercise) to add Athena settings.",
+     "change": "Optionally hide the call behind a course API or a DTO mapper."
+    },
+    {
+     "target": "request-feedback-button.component",
+     "assessment": "easy_to_move",
+     "reason": "Exercise headers import a constant and a component from a course overview file.",
+     "change": "Move DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT and the button into the exercise module."
+    },
+    {
+     "target": "participation-child-route",
+     "assessment": "easy_to_move",
+     "reason": "Exercise services import a route helper from the course overview folder.",
+     "change": "Move the helper into the exercise module."
+    }
+   ],
+   "start_with": "src/main/webapp/app/exercise/exercise-headers/exercise-header/exercise-header.component.ts",
+   "steps": [
+    "Move DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT into a constants file in the exercise module.",
+    "Update exercise-header.component.ts and exercise-headers-information.component.ts to use the new constant.",
+    "Move participation-child-route into the exercise module and update the course-exercise.service.ts import.",
+    "Check if StartPracticeModeButtonComponent and request-feedback-button.component can live in the exercise module.",
+    "Keep the Course and CourseRepository imports in the Java exercise module."
+   ],
+   "done_when": "Exercise frontend files no longer import the request-feedback-button, participation-child-route and start-practice-mode-button files from the course module.",
+   "worth_it": "Developers get fewer cycles between the two frontend folders. The effort is small and the Java layering stays unchanged.",
+   "caveats": "Only the listed files were checked. Some course imports, such as course.model and CourseManagementService, are normal uses of course data."
+  }
+ }
+}

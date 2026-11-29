@@ -1,0 +1,88 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Adapter/Cache/Http/CacheHeadersService.php",
+    "line": 38,
+    "quote": "public function applyCacheHeaders(SalesChannelContext $context, Response $response): void",
+    "shows": "The HTTP cache header service takes a SalesChannelContext to set language and currency headers."
+   },
+   {
+    "file": "src/Core/Framework/Adapter/Cache/Http/CacheHeadersService.php",
+    "line": 40,
+    "quote": "$response->headers->set(PlatformRequest::HEADER_LANGUAGE_ID, $context->getLanguageId());",
+    "shows": "The adapter reads language and currency values from the context to build cache variants."
+   },
+   {
+    "file": "src/Core/Framework/Adapter/Cache/Http/CacheResponseSubscriber.php",
+    "line": 15,
+    "quote": "use Shopware\\Core\\System\\SalesChannel\\Context\\SalesChannelContextService;",
+    "shows": "Adapter subscribers also use System sales channel services, so the cache layer is tied to the sales channel domain by design."
+   },
+   {
+    "file": "src/Core/Framework/Adapter/Cache/Http/CacheRelevantRulesResolver.php",
+    "line": 9,
+    "quote": "use Shopware\\Core\\System\\SalesChannel\\SalesChannelContext;",
+    "shows": "The rule resolver for cache keys imports the same System context class."
+   }
+  ],
+  "reason": "The claim's verdict is right: the reverse imports are few, and the cache code needs the context type. But the suggested fix contradicts itself: it asks for a review and says no change is required.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Cache adapter uses System sales channel context types",
+  "explanation": "The adapter's HTTP cache code needs the sales channel context to build cache headers and keys. This reverse import is a small part of a two-way link.",
+  "suggested_fix": "Keep the SalesChannelContext imports in the cache classes; no code change is needed.",
+  "analysis": {
+   "summary": "Framework/Adapter and System import each other. The main direction, System to Framework/Adapter, has 36 imports. The reverse direction, Framework/Adapter to System, has 12. Most reverse imports sit in the HTTP cache code, where SalesChannelContext decides cache headers, cache hashes and cache relevant rules. The Translator also imports System locale and snippet classes. These are platform concepts (sales channel, language, currency), not business logic of another domain.",
+   "expected_direction": "The main direction, System to Framework/Adapter, is the expected layering. The reverse imports are few and follow from the cache design, so they are a minor concern.",
+   "targets": [
+    {
+     "target": "SalesChannelContext",
+     "assessment": "inherent_to_design",
+     "reason": "The HTTP cache code needs the sales channel context to set language and currency headers and to build cache keys. It is a platform type, so the adapter must know it.",
+     "change": "Keep it. Moving the type would not remove the need for the cache to read the context."
+    },
+    {
+     "target": "CurrencyFormatter",
+     "assessment": "inherent_to_design",
+     "reason": "CurrencyFilter uses the formatter in a Twig filter. Twig integration needs the currency formatting service.",
+     "change": "Keep it. The formatter is a platform service used only for display."
+    },
+    {
+     "target": "LanguageLocaleCodeProvider",
+     "assessment": "inherent_to_design",
+     "reason": "Translator uses the provider to map language to locale. Translation support needs this mapping.",
+     "change": "Keep it. It is a language platform service."
+    },
+    {
+     "target": "LocaleException",
+     "assessment": "inherent_to_design",
+     "reason": "Translator catches this exception in one place. It is a small dependency on the locale error type.",
+     "change": "Keep it."
+    },
+    {
+     "target": "StoreApiResponse",
+     "assessment": "inherent_to_design",
+     "reason": "The cache tags event wraps the store API response. The event needs the response type to pass it to listeners.",
+     "change": "Keep it."
+    },
+    {
+     "target": "SnippetService",
+     "assessment": "inherent_to_design",
+     "reason": "Translator loads snippets through this service. Snippet loading is a platform feature.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/Framework/Adapter/Cache/Http/CacheHeadersService.php",
+   "steps": [
+    "Keep the SalesChannelContext imports in the cache classes.",
+    "Check any new reverse import before adding it to the cache code.",
+    "Run the cache tests after any change to the context types."
+   ],
+   "done_when": "No change is made. The cache classes still use the same System context types.",
+   "worth_it": "No change is worth it now. The reverse imports are platform types and match how the cache layer works.",
+   "caveats": "The facts show only import counts. They do not show whether the cache code could use a narrower interface. Only a larger refactor could remove the two-way link."
+  }
+ }
+}

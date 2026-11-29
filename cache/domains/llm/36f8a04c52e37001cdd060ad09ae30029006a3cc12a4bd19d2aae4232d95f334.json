@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 17,
+    "comment": "Entity extends XmlElement from Framework/App, a generic XML base class. Move XmlElement to a neutral Framework XML namespace and update this import."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 145,
+    "comment": "Entity calls XmlParserUtils from Framework/App for generic XML parsing. Move XmlParserUtils to Framework/Util and update the import on line 6."
+   }
+  ]
+ }
+}

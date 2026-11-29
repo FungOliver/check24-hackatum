@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/text/manage/assess/submission-assessment/text-submission-assessment.component.ts",
+    "line": 42,
+    "quote": "import { AssessmentLayoutComponent } from 'app/assessment/manage/assessment-layout/assessment-layout.component';",
+    "shows": "The text assessment page reuses the shared assessment layout component."
+   },
+   {
+    "file": "src/main/webapp/app/modeling/manage/assess/modeling-assessment-editor/modeling-assessment-editor.component.ts",
+    "line": 39,
+    "quote": "import { AssessmentLayoutComponent } from 'app/assessment/manage/assessment-layout/assessment-layout.component';",
+    "shows": "The modeling editor reuses the same layout, so the shared base is meant to be reused."
+   },
+   {
+    "file": "src/main/webapp/app/assessment/shared/entities/feedback.model.ts",
+    "line": 3,
+    "quote": "import { TextBlock } from 'app/text/shared/entities/text-block.model';",
+    "shows": "A small reverse import exists: the shared Feedback model knows a text type."
+   },
+   {
+    "file": "src/main/webapp/app/assessment/manage/assessment-locks/assessment-locks.component.ts",
+    "line": 16,
+    "quote": "import { TextAssessmentService } from 'app/text/manage/assess/service/text-assessment.service';",
+    "shows": "Shared assessment screens call the text and modeling services directly, because they list work of every exercise type."
+   }
+  ],
+  "reason": "The imports run from the specific modules (text, modeling) to the shared modules (assessment, exercise). The code shows normal reuse of shared types and components. The reverse imports are few and have clear causes.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Text and modeling build on shared assessment and exercise code",
+  "explanation": "Text and modeling import feedback, complaint and assessment parts from the assessment module. They also import services and models from the exercise module. This is the expected layering. Exercise types extend shared base features.",
+  "suggested_fix": "Keep the structure; optionally review the reverse imports from assessment, such as feedback.model importing TextBlock.",
+  "analysis": {
+   "summary": "Text and modeling import many classes from assessment (feedback.model, complaint models, layout and instruction components) and from exercise (submission services, grading criteria). The direction is from specific exercise types to shared base modules. These files change together because both types build on the same assessment flow. The coupling is normal layering. Some reverse imports exist.",
+   "expected_direction": "Text and modeling depend on assessment and exercise. The shared modules provide the base and the exercise types add their own parts.",
+   "targets": [
+    {
+     "target": "feedback.model",
+     "assessment": "inherent_to_design",
+     "reason": "Both text and modeling code store and edit feedback. This is the shared data type for assessment.",
+     "change": "Keep it in assessment; later, consider removing its import of TextBlock."
+    },
+    {
+     "target": "assessment-instructions.component",
+     "assessment": "inherent_to_design",
+     "reason": "Text and modeling pages show instructions through this shared component. It already knows both exercise types, so the link runs both ways.",
+     "change": "Keep it. Optionally pass exercise-type data through inputs instead of importing the types."
+    },
+    {
+     "target": "structured-grading-criterion.service",
+     "assessment": "inherent_to_design",
+     "reason": "Grading criteria apply to all exercise types and live in the shared exercise module.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/main/webapp/app/assessment/shared/entities/feedback.model.ts",
+   "steps": [
+    "Review why feedback.model imports TextBlock from the text module.",
+    "Decide if TextBlock can move to a shared type or become an interface.",
+    "Review the assessment-instructions.component imports of text and modeling types.",
+    "Keep all text and modeling imports of assessment and exercise unchanged."
+   ],
+   "done_when": "No change is required. Optionally, shared assessment entities no longer import from text or modeling.",
+   "worth_it": "A small cleanup removes some reverse imports. A bigger restructure gives little benefit for the team.",
+   "caveats": "The facts do not show why the files change together. I checked the reverse imports only in part, because the search output was cut. The openapi module is not examined."
+  }
+ }
+}

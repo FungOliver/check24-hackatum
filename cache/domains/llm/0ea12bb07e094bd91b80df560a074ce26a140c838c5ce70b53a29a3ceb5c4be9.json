@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 120,
+    "comment": "Field couples programming to localvc's GitRepositoryExportService. Define an export interface in programming and inject that instead."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 118,
+    "comment": "Field injects localvc's GitService into a programming service. Define a Git operations interface in programming and let GitService implement it."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 450,
+    "comment": "Parameter uses localvc's LocalVCRepositoryUri in a programming service. Change the parameter type to VcsRepositoryUri."
+   }
+  ]
+ }
+}

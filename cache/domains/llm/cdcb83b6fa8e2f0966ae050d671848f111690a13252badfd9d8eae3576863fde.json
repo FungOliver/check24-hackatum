@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Admin, core and localci files form one coupled group across three modules",
+  "explanation": "Core and admin import each other: core uses admin models, and admin uses core services. The localci module uses admin title bar directives. The facts do not show which module should own the shared code.",
+  "suggested_fix": "Move the system notification and legal document code to one module, and move the shared models out of admin."
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/nodes-base/nodes/Form/utils/utils.ts",
+    "line": 41,
+    "quote": "import {\n\tgenerateFormPostBasicAuthToken,\n\tisIpAllowed,\n\tvalidateWebhookAuthentication,\n} from '../../Webhook/utils';",
+    "shows": "Form reuses Webhook authentication and IP check helpers for its form trigger."
+   },
+   {
+    "file": "packages/nodes-base/nodes/Form/utils/utils.ts",
+    "line": 40,
+    "quote": "import { WebhookAuthorizationError } from '../../Webhook/error';",
+    "shows": "Form reuses the Webhook authorization error class."
+   },
+   {
+    "file": "packages/nodes-base/nodes/Github/Github.node.ts",
+    "line": 63,
+    "quote": "...defaultWebhookDescription,",
+    "shows": "Github spreads the shared default webhook description into its own webhook definition."
+   },
+   {
+    "file": "packages/nodes-base/nodes/Wait/Wait.node.ts",
+    "line": 288,
+    "quote": "...defaultWebhookDescription,",
+    "shows": "Wait also reuses the same description, so Webhook acts as the base for webhook nodes."
+   }
+  ],
+  "reason": "The code shows Form uses Webhook authentication helpers and Github uses the default webhook description. Wait also imports it, so Webhook is the base for webhook nodes. No reverse dependency exists.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Form and Github reuse Webhook helpers; this is normal node reuse",
+  "explanation": "Form and Github reuse Webhook code: auth helpers, an error class and a default webhook description. Form and Github are webhook-based nodes, so the reuse is natural. Wait also uses the same description. A shared module is optional.",
+  "suggested_fix": "Keep the imports; optionally move shared webhook helpers to a common folder if more nodes need them.",
+  "analysis": {
+   "summary": "Form and Github import code from the Webhook node folder. Form uses authentication helpers and an error class. Github uses the default webhook description. All imports go one way, toward Webhook. Wait also imports the same description, so Webhook works as the base for webhook-style nodes.",
+   "expected_direction": "Webhook-based nodes (Form, Github, Wait) depend on Webhook for shared webhook behavior. Webhook must not depend on them. This is the current direction.",
+   "targets": [
+    {
+     "target": "utils",
+     "assessment": "inherent_to_design",
+     "reason": "Form uses authentication and IP check helpers from Webhook utils in its form trigger, so it must follow the same rules as Webhook.",
+     "change": "Keep it, because the Form trigger needs the same authentication as Webhook."
+    },
+    {
+     "target": "error",
+     "assessment": "inherent_to_design",
+     "reason": "Form uses WebhookAuthorizationError, which is a webhook-specific error.",
+     "change": "Keep it, because the error belongs to the webhook concept."
+    },
+    {
+     "target": "description",
+     "assessment": "easy_to_move",
+     "reason": "Github, Wait and Webhook all use defaultWebhookDescription. It could live in a shared folder, but it works well where it is.",
+     "change": "Optionally move defaultWebhookDescription to a shared webhook helper folder."
+    }
+   ],
+   "start_with": "packages/nodes-base/nodes/Webhook/description.ts",
+   "steps": [
+    "Check which nodes use defaultWebhookDescription: Github, Wait and Webhook.",
+    "Decide if a shared webhook helper folder is worth the move.",
+    "If yes, move defaultWebhookDescription there and update the three imports.",
+    "Keep the Form imports of Webhook utils and error unchanged."
+   ],
+   "done_when": "No change is needed; or, if moved, Github and Wait no longer import from the Webhook node folder.",
+   "worth_it": "The gain is small. Only a shared folder would make ownership clearer for maintainers.",
+   "caveats": "The facts do not show change history. This review reads only the import sites and the uses of the shared description."
+  }
+ }
+}

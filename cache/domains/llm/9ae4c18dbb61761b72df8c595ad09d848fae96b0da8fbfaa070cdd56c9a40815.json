@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 66,
+    "comment": "This field couples programming to the localvc VCS interface. Programming should own it. Move VersionControlService to programming and update the import."
+   }
+  ]
+ }
+}

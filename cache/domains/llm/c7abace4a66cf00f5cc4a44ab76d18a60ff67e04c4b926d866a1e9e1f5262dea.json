@@ -1,0 +1,49 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 271,
+    "comment": "This Core handler reads the cart selector constant from a bundle form type. Move the constant to a Core class."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 287,
+    "comment": "This Core handler reads the delivery selector constant from a bundle form type. Move the constant to a Core class."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 190,
+    "comment": "This Core handler reads the discount condition key from a bundle form type. Move the key constant to a Core class."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 341,
+    "comment": "This Core handler reads the default eligibility option from a bundle form type. Move the option constant to a Core class."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 119,
+    "comment": "This Core handler reads the code mode selector from a bundle form type. Move the selector constant to a Core class."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 190,
+    "comment": "This Core handler reads the specific products selector from a bundle form type. Move the selector constant to a Core class."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 287,
+    "comment": ""
+   }
+  ]
+ }
+}

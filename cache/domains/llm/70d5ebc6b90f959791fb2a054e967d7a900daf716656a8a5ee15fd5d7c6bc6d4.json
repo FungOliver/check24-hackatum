@@ -1,0 +1,51 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "server-spi-private/src/main/java/org/keycloak/services/clientpolicy/condition/ClientPolicyConditionProvider.java",
+    "line": 62,
+    "quote": "default ClientPolicyVote applyPolicy(ClientPolicyContext context) throws ClientPolicyException {",
+    "shows": "The SPI interface itself returns ClientPolicyVote, so the SPI module needs the enum."
+   },
+   {
+    "file": "server-spi-private/src/main/java/org/keycloak/services/clientpolicy/condition/ClientPolicyConditionProvider.java",
+    "line": 25,
+    "quote": "import org.keycloak.services.clientpolicy.ClientPolicyVote;",
+    "shows": "The SPI module imports the enum inside the same module."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/clientpolicy/condition/AnyClientCondition.java",
+    "line": 46,
+    "quote": "public ClientPolicyVote applyPolicy(ClientPolicyContext context) throws ClientPolicyException {",
+    "shows": "The condition implementation overrides the SPI method and must use the same return type."
+   }
+  ],
+  "reason": "The SPI interface in server-spi-private uses ClientPolicyVote in its own method signature. The condition classes only implement that interface, so the imports run in the expected direction.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "ClientPolicyVote correctly sits in the SPI module",
+  "explanation": "ClientPolicyVote is the return type of the SPI interface ClientPolicyConditionProvider. Implementations in the services clientpolicy folder import it. This is the normal SPI layering, not a misplaced file.",
+  "suggested_fix": "Keep ClientPolicyVote in server-spi-private; make no move.",
+  "analysis": {
+   "summary": "ClientPolicyVote is an enum in server-spi-private. The SPI interface ClientPolicyConditionProvider returns it. Condition classes in the services clientpolicy folder implement that interface and import the enum. The dependency goes from implementation to SPI, which is the intended layering.",
+   "expected_direction": "Implementations in services depend on the SPI module (server-spi-private). The SPI module must not depend on the implementations.",
+   "targets": [
+    {
+     "target": "ClientPolicyVote",
+     "assessment": "inherent_to_design",
+     "reason": "ClientPolicyConditionProvider in server-spi-private uses it as the return type of applyPolicy. Every implementation must import it.",
+     "change": "Keep it in server-spi-private, next to the interface that uses it."
+    }
+   ],
+   "start_with": "server-spi-private/src/main/java/org/keycloak/services/clientpolicy/ClientPolicyVote.java",
+   "steps": [
+    "Keep ClientPolicyVote in server-spi-private.",
+    "Make no change to the condition classes in services."
+   ],
+   "done_when": "No change is needed. ClientPolicyVote stays in the SPI module with ClientPolicyConditionProvider.",
+   "worth_it": "A move would break the SPI contract or force a reverse dependency from the SPI to services. It gives no benefit.",
+   "caveats": "The facts show only the import counts. The code confirms that the SPI interface itself uses the enum, so the claim of a misplaced file is wrong."
+  }
+ }
+}

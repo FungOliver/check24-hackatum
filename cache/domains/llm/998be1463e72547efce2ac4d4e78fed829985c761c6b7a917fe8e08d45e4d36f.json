@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Authorization code is split across three modules by normal layering",
+  "explanation": "The authz module implements policy providers against interfaces in server-spi-private, such as Policy and PolicyProvider. Both use representation classes from core. All imports run from the implementation to the base layers.",
+  "suggested_fix": "Keep the layout; if the group must be one unit, move the authorization classes in core and server-spi-private into one module."
+ }
+}

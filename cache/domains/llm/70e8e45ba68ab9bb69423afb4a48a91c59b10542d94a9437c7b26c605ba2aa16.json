@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Nine app files are split across three modules",
+  "explanation": "Composables and editor-ui import from src, which matches the expected direction. The coupling is tight, but the facts do not show a layering breach.",
+  "suggested_fix": "Review apps.api and index, and move the nine files into one module if they change together."
+ }
+}

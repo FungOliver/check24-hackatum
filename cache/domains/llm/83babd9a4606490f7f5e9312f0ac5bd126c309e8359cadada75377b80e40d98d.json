@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Framework core imports its own cache, database and Redis adapter classes",
+  "explanation": "The Framework module imports six Adapter classes, mostly compiler passes and cache helpers wired by Framework.php. This is normal bundle wiring. The only odd import is MySQLFactory in Plugin.",
+  "suggested_fix": "Review the MySQLFactory import in Plugin; no other change is needed."
+ }
+}

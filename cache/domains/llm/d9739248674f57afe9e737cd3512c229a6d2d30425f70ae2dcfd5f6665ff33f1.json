@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Product form providers and builders depend on Product domain queries",
+  "explanation": "Nine form files import 41 times from Domain/Product, such as ProductId and GetCombinationForEditing. Domain/Product imports nothing from Form. The direction is normal: the form layer reads the domain.",
+  "suggested_fix": "Move the nine product form files, such as ProductFormDataProvider, into a product form module only if the team wants closer grouping."
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 69,
+    "comment": "This line uses the protocol class TokenManager, so authentication depends on protocol. Move the helper getRequestedClientScopes to a neutral class. Update this call."
+   }
+  ]
+ }
+}

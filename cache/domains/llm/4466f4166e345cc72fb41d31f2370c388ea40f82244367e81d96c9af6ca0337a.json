@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 178,
+    "comment": "Protocol code calls a static helper of a resources class, against the layering. Move getIdentityProvider to a neutral package and update this call."
+   }
+  ]
+ }
+}

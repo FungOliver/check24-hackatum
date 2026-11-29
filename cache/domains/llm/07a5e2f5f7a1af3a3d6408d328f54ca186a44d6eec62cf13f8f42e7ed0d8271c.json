@@ -1,0 +1,84 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Write/EntityWriterInterface.php",
+    "line": 5,
+    "quote": "use Shopware\\Core\\Framework\\Api\\Sync\\SyncOperation;",
+    "shows": "The core writer interface depends on an Api class in its method signature."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Write/EntityWriter.php",
+    "line": 77,
+    "quote": "if ($operation->getAction() === SyncOperation::ACTION_DELETE) {",
+    "shows": "The writer uses SyncOperation constants and logic, so the type is part of the write flow."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Field/Flag/ApiAware.php",
+    "line": 14,
+    "quote": "AdminApiSource::class => '/api/',",
+    "shows": "A field flag in the data layer knows Api context sources and their URLs."
+   },
+   {
+    "file": "src/Core/Framework/Api/Sync/SyncOperation.php",
+    "line": 10,
+    "quote": "class SyncOperation extends Struct",
+    "shows": "SyncOperation is a plain struct with no Api dependency except ApiException, so it is easy to move."
+   }
+  ],
+  "reason": "The claim is partly right. EntityWriterInterface, ApiAware and WriteException use Api classes in the core data layer. The Facade classes are a weaker case.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "DataAbstractionLayer core code depends on Api classes",
+  "explanation": "The 25 imports from the data layer to Api are not all the same. Script facades may use Api services. The core writer, field flags and exceptions should not depend on Api classes.",
+  "suggested_fix": "Move SyncOperation and the API source classes to a neutral place, and make WriteException stop using ErrorResponseFactory.",
+  "analysis": {
+   "summary": "Framework/Api imports the data layer 245 times. This is the expected direction. The 25 back imports are of two kinds. Some are in Facade classes that call Api services. Others are in core data layer code: the writer, field flags and exceptions. These make a cycle between the two modules.",
+   "expected_direction": "Api should depend on DataAbstractionLayer. The data layer should not know Api classes, except in script facades that wrap Api services.",
+   "targets": [
+    {
+     "target": "SyncOperation",
+     "assessment": "easy_to_move",
+     "reason": "EntityWriter and EntityWriterInterface use SyncOperation as a plain struct with action constants. It has almost no Api logic.",
+     "change": "Move SyncOperation to the DataAbstractionLayer Write namespace and keep an alias in Api."
+    },
+    {
+     "target": "AdminApiSource",
+     "assessment": "needs_refactoring",
+     "reason": "Field, AttributeEntityCompiler and ApiAware use the class name as a key for API visibility. Serializers and ApiCriteriaValidator use it for source checks.",
+     "change": "Use a neutral source identifier or move the context source classes to a shared Context module."
+    },
+    {
+     "target": "SyncService",
+     "assessment": "inherent_to_design",
+     "reason": "RepositoryWriterFacade and its hook factory wrap SyncService for scripts. This is an adapter role.",
+     "change": "Keep it, or move the facades out of the data layer."
+    },
+    {
+     "target": "AclCriteriaValidator",
+     "assessment": "inherent_to_design",
+     "reason": "RepositoryFacade and its hook factory use it to check script access. This is an adapter role.",
+     "change": "Keep it, or move the facades out of the data layer."
+    },
+    {
+     "target": "ErrorResponseFactory",
+     "assessment": "needs_refactoring",
+     "reason": "WriteException creates the Api error factory to build error output. A data layer exception should not build API responses.",
+     "change": "Move the error mapping logic to a neutral class or to the Api module."
+    }
+   ],
+   "start_with": "src/Core/Framework/DataAbstractionLayer/Write/EntityWriterInterface.php",
+   "steps": [
+    "Move SyncOperation to a neutral namespace in DataAbstractionLayer.",
+    "Update EntityWriter, EntityWriterInterface and VersionManager to use the new SyncOperation.",
+    "Replace the AdminApiSource and SalesChannelApiSource class keys in ApiAware with neutral identifiers.",
+    "Remove ErrorResponseFactory from WriteException and move the error building to Api.",
+    "Decide if the Facade classes belong in the Api or script module."
+   ],
+   "done_when": "The core data layer files (Write, Field, VersionManager, exceptions) have no import from Shopware\\Core\\Framework\\Api.",
+   "worth_it": "The two modules no longer depend on each other. Developers can change the Api layer without side effects in the writer.",
+   "caveats": "I did not read all 15 importing files. The Context sources are used widely, so moving them may need a deprecation step. The Facade imports may stay."
+  }
+ }
+}

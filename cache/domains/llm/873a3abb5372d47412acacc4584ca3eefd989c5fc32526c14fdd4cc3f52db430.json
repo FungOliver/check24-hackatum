@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 26,
+    "comment": "This use couples the data layer to a Checkout exception, against the layering. Move this handler into the checkout module."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 34,
+    "comment": "This use couples the data layer to a Checkout exception, against the layering. Move this handler into the checkout module."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 11,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 26,
+    "comment": ""
+   }
+  ]
+ }
+}

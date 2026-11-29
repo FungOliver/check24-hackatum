@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/SalesChannel/BaseSalesChannelContext.php",
+    "line": 7,
+    "quote": "use Shopware\\Core\\Checkout\\Payment\\PaymentMethodEntity;",
+    "shows": "The per-request sales channel context holds the selected payment method, so it must know the type."
+   },
+   {
+    "file": "src/Core/System/Tax/TaxEntity.php",
+    "line": 32,
+    "quote": "protected ?ShippingMethodCollection $shippingMethods = null;",
+    "shows": "TaxEntity has an entity association to shipping methods, which is a data-model link that explains the System-to-Checkout import."
+   },
+   {
+    "file": "src/Core/Checkout/Shipping/ShippingMethodEntity.php",
+    "line": 77,
+    "quote": "protected ?TaxEntity $tax = null;",
+    "shows": "The reverse side of the same association, so the two-way link is a normal entity relation."
+   },
+   {
+    "file": "src/Core/Checkout/Cart/SalesChannel/CheckoutDraft.php",
+    "line": 34,
+    "quote": "public readonly CurrencyEntity $currency,",
+    "shows": "Checkout uses System's currency as a plain value type, which is the expected direction."
+   }
+  ],
+  "reason": "The code shows the System-to-Checkout imports are entity associations and the context's selected methods, which are part of the design. The reverse imports are small, generic types.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Checkout, System and Storefront coupling follows the intended layering",
+  "explanation": "Storefront using Checkout is normal layering. System imports Checkout mainly for entity associations (Tax to shipping methods) and because the sales channel context holds the selected payment and shipping method. Checkout's imports from System are generic types such as currency, language and tax.",
+  "suggested_fix": "No change needed; optionally move prospective-customer creation out of SalesChannelContextFactory if the System-to-Checkout cycle ever needs breaking.",
+  "analysis": {
+   "summary": "Storefront imports Checkout payment, shipping and cart classes. That is the expected direction, because the storefront is the outer layer on top of Core. System imports Checkout in 11 statements, mostly for the sales channel context, and Checkout imports System in 3 for currency, language and tax types. The two-way link is mild and comes from the data model, not from misplaced business logic.",
+   "expected_direction": "Storefront -> Core Checkout, and Checkout -> System for generic concepts (currency, tax, language). System -> Checkout is tolerated only where System entities or the sales channel context must reference Checkout entities.",
+   "targets": [
+    {
+     "target": "PaymentMethodEntity",
+     "assessment": "inherent_to_design",
+     "reason": "BaseSalesChannelContext holds the selected payment method, and the context factories build it. The context is a per-request object that is defined to carry this choice.",
+     "change": "keep"
+    },
+    {
+     "target": "ShippingMethodCollection",
+     "assessment": "inherent_to_design",
+     "reason": "TaxEntity declares a ?ShippingMethodCollection association, and ShippingMethodEntity declares a ?TaxEntity. This is the usual two-sided entity association, so the cycle is by design.",
+     "change": "keep"
+    },
+    {
+     "target": "ProspectiveCustomer",
+     "assessment": "easy_to_move",
+     "reason": "SalesChannelContextFactory is the only importer. It builds ProspectiveCustomer and ProspectiveAddress from the payload. If a cleaner split is wanted, this is the one place where it could be done.",
+     "change": "Optionally move the prospective-customer construction behind a Checkout-owned factory or interface. This is low priority."
+    },
+    {
+     "target": "CurrencyEntity",
+     "assessment": "inherent_to_design",
+     "reason": "CheckoutDraft uses CurrencyEntity and LanguageInfo as plain value types. Checkout depending on System for these generic concepts is the expected direction.",
+     "change": "keep"
+    }
+   ],
+   "start_with": "src/Core/System/SalesChannel/Context/SalesChannelContextFactory.php",
+   "steps": [
+    "Treat the Storefront-to-Checkout imports as fine; leave them as they are.",
+    "Keep the payment and shipping method types in BaseSalesChannelContext, since the context carries the selected methods.",
+    "Leave the TaxEntity and ShippingMethodEntity association as it is; it is a normal two-sided entity link.",
+    "Only if the cycle is a concern, move ProspectiveCustomer and ProspectiveAddress creation out of SalesChannelContextFactory."
+   ],
+   "done_when": "No change is required. If the optional step is taken, SalesChannelContextFactory no longer imports ProspectiveAddress or ProspectiveCustomer.",
+   "worth_it": "Little gain. The effort would add abstractions around types the context needs anyway.",
+   "caveats": "I only grepped the System imports of Checkout and read the TaxEntity association. I did not read every importing file. The 'scattered' grouping of 84 files may still point to shared change history, which these facts cannot show."
+  }
+ }
+}

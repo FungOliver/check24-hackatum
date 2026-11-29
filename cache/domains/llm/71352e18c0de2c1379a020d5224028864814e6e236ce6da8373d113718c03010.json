@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Programming and modeling DTOs use shared exercise types as expected",
+  "explanation": "Programming and modeling DTOs import common exercise types such as ExerciseMode and DifficultyLevel. This is the normal direction. Only 5 imports go back to the exercise module's side, mostly in DTOs.",
+  "suggested_fix": "Keep the structure; optionally move DiagramType and the programming DTOs used by ExerciseDetailsExerciseDTO into shared exercise DTO types to remove reverse imports."
+ }
+}

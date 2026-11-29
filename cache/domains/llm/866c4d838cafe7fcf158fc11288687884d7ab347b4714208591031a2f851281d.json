@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Framework imports three DataAbstractionLayer classes against the main direction",
+  "explanation": "Framework depends on DataAbstractionLayer in three places, while DataAbstractionLayer mostly depends on Framework with 130 imports. Context.php imports CashRoundingConfig, a pricing class.",
+  "suggested_fix": "Move AttributeEntityCompiler and CashRoundingConfig so Framework no longer imports the DataAbstractionLayer."
+ }
+}

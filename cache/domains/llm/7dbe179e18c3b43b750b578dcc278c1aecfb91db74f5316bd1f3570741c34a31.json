@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 12,
+    "comment": "This class extends XmlElement from Framework/App, so System depends on a generic App-layer class. Move XmlElement to a shared Framework XML namespace."
+   }
+  ]
+ }
+}

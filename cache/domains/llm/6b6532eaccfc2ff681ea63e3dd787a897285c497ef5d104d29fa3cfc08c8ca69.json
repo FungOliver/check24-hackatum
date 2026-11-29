@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Shared utils import internal files of the Form node",
+  "explanation": "The utils module imports three Form files, including Form.node and cssVariables, which are not published API. The Form module importing utils is the expected direction.",
+  "suggested_fix": "Change the utils.ts class to remove imports of Form.node, cssVariables and utils/utils."
+ }
+}

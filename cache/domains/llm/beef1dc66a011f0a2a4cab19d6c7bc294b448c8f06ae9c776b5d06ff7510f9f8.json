@@ -1,0 +1,90 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Field/CartPriceField.php",
+    "line": 34,
+    "quote": "return CartPriceFieldSerializer::class;",
+    "shows": "The Field class names its serializer, so the Field must move with the serializer."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/FieldSerializer/CalculatedPriceFieldSerializer.php",
+    "line": 104,
+    "quote": "return new CalculatedPrice(",
+    "shows": "The serializer builds Checkout structs while it decodes."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/TechnicalNameExceptionHandler.php",
+    "line": 26,
+    "quote": "return PaymentException::duplicateTechnicalName($matches['technicalName']);",
+    "shows": "The framework handler calls Checkout exceptions; this is easy to move."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Dbal/FieldAccessorBuilder/PriceFieldAccessorBuilder.php",
+    "line": 37,
+    "quote": "if ($context->getTaxState() === CartPrice::TAX_STATE_GROSS) {",
+    "shows": "Only a constant is used from CartPrice."
+   }
+  ],
+  "reason": "The code confirms the reverse dependency, but the imports have different causes. The proposed move of serializers is incomplete, because the Field classes in the DataAbstractionLayer still name the serializers directly.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "DataAbstractionLayer depends on Checkout price, tax and exception classes",
+  "explanation": "The DataAbstractionLayer imports Checkout classes in 9 files. The price field serializers are the largest part. Other imports are small and easy to remove. The fix must be split by kind of import, not one move.",
+  "suggested_fix": "Move the technical-name handler and email IDN call out of the DataAbstractionLayer, and decouple the price serializers from Checkout structs.",
+  "analysis": {
+   "summary": "The DataAbstractionLayer imports 28 times from Checkout. Most imports are in the price field serializers, which build cart price and tax structs. Some imports are small: an exception handler, an email helper, a cache key class, and constants. The main direction (Checkout uses the DataAbstractionLayer) is normal.",
+   "expected_direction": "Checkout should depend on the DataAbstractionLayer. The DataAbstractionLayer is a framework layer and should not know Checkout classes.",
+   "targets": [
+    {
+     "target": "CartPrice",
+     "assessment": "easy_to_move",
+     "reason": "PriceFieldAccessorBuilder only reads the constant TAX_STATE_GROSS. EntityGenerator only uses the class name as text.",
+     "change": "Define the tax state constant in the Framework and use it in both places."
+    },
+    {
+     "target": "CalculatedPrice",
+     "assessment": "needs_refactoring",
+     "reason": "CalculatedPriceFieldSerializer builds CalculatedPrice, tax and price structs when it decodes a value.",
+     "change": "Move the price field serializers and their fields into Checkout, or register them from Checkout."
+    },
+    {
+     "target": "PriceDefinitionInterface",
+     "assessment": "needs_refactoring",
+     "reason": "PriceDefinitionFieldSerializer decodes into the price definition types and uses their constraints.",
+     "change": "Move PriceDefinitionFieldSerializer with its field into Checkout."
+    },
+    {
+     "target": "PaymentException",
+     "assessment": "easy_to_move",
+     "reason": "TechnicalNameExceptionHandler only calls duplicateTechnicalName in PaymentException and ShippingException.",
+     "change": "Register one exception handler in Checkout for payment and shipping."
+    },
+    {
+     "target": "EmailIdnConverter",
+     "assessment": "easy_to_move",
+     "reason": "EmailFieldSerializer calls one static encode method.",
+     "change": "Move EmailIdnConverter to a Framework namespace."
+    },
+    {
+     "target": "TaxRuleFingerprint",
+     "assessment": "needs_refactoring",
+     "reason": "EntityCacheKeyGenerator calls TaxRuleFingerprint::build with the context.",
+     "change": "Inject a cache key part provider that Checkout implements."
+    }
+   ],
+   "start_with": "src/Core/Framework/DataAbstractionLayer/TechnicalNameExceptionHandler.php",
+   "steps": [
+    "Move TechnicalNameExceptionHandler to Checkout and keep its service tag.",
+    "Move EmailIdnConverter to a Framework namespace and update EmailFieldSerializer.",
+    "Add a Framework constant for the gross tax state and use it in PriceFieldAccessorBuilder.",
+    "Decouple EntityCacheKeyGenerator from TaxRuleFingerprint with an injected provider interface.",
+    "Move the three price serializers and their Field classes into Checkout."
+   ],
+   "done_when": "No file in Framework/DataAbstractionLayer imports a class from the Checkout namespace.",
+   "worth_it": "The framework layer then works without Checkout. Developers can change price structs without touching the DataAbstractionLayer.",
+   "caveats": "Field classes such as CalculatedPriceField and CartPriceField name their serializers directly. Moving them is a breaking change for plugins. The claim said these classes are not public API, but PriceDefinitionInterface is public API."
+  }
+ }
+}

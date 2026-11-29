@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Form and Github import internal files from the Webhook module",
+  "explanation": "Form and Github import the error, utils and description files from the Webhook module, and these are not published API. The facts do not show whether this layering is intended.",
+  "suggested_fix": "Move the error, utils and description classes to a shared module used by Form and Github."
+ }
+}

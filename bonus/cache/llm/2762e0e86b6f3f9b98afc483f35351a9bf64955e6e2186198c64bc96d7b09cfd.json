@@ -1,0 +1,44 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 6430,
+ "output_tokens": 2454,
+ "cost_usd": 0.002073,
+ "output": {
+  "intent": "planned_refactoring",
+  "drift_assessment": "beneficial",
+  "summary": "The drift event shows the removal of 11 references from model/infinispan to quarkus/runtime. The after snapshot has no remaining references, and no new references were added.",
+  "cited_commits": [
+   "5e7ba7e7b6",
+   "fd1ea49a0d",
+   "9339ece566",
+   "816027691c"
+  ],
+  "claims": [
+   {
+    "claim": "The before factory finds its managed cache manager through a ServiceLoader lookup.",
+    "snapshot": "before",
+    "file": "model/infinispan/src/main/java/org/keycloak/connections/infinispan/DefaultInfinispanConnectionProviderFactory.java",
+    "start": 201,
+    "end": 201,
+    "quote": "ServiceLoader.load(ManagedCacheManagerProvider.class"
+   },
+   {
+    "claim": "The before factory selects the remote or embedded provider at runtime by a utility check.",
+    "snapshot": "before",
+    "file": "model/infinispan/src/main/java/org/keycloak/connections/infinispan/DefaultInfinispanConnectionProviderFactory.java",
+    "start": 121,
+    "end": 121,
+    "quote": "InfinispanUtils.isRemoteInfinispan() ?"
+   },
+   {
+    "claim": "The before factory notes that JGroups is disabled when data is stored in the Remote Cache.",
+    "snapshot": "before",
+    "file": "model/infinispan/src/main/java/org/keycloak/connections/infinispan/DefaultInfinispanConnectionProviderFactory.java",
+    "start": 300,
+    "end": 300,
+    "quote": "Disable JGroups, not required when the data is stored in the Remote Cache."
+   }
+  ]
+ }
+}

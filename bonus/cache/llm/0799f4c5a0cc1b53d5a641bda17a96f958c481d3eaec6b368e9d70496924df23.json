@@ -1,0 +1,44 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 2924,
+ "output_tokens": 904,
+ "cost_usd": 0.029776,
+ "output": {
+  "intent": "feature_workaround",
+  "drift_assessment": "concerning",
+  "summary": "Recent commits move icons and routing resolution into app APIs and add legacy compatibility wiring between app and core packages. The core-compat-api package now imports core-plugin-api source through a relative path, which makes a hidden coupling and a cycle. The compatibility goal is valid, but the deep source import goes around the package boundaries.",
+  "cited_commits": [
+   "df2bcee5fd",
+   "5eb004ea7c",
+   "eae56401f7",
+   "f14bae59b7"
+  ],
+  "claims": [
+   {
+    "claim": "ForwardsCompatProvider imports the RouteResolver type through a relative path into the source of the core-plugin-api package.",
+    "snapshot": "after",
+    "file": "packages/core-compat-api/src/compatWrapper/ForwardsCompatProvider.tsx",
+    "start": 51,
+    "end": 51,
+    "quote": "import { type RouteResolver } from '../../../core-plugin-api/src/routing/useRouteRef';"
+   },
+   {
+    "claim": "convertLegacyAppOptions in core-compat-api imports blueprints from the app package @backstage/plugin-app-react.",
+    "snapshot": "after",
+    "file": "packages/core-compat-api/src/convertLegacyAppOptions.tsx",
+    "start": 31,
+    "end": 34,
+    "quote": "} from '@backstage/plugin-app-react';"
+   },
+   {
+    "claim": "DefaultIconsApi in the app plugin adds a withLegacySupport method that keeps the deprecated getIcon lookup for older consumers.",
+    "snapshot": "after",
+    "file": "plugins/app/src/apis/DefaultIconsApi.ts",
+    "start": 32,
+    "end": 43,
+    "quote": "static withLegacySupport(iconsApi: IconsApi): IconsApi & {"
+   }
+  ]
+ }
+}

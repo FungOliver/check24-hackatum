@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Editor-ui imports generic composables in the expected direction",
+  "explanation": "All 226 imports run from editor-ui into @n8n/composables, the expected direction. The composables are generic helpers, such as useToast and useDebounce, so the coupling is intended.",
+  "suggested_fix": "Keep useTelemetry, useToast and useDebounce in @n8n/composables; no change is required."
+ }
+}

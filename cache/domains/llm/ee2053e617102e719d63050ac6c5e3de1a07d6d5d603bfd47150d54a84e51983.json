@@ -1,0 +1,63 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/@n8n/api-types/src/push/index.ts",
+    "line": 19,
+    "quote": "\t| WorkflowPushMessage",
+    "shows": "The workflow push types are part of the shared PushMessage union."
+   },
+   {
+    "file": "packages/@n8n/api-types/src/push/index.ts",
+    "line": 18,
+    "quote": "\t| ExecutionPushMessage",
+    "shows": "The execution push types are also part of the shared union."
+   },
+   {
+    "file": "packages/cli/src/push/abstract.push.ts",
+    "line": 1,
+    "quote": "import type { PushMessage } from '@n8n/api-types';",
+    "shows": "The backend server uses the same PushMessage type to send messages."
+   },
+   {
+    "file": "packages/frontend/editor-ui/src/app/composables/usePushConnection/handlers/workflowActivated.ts",
+    "line": 1,
+    "quote": "import type { WorkflowActivated } from '@n8n/api-types/push/workflow';",
+    "shows": "The editor-ui handler imports the message type from the shared package."
+   }
+  ],
+  "reason": "The types are part of the PushMessage union, which the cli server uses to send messages. They are a shared contract, so the one-way import from editor-ui is correct.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Push message types are shared API contracts, not editor-ui code",
+  "explanation": "The push types in @n8n/api-types describe messages that the server sends and the editor receives. The backend uses the same PushMessage union. The editor-ui imports them in the expected direction.",
+  "suggested_fix": "Keep execution.ts and workflow.ts in @n8n/api-types; make no change.",
+  "analysis": {
+   "summary": "The editor-ui push handlers import message types from @n8n/api-types. The server (cli) creates and sends these messages, and the editor receives them. The types describe the contract between both sides. The import runs one way, from the app to the shared types package.",
+   "expected_direction": "editor-ui imports from @n8n/api-types. The shared types package must not import from editor-ui. This is the current state.",
+   "targets": [
+    {
+     "target": "execution",
+     "assessment": "inherent_to_design",
+     "reason": "It defines execution push messages that the server sends and the editor handlers receive. The PushMessage union includes them.",
+     "change": "Keep it in @n8n/api-types because the server and the client share this contract."
+    },
+    {
+     "target": "workflow",
+     "assessment": "inherent_to_design",
+     "reason": "It defines workflow push messages in the same shared union that cli uses to send messages.",
+     "change": "Keep it in @n8n/api-types because the server and the client share this contract."
+    }
+   ],
+   "start_with": "packages/@n8n/api-types/src/push/index.ts",
+   "steps": [
+    "Keep the push types in @n8n/api-types.",
+    "Keep the PushMessage union as the single contract for cli and editor-ui."
+   ],
+   "done_when": "No change is needed. The types stay in @n8n/api-types and no import goes from it to editor-ui.",
+   "worth_it": "A move would split the contract between server and client and would force cli to import from the frontend. It would make the code worse.",
+   "caveats": "The facts show only the editor-ui side. I checked the cli usage by grep for PushMessage, not for each single message type."
+  }
+ }
+}

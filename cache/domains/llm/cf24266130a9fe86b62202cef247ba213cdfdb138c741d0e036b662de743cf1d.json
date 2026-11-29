@@ -1,0 +1,70 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Grid/Definition/Factory/AddressGridDefinitionFactory.php",
+    "line": 220,
+    "quote": "(new Filter('actions', SearchAndResetType::class))",
+    "shows": "Grid code uses the form type as a filter type, which is the normal Grid-to-Form direction."
+   },
+   {
+    "file": "src/PrestaShopBundle/Form/Admin/Sell/Product/ProductSearchAndResetType.php",
+    "line": 17,
+    "quote": "class ProductSearchAndResetType extends SearchAndResetType",
+    "shows": "Other classes in the Form module extend this type, so it is a shared form building block."
+   },
+   {
+    "file": "src/PrestaShopBundle/Form/Admin/Type/SearchAndResetType.php",
+    "line": 19,
+    "quote": "class SearchAndResetType extends AbstractType",
+    "shows": "It is a standard Symfony form type with no Grid import."
+   },
+   {
+    "file": "src/PrestaShopBundle/Form/Admin/Type/YesAndNoChoiceType.php",
+    "line": 15,
+    "quote": "class YesAndNoChoiceType extends TranslatorAwareType",
+    "shows": "It is a generic yes/no choice type, not Grid logic."
+   }
+  ],
+  "reason": "The types are normal Symfony form types, and other Form classes extend them. Grid code depends on Form, not the reverse, which matches the layering.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Grid filters use shared form types from the Form module",
+  "explanation": "Grid definition factories use three Symfony form types as filter types. The Form module does not import Grid. The types stay with all other form types, so the coupling is normal.",
+  "suggested_fix": "Keep the types in PrestaShopBundle/Form; optionally add a Grid-specific sub-namespace there if the team wants more clarity.",
+  "analysis": {
+   "summary": "Grid definition factories in Core use three form types from PrestaShopBundle/Form as filter types: SearchAndResetType, YesAndNoChoiceType and ReorderPositionsButtonType. Grid depends on Form. Form does not import Grid. This is the normal layering: a grid filter is a form field.",
+   "expected_direction": "Grid depends on the Form module. The Form module must not depend on Grid. This is the case now.",
+   "targets": [
+    {
+     "target": "SearchAndResetType",
+     "assessment": "inherent_to_design",
+     "reason": "It is a Symfony form type. Form classes such as ProductSearchAndResetType and DiscountSearchAndResetType extend it.",
+     "change": "Keep it in PrestaShopBundle/Form/Admin/Type."
+    },
+    {
+     "target": "YesAndNoChoiceType",
+     "assessment": "inherent_to_design",
+     "reason": "It is a generic yes/no choice type that Grid uses as a filter. It does not import Grid.",
+     "change": "Keep it where all other form types are."
+    },
+    {
+     "target": "ReorderPositionsButtonType",
+     "assessment": "easy_to_move",
+     "reason": "Only Grid factories seem to use it, but it is still a form type with a service definition in the form services file.",
+     "change": "Keep it; move it only if the team creates a Grid form sub-namespace."
+    }
+   ],
+   "start_with": "src/PrestaShopBundle/Form/Admin/Type/SearchAndResetType.php",
+   "steps": [
+    "Check that no class in PrestaShopBundle/Form imports a Grid class.",
+    "Keep the three types in the Form module.",
+    "Optionally document these types as grid filter types in their class comments."
+   ],
+   "done_when": "No change is needed. The Form module has no import from Grid.",
+   "worth_it": "A move would change many imports and service names, and would split form types over two places. The gain is small.",
+   "caveats": "The facts do not show whether any non-Grid code uses these types. The grep for YesAndNoChoiceType::class in PrestaShopBundle found no match, so it looks Grid-only in practice."
+  }
+ }
+}

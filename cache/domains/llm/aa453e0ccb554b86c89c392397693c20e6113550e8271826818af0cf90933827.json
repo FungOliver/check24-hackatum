@@ -1,0 +1,97 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/CustomEntity/Xml/Entities.php",
+    "line": 12,
+    "quote": "class Entities extends XmlElement",
+    "shows": "A System class extends a generic XML base class that lives in Framework/App."
+   },
+   {
+    "file": "src/Core/System/CustomEntity/Xml/Field/Field.php",
+    "line": 39,
+    "quote": "$values = XmlParserUtils::parseAttributes($element);",
+    "shows": "System uses a generic parsing helper from Framework/App, not an app concept."
+   },
+   {
+    "file": "src/Core/System/Language/LanguageDefinition.php",
+    "line": 183,
+    "quote": "(new OneToManyAssociationField('appTranslations', AppTranslationDefinition::class, 'language_id'))->addFlags(new CascadeDelete()),",
+    "shows": "Language defines DAL associations to app translation tables. This is inherent to the entity model."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/File/SalesChannelFileCacheInvalidator.php",
+    "line": 50,
+    "quote": "AppActivatedEvent::class => 'invalidateDiscovery',",
+    "shows": "System listens to published app events. This is a normal subscriber, not a hard dependency."
+   },
+   {
+    "file": "src/Core/System/Consent/Event/ConsentAcceptedEvent.php",
+    "line": 27,
+    "quote": "public function getWebhookPayload(?AppEntity $app = null): array",
+    "shows": "The consent event is app-aware because it builds webhook payloads for apps."
+   }
+  ],
+  "reason": "XmlElement and XmlParserUtils are generic parsing tools that CustomEntity XML classes extend or call. The Language and event imports are DAL associations or app listeners, so they are inherent.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "System uses generic XML helpers from Framework/App; other imports are intended",
+  "explanation": "Part of the System to App coupling is real: generic XML classes live in Framework/App. The rest is normal for app-aware features, such as Language associations and app events. App is not simply the higher layer.",
+  "suggested_fix": "Move XmlElement and XmlParserUtils to a shared Framework XML namespace, and keep the other imports.",
+  "analysis": {
+   "summary": "System and Framework/App import each other almost equally (50 and 52 statements). The claim says App is the higher layer, but this is only partly true. Many System imports are app-aware features or DAL associations. The clearest problem is that generic XML classes, XmlElement and XmlParserUtils, live in Framework/App while System XML code uses them.",
+   "expected_direction": "Framework/App should depend on System and on shared framework tools. System should only know app concepts in app-aware features. Generic XML helpers should sit in a neutral place that both modules import.",
+   "targets": [
+    {
+     "target": "XmlElement",
+     "assessment": "easy_to_move",
+     "reason": "ConfigXmlElement and Entities in System extend it. It is a generic XML base class, not an app concept.",
+     "change": "Move XmlElement to a shared Framework XML namespace and update the imports."
+    },
+    {
+     "target": "XmlParserUtils",
+     "assessment": "easy_to_move",
+     "reason": "Entity and Field in System call its static parse methods. They do not need any app data.",
+     "change": "Move XmlParserUtils to the same shared Framework XML namespace."
+    },
+    {
+     "target": "AppEntity",
+     "assessment": "inherent_to_design",
+     "reason": "Consent events and custom entity code use it as a type for app-owned data and webhook payloads.",
+     "change": "Keep it, because these features need to know the app."
+    },
+    {
+     "target": "AppDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CustomEntityDefinition and CustomFieldSetDefinition use it in FkField and ManyToOneAssociationField for the DAL.",
+     "change": "Keep it, because the DAL needs the definition class for the association."
+    },
+    {
+     "target": "ActionButtonTranslationDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "LanguageDefinition declares OneToManyAssociationField with CascadeDelete to the app translation tables.",
+     "change": "Keep it, because the DAL association needs the class."
+    },
+    {
+     "target": "SourceResolver",
+     "assessment": "needs_refactoring",
+     "reason": "System services take it in the constructor to read app files, such as snippets and custom entities.",
+     "change": "Hide it behind a small interface in System that App implements."
+    }
+   ],
+   "start_with": "src/Core/Framework/App/Manifest/Xml/XmlElement.php",
+   "steps": [
+    "Move XmlElement to a shared Framework XML namespace.",
+    "Move XmlParserUtils to the same namespace.",
+    "Update the imports in ConfigXmlElement, Entities, Entity and Field.",
+    "Update the imports in the App manifest classes that use these helpers.",
+    "Check CustomFieldTypeNotFoundException and place it with the custom field code if it is generic.",
+    "Consider an interface for SourceResolver use in System snippet and custom entity services."
+   ],
+   "done_when": "No file in System imports XmlElement or XmlParserUtils from Framework/App.",
+   "worth_it": "The two modules depend on each other less. Developers find the generic XML code more easily.",
+   "caveats": "The facts do not show how the shared XML classes are used inside App. The DAL, event and lifecycle imports should stay. A full removal of the cycle is not realistic."
+  }
+ }
+}

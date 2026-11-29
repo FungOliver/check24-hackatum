@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 544,
+    "comment": "Exercise calls a quiz service here, against the layering. Add a generic editability hook in exercise, implemented by quiz."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 81,
+    "comment": "The field lets exercise call quiz service methods directly. Remove this field after adding a generic hook in exercise."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 544,
+    "comment": ""
+   }
+  ]
+ }
+}

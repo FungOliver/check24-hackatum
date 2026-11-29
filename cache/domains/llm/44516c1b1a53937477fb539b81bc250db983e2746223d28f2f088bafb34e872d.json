@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 4,
+    "comment": "Line 4 imports HashUtils from localvc into programming, against the layering. Move HashUtils to a common utility package."
+   }
+  ]
+ }
+}

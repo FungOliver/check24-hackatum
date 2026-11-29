@@ -1,0 +1,82 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/@n8n/utils/src/is-record.ts",
+    "line": 1,
+    "quote": "export function isRecord(value: unknown): value is Record<string, unknown> {",
+    "shows": "The helper is a generic type guard with no editor-ui knowledge."
+   },
+   {
+    "file": "packages/cli/src/auth/auth.service.ts",
+    "line": 7,
+    "quote": "import { isRecord } from '@n8n/utils/is-record';",
+    "shows": "The backend cli package also uses is-record."
+   },
+   {
+    "file": "packages/frontend/@n8n/design-system/src/utils/form-event-bus.ts",
+    "line": 1,
+    "quote": "import { createEventBus } from '@n8n/utils/event-bus';",
+    "shows": "The design-system uses event-bus."
+   },
+   {
+    "file": "packages/frontend/@n8n/rest-api-client/src/utils.ts",
+    "line": 2,
+    "quote": "import { assert } from '@n8n/utils/assert';",
+    "shows": "The rest-api-client uses assert."
+   },
+   {
+    "file": "packages/cli/src/modules/agents/approval/agent-decision-workflow.service.ts",
+    "line": 21,
+    "quote": "import { truncate } from '@n8n/utils/string/truncate';",
+    "shows": "The cli package uses truncate."
+   }
+  ],
+  "reason": "Many packages outside editor-ui use these helpers, so the \"only editor-ui\" signal comes from the counting, not from the code. The helpers have no editor-ui knowledge.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "@n8n/utils helpers are shared, not misplaced",
+  "explanation": "The helpers in @n8n/utils are generic. The cli package and the design-system also import them. @n8n/utils imports nothing from editor-ui. The editor-ui dependency runs in the normal direction.",
+  "suggested_fix": "Keep all helpers in @n8n/utils; do not move any file to editor-ui.",
+  "analysis": {
+   "summary": "The editor-ui package imports nine small helpers from @n8n/utils, 90 times in total. @n8n/utils imports nothing from editor-ui. The helpers are generic (type guard, event bus, assert, truncate, result). Other packages, such as cli, design-system and rest-api-client, also import them. So the files are not misplaced.",
+   "expected_direction": "Applications import from the shared @n8n/utils package. The shared package must not import from editor-ui. The code follows this rule.",
+   "targets": [
+    {
+     "target": "is-record",
+     "assessment": "inherent_to_design",
+     "reason": "It is a one-line type guard. The cli package and the design-system also import it many times.",
+     "change": "Keep it in @n8n/utils."
+    },
+    {
+     "target": "event-bus",
+     "assessment": "inherent_to_design",
+     "reason": "The design-system and frontend-module-sdk also use it, so it is shared code.",
+     "change": "Keep it in @n8n/utils."
+    },
+    {
+     "target": "assert",
+     "assessment": "inherent_to_design",
+     "reason": "The rest-api-client also imports it. It is a generic check.",
+     "change": "Keep it in @n8n/utils."
+    },
+    {
+     "target": "truncate",
+     "assessment": "inherent_to_design",
+     "reason": "The design-system and cli also import it.",
+     "change": "Keep it in @n8n/utils."
+    }
+   ],
+   "start_with": "packages/@n8n/utils/src/is-record.ts",
+   "steps": [
+    "Make no code change.",
+    "Ignore this finding in the misplaced-file check for @n8n/utils.",
+    "Check other packages before you move any helper out of @n8n/utils."
+   ],
+   "done_when": "No change is needed. All nine helpers stay in @n8n/utils and @n8n/utils has no import from editor-ui.",
+   "worth_it": "A move would hurt cli and design-system users and give no gain. The shared package is the right place.",
+   "caveats": "I did not check each of the nine helpers in other packages. The placeholder, create-event-queue and sublime-search helpers may be used only by editor-ui. They are still generic and cause no layering problem."
+  }
+ }
+}

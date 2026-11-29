@@ -1,0 +1,69 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Content/Product/Cart/ProductCartProcessor.php",
+    "line": 633,
+    "quote": "$event = new ProductCartDataContextHashEvent($data, $original, $context, $behavior);",
+    "shows": "The product cart processor in Content/Product is the only code that creates the event."
+   },
+   {
+    "file": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+    "line": 19,
+    "quote": "#[Package('inventory')]",
+    "shows": "The event is part of the inventory (product) package, not the checkout package."
+   },
+   {
+    "file": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+    "line": 15,
+    "quote": " * The data context hash of the cart products only covers the sales channel context and the tax rules.",
+    "shows": "The event is about the hash of product data in the cart, which is a product concern."
+   },
+   {
+    "file": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+    "line": 28,
+    "quote": "private readonly CartDataCollection $data,",
+    "shows": "Cart classes are only typed constructor arguments passed to listeners."
+   }
+  ],
+  "reason": "The only code that creates the event is ProductCartProcessor in Content/Product/Cart. The event describes product data reload, and the Cart imports are only types of its constructor arguments.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Product cart hash event correctly stays in Content/Product",
+  "explanation": "The event belongs to the product cart processor in Content/Product. It uses Cart types only as data it passes to listeners. Checkout does not own this event, so a move is not needed.",
+  "suggested_fix": "Keep ProductCartDataContextHashEvent in Content/Product; make no change.",
+  "analysis": {
+   "summary": "ProductCartDataContextHashEvent is in Content/Product and imports Cart, CartBehavior and CartDataCollection from Checkout. The product cart processor dispatches it. The event lets listeners add parts to the hash that controls product data reload. The event is a product concern, so the import direction is normal.",
+   "expected_direction": "Content/Product depends on Checkout cart types, because the product cart processor plugs into the cart. Checkout must not depend on Content/Product.",
+   "targets": [
+    {
+     "target": "Cart",
+     "assessment": "inherent_to_design",
+     "reason": "The event returns the original cart to listeners. The product cart processor works on the cart.",
+     "change": "Keep it; the product cart code needs the Cart type."
+    },
+    {
+     "target": "CartBehavior",
+     "assessment": "inherent_to_design",
+     "reason": "The event passes the behavior object that the processor receives, so listeners can read it.",
+     "change": "Keep it; the type is part of the cart processor contract."
+    },
+    {
+     "target": "CartDataCollection",
+     "assessment": "inherent_to_design",
+     "reason": "The event exposes the data collection that the processor builds, so listeners see the loaded product data.",
+     "change": "Keep it; the type is part of the cart processor contract."
+    }
+   ],
+   "start_with": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+   "steps": [
+    "Leave ProductCartDataContextHashEvent in Content/Product.",
+    "Keep the dispatch in ProductCartProcessor."
+   ],
+   "done_when": "No change is needed. The event stays next to ProductCartProcessor.",
+   "worth_it": "A move to Checkout would put a product-specific event in the wrong module and make Checkout know about product hashing.",
+   "caveats": "Only one file is involved. The analysis did not check other events in the same folder."
+  }
+ }
+}

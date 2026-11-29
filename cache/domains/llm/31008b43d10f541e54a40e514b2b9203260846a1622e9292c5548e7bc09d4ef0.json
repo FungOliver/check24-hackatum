@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "System module imports Checkout business classes against the layering",
+  "explanation": "The System module imports 152 times from Checkout, against the main direction. Classes such as ShippingLocation and CustomerEntity are business concepts, not platform concepts. Some coupling is inherent to the sales channel context.",
+  "suggested_fix": "Refactor SalesChannelContext and SalesChannelContextFactory to depend on interfaces, not ShippingLocation or CustomerEntity."
+ }
+}

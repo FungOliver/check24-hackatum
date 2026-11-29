@@ -1,0 +1,64 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/modules/apps/frontend/src/composables/useAppBindings.ts",
+    "line": 15,
+    "quote": "import { getAppBindings, setAppBindings } from '../apps.api';",
+    "shows": "A composable in the same package imports its own API file."
+   },
+   {
+    "file": "packages/modules/apps/frontend/src/composables/useAppVersions.ts",
+    "line": 8,
+    "quote": "import { getAppBuild, listAppVersions } from '../apps.api';",
+    "shows": "Same local import inside one package."
+   },
+   {
+    "file": "packages/frontend/editor-ui/src/features/ai/instanceAi/artifactLinks.ts",
+    "line": 2,
+    "quote": "import { APP_DETAIL_VIEW } from '@n8n/frontend-module-apps';",
+    "shows": "editor-ui uses the package public entry point, not a deep import."
+   },
+   {
+    "file": "packages/modules/apps/frontend/src/apps.constants.ts",
+    "line": 5,
+    "quote": "export const APP_DETAIL_VIEW = 'AppDetailView';",
+    "shows": "The imported item is only a route name constant, which editor-ui needs to build a link."
+   }
+  ],
+  "reason": "The composables are a subfolder of the apps frontend package, so they import their own API file. The editor-ui uses the published index to get one constant.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Apps frontend files are one package, not a real scattered group",
+  "explanation": "The composables folder is inside the same apps package as apps.api. The editor-ui file imports one route-name constant through the package public entry point. Both couplings follow normal layering.",
+  "suggested_fix": "Keep the structure; no move is needed.",
+  "analysis": {
+   "summary": "The 'src' and 'composables' folders are both inside the apps frontend package. The composables import apps.api from their parent folder, which is normal. The editor-ui file artifactLinks.ts imports one route name constant, APP_DETAIL_VIEW, through the package index. The group is not scattered in a harmful way.",
+   "expected_direction": "editor-ui depends on the apps module through its public index. Composables depend on apps.api in the same package. Both directions are as intended.",
+   "targets": [
+    {
+     "target": "apps.api",
+     "assessment": "inherent_to_design",
+     "reason": "useAppBindings.ts and useAppVersions.ts call API functions from the parent folder of the same package.",
+     "change": "Keep it; composables must call the API layer."
+    },
+    {
+     "target": "index",
+     "assessment": "inherent_to_design",
+     "reason": "artifactLinks.ts needs the route name to build a link to the app detail view. The index is the published API.",
+     "change": "Keep it; the import uses the public entry point."
+    }
+   ],
+   "start_with": "packages/frontend/editor-ui/src/features/ai/instanceAi/artifactLinks.ts",
+   "steps": [
+    "Make no structural change.",
+    "Keep the editor-ui import on the package index only.",
+    "Avoid deep imports into the apps src folder from editor-ui."
+   ],
+   "done_when": "No change is needed; editor-ui still imports only from '@n8n/frontend-module-apps'.",
+   "worth_it": "A move would add churn and no benefit. The current layout already keeps the apps code in one package.",
+   "caveats": "The facts do not show the co-change history. The editor-ui link code may need a change when the apps routes change, but this is a normal public API dependency."
+  }
+ }
+}

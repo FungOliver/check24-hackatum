@@ -1,0 +1,83 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/Language/LanguageDefinition.php",
+    "line": 176,
+    "quote": "(new OneToManyAssociationField('productReviews', ProductReviewDefinition::class, 'language_id'))->addFlags(new CascadeDelete()),",
+    "shows": "System definition declares the reverse side of a Product link with cascade delete."
+   },
+   {
+    "file": "src/Core/System/Language/LanguageEntity.php",
+    "line": 181,
+    "quote": "protected ?ProductReviewCollection $productReviews = null;",
+    "shows": "The entity only holds a typed association property."
+   },
+   {
+    "file": "src/Core/System/DeliveryTime/DeliveryTimeDefinition.php",
+    "line": 60,
+    "quote": "new OneToManyAssociationField('products', ProductDefinition::class, 'delivery_time_id'),",
+    "shows": "Another reverse association to Product."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/ProductAssignment/Api/SalesChannelProductAssignmentRequest.php",
+    "line": 49,
+    "quote": "public int $visibility = ProductVisibilityDefinition::VISIBILITY_ALL,",
+    "shows": "This is the only runtime use of a Product constant in System code."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/ProductAssignment/SalesChannelProductAssigner.php",
+    "line": 40,
+    "quote": "* @param EntityRepository<ProductCollection> $productRepository",
+    "shows": "The assigner imports Product classes only for docblock types."
+   }
+  ],
+  "reason": "The code shows System definitions use Product classes only for association fields and typed collection properties. Only the SalesChannelProductAssigner and request class use Product classes beyond data mapping, and only for docblock types and constants.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "System entities declare associations to Product; this is normal DAL design",
+  "explanation": "Most back imports come from System definitions and entities that declare the reverse side of a link to Product. The data layer needs both sides of an association. Only the sales channel product assignment code is a small real service dependency.",
+  "suggested_fix": "Keep the associations; optionally move the visibility constants used by SalesChannelProductAssignmentRequest out of ProductVisibilityDefinition.",
+  "analysis": {
+   "summary": "System entities and definitions (Language, SalesChannel, Tag, Tax, Unit, DeliveryTime, CustomField) declare the reverse side of links to Product. They use Product classes for association fields and typed collection properties. Product code in turn depends on System concepts like SalesChannelContext. The back direction is small and mostly data mapping.",
+   "expected_direction": "Content/Product depends on System. System should know Product only for data model associations, which the DAL needs on both sides.",
+   "targets": [
+    {
+     "target": "ProductDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "System definitions use it in OneToMany and ManyToMany association fields, such as DeliveryTimeDefinition.",
+     "change": "Keep it; the DAL needs both sides of an association."
+    },
+    {
+     "target": "ProductCollection",
+     "assessment": "inherent_to_design",
+     "reason": "Entities such as DeliveryTimeEntity use it as a typed property and getter return type.",
+     "change": "Keep it as a typed association property."
+    },
+    {
+     "target": "ProductVisibilityDefinition",
+     "assessment": "easy_to_move",
+     "reason": "SalesChannelProductAssignmentRequest uses its VISIBILITY constants as default values, not only for mapping.",
+     "change": "Move the visibility constants to a neutral place, or accept the dependency."
+    },
+    {
+     "target": "ProductVisibilityCollection",
+     "assessment": "easy_to_move",
+     "reason": "SalesChannelProductAssigner uses it only in a docblock generic type.",
+     "change": "Keep it; it is a type hint only."
+    }
+   ],
+   "start_with": "src/Core/System/SalesChannel/ProductAssignment/Api/SalesChannelProductAssignmentRequest.php",
+   "steps": [
+    "Review SalesChannelProductAssignmentRequest use of ProductVisibilityDefinition constants.",
+    "Decide whether to keep the constants in ProductVisibilityDefinition.",
+    "Leave the association fields in LanguageDefinition and SalesChannelDefinition unchanged.",
+    "Leave the typed collections in LanguageEntity and SalesChannelEntity unchanged."
+   ],
+   "done_when": "No change is needed for the data model imports; optional: the request class no longer imports ProductVisibilityDefinition.",
+   "worth_it": "A small gain for developers who want a clean System layer; the data model imports must stay.",
+   "caveats": "The facts do not show whether other product services in System exist beyond the assigner. The cycle stays because of DAL associations."
+  }
+ }
+}

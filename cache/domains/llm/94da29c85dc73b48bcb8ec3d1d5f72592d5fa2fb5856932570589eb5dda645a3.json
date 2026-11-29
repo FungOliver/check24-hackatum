@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/SalesChannel/SalesChannelContext.php",
+    "line": 72,
+    "quote": "72: protected ?CustomerEntity $customer,",
+    "shows": "The sales channel context holds the customer as a core context field, which is the intended design for a checkout context."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/SalesChannelContext.php",
+    "line": 135,
+    "quote": "135: public function getCustomer(): ?CustomerEntity",
+    "shows": "The context exposes the customer object to all callers, so the type dependency is part of its public API."
+   },
+   {
+    "file": "src/Core/System/Currency/CurrencyDefinition.php",
+    "line": 77,
+    "quote": "77: (new OneToManyAssociationField('orders', OrderDefinition::class, 'currency_id', 'id'))->addFlags(new RestrictDelete()),",
+    "shows": "The entity definition declares a relation to the Order definition, which is how the entity model links modules."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/Context/SalesChannelContextFactory.php",
+    "line": 11,
+    "quote": "11: use Shopware\\Core\\Checkout\\Customer\\CustomerCollection;",
+    "shows": "This import has no usage in the file (used_at is empty), so it is a leftover that can be removed."
+   }
+  ],
+  "reason": "The System imports are mostly typed context fields and DAL association declarations. Shopware declares relations between entity definitions with the related class, so this coupling is how the design works, not a layering breach.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "System imports Checkout entities for sales channel context and entity relations",
+  "explanation": "System classes refer to Checkout classes for customer, payment and shipping data and for entity relations. This is the normal design of the sales channel context and the entity model, so it is intended.",
+  "suggested_fix": "Remove the unused Checkout imports in SalesChannelContextFactory and BaseSalesChannelContextFactory.",
+  "analysis": {
+   "summary": "The System module imports Checkout classes in two ways. Sales channel context classes hold customer, payment and shipping objects. Entity definitions and entities in System declare relations to Checkout entities, such as orders and customers. Checkout depends on System far more often (550 imports), which is the expected direction. The reverse imports follow the framework's entity model and context design, so they are intended.",
+   "expected_direction": "Checkout importing System is the expected layering, because checkout builds on the sales channel context and entity framework. The smaller System-to-Checkout direction is mostly required by the entity relation model and the context object.",
+   "targets": [
+    {
+     "target": "ShippingLocation",
+     "assessment": "inherent_to_design",
+     "reason": "The sales channel context stores the shipping location for tax and delivery rules. The context needs this type to work.",
+     "change": "Keep it. The context type is part of the sales channel design."
+    },
+    {
+     "target": "CustomerEntity",
+     "assessment": "inherent_to_design",
+     "reason": "SalesChannelContext holds the logged-in customer as a core field and returns it from getCustomer(). Customer is a platform concept used by the context.",
+     "change": "Keep it. Changing it to an interface would not remove the need for the customer concept."
+    },
+    {
+     "target": "OrderCollection",
+     "assessment": "inherent_to_design",
+     "reason": "System entities such as CurrencyEntity declare an orders association. The DAL needs the related collection type to read the relation.",
+     "change": "Keep it. Entity relations use the related collection type."
+    },
+    {
+     "target": "CustomerCollection",
+     "assessment": "easy_to_move",
+     "reason": "SalesChannelContextFactory imports CustomerCollection, but the code does not use it (used_at is empty).",
+     "change": "Remove the unused import from SalesChannelContextFactory."
+    },
+    {
+     "target": "ShippingMethodCollection",
+     "assessment": "easy_to_move",
+     "reason": "BaseSalesChannelContextFactory imports ShippingMethodCollection, but the code does not use it.",
+     "change": "Remove the unused import from BaseSalesChannelContextFactory."
+    },
+    {
+     "target": "CustomerGroupCollection",
+     "assessment": "easy_to_move",
+     "reason": "Two factory files import CustomerGroupCollection without using it.",
+     "change": "Remove the unused imports from both factory files."
+    }
+   ],
+   "start_with": "src/Core/System/SalesChannel/Context/SalesChannelContextFactory.php",
+   "steps": [
+    "Remove the unused CustomerCollection import from SalesChannelContextFactory.",
+    "Remove the unused CustomerGroupCollection import from SalesChannelContextFactory.",
+    "Remove the unused ShippingMethodCollection import from BaseSalesChannelContextFactory.",
+    "Remove the unused CustomerGroupCollection import from BaseSalesChannelContextFactory.",
+    "Run the static analysis tool to confirm no unused imports remain."
+   ],
+   "done_when": "The listed unused imports are gone and the factory files still compile and pass their tests.",
+   "worth_it": "The change removes dead imports and makes the file list clearer. It does not change the design, which is intended.",
+   "caveats": "The facts show only counted imports. The cross-module relations may be part of a larger plan for the entity model that the code does not show. Removing the unused imports is a small cleanup only."
+  }
+ }
+}

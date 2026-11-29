@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 219,
+    "comment": "Line 219 uses an OIDC constant, so authentication depends on protocol. Move LOGIN_PROTOCOL to a neutral class that both modules import."
+   }
+  ]
+ }
+}

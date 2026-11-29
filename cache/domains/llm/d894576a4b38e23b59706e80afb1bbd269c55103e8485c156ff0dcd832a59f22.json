@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 88,
+    "comment": "This line creates a sales channel event in generic data layer code. Move the sales channel event creation to the System module."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 67,
+    "comment": "This line creates a sales channel entity loaded event in the data layer. Move the event creation to the System module."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 59,
+    "comment": "This line takes a sales channel context type in a generic data layer method. Use a context interface in the data layer method."
+   }
+  ]
+ }
+}

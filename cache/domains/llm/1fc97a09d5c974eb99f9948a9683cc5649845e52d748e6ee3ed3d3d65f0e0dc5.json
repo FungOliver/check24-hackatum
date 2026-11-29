@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 6,
+    "comment": "Exercise imports a course service, against the layering. Move participation-websocket.service into the exercise participation folder."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 9,
+    "comment": ""
+   }
+  ]
+ }
+}

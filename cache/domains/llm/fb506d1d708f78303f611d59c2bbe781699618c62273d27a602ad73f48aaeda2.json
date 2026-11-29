@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 254,
+    "comment": "Exercise service checks for QuizExercise to set participation state. This quiz rule belongs in quiz. Add a generic hook and implement it in quiz."
+   }
+  ]
+ }
+}

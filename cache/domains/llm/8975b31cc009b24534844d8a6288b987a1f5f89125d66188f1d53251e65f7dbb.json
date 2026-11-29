@@ -1,0 +1,82 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Checkout/Customer/Aggregate/CustomerAddress/CustomerAddressDefinition.php",
+    "line": 63,
+    "quote": "$fields = new FieldCollection([",
+    "shows": "The definition builds its fields with the framework FieldCollection, as every entity definition does."
+   },
+   {
+    "file": "src/Core/Checkout/Customer/Aggregate/CustomerAddress/CustomerAddressDefinition.php",
+    "line": 64,
+    "quote": "(new IdField('id', 'id'))->addFlags(new ApiAware(), new PrimaryKey(), new Required())->setDescription('Unique identity of customer\\'s address.'),",
+    "shows": "PrimaryKey, Required and ApiAware are declarative flags that the framework layer provides for definitions."
+   },
+   {
+    "file": "src/Core/Checkout/Customer/Aggregate/CustomerAddress/CustomerAddressDefinition.php",
+    "line": 68,
+    "quote": "(new FkField('country_id', 'countryId', CountryDefinition::class))->addFlags(new ApiAware(), new Required())->setDescription('Unique identity of country.'),",
+    "shows": "The Checkout to System import is only a foreign key reference to a country entity."
+   },
+   {
+    "file": "src/Core/Checkout/Customer/Aggregate/CustomerTag/CustomerTagDefinition.php",
+    "line": 40,
+    "quote": "(new ManyToOneAssociationField('tag', 'tag_id', TagDefinition::class, 'id', false))->addFlags(new ApiAware()),",
+    "shows": "The association needs the target definition class, so the import is inherent."
+   }
+  ],
+  "reason": "The code shows each importing file is an entity Definition that builds a FieldCollection with framework fields and flags. The Checkout to System imports are FkField and association targets, not business logic calls.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Entity definitions use the DataAbstractionLayer base classes as designed",
+  "explanation": "Definition files in Checkout, System and Content/Product import field and flag classes from the DataAbstractionLayer. This is the normal way to define an entity. The Checkout imports from System only link related entities by foreign key.",
+  "suggested_fix": "Make no change; keep the Definition classes in their modules and keep the DataAbstractionLayer imports.",
+  "analysis": {
+   "summary": "Entity Definition files in Checkout, System and Content/Product import field, flag and collection classes from the DataAbstractionLayer. This is the expected direction: domain modules depend on the framework layer. Checkout also imports System definitions such as SalesChannelDefinition, TagDefinition and CountryDefinition to declare foreign keys and associations. System is a lower-level module, so this direction is normal.",
+   "expected_direction": "Domain modules (Checkout, System, Content/Product) depend on Framework/DataAbstractionLayer. Checkout depends on System for shared concepts such as sales channel, tag, country and currency.",
+   "targets": [
+    {
+     "target": "FieldCollection",
+     "assessment": "inherent_to_design",
+     "reason": "Every defineFields method returns a FieldCollection, for example in CustomerAddressDefinition and CustomerGroupDefinition.",
+     "change": "Keep it; the framework defines how entities declare fields."
+    },
+    {
+     "target": "PrimaryKey",
+     "assessment": "inherent_to_design",
+     "reason": "It is a flag used on id fields and foreign key fields in many definitions.",
+     "change": "Keep it; it is the standard way to mark primary keys."
+    },
+    {
+     "target": "SalesChannelDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CustomerGroupDefinition and CustomerGroupRegistrationSalesChannelDefinition use it as a target of associations and foreign keys.",
+     "change": "Keep it; an association needs the target definition class."
+    },
+    {
+     "target": "TagDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CustomerTagDefinition and OrderTagDefinition map entities to tags with a FkField and a ManyToOneAssociationField.",
+     "change": "Keep it; mapping definitions must name both sides."
+    },
+    {
+     "target": "CountryDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "Address definitions in Checkout refer to country, state and salutation by foreign key only.",
+     "change": "Keep it; Checkout depends on System, not the reverse."
+    }
+   ],
+   "start_with": "src/Core/Checkout/Customer/Aggregate/CustomerAddress/CustomerAddressDefinition.php",
+   "steps": [
+    "Keep the DataAbstractionLayer imports in all Definition files.",
+    "Keep the System definition imports in the Checkout Definition files.",
+    "Check that System definitions do not import Checkout classes."
+   ],
+   "done_when": "No change is needed. The review ends when no System file imports a Checkout class.",
+   "worth_it": "No refactoring gives a gain. A change would only add indirection to standard entity definitions.",
+   "caveats": "The facts show only imports from Checkout to System, not the reverse. The group of 132 files is a result of shared patterns, not a real domain boundary problem."
+  }
+ }
+}

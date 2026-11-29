@@ -1,0 +1,88 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Framework.php",
+    "line": 136,
+    "quote": "$container->addCompilerPass(new CacheCompilerPass());",
+    "shows": "The bundle class registers a cache compiler pass from the Adapter folder, which is bundle wiring."
+   },
+   {
+    "file": "src/Core/Framework/Framework.php",
+    "line": 144,
+    "quote": "$container->addCompilerPass(new RedisConnectionsCompilerPass());",
+    "shows": "The bundle class also registers the Redis compiler pass, the same kind of wiring."
+   },
+   {
+    "file": "src/Core/Framework/Plugin.php",
+    "line": 107,
+    "quote": "?? MySQLFactory::createMigrationConnection(Kernel::getConnection());",
+    "shows": "Plugin.php uses MySQLFactory for the migration connection, a helper call, not a business rule. MySQLFactory is one of six imports, not an odd one."
+   },
+   {
+    "file": "src/Core/Framework/Framework.php",
+    "line": 183,
+    "quote": "CacheValueCompressor::$compress = $this->container->getParameter('shopware.cache.compress');",
+    "shows": "Framework.php sets static cache settings from container parameters, a small config coupling."
+   }
+  ],
+  "reason": "The code shows the six Adapter imports are wiring by the Framework bundle class and Plugin base class, which is normal. The claim's verdict is right, but it wrongly singles out MySQLFactory and suggests a fix that is not needed.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Framework bundle class wires its Adapter classes, a normal pattern",
+  "explanation": "The Framework module imports Adapter classes to register compiler passes and cache settings. This is normal bundle wiring, so no code change is needed.",
+  "suggested_fix": "Keep the imports in Framework.php and Plugin.php; no change is required.",
+  "analysis": {
+   "summary": "The Framework module (Framework.php and Plugin.php) imports six classes from its own Framework/Adapter folder. The main direction is Adapter importing Framework core (30 imports), which is the expected layering. The back direction is small and comes from bundle wiring: compiler passes, cache settings and a database replica reset. It is not business logic leaking across domains.",
+   "expected_direction": "The expected direction is Adapter depending on Framework core, which the code follows. The reverse imports are the small wiring layer of the bundle class, which is normal for Symfony-style bundles.",
+   "targets": [
+    {
+     "target": "CacheCompilerPass",
+     "assessment": "inherent_to_design",
+     "reason": "Framework.php registers it with the container. A bundle class must register its own compiler passes.",
+     "change": "Keep it."
+    },
+    {
+     "target": "RedisConnectionsCompilerPass",
+     "assessment": "inherent_to_design",
+     "reason": "Framework.php registers it with the container, the same kind of bundle wiring.",
+     "change": "Keep it."
+    },
+    {
+     "target": "CacheValueCompressor",
+     "assessment": "inherent_to_design",
+     "reason": "Framework.php sets its static compression flags from container parameters. This is a small config coupling, not a domain dependency.",
+     "change": "Keep it. Optionally move the static setup into the Adapter class later."
+    },
+    {
+     "target": "StampedeProtectionConfigurator",
+     "assessment": "inherent_to_design",
+     "reason": "Framework.php fetches it from the container to configure cache stampede protection.",
+     "change": "Keep it."
+    },
+    {
+     "target": "ReplicaConnectionResetter",
+     "assessment": "inherent_to_design",
+     "reason": "Framework.php fetches it from the container to reset the replica connection after a run.",
+     "change": "Keep it."
+    },
+    {
+     "target": "MySQLFactory",
+     "assessment": "inherent_to_design",
+     "reason": "Plugin.php calls its static helper to build the migration connection. It is a database helper used by the plugin base class.",
+     "change": "Keep it. The claim wrongly calls this import the only odd one."
+    }
+   ],
+   "start_with": "src/Core/Framework/Framework.php",
+   "steps": [
+    "No change is required for the Framework to Adapter imports.",
+    "Keep the compiler pass registrations in Framework.php.",
+    "Review only if the Adapter folder gains new domain imports."
+   ],
+   "done_when": "No change is made. The six imports remain in Framework.php and Plugin.php, and the build still passes.",
+   "worth_it": "No change is worth it now. The bundle wiring is normal, and a move would add risk without a clear gain.",
+   "caveats": "The facts show only import counts and six classes. They do not show whether the static CacheValueCompressor settings cause test problems. The analysis is limited to the listed imports."
+  }
+ }
+}

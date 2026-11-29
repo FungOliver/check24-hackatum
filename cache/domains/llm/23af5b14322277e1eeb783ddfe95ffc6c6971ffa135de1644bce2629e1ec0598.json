@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Tutorial group code uses shared helpers from the foundation module",
+  "explanation": "The tutorialgroup module imports getPathVariable and validation from foundation. Foundation does not import from tutorialgroup. The imports run in the expected direction, from a feature module to a shared layer.",
+  "suggested_fix": "Keep getPathVariable and validation in foundation; no change to the module structure is needed."
+ }
+}

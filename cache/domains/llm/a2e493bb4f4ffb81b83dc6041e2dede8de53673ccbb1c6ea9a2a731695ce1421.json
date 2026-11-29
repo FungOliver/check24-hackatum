@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 182,
+    "comment": "Generic action token handler reads an OIDC constant. Move REDIRECT_URI_PARAM to a neutral class or pass it in."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 274,
+    "comment": "Generic action token handler calls protocol utility RedirectUtils. Expose the redirect check through an interface that authentication can call."
+   }
+  ]
+ }
+}

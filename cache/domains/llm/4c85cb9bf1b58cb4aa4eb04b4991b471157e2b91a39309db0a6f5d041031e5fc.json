@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 17,
+    "comment": "Entity extends XmlElement from Framework/App. This generic XML base class belongs in a shared XML namespace. Move XmlElement to a shared Framework XML namespace."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 145,
+    "comment": "Entity calls XmlParserUtils from Framework/App. This generic parser belongs in a shared XML namespace. Move XmlParserUtils to the same shared Framework XML namespace."
+   }
+  ]
+ }
+}

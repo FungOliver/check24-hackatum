@@ -1,0 +1,131 @@
+{
+ "repo": "backstage",
+ "url": "https://github.com/backstage/backstage",
+ "sha": "3e7b88dd5439be33672b146831f49c8d5a98b3da",
+ "commit_date": "2026-11-27",
+ "window": {
+  "since": "2025-11-27",
+  "until": "2026-11-27",
+  "months": 12
+ },
+ "generator": "codejudge 0.1.0",
+ "counts": {
+  "files": 4722,
+  "loc": 308804,
+  "modules": 45,
+  "file_edges": 14333,
+  "module_edges": 306,
+  "commits": 5525,
+  "skipped_bulk_commits": 75,
+  "skipped_bot_commits": 1066,
+  "bugfix_commits": 1507,
+  "ai_marked_commits": 1249,
+  "findings": 106,
+  "issues": 86
+ },
+ "architecture": {
+  "typescript": {
+   "modules": 45,
+   "module_dependencies": 306,
+   "largest_cycle": 30,
+   "largest_cycle_modules": [
+    "typescript/(small modules)",
+    "typescript/packages/app-defaults",
+    "typescript/packages/backend",
+    "typescript/packages/catalog",
+    "typescript/packages/cli",
+    "typescript/packages/config",
+    "typescript/packages/connections",
+    "typescript/packages/core",
+    "typescript/packages/dev-utils",
+    "typescript/packages/errors",
+    "typescript/packages/filter-predicates",
+    "typescript/packages/frontend",
+    "typescript/packages/integration",
+    "typescript/packages/module-federation-common",
+    "typescript/packages/ui",
+    "typescript/plugins/app",
+    "typescript/plugins/auth",
+    "typescript/plugins/bitbucket-cloud-common",
+    "typescript/plugins/catalog",
+    "typescript/plugins/events",
+    "typescript/plugins/home",
+    "typescript/plugins/kubernetes",
+    "typescript/plugins/notifications",
+    "typescript/plugins/org",
+    "typescript/plugins/permission",
+    "typescript/plugins/scaffolder",
+    "typescript/plugins/search",
+    "typescript/plugins/signals",
+    "typescript/plugins/techdocs",
+    "typescript/plugins/user-settings"
+   ],
+   "mutual_pairs": 23,
+   "foundation": []
+  }
+ },
+ "detected": {
+  "excluded": {
+   "test": 1968,
+   "dir:scripts/docs": 326,
+   "dir:generated": 308,
+   "dir:test": 229,
+   "story": 127,
+   "declaration": 92,
+   "dir:migrations": 90,
+   "dir:tests": 66,
+   "example package": 48,
+   "dir:scripts": 43,
+   "dir:__fixtures__": 39,
+   "dir:example": 37,
+   "dir:external": 11,
+   "dir:assets": 11,
+   "tooling": 10,
+   "dir:stories": 7,
+   "dir:.storybook": 4,
+   "dir:examples": 4,
+   "dir:public": 3,
+   "oversized": 3,
+   "minified": 3,
+   "dir:build": 2,
+   "dir:static": 2,
+   "dir:fixtures": 2,
+   "dir:.github": 1,
+   "dir:__mocks__": 1
+  },
+  "languages": {
+   "javascript": {
+    "files": 249,
+    "loc": 2601
+   },
+   "typescript": {
+    "files": 4473,
+    "loc": 306203
+   }
+  },
+  "modules": "auto",
+  "sides": {
+   "typescript": {
+    "languages": [
+     "javascript",
+     "typescript"
+    ],
+    "files": 4722,
+    "loc": 308804,
+    "trunk": "(repo root)",
+    "modules": 45
+   }
+  },
+  "layers": {}
+ },
+ "llm": {
+  "model": "claude-opus-5-5",
+  "calls": 11,
+  "input_tokens": 44146,
+  "output_tokens": 11503,
+  "cost_usd": 0.4337,
+  "refusals": 0,
+  "claims_total": 38,
+  "claims_verified": 34
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2788,
+ "output_tokens": 1586,
+ "cost_usd": 0.001195,
+ "output": {
+  "intent": "modular_extraction",
+  "drift_assessment": "beneficial",
+  "summary": "The new backend/mcp module adds seven files and no net-new cyclic references. The plugin entry point imports the service and the streamable router. Recent commits refine MCP behavior and pre-registered OIDC client support.",
+  "cited_commits": [
+   "4a27653e7e",
+   "ec2b90f421",
+   "68ec553962",
+   "9e22c4b09b"
+  ],
+  "claims": [
+   {
+    "claim": "The plugin entry point imports McpService and the streamable router.",
+    "snapshot": "after",
+    "file": "plugins/mcp-actions-backend/src/plugin.ts",
+    "start": 22,
+    "end": 23,
+    "quote": "import { McpService } from './services/McpService';"
+   },
+   {
+    "claim": "The streamable router imports McpService from the services folder.",
+    "snapshot": "after",
+    "file": "plugins/mcp-actions-backend/src/routers/createStreamableRouter.ts",
+    "start": 19,
+    "end": 19,
+    "quote": "import { McpService } from '../services/McpService';"
+   }
+  ]
+ }
+}

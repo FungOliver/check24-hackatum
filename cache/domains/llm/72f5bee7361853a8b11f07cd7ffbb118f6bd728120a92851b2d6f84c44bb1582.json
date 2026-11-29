@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Presenters use core classes; a few core classes call presenters back",
+  "explanation": "Adapter/Presenter imports 101 times from classes, which is the expected direction. The 6 imports back, such as ObjectPresenter in Meta.php and FrontController.php, come from front-facing code that must build views.",
+  "suggested_fix": "Keep the structure; optionally let FrontController and ProductPresenterFactory use presenter interfaces instead of ObjectPresenter, CartPresenter and ProductPresenter."
+ }
+}

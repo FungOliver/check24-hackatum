@@ -1,0 +1,44 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 3079,
+ "output_tokens": 546,
+ "cost_usd": 0.023236,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "The team added the new module ssf/transmitter with 82 files and no net-new cycles. The module emits SSF and CAEP security events from Keycloak events, and it depends on core and ssf types.",
+  "cited_commits": [
+   "cf58f2e3b0",
+   "da800c322b",
+   "0b881862c6",
+   "ea3978b388"
+  ],
+  "claims": [
+   {
+    "claim": "The SsfTransmitterEventListener class implements event listening and imports core Keycloak event types.",
+    "snapshot": "after",
+    "file": "ssf/transmitter/src/main/java/org/keycloak/ssf/transmitter/event/SsfTransmitterEventListener.java",
+    "start": 10,
+    "end": 13,
+    "quote": "import org.keycloak.events.EventListenerProvider;"
+   },
+   {
+    "claim": "The ClientStreamStore class uses shared SSF stream types from the org.keycloak.ssf package.",
+    "snapshot": "after",
+    "file": "ssf/transmitter/src/main/java/org/keycloak/ssf/transmitter/stream/storage/client/ClientStreamStore.java",
+    "start": 20,
+    "end": 22,
+    "quote": "import org.keycloak.ssf.stream.StreamStatus;"
+   },
+   {
+    "claim": "The PurgedUserSnapshot class uses SSF subject identifier types to describe removed users.",
+    "snapshot": "after",
+    "file": "ssf/transmitter/src/main/java/org/keycloak/ssf/transmitter/subject/PurgedUserSnapshot.java",
+    "start": 19,
+    "end": 23,
+    "quote": "import org.keycloak.ssf.subject.SubjectId;"
+   }
+  ]
+ }
+}

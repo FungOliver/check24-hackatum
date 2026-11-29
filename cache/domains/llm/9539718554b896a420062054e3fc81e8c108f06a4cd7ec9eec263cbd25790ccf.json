@@ -1,0 +1,58 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/foundation/route/getPathVariable.ts",
+    "line": 9,
+    "quote": "export function getNumericPathVariableSignal(route: ActivatedRoute, variableName: string): Signal<number | undefined> {",
+    "shows": "The helper works on any Angular route and any variable name. It has no tutorial concept."
+   },
+   {
+    "file": "src/main/webapp/app/foundation/util/validation.ts",
+    "line": 6,
+    "quote": "export type Validation = { status: ValidationStatus.INVALID; message: string } | { status: ValidationStatus.VALID };",
+    "shows": "The Validation type is a generic result type with no tutorial concept."
+   },
+   {
+    "file": "src/main/webapp/app/tutorialgroup/manage/tutorial-create-container/tutorial-create-container.component.ts",
+    "line": 3,
+    "quote": "import { getNumericPathVariableSignal } from 'app/foundation/route/getPathVariable';",
+    "shows": "A feature module imports from the shared layer, which is the expected direction."
+   }
+  ],
+  "reason": "Both foundation files contain only generic code. They have no import from tutorialgroup. Only tutorialgroup uses them now, but that does not make them tutorial-specific.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Tutorial group code uses generic helpers from foundation",
+  "explanation": "The tutorialgroup module imports two generic helpers from foundation. The helpers do not contain tutorial logic. Foundation does not import tutorialgroup. The direction is correct, so the files are not misplaced.",
+  "suggested_fix": "Keep getPathVariable and validation in foundation; no structural change is needed.",
+  "analysis": {
+   "summary": "The tutorialgroup module imports two small helpers from foundation: getPathVariable and validation. Both are generic. getPathVariable reads a numeric route parameter. validation defines a status enum and a result type. Foundation has no import from tutorialgroup. The direction is the intended one.",
+   "expected_direction": "Feature modules such as tutorialgroup depend on foundation. Foundation must not depend on feature modules. The code follows this rule.",
+   "targets": [
+    {
+     "target": "getPathVariable",
+     "assessment": "inherent_to_design",
+     "reason": "The function getNumericPathVariableSignal uses only Angular route types. It has no tutorial concept and can serve any feature.",
+     "change": "Keep it in foundation because it is a generic routing helper."
+    },
+    {
+     "target": "validation",
+     "assessment": "inherent_to_design",
+     "reason": "ValidationStatus and Validation describe a generic valid or invalid result. Tutorial forms use them, but they have no tutorial concept.",
+     "change": "Keep it in foundation because it is a generic utility type."
+    }
+   ],
+   "start_with": "src/main/webapp/app/foundation/route/getPathVariable.ts",
+   "steps": [
+    "Keep getPathVariable.ts in the foundation module.",
+    "Keep validation.ts in the foundation module.",
+    "Add no import from foundation to tutorialgroup."
+   ],
+   "done_when": "No change is needed. Foundation still has no import from tutorialgroup.",
+   "worth_it": "A move gives no gain. The helpers stay available to other features and no new coupling appears.",
+   "caveats": "Only tutorialgroup uses these helpers in the shown facts. If they stay single-use, a team may choose to move them, but this is optional."
+  }
+ }
+}

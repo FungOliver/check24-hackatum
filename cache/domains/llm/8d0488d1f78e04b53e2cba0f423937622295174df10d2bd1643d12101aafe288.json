@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Delete dialog code in shared-ui is used by exam, exercise and account",
+  "explanation": "Exam, exercise and account modules import the delete dialog classes from shared-ui. This is the normal direction: feature modules use a shared UI layer. No import goes from shared-ui back to a feature module.",
+  "suggested_fix": "No change needed; keep the delete dialog classes in shared-ui and avoid imports from shared-ui to exam, exercise or account."
+ }
+}

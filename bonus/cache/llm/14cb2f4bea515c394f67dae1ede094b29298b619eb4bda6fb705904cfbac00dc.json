@@ -1,0 +1,42 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 1843,
+ "output_tokens": 1898,
+ "cost_usd": 0.001263,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "A new generator writes the shopware:* registry and type declarations for the global Shopware object. The change adds no net new cyclic references. The generated outputs are checked in and tested against source.",
+  "cited_commits": [
+   "8afb4ee11c",
+   "691de112ab"
+  ],
+  "claims": [
+   {
+    "claim": "The generator checks in both outputs, and a spec test fails when they drift from source.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-shopware-modules/index.ts",
+    "start": 8,
+    "end": 8,
+    "quote": "Both outputs are checked in."
+   },
+   {
+    "claim": "The extractor uses a separate matcher for each of the three source shapes.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-shopware-modules/extract-modules.ts",
+    "start": 6,
+    "end": 6,
+    "quote": "The five branches are written down in three different shapes, so each needs its own matcher."
+   },
+   {
+    "claim": "The renderer maps the composables branch to the src/app/composables/index source module.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-shopware-modules/render-declarations.ts",
+    "start": 17,
+    "end": 17,
+    "quote": "const COMPOSABLES_MODULE = 'src/app/composables/index';"
+   }
+  ]
+ }
+}

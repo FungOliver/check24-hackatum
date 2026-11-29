@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Generic response classes sit in System but only Checkout uses them",
+  "explanation": "SuccessResponse and NoContentResponse are in System. Checkout files import them 28 times. System does not import Checkout. The two classes are in the wrong module for their use.",
+  "suggested_fix": "Move SuccessResponse and NoContentResponse into the Checkout module, or into a shared API response module."
+ }
+}

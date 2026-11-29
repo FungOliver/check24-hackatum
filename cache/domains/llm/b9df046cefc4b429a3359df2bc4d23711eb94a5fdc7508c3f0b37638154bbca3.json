@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Event/BusinessEventRegistry.php",
+    "line": 40,
+    "quote": "private array $classes = [",
+    "shows": "The registry hardcodes the concrete event class list in the framework layer, including Checkout events (lines 41-56)."
+   },
+   {
+    "file": "src/Core/Framework/Event/BusinessEventRegistry.php",
+    "line": 73,
+    "quote": "public function addClasses(array $classes): void",
+    "shows": "An extension point already exists, so domains could register their own events instead of being hardcoded."
+   },
+   {
+    "file": "src/Core/Framework/Event/BusinessEventRegistry.php",
+    "line": 5,
+    "quote": "use Shopware\\Core\\Checkout\\Cart\\Event\\CheckoutOrderPlacedEvent;",
+    "shows": "Framework/Event imports Checkout, against the intended direction (Content and System events are also imported here)."
+   },
+   {
+    "file": "src/Core/Framework/Event/BusinessEvents.php",
+    "line": 45,
+    "quote": "public const CHECKOUT_ORDER_PLACED = CheckoutOrderPlacedEvent::EVENT_NAME;",
+    "shows": "The constants class also depends on Checkout event classes just to alias their names."
+   }
+  ],
+  "reason": "The Checkout-to-Framework direction is the intended layering. The reverse direction is a real inversion, because Framework hardcodes concrete Checkout events even though an addClasses() hook exists, so \"unclear\" undersells it.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Framework event registry hardcodes Checkout event classes",
+  "explanation": "Checkout events implementing the framework's event interfaces is the intended direction. The reverse is a real inversion: two framework classes hardcode Checkout's concrete events. The registry already has an addClasses() hook that could replace the hardcoded list.",
+  "suggested_fix": "Have Checkout register its events through BusinessEventRegistry::addClasses() (e.g. via a DI tag) and remove Checkout imports from BusinessEventRegistry and BusinessEvents.",
+  "analysis": {
+   "summary": "Checkout event classes (CheckoutOrderPlacedEvent, the Customer events, etc.) implement framework interfaces such as FlowEventAware, MailAware and CustomerAware and use EventDataCollection. That is the intended direction and accounts for 136 imports. The reverse 31 imports come from only two files, BusinessEventRegistry and BusinessEvents, which name every concrete Checkout event. Framework therefore knows about a domain module, and the same list also contains Content and System events.",
+   "expected_direction": "Checkout (domain) depends on Framework/Event (abstractions). Framework/Event should not need to know which concrete events exist; domains should register them.",
+   "targets": [
+    {
+     "target": "CheckoutOrderPlacedEvent",
+     "assessment": "needs_refactoring",
+     "reason": "It is listed in BusinessEventRegistry's hardcoded $classes array and aliased in BusinessEvents, so Framework imports it. BusinessEventRegistry already offers addClasses().",
+     "change": "Register it (and the other Checkout events) from Checkout via addClasses() or a DI-tagged list; remove the import from the registry."
+    },
+    {
+     "target": "CustomerLoginEvent",
+     "assessment": "needs_refactoring",
+     "reason": "Representative of the Customer event classes imported by both framework files only to reference ::class and ::EVENT_NAME.",
+     "change": "Move registration to a Checkout-owned provider; keep EVENT_NAME constants in the event classes and drop or deprecate the aliases in BusinessEvents."
+    },
+    {
+     "target": "DocumentGeneratedEvent",
+     "assessment": "needs_refactoring",
+     "reason": "The DocumentV2 events are also hardcoded in the framework registry and BusinessEvents.",
+     "change": "Register through the same Checkout-side mechanism."
+    },
+    {
+     "target": "FlowEventAware",
+     "assessment": "inherent_to_design",
+     "reason": "Checkout events must implement the framework's flow-event interfaces; this is the intended layering.",
+     "change": "keep"
+    }
+   ],
+   "start_with": "src/Core/Framework/Event/BusinessEventRegistry.php",
+   "steps": [
+    "In BusinessEventRegistry, remove the Checkout event imports and entries from the $classes array.",
+    "Add a Checkout-side registration (a service or compiler pass that calls BusinessEventRegistry::addClasses() with the Checkout event classes).",
+    "Apply the same for the Content and System events listed in the registry, if you want Framework free of domain imports.",
+    "In BusinessEvents, stop importing Checkout event classes; replace the aliases with string literals or deprecate them in favour of the events' own EVENT_NAME constants.",
+    "Check that BusinessEventCollector still sees the same event list, using a test that compares the resulting classes."
+   ],
+   "done_when": "BusinessEventRegistry and BusinessEvents no longer have any use Shopware\\Core\\Checkout\\... imports, and the list of business events is unchanged at runtime.",
+   "worth_it": "Framework/Event becomes independent of Checkout, and adding or removing a Checkout event no longer means editing framework files. This helps maintainers of both modules.",
+   "caveats": "BusinessEvents constants are published API, so removing them needs a deprecation path. The Framework/Test module has no direction data in the facts, so I could not assess it. This is a known, pragmatic pattern, so the impact is mild."
+  }
+ }
+}

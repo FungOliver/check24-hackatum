@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Legacy classes call the Shipment adapter for checkout and order payment",
+  "explanation": "The legacy classes use the Shipment adapter in CheckoutSession, DeliveryOptionsFinder and PaymentModule. The adapter uses Order, OrderDetail and Carrier. This is a normal link between old core code and a newer adapter layer.",
+  "suggested_fix": "Keep the link, or make CheckoutSession and PaymentModule use DeliveryOptionsInterface instead of the concrete adapter classes."
+ }
+}

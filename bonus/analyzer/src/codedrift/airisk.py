@@ -49,10 +49,11 @@ def _cohort_metrics(
 ) -> dict:
     elig = [c for c in cs if c.rework_eligible]
     prod = [c for c in cs if c.touches_prod]
-    churns = [c.total_churn for c in cs]
-    addeds = [c.prod_added + c.test_added for c in cs]
-    deleteds = [c.prod_deleted + c.test_deleted for c in cs]
-    file_counts = [len(c.after_prod_files) + int(c.touches_test) for c in cs]
+    code = [c for c in cs if c.touches_code]
+    churns = [c.total_churn for c in code]
+    addeds = [c.prod_added + c.test_added for c in code]
+    deleteds = [c.prod_deleted + c.test_deleted for c in code]
+    file_counts = [len(c.after_prod_files) + int(c.touches_test) for c in code]
     ratios = [round(c.test_added / max(1, c.prod_added), 3) for c in prod if c.prod_added > 0]
 
     return {
@@ -168,7 +169,8 @@ def compute_ai_risk(
     for tool, cs in sorted(by_tool_groups.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         elig = [c for c in cs if c.rework_eligible]
         prod = [c for c in cs if c.touches_prod]
-        churns = [c.total_churn for c in cs]
+        code = [c for c in cs if c.touches_code]
+        churns = [c.total_churn for c in code]
         by_tool.append(
             {
                 "tool": tool,

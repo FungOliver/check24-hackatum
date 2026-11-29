@@ -1,0 +1,35 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 1261,
+ "output_tokens": 1605,
+ "cost_usd": 0.001226,
+ "output": {
+  "intent": "unclear",
+  "drift_assessment": "concerning",
+  "summary": "The after snapshot shows the Vue adapter importing modules from the core layer. The deterministic analysis reports a new mutual cycle between the adapter and the core. The cited commit messages do not explain these imports, so the intent is unclear.",
+  "cited_commits": [
+   "e42c829c3a",
+   "ca8f7c3806",
+   "f4edcba216"
+  ],
+  "claims": [
+   {
+    "claim": "The Vue adapter file imports a type from the core application module.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/app/adapter/view/vue.adapter.ts",
+    "start": 18,
+    "end": 18,
+    "quote": "import type ApplicationBootstrapper from 'src/core/application';"
+   },
+   {
+    "claim": "The Vue adapter file imports the template factory from the core factory module.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/app/adapter/view/vue.adapter.ts",
+    "start": 20,
+    "end": 20,
+    "quote": "import TemplateFactory from 'src/core/factory/template.factory';"
+   }
+  ]
+ }
+}

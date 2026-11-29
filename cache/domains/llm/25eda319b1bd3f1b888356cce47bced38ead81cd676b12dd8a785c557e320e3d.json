@@ -1,0 +1,64 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Api/Acl/ApiCaller.php",
+    "line": 27,
+    "quote": "public static function of(ContextSource $source): ?self",
+    "shows": "ApiCaller is built from the Api context source, so it is an Api concept."
+   },
+   {
+    "file": "src/Core/Framework/Api/Acl/ApiCaller.php",
+    "line": 29,
+    "quote": "if (!$source instanceof AdminApiSource) {",
+    "shows": "It depends on Api context classes and cannot move into Webhook."
+   },
+   {
+    "file": "src/Core/Framework/Api/Acl/IdentityType.php",
+    "line": 15,
+    "quote": "enum IdentityType: string",
+    "shows": "IdentityType is a small enum of caller kinds, shared by several consumers."
+   },
+   {
+    "file": "src/Core/Framework/Webhook/Authorization/Policy/NotHookablePolicy.php",
+    "line": 41,
+    "quote": "if ($subscriber->type !== IdentityType::App || Feature::isActive('v6.8.0.0')) {",
+    "shows": "Webhook policies just consume the enum to decide on behaviour."
+   }
+  ],
+  "reason": "ApiCaller::of() inspects AdminApiSource, an Api concept, and IdentityType is a small enum of caller kinds. Webhook, the higher-level consumer, depends on Api and not the reverse.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Webhook using Api ACL identity classes is normal layering",
+  "explanation": "Webhook authorization reads who is calling (user, integration, app) using ApiCaller and IdentityType. These classes describe API callers and are built from the API's own context source, so they belong in Api. Api never imports Webhook, so the dependency runs one way.",
+  "suggested_fix": "Keep IdentityType and ApiCaller in Api/Acl; no move needed.",
+  "analysis": {
+   "summary": "Webhook authorization code imports IdentityType and ApiCaller from Api/Acl to decide who is acting (user, integration, app) when it checks webhook subscriptions and writes. The classes are built from Api context sources, and Api has no imports from Webhook. The dependency is one-way and points from the feature module to the platform layer.",
+   "expected_direction": "Framework/Webhook depends on Framework/Api. Api provides the caller identity model and Webhook consumes it.",
+   "targets": [
+    {
+     "target": "ApiCaller",
+     "assessment": "inherent_to_design",
+     "reason": "ApiCaller::of() takes a ContextSource, accepts only an AdminApiSource, and reads its integration, app and user ids. It is tied to Api context classes and cannot sit in Webhook.",
+     "change": "keep in Api/Acl"
+    },
+    {
+     "target": "IdentityType",
+     "assessment": "inherent_to_design",
+     "reason": "It is a four-case enum (User, Integration, App, AppIntegration) used by ApiCaller and by Webhook policies such as AppEventPolicy and NotHookablePolicy. It also has users outside Webhook, such as WebhookLifecycleHandler in the App module.",
+     "change": "keep in Api/Acl"
+    }
+   ],
+   "start_with": "src/Core/Framework/Api/Acl/IdentityType.php",
+   "steps": [
+    "Make no code change.",
+    "Keep both classes marked @internal, as they are now, so they do not become public API.",
+    "Revisit only if more modules need caller identity and a neutral shared place becomes useful."
+   ],
+   "done_when": "Nothing to do. The Webhook-to-Api imports stay, and Api still has no imports from Webhook.",
+   "worth_it": "Moving the classes would only add a new shared module and churn for many importers, with no gain in clarity.",
+   "caveats": "The facts count imports only. A possible later cleanup is a neutral place for caller identity if more modules, such as App, depend on it."
+  }
+ }
+}

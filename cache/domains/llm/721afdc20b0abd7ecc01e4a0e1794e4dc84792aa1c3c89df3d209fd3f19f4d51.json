@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Text and modeling features use shared assessment and exercise code",
+  "explanation": "The text and modeling modules import feedback.model, assessment components and exercise services. These are shared base modules, so the imports run in the expected direction. The files change together because each exercise type builds on the same base.",
+  "suggested_fix": "Keep the structure; if the group must be split, move shared assessment and exercise code into one shared module."
+ }
+}

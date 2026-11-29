@@ -1,0 +1,39 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2287,
+ "output_tokens": 2152,
+ "cost_usd": 0.001639,
+ "output": {
+  "intent": "modular_extraction",
+  "drift_assessment": "beneficial",
+  "summary": "The new scripts/generate-public-api module adds 49 files and no net-new cycles. Its files separate break-check rules, component reading and member models into distinct folders. No exposed references were added, so the public surface has no new coupling.",
+  "cited_commits": [],
+  "claims": [
+   {
+    "claim": "The member rules create one rule for each member kind from a shared table.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-public-api/break-check/rules/member-rules.ts",
+    "start": 4,
+    "end": 4,
+    "quote": "A member that is gone or new is one rule per"
+   },
+   {
+    "claim": "The component registry finds the register, extend and override calls and their files.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-public-api/read/component-registry.ts",
+    "start": 4,
+    "end": 4,
+    "quote": "Finds the `Component.register`, `Component.extend` and `Component.override` calls"
+   },
+   {
+    "claim": "The option member reader parses only syntax, so code inside methods does not change its result.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-public-api/read/options/option-members.ts",
+    "start": 5,
+    "end": 5,
+    "quote": "Only the syntax is read, so code inside a method never changes the result."
+   }
+  ]
+ }
+}

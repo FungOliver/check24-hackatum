@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "ExtraProperty uses shared form types from PrestaShopBundle/Form",
+  "explanation": "ExtraProperty builds forms, so it uses shared form types such as TranslatableType, NavigationTabType and SwitchType. These are generic parts of the form layer. The cycle exists because the ExtraProperty form types are in PrestaShopBundle/Form.",
+  "suggested_fix": "Optionally move ExtraPropertyDefinitionType and the related row types from PrestaShopBundle/Form into the ExtraProperty module to remove the cycle."
+ }
+}

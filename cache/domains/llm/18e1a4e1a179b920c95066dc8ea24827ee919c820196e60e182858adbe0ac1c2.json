@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 204,
+    "comment": "Line 204 checks quiz-only logic in the exercise resource. Move this quiz-only rule into a quiz hook. Exercise should call a generic method only."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 204,
+    "comment": "Line 204 compares the quiz mode in the exercise resource. Move this quiz mode check into the quiz module hook."
+   }
+  ]
+ }
+}

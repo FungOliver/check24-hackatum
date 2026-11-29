@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Entity definitions in several modules share the same DataAbstractionLayer base classes",
+  "explanation": "Checkout, System and Content/Product definition files import field classes such as FieldCollection and PrimaryKey from the framework layer. This is the normal way to define entities. The Checkout to System imports link related entities.",
+  "suggested_fix": "No change needed; keep the entity definitions in their own modules and keep the imports of the DataAbstractionLayer classes."
+ }
+}

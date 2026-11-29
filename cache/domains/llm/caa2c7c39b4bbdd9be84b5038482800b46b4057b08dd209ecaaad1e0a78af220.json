@@ -1,0 +1,83 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+    "line": 88,
+    "quote": "new ManyToManyAssociationField('users', UserDefinition::class, AclUserRoleDefinition::class, 'acl_role_id', 'user_id'),",
+    "shows": "The ACL role definition in Framework/Api links directly to the System user entity definition."
+   },
+   {
+    "file": "src/Core/Framework/Api/Controller/UserController.php",
+    "line": 24,
+    "quote": "use Shopware\\Core\\System\\User\\Aggregate\\UserAccessKey\\UserAccessKeyCollection;",
+    "shows": "This System import is listed as unused in the facts, so it can be removed."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/Api/StructEncoder.php",
+    "line": 36,
+    "quote": " * @internal",
+    "shows": "StructEncoder is marked internal, yet Framework/Api response types use it."
+   },
+   {
+    "file": "src/Core/Framework/Api/Controller/UserController.php",
+    "line": 49,
+    "quote": "private readonly UserDefinition $userDefinition,",
+    "shows": "The user controller depends on the System UserDefinition class through its constructor."
+   }
+  ],
+  "reason": "The direction is right: System imports Framework/Api more often (44 times), so Framework/Api importing System runs against the layering. The claim's fix is wrong, because ResponseFields is a concrete class used with new, and some imports are unused.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Framework/Api imports System classes against the main direction",
+  "explanation": "Framework/Api imports System classes 32 times, against the main direction. Most imports use internal System classes, such as UserDefinition and StructEncoder.",
+  "suggested_fix": "Remove the unused System imports, and move the user ACL association out of AclRoleDefinition.",
+  "analysis": {
+   "summary": "Framework/Api imports System 32 times, and System imports Framework/Api 44 times. The main direction is System to Framework/Api, so the 32 imports from Framework/Api to System go against it. Most of these reach internal System classes, such as UserDefinition, StructEncoder and ResponseFields. Eight imports use published interfaces or events, such as SalesChannelDefinitionInterface and SalesChannelContextSwitchEvent.",
+   "expected_direction": "System should depend on Framework/Api, because Framework/Api is the lower, shared layer. The reverse imports should shrink, so that Framework/Api depends on System only through published contracts.",
+   "targets": [
+    {
+     "target": "UserDefinition",
+     "assessment": "needs_refactoring",
+     "reason": "AclRoleDefinition and AclUserRoleDefinition use UserDefinition::class to define the user association. This ties the ACL framework to the user entity.",
+     "change": "Move the user association to a definition in System, or use a published interface."
+    },
+    {
+     "target": "StructEncoder",
+     "assessment": "needs_refactoring",
+     "reason": "JsonApiType and JsonType in Framework/Api build responses with this internal System class. It is marked @internal.",
+     "change": "Expose a published encoder interface in System and inject that instead."
+    },
+    {
+     "target": "ResponseFields",
+     "assessment": "inherent_to_design",
+     "reason": "Response types create ResponseFields with new. It is a concrete value class, not an interface, so the claim's proposed interface swap does not apply.",
+     "change": "Keep it, or move the field-parsing logic into Framework/Api."
+    },
+    {
+     "target": "SalesChannelDefinitionInterface",
+     "assessment": "inherent_to_design",
+     "reason": "It is a published interface, used by the API definition generators to describe sales channel entities. Framework/Api must know sales channel definitions.",
+     "change": "Keep it."
+    },
+    {
+     "target": "SalesChannelContextServiceInterface",
+     "assessment": "inherent_to_design",
+     "reason": "SalesChannelProxyController is a sales channel API proxy. Its use of published context contracts is the expected way to reach System.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+   "steps": [
+    "Remove unused System imports from UserController, IntegrationController and SalesChannelProxyController.",
+    "Replace the UserDefinition association in AclRoleDefinition with a published contract.",
+    "Expose a published encoder interface for StructEncoder and use it in JsonType and JsonApiType.",
+    "Run the API schema and ACL tests after each change."
+   ],
+   "done_when": "Framework/Api imports no @internal System class, and the unused System imports are gone.",
+   "worth_it": "Cleaner module borders help developers who change the admin API or the ACL. Fewer internal imports make future System changes safer.",
+   "caveats": "The facts do not show which imports are needed for the sales channel API. Some Framework/Api to System imports may be intended for the sales channel proxy. The unused-import list is from a regex count and needs a compiler check."
+  }
+ }
+}

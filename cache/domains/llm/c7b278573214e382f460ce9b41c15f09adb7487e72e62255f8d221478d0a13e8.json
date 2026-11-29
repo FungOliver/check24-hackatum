@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Generic exercise module depends on programming-specific classes",
+  "explanation": "The exercise module imports ProgrammingExercise, ProgrammingSubmission and ProgrammingExerciseStudentParticipation 212 times. Base classes like Exercise, Participation and Submission refer to one exercise type, so the base layer depends on a subtype.",
+  "suggested_fix": "Remove programming imports from Exercise, Participation and Submission; use abstract types or a registry so ProgrammingExercise plugs in from the programming module."
+ }
+}

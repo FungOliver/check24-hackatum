@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 477,
+    "comment": "Switch case creates quiz submissions inside exercise repository. Move this type mapping behind a generic hook in exercise, implemented by quiz."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 567,
+    "comment": ""
+   }
+  ]
+ }
+}

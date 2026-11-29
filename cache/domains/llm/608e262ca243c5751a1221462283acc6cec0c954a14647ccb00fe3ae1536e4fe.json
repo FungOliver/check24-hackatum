@@ -1,0 +1,70 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Adapter/Category/CommandHandler/DeleteCategoryHandler.php",
+    "line": 21,
+    "quote": "final class DeleteCategoryHandler extends AbstractDeleteCategoryHandler implements DeleteCategoryHandlerInterface",
+    "shows": "The Adapter class implements a Domain interface, so it must import that interface."
+   },
+   {
+    "file": "src/Adapter/Category/CommandHandler/DeleteCategoryHandler.php",
+    "line": 33,
+    "quote": "$category = new Category($categoryIdValue);",
+    "shows": "The handler does the real work with the legacy Category object, which is Adapter work."
+   },
+   {
+    "file": "src/Adapter/Category/CommandHandler/DeleteCategoryHandler.php",
+    "line": 20,
+    "quote": "#[AsCommandHandler]",
+    "shows": "The class is registered as a command handler, which is the normal role of an Adapter class."
+   },
+   {
+    "file": "src/Adapter/Category/CommandHandler/DeleteCategoryHandler.php",
+    "line": 36,
+    "quote": "throw new CategoryNotFoundException($command->getCategoryId(), sprintf('Category with id %s cannot be found.', var_export($categoryIdValue, true)));",
+    "shows": "The handler throws a Domain exception, so it must import it."
+   }
+  ],
+  "reason": "The code shows the Adapter layer implements Domain contracts and wraps legacy ObjectModel code. This is the intended direction, so the files are not misplaced.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Category handlers in Adapter implement Domain interfaces: correct layering",
+  "explanation": "The Adapter handlers implement Domain interfaces and throw Domain exceptions. They also use the legacy Category object. Domain/Category does not import Adapter/Category. The files are in the right module.",
+  "suggested_fix": "Keep the handlers in Adapter/Category; make no change to Domain/Category.",
+  "analysis": {
+   "summary": "Eleven handler files in Adapter/Category import 43 times from Domain/Category. They implement Domain handler interfaces, use Domain exceptions and value objects, and run the work with legacy Category code. Domain/Category imports nothing from Adapter/Category. This is the intended layering.",
+   "expected_direction": "Adapter/Category depends on Domain/Category. The Domain defines commands, interfaces and exceptions. The Adapter implements them.",
+   "targets": [
+    {
+     "target": "CategoryNotFoundException",
+     "assessment": "inherent_to_design",
+     "reason": "Handlers throw this Domain exception when the legacy Category object does not exist.",
+     "change": "Keep it: the Adapter must report Domain errors."
+    },
+    {
+     "target": "DeleteCategoryHandlerInterface",
+     "assessment": "inherent_to_design",
+     "reason": "The Adapter class implements this Domain interface. An implementation must import its contract.",
+     "change": "Keep it: this is the port-and-adapter pattern."
+    },
+    {
+     "target": "CategoryId",
+     "assessment": "inherent_to_design",
+     "reason": "The Domain value object is a typed parameter in assertCategoryExists.",
+     "change": "Keep it: a value object is the right type for this parameter."
+    }
+   ],
+   "start_with": "src/Adapter/Category/CommandHandler/DeleteCategoryHandler.php",
+   "steps": [
+    "Keep all handler files in Adapter/Category.",
+    "Keep the Domain interfaces and exceptions in Domain/Category.",
+    "Do not add imports from Domain/Category to Adapter/Category."
+   ],
+   "done_when": "No change is needed. Domain/Category still has no import from Adapter/Category.",
+   "worth_it": "A change gives no gain. The current layering already keeps the Domain free of legacy code.",
+   "caveats": "The facts are a count of imports only. The misplaced signal is a false alarm, because an implementation always imports the contract it implements."
+  }
+ }
+}

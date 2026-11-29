@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Shared stores in @n8n/stores are used by editor-ui as designed",
+  "explanation": "The editor-ui module imports five stores from @n8n/stores, such as useRootStore and settings.store, in 336 statements. No import goes the other way. A shared store package works this way.",
+  "suggested_fix": "No change needed; keep @n8n/stores free of imports from editor-ui."
+ }
+}

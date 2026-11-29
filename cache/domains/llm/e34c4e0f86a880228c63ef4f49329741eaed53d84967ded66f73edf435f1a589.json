@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 22,
+    "comment": "Line 22 injects the Api class SyncService into a DAL class, against the layering. Define an interface in the DAL and inject it."
+   }
+  ]
+ }
+}

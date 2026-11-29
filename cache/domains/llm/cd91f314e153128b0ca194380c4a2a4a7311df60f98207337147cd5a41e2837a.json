@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 12,
+    "comment": "ConfigXmlElement, a System class, extends the generic XmlElement from Framework/App manifest folder. Move XmlElement to a neutral Framework XML namespace and update this import."
+   }
+  ]
+ }
+}

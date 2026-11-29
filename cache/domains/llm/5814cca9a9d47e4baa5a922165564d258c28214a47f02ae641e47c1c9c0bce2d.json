@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 86,
+    "comment": "Generic code at line 86 couples to protocol AcrUtils. Move AcrUtils and LoAUtil to a neutral package, then update this import."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 83,
+    "comment": "Generic authentication code reads the SAML login constant. Move this check to a neutral helper class."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 83,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 86,
+    "comment": ""
+   }
+  ]
+ }
+}

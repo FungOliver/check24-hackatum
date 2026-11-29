@@ -1,0 +1,89 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/Currency/CurrencyDefinition.php",
+    "line": 77,
+    "quote": "(new OneToManyAssociationField('orders', OrderDefinition::class, 'currency_id', 'id'))->addFlags(new RestrictDelete()),",
+    "shows": "A System definition declares the inverse data relation to Checkout orders; the relation needs both sides."
+   },
+   {
+    "file": "src/Core/System/Language/LanguageEntity.php",
+    "line": 167,
+    "quote": "protected ?OrderCollection $orders = null;",
+    "shows": "The entity holds a typed collection for the inverse relation, which is normal for the data layer."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/SalesChannelContext.php",
+    "line": 72,
+    "quote": "protected ?CustomerEntity $customer,",
+    "shows": "The sales channel context carries the customer by design."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/BaseSalesChannelContext.php",
+    "line": 34,
+    "quote": "protected ShippingMethodEntity $shippingMethod,",
+    "shows": "The context holds the shipping method; it is the shared state for checkout."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/Context/SalesChannelContextFactory.php",
+    "line": 11,
+    "quote": "use Shopware\\Core\\Checkout\\Customer\\CustomerCollection;",
+    "shows": "This import has no use in the file, so it is dead coupling that can be removed."
+   }
+  ],
+  "reason": "The code shows System entity and definition files declaring OneToMany associations and typed collections for Checkout entities. SalesChannelContext holds customer, payment and shipping objects by design. Interfaces would not remove this.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "System imports from Checkout mostly follow the entity model and the context design",
+  "explanation": "Most System imports of Checkout classes come from two sources. The first is the inverse side of data relations, such as orders of a currency. The second is the sales channel context, which holds customer, payment and shipping data. This is how the design works.",
+  "suggested_fix": "Keep the design; only remove the unused imports in SalesChannelContextFactory and BaseSalesChannelContextFactory.",
+  "analysis": {
+   "summary": "System files import 152 times from Checkout. Most come from two places. Entity and definition files in System (Currency, Language, Country, SalesChannel, DeliveryTime) declare the inverse side of relations to orders, customers and shipping methods. The sales channel context classes hold customer, payment and shipping objects. Checkout imports System 550 times, so the main direction is much larger.",
+   "expected_direction": "Checkout depends on System. The back imports are mostly the inverse sides of data relations and the context object. They are a normal part of the data layer and the context design.",
+   "targets": [
+    {
+     "target": "ShippingLocation",
+     "assessment": "inherent_to_design",
+     "reason": "BaseSalesChannelContext stores a ShippingLocation and BaseSalesChannelContextFactory builds it. The context exists to carry checkout state.",
+     "change": "Keep it; the context needs this type."
+    },
+    {
+     "target": "CustomerEntity",
+     "assessment": "inherent_to_design",
+     "reason": "SalesChannelContext stores the customer and SalesChannelContextFactory uses it for tax rules and payment method.",
+     "change": "Keep it; the context needs the customer."
+    },
+    {
+     "target": "OrderCollection",
+     "assessment": "inherent_to_design",
+     "reason": "CurrencyEntity and LanguageEntity hold an orders collection for the inverse relation.",
+     "change": "Keep it; the data layer needs both sides of a relation."
+    },
+    {
+     "target": "OrderDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CurrencyDefinition and LanguageDefinition use it in OneToManyAssociationField for orders.",
+     "change": "Keep it; the association needs the definition class."
+    },
+    {
+     "target": "CustomerCollection",
+     "assessment": "easy_to_move",
+     "reason": "SalesChannelContextFactory imports it but does not use it. LanguageEntity uses it for a real relation.",
+     "change": "Remove the unused import from SalesChannelContextFactory."
+    }
+   ],
+   "start_with": "src/Core/System/SalesChannel/Context/SalesChannelContextFactory.php",
+   "steps": [
+    "Remove the unused CustomerCollection import from SalesChannelContextFactory.",
+    "Remove the unused CustomerGroupCollection import from SalesChannelContextFactory.",
+    "Remove the unused CustomerGroupCollection import from BaseSalesChannelContextFactory.",
+    "Remove the unused ShippingMethodCollection import from BaseSalesChannelContextFactory."
+   ],
+   "done_when": "The unused Checkout imports no longer exist in the two context factory files.",
+   "worth_it": "The cleanup is small and safe and makes the real coupling easier to see. A larger refactor with interfaces gives little gain.",
+   "caveats": "The facts do not show whether the context could be split in the long term. The Checkout classes in SalesChannelContext remain a design choice, not a defect."
+  }
+ }
+}

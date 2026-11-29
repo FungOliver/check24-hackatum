@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+    "line": 17,
+    "quote": "public jUserSet(Set set) {",
+    "shows": "The user model class wraps a db entity, which is the expected direction."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+    "line": 26,
+    "quote": "public void updateSets(Match match, List<jUserSet> sets) {",
+    "shows": "The only reverse import is used in a method signature."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+    "line": 27,
+    "quote": "",
+    "shows": "The method body is empty, so the reverse coupling does nothing yet."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/group/jUserGroup.java",
+    "line": 18,
+    "quote": "this.matches = group.getMatches().stream().map(jUserMatch::new).toList();",
+    "shows": "The group view builds user views from db entities, as expected."
+   }
+  ],
+  "reason": "The jUser constructors take db entities, which is the expected direction. The only reverse import is the empty updateSets method, which has no callers.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "User model classes wrap db entities; one unused reverse import",
+  "explanation": "The jUser classes build user views from db entities. This is the normal layering. Only SetRepository imports jUserSet back, and only in an empty, unused method.",
+  "suggested_fix": "Remove the empty updateSets method from SetRepository, or make it take plain values instead of jUserSet.",
+  "analysis": {
+   "summary": "The jUser classes in model/user and model/user/group convert db entities (Match, Team, Set, Group) into user views. The group classes also use jUserMatch and jUserTeamGroupResult from model/user. All of this follows the normal layering. Only SetRepository imports jUserSet, in an empty method that nobody calls.",
+   "expected_direction": "The model/user layer depends on db entities, and model/user/group depends on model/user. The db layer must not depend on the model layer.",
+   "targets": [
+    {
+     "target": "jUserSet",
+     "assessment": "easy_to_move",
+     "reason": "SetRepository uses it only in the signature of updateSets. The method body is empty and grep finds no caller.",
+     "change": "Remove updateSets, or change its parameter to plain values or a db type."
+    },
+    {
+     "target": "Match",
+     "assessment": "inherent_to_design",
+     "reason": "jUserMatch and jUserMatchEvent take a Match in their constructors to build the user view.",
+     "change": "Keep it, because a view class must read its entity."
+    },
+    {
+     "target": "Group",
+     "assessment": "inherent_to_design",
+     "reason": "jUserGroup and jUserGroupSystem take Group entities to build the group view.",
+     "change": "Keep it, because a view class must read its entity."
+    }
+   ],
+   "start_with": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+   "steps": [
+    "Check that no code calls updateSets.",
+    "Remove the updateSets method from SetRepository.",
+    "Remove the jUserSet import from SetRepository.",
+    "If the method is needed, move the logic to a service class."
+   ],
+   "done_when": "No file in db imports a class from model/user.",
+   "worth_it": "The db layer then has no link to the model layer. The gain is small but cheap.",
+   "caveats": "The empty method may be a placeholder for future work. Then the service layer is a better place for it. The 'scattered' grouping itself is acceptable."
+  }
+ }
+}

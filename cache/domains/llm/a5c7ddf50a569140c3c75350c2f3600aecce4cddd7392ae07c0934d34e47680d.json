@@ -1,0 +1,83 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/services/managers/RealmManager.java",
+    "line": 215,
+    "quote": "adminConsole.setProtocol(OIDCLoginProtocol.LOGIN_PROTOCOL);",
+    "shows": "Realm setup must name the OIDC protocol for the default admin console client."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/managers/ClientManager.java",
+    "line": 226,
+    "quote": "if (SamlProtocol.LOGIN_PROTOCOL.equals(client.getProtocol())) {",
+    "shows": "Client setup only reads a protocol name constant to choose SAML-specific handling."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/managers/AuthenticationManager.java",
+    "line": 1277,
+    "quote": "String prompt = authSession.getClientNote(OIDCLoginProtocol.PROMPT_PARAM);",
+    "shows": "Login logic reads an OIDC request parameter name through a constant."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/managers/AuthenticationManager.java",
+    "line": 760,
+    "quote": "TokenManager.detachClientSession(clientSession);",
+    "shows": "The login manager calls a static helper in the OIDC token code; this is a real but small coupling."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/managers/ResourceAdminManager.java",
+    "line": 218,
+    "quote": "String backchannelLogoutUrl = OIDCAdvancedConfigWrapper.fromClientModel(client).getBackchannelLogoutUrl();",
+    "shows": "Logout code reads OIDC client configuration through a wrapper class."
+   }
+  ],
+  "reason": "The code shows managers use protocol constants and helpers, for example LOGIN_PROTOCOL, prompt parameters and the backchannel logout URL. These are protocol facts that the default realm and client setup must know.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Managers and protocol modules depend on each other by design",
+  "explanation": "Protocol code calls managers 61 times, which is the expected direction. The 18 imports from managers to protocol are mostly constants and small helpers that login, logout, realm setup and client setup need.",
+  "suggested_fix": "Keep the design; optionally move shared protocol name constants to a neutral class used by RealmManager and ClientManager.",
+  "analysis": {
+   "summary": "The managers module (AuthenticationManager, RealmManager, ClientManager, ResourceAdminManager) imports protocol classes 18 times. The protocol module imports managers 61 times. The main direction is normal: protocol endpoints use the managers. The back direction is mostly constants and small static helpers for OIDC and SAML. Both modules are in the same services module, so the cycle is a design choice.",
+   "expected_direction": "Protocol code depends on managers. Managers should know protocol only through small constants and helpers, because Keycloak always creates default OIDC clients and mappers.",
+   "targets": [
+    {
+     "target": "OIDCLoginProtocol",
+     "assessment": "inherent_to_design",
+     "reason": "AuthenticationManager and RealmManager use constants like LOGIN_PROTOCOL and PROMPT_PARAM. The default admin console client must use OIDC.",
+     "change": "Keep it."
+    },
+    {
+     "target": "TokenManager",
+     "assessment": "needs_refactoring",
+     "reason": "AuthenticationManager calls static methods detachClientSession and getRequestedClientScopes. This is logic, not a constant, and it also makes TokenManager and managers depend on each other.",
+     "change": "Move the two static helpers to a neutral helper class if the cycle must break."
+    },
+    {
+     "target": "SamlProtocol",
+     "assessment": "easy_to_move",
+     "reason": "ClientManager only reads the LOGIN_PROTOCOL constant to find SAML clients.",
+     "change": "Use a shared protocol name constant in a neutral class."
+    },
+    {
+     "target": "OIDCAdvancedConfigWrapper",
+     "assessment": "inherent_to_design",
+     "reason": "Two managers read the backchannel logout URL of a client through this wrapper.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/services/managers/AuthenticationManager.java",
+   "steps": [
+    "Decide if the cycle between managers and protocol is a problem for your build or tests.",
+    "Keep the constant imports in RealmManager and ClientManager as they are.",
+    "Move detachClientSession and getRequestedClientScopes out of TokenManager if you want fewer back imports.",
+    "Update AuthenticationManager to call the new helper class."
+   ],
+   "done_when": "AuthenticationManager no longer imports TokenManager, or the team accepts the cycle as a design choice.",
+   "worth_it": "A change gives only a small gain for maintainers. The cycle is mild and matches how Keycloak sets up default protocols.",
+   "caveats": "The facts show only imports and a few usage lines. Other uses in ResourceAdminManager and AuthenticationManager were not read in full. DeviceGrantType is a static import with no usage shown."
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "CategoryController uses Category domain exceptions and queries as expected",
+  "explanation": "CategoryController imports 14 classes from Domain/Category, and the domain imports nothing back. A controller normally uses domain queries, results and exceptions, so the direction is correct.",
+  "suggested_fix": "Keep CategoryController in PrestaShopBundle/Controller; make no change."
+ }
+}

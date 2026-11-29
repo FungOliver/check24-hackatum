@@ -1,0 +1,61 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 104,
+    "comment": "Line builds a Checkout CalculatedPrice struct inside the DataAbstractionLayer. Move the price decoding into Checkout, or register it from Checkout."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 95,
+    "comment": "Line creates a Checkout ListPrice struct in the DataAbstractionLayer. Move this price decoding into Checkout, or register it from Checkout."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 84,
+    "comment": "Line creates a Checkout ReferencePrice struct in the DataAbstractionLayer. Move this price decoding into Checkout, or register it from Checkout."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 101,
+    "comment": "Line creates a Checkout RegulationPrice struct in the DataAbstractionLayer. Move this price decoding into Checkout, or register it from Checkout."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 71,
+    "comment": "Line creates a Checkout CalculatedTax struct in the DataAbstractionLayer. Move this tax decoding into Checkout, or register it from Checkout."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 107,
+    "comment": "Line creates a Checkout CalculatedTaxCollection in the DataAbstractionLayer. Move this tax decoding into Checkout, or register it from Checkout."
+   },
+   {
+    "id": "c7",
+    "relevant": true,
+    "line": 63,
+    "comment": "Line creates a Checkout TaxRule struct in the DataAbstractionLayer. Move this tax decoding into Checkout, or register it from Checkout."
+   },
+   {
+    "id": "c8",
+    "relevant": true,
+    "line": 108,
+    "comment": "Line creates a Checkout TaxRuleCollection in the DataAbstractionLayer. Move this tax decoding into Checkout, or register it from Checkout."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 104,
+    "comment": ""
+   }
+  ]
+ }
+}

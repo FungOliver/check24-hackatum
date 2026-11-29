@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2231,
+ "output_tokens": 1418,
+ "cost_usd": 0.001039,
+ "output": {
+  "intent": "modular_extraction",
+  "drift_assessment": "beneficial",
+  "summary": "The new sw-login module is a self-contained set of five files with zero net-new cross-module cycles, so the drift reflects login UI being grouped into a dedicated module rather than new coupling. Recent commits on these files, including the login token and SSO button refactor, show ongoing iteration within the same area. The module boundary is clean, so the change is assessed as beneficial.",
+  "cited_commits": [
+   "24fea0bf7d",
+   "1ebbb72368",
+   "b1c60517a3"
+  ],
+  "claims": [
+   {
+    "claim": "The sw-login page component is defined as a wrapped component config within the new module.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-login/page/index/index.ts",
+    "start": 15,
+    "end": 15,
+    "quote": "export default Component.wrapComponentConfig({"
+   },
+   {
+    "claim": "The login view depends on a shared type from the core login service, a single outward dependency.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-login/view/sw-login-login/index.ts",
+    "start": 7,
+    "end": 7,
+    "quote": "import type { LoginConfig } from '../../../../core/service/login.service';"
+   },
+   {
+    "claim": "The recovery view receives its recovery service through dependency injection rather than a direct import.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/module/sw-login/view/sw-login-recovery-recovery/index.ts",
+    "start": 16,
+    "end": 16,
+    "quote": "inject: ['userRecoveryService'],"
+   }
+  ]
+ }
+}

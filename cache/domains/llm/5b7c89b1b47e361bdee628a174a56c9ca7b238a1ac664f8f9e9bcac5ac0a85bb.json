@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Identity broker code is split across three modules by design",
+  "explanation": "The broker and social modules build on the identity provider interfaces in server-spi-private. Social providers extend the broker OAuth2 and OIDC classes. These imports run in the expected direction.",
+  "suggested_fix": "Do not move files; optionally change UsernameTemplateMapper to avoid a direct import of each social provider factory."
+ }
+}

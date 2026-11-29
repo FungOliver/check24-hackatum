@@ -1,0 +1,73 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 601,
+    "comment": "Line 601 uses ProtocolMapperUtils.MULTIVALUED inside the DPoP mapper. The mapper belongs in protocol, so move the mapper out of util."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 274,
+    "comment": "Line 274 calls OIDCAdvancedConfigWrapper from util. OIDC config logic belongs in the OIDC package, so move DPoPUtil there."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 130,
+    "comment": "Line 130 uses only the LOGIN_PROTOCOL constant. Use a shared constant in a neutral class, or move the check to the caller."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 574,
+    "comment": "Line 574 defines DpopProtocolMapper as an OIDC mapper in util. Move the mapper class into the OIDC mappers package."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 575,
+    "comment": "Line 575 implements OIDC token mapper interfaces in util. Move DpopProtocolMapper into the OIDC mappers package with its interfaces."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 576,
+    "comment": "Line 576 implements the OIDC access token response mapper in util. Move DpopProtocolMapper into the OIDC mappers package."
+   },
+   {
+    "id": "c7",
+    "relevant": false,
+    "line": 132,
+    "comment": ""
+   },
+   {
+    "id": "c8",
+    "relevant": true,
+    "line": 575,
+    "comment": "Line 575 implements the OIDC ID token mapper in util. Move DpopProtocolMapper into the OIDC mappers package."
+   },
+   {
+    "id": "c9",
+    "relevant": true,
+    "line": 575,
+    "comment": "Line 575 implements the token introspection mapper in util. Move DpopProtocolMapper into the OIDC mappers package."
+   },
+   {
+    "id": "c10",
+    "relevant": true,
+    "line": 575,
+    "comment": "Line 575 implements the UserInfo token mapper in util. Move DpopProtocolMapper into the OIDC mappers package."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 574,
+    "comment": ""
+   }
+  ]
+ }
+}

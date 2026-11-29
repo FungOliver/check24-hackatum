@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 88,
+    "comment": "Core class uses BusinessEntityAddressType constants for address fields. Move the field constants to a Core class."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 42,
+    "comment": "Core class uses BusinessEntityGeneralInformationType constants for field names. Move these constants to a Core class."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 39,
+    "comment": "Core class uses BusinessEntityType constants, and BusinessEntityType reads a Core constant, forming a cycle. Put all BusinessEntity field constants in one Core class."
+   }
+  ]
+ }
+}

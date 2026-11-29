@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Adapter/Product/PriceFormatter.php",
+    "line": 37,
+    "quote": "$context = Context::getContext();",
+    "shows": "The helper uses the legacy Context, so it is tied to legacy code."
+   },
+   {
+    "file": "src/Adapter/Product/PriceFormatter.php",
+    "line": 42,
+    "quote": "return Tools::getContextLocale($context)->formatPrice($price, $priceCurrency);",
+    "shows": "It calls the legacy Tools class to format prices."
+   },
+   {
+    "file": "classes/ProductPresenterFactory.php",
+    "line": 73,
+    "quote": "new PriceFormatter(),",
+    "shows": "Legacy factory creates the Adapter class directly, not through an interface."
+   },
+   {
+    "file": "classes/checkout/CheckoutDeliveryStep.php",
+    "line": 82,
+    "quote": "$priceFormatter = new PriceFormatter();",
+    "shows": "Another direct creation in legacy checkout code."
+   },
+   {
+    "file": "classes/Cart.php",
+    "line": 2367,
+    "quote": "$priceCalculator = ServiceLocator::get(PriceCalculator::class);",
+    "shows": "Cart gets PriceCalculator through the service locator, a loose and common legacy pattern."
+   }
+  ],
+  "reason": "PriceFormatter depends on legacy Context, Currency and Tools, so it is a legacy-bound helper. Legacy classes create it directly with new. The claim is mostly right, but the fix is optional.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Legacy classes use Adapter/Product price helpers; cycle is small and tolerated",
+  "explanation": "Adapter/Product wraps legacy classes, so the 118 imports are the expected direction. The 6 imports back come from legacy code that builds price helpers directly. The cycle is real but small, and the helpers are legacy-bound.",
+  "suggested_fix": "Optionally move PriceFormatter into a neutral location and inject it, instead of calling new PriceFormatter() in legacy classes.",
+  "analysis": {
+   "summary": "Adapter/Product imports legacy classes 118 times. This is the expected direction because the adapter wraps legacy entities. Six imports go back from legacy classes to PriceFormatter, PriceCalculator and ProductColorsRetriever. They form a small cycle. PriceFormatter itself depends on legacy Context, Currency and Tools.",
+   "expected_direction": "Adapter/Product depends on classes. Legacy classes should not depend on Adapter/Product. The few back imports are a known legacy pattern.",
+   "targets": [
+    {
+     "target": "PriceFormatter",
+     "assessment": "easy_to_move",
+     "reason": "Four legacy files import it. ProductPresenterFactory, CheckoutDeliveryStep and SpecificPriceFormatter create it with new. It only uses Context, Currency and Tools.",
+     "change": "Move PriceFormatter to a neutral location, or inject it in the legacy classes."
+    },
+    {
+     "target": "PriceCalculator",
+     "assessment": "inherent_to_design",
+     "reason": "Cart gets it through ServiceLocator::get. This is already loose, and the calculator works on Product and Context.",
+     "change": "Keep it, because the service locator already limits the coupling."
+    },
+    {
+     "target": "ProductColorsRetriever",
+     "assessment": "easy_to_move",
+     "reason": "Only ProductPresenterFactory uses it, with new ProductColorsRetriever().",
+     "change": "Inject it into ProductPresenterFactory instead of creating it there."
+    }
+   ],
+   "start_with": "classes/ProductPresenterFactory.php",
+   "steps": [
+    "Inject PriceFormatter and ProductColorsRetriever into ProductPresenterFactory.",
+    "Pass PriceFormatter into CheckoutDeliveryStep instead of calling new.",
+    "Pass PriceFormatter into SpecificPriceFormatter instead of calling new.",
+    "Move PriceFormatter out of Adapter/Product if legacy code must keep it.",
+    "Keep the ServiceLocator call for PriceCalculator in Cart."
+   ],
+   "done_when": "No file in classes imports PriceFormatter or ProductColorsRetriever from Adapter/Product.",
+   "worth_it": "The cycle is small and the helpers are legacy-bound. The gain is low, so do it only during related work.",
+   "caveats": "The facts show only a few legacy files. Legacy code is likely to stay for compatibility. Cart and DeliveryOptionsFinder were not checked in detail."
+  }
+ }
+}

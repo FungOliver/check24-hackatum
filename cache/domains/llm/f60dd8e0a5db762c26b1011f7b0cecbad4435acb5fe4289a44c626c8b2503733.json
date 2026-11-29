@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 88,
+    "comment": "Line 88 makes the util class depend on a protocol constant. Move APP_INITIATED_FLOW to a neutral class used by both packages."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 88,
+    "comment": ""
+   }
+  ]
+ }
+}

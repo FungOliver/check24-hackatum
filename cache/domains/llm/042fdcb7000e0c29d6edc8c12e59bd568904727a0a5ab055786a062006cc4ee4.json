@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 17,
+    "comment": "Line 17 extends XmlElement from Framework/App, a generic XML base class. Move XmlElement to a shared Framework XML namespace and update the import."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 139,
+    "comment": "Line 139 calls a static parse method of XmlParserUtils from Framework/App, a generic XML tool. Move XmlParserUtils to the same shared Framework XML namespace."
+   }
+  ]
+ }
+}

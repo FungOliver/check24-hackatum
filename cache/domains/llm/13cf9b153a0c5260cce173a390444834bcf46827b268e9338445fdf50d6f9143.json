@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 92,
+    "comment": "Core data provider reads DEFAULT_LAYOUT from a bundle form type. Move DEFAULT_LAYOUT to a Core class and read it from there."
+   }
+  ]
+ }
+}

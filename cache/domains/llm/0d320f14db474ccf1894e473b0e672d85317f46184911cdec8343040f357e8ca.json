@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Checkout uses shared response classes from System, one way only",
+  "explanation": "Checkout imports SuccessResponse and NoContentResponse 28 times. System never imports Checkout. These are generic response classes, so this use is expected.",
+  "suggested_fix": "No change is needed. Keep SuccessResponse and NoContentResponse in the System module."
+ }
+}

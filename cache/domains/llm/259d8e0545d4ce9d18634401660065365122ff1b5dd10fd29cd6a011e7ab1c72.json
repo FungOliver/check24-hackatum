@@ -1,0 +1,64 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserConfig.java",
+    "line": 17,
+    "quote": "public jUserConfig(DefaultConfig defConfig, Config config, String auth_config, String legalNotice,",
+    "shows": "The constructor maps from the two db entities into the DTO fields."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserConfig.java",
+    "line": 3,
+    "quote": "import de.secretj12.turnierplaner.db.entities.Config;",
+    "shows": "The DTO imports the db entity."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserCourt.java",
+    "line": 3,
+    "quote": "import de.secretj12.turnierplaner.db.entities.Court;",
+    "shows": "Other DTOs in the same module import their entities in the same way."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserPlayer.java",
+    "line": 3,
+    "quote": "import de.secretj12.turnierplaner.db.entities.Player;",
+    "shows": "The pattern is common in the module."
+   }
+  ],
+  "reason": "The constructor copies values from the two entities. The same pattern appears in jUserCourt, jUserMatch, jUserPlayer and other classes. The db module does not import the model, so there is no cycle.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "User config DTO builds itself from database entities by design",
+  "explanation": "jUserConfig is a data transfer object for the user API. It reads Config and DefaultConfig in its constructor. Other jUser classes do the same with their entities. The direction from model to db is expected.",
+  "suggested_fix": "Keep jUserConfig as it is; optionally move the mapping to a service later.",
+  "analysis": {
+   "summary": "jUserConfig is a data transfer object. Its constructor takes DefaultConfig and Config from the db module and copies title, language and the admin flag. The same pattern exists in many jUser classes. The db module does not import the user model.",
+   "expected_direction": "The model/user module depends on db entities. The db module must not depend on the model. This is the present direction.",
+   "targets": [
+    {
+     "target": "Config",
+     "assessment": "inherent_to_design",
+     "reason": "The constructor reads the language from Config when it is not null.",
+     "change": "Keep it; the DTO maps from the entity."
+    },
+    {
+     "target": "DefaultConfig",
+     "assessment": "inherent_to_design",
+     "reason": "The constructor reads title, language and the admin verification flag from DefaultConfig.",
+     "change": "Keep it; the DTO maps from the entity."
+    }
+   ],
+   "start_with": "src/main/java/de/secretj12/turnierplaner/model/user/jUserConfig.java",
+   "steps": [
+    "Keep the constructor of jUserConfig as it is.",
+    "Do not move Config or DefaultConfig into model/user.",
+    "Optionally add a mapper class later if the project wants DTOs without db imports."
+   ],
+   "done_when": "No change is needed. The db module still has no import from model/user.",
+   "worth_it": "A change gives little value. All DTO classes in model/user use the same pattern.",
+   "caveats": "The facts show only import counts. A mapper layer would remove the import, but it would be a project-wide style change."
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "AdminExtensionApiController imports App classes in the expected direction",
+  "explanation": "The AdminExtensionApiController file imports six Framework App classes. No App class imports it back. Administration depends on the framework, which is the expected layering.",
+  "suggested_fix": "Consider moving AdminExtensionApiController to the App module if it only serves app logic."
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2713,
+ "output_tokens": 2147,
+ "cost_usd": 0.001496,
+ "output": {
+  "intent": "modular_extraction",
+  "drift_assessment": "beneficial",
+  "summary": "The new ssf/core module holds 66 files and adds no net-new cycles. Its classes depend on shared SSF event types inside the same module. Recent commits extend RISC and CAEP event emission in this module.",
+  "cited_commits": [
+   "13f76e3601",
+   "f24a1a5237",
+   "b6b4eaf84e",
+   "ebcb4e96e0"
+  ],
+  "claims": [
+   {
+    "claim": "The default event provider factory imports CAEP and RISC event classes from the same module.",
+    "snapshot": "after",
+    "file": "ssf/core/src/main/java/org/keycloak/ssf/event/DefaultSsfEventProviderFactory.java",
+    "start": 13,
+    "end": 17,
+    "quote": "import org.keycloak.ssf.event.caep.CaepCredentialChange;"
+   },
+   {
+    "claim": "The CAEP base class CaepEvent extends the shared SsfEvent base class in the same module.",
+    "snapshot": "after",
+    "file": "ssf/core/src/main/java/org/keycloak/ssf/event/caep/CaepEvent.java",
+    "start": 19,
+    "end": 19,
+    "quote": "public abstract class CaepEvent extends SsfEvent implements InitiatingEntityAware {"
+   },
+   {
+    "claim": "CaepCredentialChange imports the shared SsfEventValidationException from the core event package.",
+    "snapshot": "after",
+    "file": "ssf/core/src/main/java/org/keycloak/ssf/event/caep/CaepCredentialChange.java",
+    "start": 5,
+    "end": 5,
+    "quote": "import org.keycloak.ssf.event.SsfEventValidationException;"
+   }
+  ]
+ }
+}

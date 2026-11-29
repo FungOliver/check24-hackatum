@@ -1,0 +1,70 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/@n8n/api-types/src/push/index.ts",
+    "line": 16,
+    "quote": "export type PushMessage =",
+    "shows": "PushMessage is one shared union type for all push messages."
+   },
+   {
+    "file": "packages/@n8n/api-types/src/push/index.ts",
+    "line": 18,
+    "quote": "\t| ExecutionPushMessage",
+    "shows": "The execution push types are part of the shared union."
+   },
+   {
+    "file": "packages/@n8n/api-types/src/push/index.ts",
+    "line": 19,
+    "quote": "\t| WorkflowPushMessage",
+    "shows": "The workflow push types are part of the shared union."
+   },
+   {
+    "file": "packages/cli/src/controllers/e2e.controller.ts",
+    "line": 1,
+    "quote": "import type { PushMessage } from '@n8n/api-types';",
+    "shows": "The backend imports the shared PushMessage union."
+   },
+   {
+    "file": "packages/frontend/editor-ui/src/app/composables/usePushConnection/handlers/workflowActivated.ts",
+    "line": 1,
+    "quote": "import type { WorkflowActivated } from '@n8n/api-types/push/workflow';",
+    "shows": "The editor-ui handler imports a single push type in the expected direction."
+   }
+  ],
+  "reason": "The two files feed the PushMessage union, and the backend uses that union. Only the frontend imports the single types directly. The package is meant for shared contracts.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Push event types in api-types are a shared contract, not misplaced",
+  "explanation": "The execution and workflow push types define the message format between server and browser. The editor-ui imports them in the normal direction. The PushMessage union includes them, and the backend uses that union.",
+  "suggested_fix": "Keep the push types in @n8n/api-types. Make no change.",
+  "analysis": {
+   "summary": "The editor-ui handlers import single push event types from the execution and workflow files in @n8n/api-types. These files define the message format that the server sends to the browser. The package exists to share such contracts, so the coupling is expected.",
+   "expected_direction": "editor-ui depends on @n8n/api-types. The api-types package must not depend on editor-ui. This is already true (0 imports back).",
+   "targets": [
+    {
+     "target": "execution",
+     "assessment": "inherent_to_design",
+     "reason": "The file defines ExecutionPushMessage, which is part of the PushMessage union. The backend uses the union, and editor-ui handlers use the single types.",
+     "change": "Keep it in @n8n/api-types."
+    },
+    {
+     "target": "workflow",
+     "assessment": "inherent_to_design",
+     "reason": "The file defines WorkflowPushMessage, which is also part of the PushMessage union that the server sends and the UI receives.",
+     "change": "Keep it in @n8n/api-types."
+    }
+   ],
+   "start_with": "packages/@n8n/api-types/src/push/index.ts",
+   "steps": [
+    "Keep the push type files in @n8n/api-types.",
+    "Keep the PushMessage union in the index file.",
+    "Make no move to editor-ui."
+   ],
+   "done_when": "No change is needed. The push types stay in @n8n/api-types and api-types has no import from editor-ui.",
+   "worth_it": "A move would break the shared contract between the server and the browser. It would give no benefit.",
+   "caveats": "The backend search was partial. Backend use of PushMessage is shown in e2e.controller.ts and a test file. The count of direct backend imports of the single types is not known."
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Carrier and Shipment code is split by layer, not by feature",
+  "explanation": "Adapter modules import their own Domain interfaces, exceptions and commands. This is the normal layering. Adapter/Shipment also uses Carrier classes in one direction only. No Domain module imports an Adapter module.",
+  "suggested_fix": "Keep the layers. Optionally, group Carrier and Shipment code by feature, or limit Adapter/Shipment use of CarrierRepository to a Domain interface."
+ }
+}

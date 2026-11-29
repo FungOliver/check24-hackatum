@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Execute Workflow files spread over three modules",
+  "explanation": "ExecuteWorkflow imports 5 times from nodes-base/utils, mostly GenericFunctions. The facts show no import from @n8n/nodes-langchain, so the reason for the shared group is not clear.",
+  "suggested_fix": "Move the workflowInputsResourceMapping files and workflow-backtracking next to the ExecuteWorkflow node, if only the Execute Workflow nodes use them."
+ }
+}

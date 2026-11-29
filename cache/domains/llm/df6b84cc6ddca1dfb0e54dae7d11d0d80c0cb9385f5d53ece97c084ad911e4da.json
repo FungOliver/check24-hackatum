@@ -1,0 +1,70 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/PrestaShopBundle/Controller/Admin/Improve/International/TaxRulesGroupController.php",
+    "line": 212,
+    "quote": "$taxRuleList = $this->dispatchQuery(",
+    "shows": "The controller sends a domain query through the query bus and does not hold domain logic."
+   },
+   {
+    "file": "src/PrestaShopBundle/Controller/Admin/Improve/International/TaxRulesGroupController.php",
+    "line": 213,
+    "quote": "new GetTaxRuleList(",
+    "shows": "It builds a domain query object, which is the intended way to call the domain."
+   },
+   {
+    "file": "src/PrestaShopBundle/Controller/Admin/Improve/International/TaxRulesGroupController.php",
+    "line": 637,
+    "quote": "CannotDeleteTaxRulesGroupException::class => $this->trans(",
+    "shows": "Domain exceptions are mapped to translated UI messages, which is presentation work."
+   },
+   {
+    "file": "src/PrestaShopBundle/Controller/Admin/Improve/International/TaxRulesGroupController.php",
+    "line": 634,
+    "quote": "private function getErrorMessages(?Exception $e = null): array",
+    "shows": "One private method gathers all exception-to-message mapping, which explains the many imports."
+   }
+  ],
+  "reason": "The code shows a controller that sends domain queries and maps domain exceptions to messages. It is the UI layer for this domain, so the imports follow the expected direction.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "TaxRulesGroupController depends on its own domain, as intended",
+  "explanation": "The controller for tax rules groups imports queries, results and exceptions from the tax rules group domain. The domain does not import the controller. This is the normal layering for an admin controller, so it is not misplaced.",
+  "suggested_fix": "Make no change; keep TaxRulesGroupController in PrestaShopBundle/Controller and keep the one-way dependency.",
+  "analysis": {
+   "summary": "TaxRulesGroupController is the admin page for tax rules groups. It imports 19 classes from Domain/TaxRulesGroup: queries, query results and exceptions. The domain does not import the controller. The direction is the normal one, from UI to domain.",
+   "expected_direction": "The controller in PrestaShopBundle/Controller depends on Core/Domain. The domain must not depend on the controller. This matches the code.",
+   "targets": [
+    {
+     "target": "TaxRulesGroupException",
+     "assessment": "inherent_to_design",
+     "reason": "The controller catches this base exception and shows a message. A controller must know the domain errors it handles.",
+     "change": "Keep it; the controller needs this exception to show errors."
+    },
+    {
+     "target": "GetTaxRuleList",
+     "assessment": "inherent_to_design",
+     "reason": "The controller creates this query and sends it with dispatchQuery. This is the standard CQRS call into the domain.",
+     "change": "Keep it; the query is the public entry point of the domain."
+    },
+    {
+     "target": "TaxRuleList",
+     "assessment": "inherent_to_design",
+     "reason": "It is only used as a type hint for the query result in a doc comment.",
+     "change": "Keep it; it documents the result type."
+    }
+   ],
+   "start_with": "src/PrestaShopBundle/Controller/Admin/Improve/International/TaxRulesGroupController.php",
+   "steps": [
+    "Make no code change to TaxRulesGroupController.",
+    "Keep the controller in PrestaShopBundle/Controller.",
+    "Keep Domain/TaxRulesGroup free of imports from PrestaShopBundle/Controller."
+   ],
+   "done_when": "No change is needed. Domain/TaxRulesGroup still has no import from PrestaShopBundle/Controller.",
+   "worth_it": "No gain from a change. A move would break the layering that other admin controllers follow.",
+   "caveats": "The facts show only one controller file. The analysis checked only the error mapping and one query call, not the whole file."
+  }
+ }
+}

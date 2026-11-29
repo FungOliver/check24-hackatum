@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "AdminExtensionApiController depends only on Framework/App classes",
+  "explanation": "AdminExtensionApiController has 6 imports, all from Framework/App. Framework/App does not import it. The file may belong in Framework/App, but an admin API controller can also sit in Administration/Controller by design.",
+  "suggested_fix": "Review if AdminExtensionApiController must move to the Framework/App module, or keep it in Administration/Controller."
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 4073,
+ "output_tokens": 5135,
+ "cost_usd": 0.003419,
+ "output": {
+  "verdict": "mixed_degrading",
+  "headline": "Mixed result: structural coupling improved, but bugfix share and complexity degraded after March 2025.",
+  "narrative": "Upward references per 100 KLOC fell from 22.09 to 3.47, and mutual cycles per 10 modules fell from 2.96 to 1.94. However, bugfix commit share rose from 17.4% to 27.3%, and the high-complexity function rate rose from 1.2% to 1.9%. Risky impact, 1915, exceeds healthy impact, 1501, while the top-decile back-test precision is 0.80 versus 0.11. AI-marked commits show a 36.5% 30-day rework rate versus 34.0% unmarked, with overlapping confidence intervals.",
+  "top_improvements": [
+   "Upward references per 100 KLOC fell 84%, from 22.09 to 3.47, showing fewer foundation-to-feature dependencies.",
+   "Modules in largest cycle fell from 48.2% to 35.5%, and mutual cycles per 10 modules fell 34%.",
+   "Healthy drift totals 22 items with impact 1501.04, including the new mui module and a broken backend-search cycle."
+  ],
+  "top_risks": [
+   "Bugfix commit share rose 57%, from 17.4% to 27.3%, the highest relative regression among featured metrics.",
+   "Top-10 issue pain per 100 commits rose 26%, from 4.46 to 5.64, and decision density rose 14%.",
+   "New hidden coupling between backend/connections and frontend/connections has the highest risky impact, 641.25."
+  ],
+  "recommended_actions": [
+   "Review the hidden coupling between backend/connections and frontend/connections now.",
+   "Investigate the bugfix rise in the nine surged hotspot files.",
+   "Set a complexity limit that blocks new functions with CCN of 15 or more.",
+   "Keep tracking AI-marked rework rates with the same-file control as more data arrives."
+  ]
+ }
+}

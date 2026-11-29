@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "q1",
+    "relevant": false,
+    "line": 10,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 70,
+    "comment": "Line 70 couples the DAL exception to the Api layer by creating ErrorResponseFactory. Move error list building out of WriteException, or let the Api layer build it."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 70,
+    "comment": "A DAL exception uses an Api HTTP error factory."
+   }
+  ]
+ }
+}

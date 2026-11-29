@@ -1,0 +1,83 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/Exercise.java",
+    "line": 156,
+    "quote": "private Set<GradingCriterion> gradingCriteria = new LinkedHashSet<>();",
+    "shows": "Exercise owns a collection of assessment entities as a core part of its model."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/Exercise.java",
+    "line": 168,
+    "quote": "private Set<ExampleSubmission> exampleSubmissions = new HashSet<>();",
+    "shows": "Exercise links to ExampleSubmission, which links back to Exercise."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/Submission.java",
+    "line": 110,
+    "quote": "private Set<Result> results = new LinkedHashSet<>();",
+    "shows": "Submission holds Result entities, so the entity graph is two-way."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/BaseExercise.java",
+    "line": 42,
+    "quote": "private AssessmentType assessmentType;",
+    "shows": "The exercise has an assessment type as its own attribute."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseService.java",
+    "line": 248,
+    "quote": "numberOfAssessments = resultRepository.countNumberOfFinishedAssessmentsForExercise(exerciseId);",
+    "shows": "Some service code in exercise uses assessment queries directly; this part is weaker."
+   }
+  ],
+  "reason": "The back direction is mainly entity fields and enums in Exercise, Submission and BaseExercise. Only a smaller part is service use of ResultRepository.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Exercise and assessment form a two-way domain model by design",
+  "explanation": "Exercise entities hold JPA links to grading criteria, example submissions, tutor participations and results. Assessment entities link back to Exercise and Submission. The two modules model one grading flow, so the cycle is inherent to the domain.",
+  "suggested_fix": "Keep the entity links; optionally move result-count queries from ExerciseService into assessment services.",
+  "analysis": {
+   "summary": "Exercise and assessment import each other. Assessment imports Exercise, Submission and Participation in its entities. Exercise imports Result, GradingCriterion, ExampleSubmission, TutorParticipation and AssessmentType as parts of its own model. The entity cycle is inherent to the domain. Some exercise services also call ResultRepository directly.",
+   "expected_direction": "Assessment depends on exercise (242 imports). The smaller exercise to assessment direction is mostly entity mapping and is acceptable.",
+   "targets": [
+    {
+     "target": "AssessmentType",
+     "assessment": "inherent_to_design",
+     "reason": "BaseExercise stores the assessment type as a field of the exercise.",
+     "change": "Keep it, because the exercise needs this attribute."
+    },
+    {
+     "target": "Result",
+     "assessment": "inherent_to_design",
+     "reason": "Submission holds a Set<Result>, and Exercise reads results from submissions.",
+     "change": "Keep it, because the entity graph needs this link."
+    },
+    {
+     "target": "ResultRepository",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseService and ParticipationService call result count and find queries directly.",
+     "change": "Move assessment-specific result queries into an assessment service and call that service."
+    },
+    {
+     "target": "GradingCriterion",
+     "assessment": "inherent_to_design",
+     "reason": "Exercise owns a set of grading criteria as a mapped collection.",
+     "change": "Keep it, because it is part of the exercise model."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseService.java",
+   "steps": [
+    "Find the ResultRepository count calls in ExerciseService.",
+    "Move the assessment count queries into an assessment service.",
+    "Call the new assessment service from ExerciseService.",
+    "Repeat the change for ParticipationService result queries."
+   ],
+   "done_when": "ExerciseService and ParticipationService no longer import ResultRepository; entity imports stay.",
+   "worth_it": "A small gain for maintainers: service logic about assessments stays in the assessment module. A full cycle removal costs more than it gives.",
+   "caveats": "The facts show only some usages. The Angular imports of assessment models were not checked in detail. Entity links must stay."
+  }
+ }
+}

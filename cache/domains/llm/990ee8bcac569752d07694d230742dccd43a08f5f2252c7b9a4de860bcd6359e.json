@@ -1,0 +1,63 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": ".devcontainer/codespaces/post-start.mjs",
+    "line": 7,
+    "quote": "import { installAgentHarness } from '../../scripts/agent-harness.mjs';",
+    "shows": "The Codespace hook imports a helper from scripts."
+   },
+   {
+    "file": "package.json",
+    "line": 60,
+    "quote": "\"agent:harness\": \"node scripts/agent-harness.mjs\",",
+    "shows": "agent-harness is a general repository script, also run outside the devcontainer."
+   },
+   {
+    "file": "scripts/codespace-preview/preview-serve.mjs",
+    "line": 16,
+    "quote": "import { codespaceSecret } from '../codespace-env.mjs';",
+    "shows": "codespace-env is shared by other scripts, not only by .devcontainer."
+   },
+   {
+    "file": ".devcontainer/codespaces/agent-worker.mjs",
+    "line": 8,
+    "quote": "import { codespaceEnv } from '../../scripts/codespace-env.mjs';",
+    "shows": "A second devcontainer file uses the same helper in the same direction."
+   }
+  ],
+  "reason": "post-start.mjs is a Codespace hook and belongs in .devcontainer. The helpers have other users and tests in scripts, so they must stay shared. The \"misplaced\" flag comes from only one file.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Codespace start script uses shared helpers in scripts",
+  "explanation": "The Codespace start script calls two helpers from scripts. The helpers also serve the npm command \"agent:harness\", other scripts and CI. Scripts does not import from .devcontainer. The direction is correct and no file is misplaced.",
+  "suggested_fix": "Keep post-start.mjs in .devcontainer and keep agent-harness.mjs and codespace-env.mjs in scripts.",
+  "analysis": {
+   "summary": "post-start.mjs in .devcontainer imports agent-harness and codespace-env from scripts. The imports go one way only. Scripts does not import from .devcontainer. The helpers have tests and other users in scripts, in CI and in package.json.",
+   "expected_direction": "Devcontainer files call shared scripts. Shared scripts do not depend on devcontainer files. The current direction matches this.",
+   "targets": [
+    {
+     "target": "agent-harness",
+     "assessment": "inherent_to_design",
+     "reason": "The npm script \"agent:harness\" and its tests use this file. post-start.mjs only calls installAgentHarness.",
+     "change": "Keep it in scripts."
+    },
+    {
+     "target": "codespace-env",
+     "assessment": "inherent_to_design",
+     "reason": "preview-serve.mjs, serve-ready.mjs and agent-worker.mjs all use it. The CI workflow also lists it.",
+     "change": "Keep it in scripts."
+    }
+   ],
+   "start_with": ".devcontainer/codespaces/post-start.mjs",
+   "steps": [
+    "Make no code change.",
+    "Keep the two imports in post-start.mjs as they are."
+   ],
+   "done_when": "No change is needed. The imports stay and scripts has no import from .devcontainer.",
+   "worth_it": "A move would split shared helpers from their tests and other users. It gives no gain.",
+   "caveats": "The facts count only one importing file, so the misplaced signal is weak. The facts do not show if the relative paths are fragile."
+  }
+ }
+}

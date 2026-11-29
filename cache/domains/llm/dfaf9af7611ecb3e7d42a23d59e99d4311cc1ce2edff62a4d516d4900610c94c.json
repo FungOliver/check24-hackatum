@@ -1,0 +1,63 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/PrestaShopBundle/Controller/Admin/Sell/Catalog/Product/CombinationController.php",
+    "line": 401,
+    "quote": "$combinationIds = $this->dispatchQuery(new GetCombinationIds(",
+    "shows": "The controller sends a Domain/Product query through the query bus."
+   },
+   {
+    "file": "src/PrestaShopBundle/Controller/Admin/Sell/Catalog/Product/ImageController.php",
+    "line": 64,
+    "quote": "$images = $this->dispatchQuery(new GetProductImages(",
+    "shows": "The image controller also only dispatches domain queries."
+   },
+   {
+    "file": "src/PrestaShopBundle/Controller/Admin/Sell/Catalog/Product/CombinationController.php",
+    "line": 670,
+    "quote": "ProductConstraintException::class => [",
+    "shows": "Domain exceptions are mapped to translated user messages in the controller, which is UI work."
+   }
+  ],
+  "reason": "The code shows both controllers call dispatchQuery with Domain/Product queries and map domain exceptions to messages. The dependency runs from the UI layer to the domain only.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Product controllers use Domain/Product queries as intended",
+  "explanation": "CombinationController and ImageController are admin controllers. They send Domain/Product queries and handle its exceptions. Domain/Product does not import them. This is the normal layering, so the controllers are not misplaced.",
+  "suggested_fix": "Keep CombinationController and ImageController in PrestaShopBundle/Controller; make no change.",
+  "analysis": {
+   "summary": "CombinationController and ImageController are admin controllers for the product page. They import 25 Domain/Product classes: queries, query results, value objects and exceptions. Domain/Product imports nothing from the controllers. The direction is the normal one: UI layer to domain layer.",
+   "expected_direction": "PrestaShopBundle/Controller depends on Domain/Product. The domain must not depend on the controllers. The code follows this.",
+   "targets": [
+    {
+     "target": "ProductConstraintException",
+     "assessment": "inherent_to_design",
+     "reason": "Both controllers use it as a key in the exception-to-message map, to show a translated error to the user.",
+     "change": "Keep it, because the controller must know which domain errors it shows."
+    },
+    {
+     "target": "GetProductImages",
+     "assessment": "inherent_to_design",
+     "reason": "The controller creates this query and sends it with dispatchQuery. This is the intended CQRS entry point.",
+     "change": "Keep it, because controllers must create queries to call the domain."
+    },
+    {
+     "target": "CombinationListForEditing",
+     "assessment": "inherent_to_design",
+     "reason": "The controller formats this query result for the response. Presenting domain results is the job of a controller.",
+     "change": "Keep it, because the controller needs the result type to format output."
+    }
+   ],
+   "start_with": "src/PrestaShopBundle/Controller/Admin/Sell/Catalog/Product/CombinationController.php",
+   "steps": [
+    "Keep both controllers in PrestaShopBundle/Controller.",
+    "Do not move them into Domain/Product."
+   ],
+   "done_when": "No change is needed. Domain/Product still has no import from PrestaShopBundle/Controller.",
+   "worth_it": "A move would put UI code in the domain layer and break the layering.",
+   "caveats": "The misplaced signal only shows that these files import mostly from one module. It does not show a design problem. The two controllers sit next to ProductController and SpecificPriceController, which use the same pattern."
+  }
+ }
+}

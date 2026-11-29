@@ -1,0 +1,44 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 2674,
+ "output_tokens": 442,
+ "cost_usd": 0.019536,
+ "output": {
+  "intent": "modular_extraction",
+  "drift_assessment": "beneficial",
+  "summary": "A new filter-predicates package was added with 7 files and no net-new cycles. The package has separate files for types, schema validation, evaluation and config reading. Later commits improved validation safety and bundle size.",
+  "cited_commits": [
+   "7a94cdeb99",
+   "e6892e8767",
+   "6dcb08aa97",
+   "603e70405d"
+  ],
+  "claims": [
+   {
+    "claim": "The index file exposes the config reading functions and evaluateFilterPredicate as the public API of the module.",
+    "snapshot": "after",
+    "file": "packages/filter-predicates/src/predicates/index.ts",
+    "start": 17,
+    "end": 23,
+    "quote": "readOptionalFilterPredicateFromConfig,"
+   },
+   {
+    "claim": "The evaluate file depends only on shared Backstage packages and the local types file.",
+    "snapshot": "after",
+    "file": "packages/filter-predicates/src/predicates/evaluate.ts",
+    "start": 17,
+    "end": 23,
+    "quote": "import { InputError } from '@backstage/errors';"
+   },
+   {
+    "claim": "The schema file supports validation with both zod v3 and zod v4.",
+    "snapshot": "after",
+    "file": "packages/filter-predicates/src/predicates/schema.ts",
+    "start": 19,
+    "end": 20,
+    "quote": "import { z as zodV4 } from 'zod/v4';"
+   }
+  ]
+ }
+}

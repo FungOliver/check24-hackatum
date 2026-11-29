@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 38,
+    "comment": "Line 38 couples Framework/Api to the internal System registry, against the layering. Depend on a published System interface instead."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 10,
+    "comment": ""
+   }
+  ]
+ }
+}

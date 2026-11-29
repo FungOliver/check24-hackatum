@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 72,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 350,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 634,
+    "comment": "DAL write code builds an Api SyncOperation, so DAL depends on Api. Move SyncOperation to the DataAbstractionLayer namespace."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 634,
+    "comment": ""
+   }
+  ]
+ }
+}

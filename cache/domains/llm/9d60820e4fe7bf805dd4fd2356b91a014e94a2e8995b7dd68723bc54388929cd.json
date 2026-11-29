@@ -1,0 +1,97 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/services/util/DPoPUtil.java",
+    "line": 574,
+    "quote": "private static final class DpopProtocolMapper extends AbstractOIDCProtocolMapper",
+    "shows": "DPoPUtil defines an OIDC protocol mapper, so it is OIDC code."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/util/MtlsHoKTokenUtil.java",
+    "line": 171,
+    "quote": "public static class MtlsHoKProtocolMapper extends AbstractOIDCProtocolMapper implements OIDCAccessTokenMapper,",
+    "shows": "MtlsHoKTokenUtil also defines an OIDC mapper."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/util/DefaultClientSessionContext.java",
+    "line": 109,
+    "quote": "requestedScopes = TokenManager.getRequestedClientScopes(session, scopeParam, clientSession.getClient(), user).collect(Collectors.toSet());",
+    "shows": "The session context calls the OIDC TokenManager."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/util/UserSessionUtil.java",
+    "line": 221,
+    "quote": "UserModel user = TokenManager.lookupUserFromStatelessToken(session, realm, token);",
+    "shows": "UserSessionUtil depends on TokenManager for token logic."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/util/AuthenticationFlowURLHelper.java",
+    "line": 88,
+    "quote": "latestFlowPath = authSession.getClientNote(AuthorizationEndpointBase.APP_INITIATED_FLOW);",
+    "shows": "Some back imports only use a constant and are easy to fix."
+   }
+  ],
+  "reason": "The util classes extend OIDC mapper types and call TokenManager methods. They are OIDC code placed in a general util package. Only a few back imports are small constants.",
+  "decision": "confirm",
+  "verdict": "likely_violation",
+  "title": "General util package depends on OIDC protocol classes",
+  "explanation": "Several classes in the util package are OIDC-specific. They implement OIDC mappers and call TokenManager. The protocol code imports them 47 times, and they import protocol classes 26 times. This creates a cycle.",
+  "suggested_fix": "Move DPoPUtil, MtlsHoKTokenUtil, UserSessionUtil and DefaultClientSessionContext into the OIDC protocol package.",
+  "analysis": {
+   "summary": "The util package holds general helpers and also OIDC token classes. DPoPUtil and MtlsHoKTokenUtil define OIDC protocol mappers. UserSessionUtil and DefaultClientSessionContext call TokenManager. The protocol package uses these classes 47 times, and they import protocol classes 26 times. This makes a cycle between the two packages.",
+   "expected_direction": "The protocol package may use the general util package. The util package must not import protocol classes. OIDC-specific code belongs in the OIDC protocol package.",
+   "targets": [
+    {
+     "target": "DPoPUtil",
+     "assessment": "needs_refactoring",
+     "reason": "It defines DpopProtocolMapper and uses five OIDC mapper interfaces, OIDCAdvancedConfigWrapper and OIDCLoginProtocol. It is OIDC code.",
+     "change": "Move DPoPUtil into the OIDC protocol package."
+    },
+    {
+     "target": "MtlsHoKTokenUtil",
+     "assessment": "needs_refactoring",
+     "reason": "It defines MtlsHoKProtocolMapper, which extends AbstractOIDCProtocolMapper and implements the OIDC mapper interfaces.",
+     "change": "Move MtlsHoKTokenUtil into the OIDC protocol package."
+    },
+    {
+     "target": "TokenManager",
+     "assessment": "needs_refactoring",
+     "reason": "UserSessionUtil and DefaultClientSessionContext call static TokenManager methods. These classes are token logic.",
+     "change": "Move both callers next to TokenManager in the OIDC package."
+    },
+    {
+     "target": "OIDCLoginProtocol",
+     "assessment": "easy_to_move",
+     "reason": "CertificateInfoHelper only reads the LOGIN_PROTOCOL constant to compare the client protocol.",
+     "change": "Use a string constant in a neutral class, or keep the import after the main moves."
+    },
+    {
+     "target": "AuthorizationEndpointBase",
+     "assessment": "easy_to_move",
+     "reason": "AuthenticationFlowURLHelper reads only the APP_INITIATED_FLOW constant.",
+     "change": "Move the constant to a neutral class that both packages can use."
+    },
+    {
+     "target": "ClientScopeAuthorizationRequestParserProviderFactory",
+     "assessment": "easy_to_move",
+     "reason": "AuthorizationContextUtil uses only the CLIENT_SCOPE_PARSER_ID constant. AuthorizationContextUtil is used mostly by protocol code.",
+     "change": "Move AuthorizationContextUtil to the OIDC rar package."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/services/util/DPoPUtil.java",
+   "steps": [
+    "Move DPoPUtil into the OIDC protocol package and update the six importing files.",
+    "Move MtlsHoKTokenUtil into the same package.",
+    "Move UserSessionUtil and DefaultClientSessionContext next to TokenManager.",
+    "Move AuthorizationContextUtil to the OIDC rar package.",
+    "Move the APP_INITIATED_FLOW constant to a neutral class.",
+    "Check CertificateInfoHelper and decide how to handle the LOGIN_PROTOCOL constant."
+   ],
+   "done_when": "No class in the util package imports org.keycloak.protocol, and the cycle between util and protocol is gone.",
+   "worth_it": "Developers find OIDC code in one place. The cycle ends, so the util package stays reusable.",
+   "caveats": "The facts do not show other users of these classes outside the protocol package. Check them before you move. Some classes, such as OIDCAccessTokenMapper, are published API; moving the util classes does not change them."
+  }
+ }
+}

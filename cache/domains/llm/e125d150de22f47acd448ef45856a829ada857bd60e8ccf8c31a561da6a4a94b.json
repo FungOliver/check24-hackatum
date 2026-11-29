@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Elasticsearch imports Content/Product code in four places",
+  "explanation": "Most imports go to Framework/DataAbstractionLayer, which is the expected direction. The four imports from Elasticsearch to Content/Product may be a problem, but the facts do not show whether Elasticsearch is a framework or a domain module.",
+  "suggested_fix": "Review ProductAdminSearchIndexer and move it to Content/Product if it contains product logic."
+ }
+}

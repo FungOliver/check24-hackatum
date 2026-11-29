@@ -1,0 +1,57 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/StateMachine/Aggregation/StateMachineState/StateMachineStateDefinition.php",
+    "line": 71,
+    "quote": "new OneToManyAssociationField('orderTransactions', OrderTransactionDefinition::class, 'state_id'),",
+    "shows": "The System state definition declares a one-to-many association to order transactions."
+   },
+   {
+    "file": "src/Core/System/StateMachine/Aggregation/StateMachineState/StateMachineStateEntity.php",
+    "line": 47,
+    "quote": "protected ?OrderTransactionCollection $orderTransactions = null;",
+    "shows": "The entity holds the typed collection for that association, so the Checkout import is its type."
+   }
+  ],
+  "reason": "The three Checkout collection imports are typed fields and getters on the state entity. The matching associations are declared in the System state definition, so the import follows the DAL design.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "State machine state entity types its order association collections",
+  "explanation": "The System state entity lists Checkout order collections as typed fields. The DAL definition creates the matching one-to-many associations, so this is the normal entity pattern.",
+  "suggested_fix": "Keep the Checkout collection imports in StateMachineStateEntity.",
+  "analysis": {
+   "summary": "StateMachineStateEntity in System imports three Checkout order collection classes. These types match one-to-many associations declared in StateMachineStateDefinition. The import runs against the usual Checkout-to-System direction. It follows the Data Abstraction Layer pattern, so it is intended.",
+   "expected_direction": "Checkout entities usually depend on System entities. This reverse import follows the DAL association design, so no fix is needed.",
+   "targets": [
+    {
+     "target": "OrderTransactionCollection",
+     "assessment": "inherent_to_design",
+     "reason": "It is the type of the orderTransactions association and its getter. The State machine definition creates that association.",
+     "change": "Keep it, because removing the import would break the typed association."
+    },
+    {
+     "target": "OrderTransactionCaptureCollection",
+     "assessment": "inherent_to_design",
+     "reason": "It is the type of the orderTransactionCaptures association. The same DAL pattern applies.",
+     "change": "Keep it."
+    },
+    {
+     "target": "OrderTransactionCaptureRefundCollection",
+     "assessment": "inherent_to_design",
+     "reason": "It is the type of the orderTransactionCaptureRefunds association. The same DAL pattern applies.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/System/StateMachine/Aggregation/StateMachineState/StateMachineStateEntity.php",
+   "steps": [
+    "Keep the Checkout collection imports in StateMachineStateEntity.",
+    "Review other reverse imports only if they lack a matching definition association."
+   ],
+   "done_when": "No change is made, and the association and entity types stay consistent.",
+   "worth_it": "No change is worth it. Removing the imports would weaken typing and break the DAL association contract.",
+   "caveats": "The facts do not show the full System-to-Checkout coupling in other files. This review covers only the state entity."
+  }
+ }
+}

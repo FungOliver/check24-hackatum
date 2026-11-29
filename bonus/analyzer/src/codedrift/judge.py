@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import datetime as dt
 import hashlib
 import json
 import os
@@ -22,7 +23,7 @@ MODEL = "claude-opus-5-5"
 PRICE_PER_MTOK = {
     "claude-opus-5-5": (4.0, 20.0),
     "claude-sonnet-5-5": (2.0, 10.0),
-    "claude-haiku-5-5": (0.12, 0.59),
+    "claude-haiku-5-5": (0.10, 0.50),
 }
 MAX_EXCERPT_LINES = 260
 
@@ -47,7 +48,7 @@ class BudgetExceeded(RuntimeError):
 
 
 class Claim(BaseModel):
-    claim: str = Field(description="One sentence supported by the cited lines")
+    claim: str = Field(description="One sentence (max 25 words) supported by the cited lines")
     snapshot: Literal["before", "after"] = Field(description="Which snapshot excerpt contains the lines")
     file: str = Field(description="Repository-relative path exactly as shown in the excerpt header")
     start: int = Field(description="First cited line number")
@@ -66,18 +67,18 @@ class DriftIntent(BaseModel):
         "unclear",
     ]
     drift_assessment: Literal["beneficial", "acceptable_tradeoff", "concerning"]
-    summary: str = Field(description="2-3 sentences built strictly on the facts, commit messages, and code")
+    summary: str = Field(description="2-3 sentences (max 25 words each) built strictly on the facts, commit messages, and code")
     cited_commits: list[str] = Field(description="Up to 4 short commit SHAs from the provided list")
     claims: list[Claim] = Field(description="1-3 claims grounded verbatim in the shown excerpts")
 
 
 class RepoVerdict(BaseModel):
     verdict: Literal["improved", "mixed_improving", "mixed_degrading", "degraded", "insufficient_change"]
-    headline: str = Field(description="One crisp sentence (<=22 words) answering better or worse after March 2025")
-    narrative: str = Field(description="3-4 sentences balancing healthy vs risky drift, hotspots, back-test, and AI risk")
-    top_improvements: list[str] = Field(description="2-3 concrete data-backed improvements")
-    top_risks: list[str] = Field(description="2-3 concrete data-backed risks or regressions")
-    recommended_actions: list[str] = Field(description="2-3 actionable engineering next steps")
+    headline: str = Field(description="One sentence (max 22 words) answering whether the codebase is better or worse after March 2025")
+    narrative: str = Field(description="3-4 sentences (max 25 words each) balancing healthy and risky drift, hotspots, back-test, and AI risk")
+    top_improvements: list[str] = Field(description="2-3 concrete data-backed improvements (max 25 words each)")
+    top_risks: list[str] = Field(description="2-3 concrete data-backed risks or regressions (max 25 words each)")
+    recommended_actions: list[str] = Field(description="2-3 actionable next steps; each one imperative sentence, one action, max 20 words")
 
 
 # ---------------------------------------------------------------- Client + Cache
@@ -222,6 +223,12 @@ def verify_commits(cited: list[str], allowed_shas: list[str]) -> list[str]:
 # ---------------------------------------------------------------- Prompts & Execution
 
 
+STE_RULES = """Write all text in ASD-STE100 Simplified Technical English:
+- Use simple, common words, each with one meaning. Class, file, module and metric names are technical names: keep them as they are. Keep verbatim code quotes unchanged.
+- Descriptive sentences: max 25 words. Instructions (recommended actions): max 20 words, imperative, one action each.
+- Use the active voice and the simple tenses (present, past, future). No phrasal verbs (write "remove", not "get rid of").
+- Use articles ("the", "a") and do not leave out words. No idioms, slang or jokes."""
+
 SYSTEM_DRIFT = """You analyze one architectural drift event comparing a codebase before and after March 2025.
 Deterministic analysis computed all metrics, edges, and attributing commits; do not dispute or recompute them.
 Remember: drift isn't automatically bad. Classify the engineering intent behind the change using the facts,
@@ -232,13 +239,17 @@ Rules:
 - Cite only commit SHAs that appear in the provided commit list.
 - Every claim must cite a snapshot ("before" or "after"), file path, and line numbers from the excerpts, with a
   verbatim quote copied from those exact lines. Unverified claims are dropped.
-- Be crisp, concrete, and non-speculative."""
+- Be crisp, concrete, and non-speculative.
+
+""" + STE_RULES
 
 SYSTEM_VERDICT = """You summarize a complete before-vs-after-March-2025 architectural & AI-risk evaluation.
 All numbers, KLOC-normalized deltas, back-test precision/lift, and 30-day rework rates are deterministic facts.
 Synthesize whether this codebase became healthier, degraded, or mixed after March 2025, explicitly separating
 healthy architectural evolution from risky drift and noting any AI-risk signals or low-sample caveats.
-Be direct, balanced, and strictly grounded in the provided JSON facts."""
+Be direct, balanced, and strictly grounded in the provided JSON facts.
+
+""" + STE_RULES
 
 
 def _merge_ranges(ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
@@ -281,6 +292,26 @@ def _select_stories_for_llm(stories: list[dict], max_per_polarity: int = 4) -> l
     return risky + healthy
 
 
+def _cutoff_label(cutoff_iso: str) -> str:
+    """'March 2025' for 2025-03-01 (matching cached prompts), or 'Month YYYY' / 'Mon D, YYYY' for other dates."""
+    d = dt.date.fromisoformat(cutoff_iso[:10])
+    if d.day == 1:
+        return d.strftime("%B %Y")
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
+def _drift_system(cutoff_iso: str) -> str:
+    label = _cutoff_label(cutoff_iso)
+    return SYSTEM_DRIFT if label == "March 2025" else SYSTEM_DRIFT.replace("March 2025", label)
+
+
+def _verdict_system(cutoff_iso: str) -> str:
+    label = _cutoff_label(cutoff_iso)
+    if label == "March 2025":
+        return SYSTEM_VERDICT
+    return SYSTEM_VERDICT.replace("before-vs-after-March-2025", f"before-vs-after-{label}").replace("March 2025", label)
+
+
 def deterministic_verdict(b: BonusAnalysis) -> dict:
     """Rule-based transparent verdict separating healthy modularization from genuine net-new risk."""
     improved_kpis = [m for m in b.scorecard["metrics"] if m["direction"] == "improved"]
@@ -290,33 +321,35 @@ def deterministic_verdict(b: BonusAnalysis) -> dict:
     healthy_i = ds["healthy_impact"]
     risky_i = ds["risky_impact"]
     restruct_n = ds.get("restructuring_stories", 0)
+    label = _cutoff_label(b.cutoff_iso)
 
     if healthy_i == 0 and risky_i == 0 and not improved_kpis and not regressed_kpis:
         verdict = "insufficient_change"
-        headline = "Architecture and hotspot metrics remained largely stable across the March 2025 cutoff."
+        headline = f"The architecture and hotspot metrics stayed stable across the {label} cutoff."
     elif healthy_i >= risky_i * 1.25 and len(improved_kpis) >= len(regressed_kpis):
         verdict = "improved"
         headline = (
-            f"Healthier after March 2025: {ds['healthy_stories']} positive structural shifts "
-            f"outweighed {ds['risky_stories']} net-new risky areas."
+            f"The codebase improved after {label}: {ds['healthy_stories']} healthy structural changes "
+            f"outweighed {ds['risky_stories']} new risky areas."
         )
     elif risky_i >= healthy_i * 1.35 and len(regressed_kpis) > len(improved_kpis):
         verdict = "degraded"
         headline = (
-            f"Net-new architectural risk rose after March 2025: {ds['risky_stories']} risky areas "
-            f"vs. {ds['healthy_stories']} healthy improvements."
+            f"New architectural risk increased after {label}: {ds['risky_stories']} risky areas "
+            f"outweighed {ds['healthy_stories']} healthy improvements."
         )
     elif healthy_i >= risky_i or len(improved_kpis) > len(regressed_kpis):
         verdict = "mixed_improving"
         headline = (
-            f"Modularizing under load: {ds['healthy_stories']} cleanups offset {ds['risky_stories']} net-new risks"
-            + (f" ({restruct_n} exposed by splits)." if restruct_n else ".")
+            f"The codebase had mixed changes with net improvement: {ds['healthy_stories']} cleanups offset "
+            f"{ds['risky_stories']} new risks"
+            + (f" ({restruct_n} from module splits)." if restruct_n else ".")
         )
     else:
         verdict = "mixed_degrading"
         headline = (
-            f"Mixed with rising coupling: {ds['risky_stories']} net-new risky areas vs. "
-            f"{ds['healthy_stories']} healthy improvements."
+            f"The codebase had mixed changes with rising coupling: {ds['risky_stories']} new risky areas "
+            f"against {ds['healthy_stories']} healthy improvements."
         )
 
     def _fmt_kpi(m: dict) -> str:
@@ -345,11 +378,12 @@ def deterministic_verdict(b: BonusAnalysis) -> dict:
 
     narrative = (
         f"Between {b.before.commit_date} and {b.after.commit_date}, {b.cfg.name} changed by {growth_pct:+d}% LOC "
-        f"({mods_b} → {mods_a} modules), recording {ds['healthy_stories']} healthy improvements, "
-        f"{restruct_n} pre-existing coupling areas surfaced by splits, and {ds['risky_stories']} net-new risky areas. "
-        f"Hotspot back-testing validated {lift_txt} at top 10 ({bt10['precision_top_decile']:.0%} precision vs "
-        f"{bt10['baseline_top_decile']:.0%} baseline). Time-matched AI-marked commits (n={b.ai_risk['ai']['commits']}) "
-        f"showed {sf_txt}."
+        f"and went from {mods_b} to {mods_a} modules. "
+        f"The analysis found {ds['healthy_stories']} healthy improvements, "
+        f"{restruct_n} coupling areas that module splits exposed, and {ds['risky_stories']} new risky areas. "
+        f"The hotspot back-test showed {lift_txt} at the top 10 files ({bt10['precision_top_decile']:.0%} precision "
+        f"against a {bt10['baseline_top_decile']:.0%} baseline). "
+        f"The time-matched AI-marked commits (n={b.ai_risk['ai']['commits']}) showed {sf_txt}."
     )
     top_risky_story = next((s for s in b.drift_stories if s["polarity"] == "risky"), None)
     return {
@@ -361,10 +395,10 @@ def deterministic_verdict(b: BonusAnalysis) -> dict:
         "top_improvements": top_improvements,
         "top_risks": top_risks,
         "recommended_actions": [
-            f"Resolve net-new coupling in {top_risky_story['title']}"
+            f"Remove the new coupling in {top_risky_story['title']}."
             if top_risky_story
-            else "Maintain automated module boundary checks.",
-            f"Audit {b.hotspots['counts']['emerging']} emerging hotspots for complexity decomposition.",
+            else "Keep automated module boundary checks active.",
+            f"Audit the {b.hotspots['counts']['emerging']} emerging hotspots for high complexity.",
         ],
     }
 
@@ -417,7 +451,7 @@ async def _run_judge_async(b: BonusAnalysis, judge: CachedJudge) -> tuple[dict[s
             f"Drift story facts:\n{json.dumps(payload, indent=1, ensure_ascii=False)}\n\n"
             f"Code excerpts:\n{excerpt_text or '(no excerpts available)'}"
         )
-        out = await judge.ask(SYSTEM_DRIFT, user, DriftIntent, "high")
+        out = await judge.ask(_drift_system(b.cutoff_iso), user, DriftIntent, "high")
         if out is None:
             return st["id"], None
         claims = [
@@ -467,8 +501,10 @@ async def _run_judge_async(b: BonusAnalysis, judge: CachedJudge) -> tuple[dict[s
             },
             "monthly_summary": b.transition.monthly_summary,
         }
-        user = f"Analyze this before-vs-after-March-2025 summary:\n{json.dumps(summary_payload, indent=1)}"
-        out = await judge.ask(SYSTEM_VERDICT, user, RepoVerdict, "high")
+        label = _cutoff_label(b.cutoff_iso)
+        tag = "March-2025" if label == "March 2025" else label
+        user = f"Analyze this before-vs-after-{tag} summary:\n{json.dumps(summary_payload, indent=1)}"
+        out = await judge.ask(_verdict_system(b.cutoff_iso), user, RepoVerdict, "high")
         if out is None:
             return None
         return {"source": "llm", "model": judge.model, **out.model_dump()}
@@ -493,8 +529,8 @@ async def _run_judge_async(b: BonusAnalysis, judge: CachedJudge) -> tuple[dict[s
     return intents, verdict_out
 
 
-def run_bonus_judge(b: BonusAnalysis, budget: float = 10.0, offline: bool = False) -> dict:
-    judge = CachedJudge(budget_usd=budget, offline=offline)
+def run_bonus_judge(b: BonusAnalysis, budget: float = 10.0, offline: bool = False, model: str = MODEL) -> dict:
+    judge = CachedJudge(budget_usd=budget, model=model, offline=offline)
     intents, verdict_out = asyncio.run(_run_judge_async(b, judge))
     s = judge.stats
     claims_total = sum(len(x["claims"]) for x in intents.values())

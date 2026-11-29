@@ -1,0 +1,52 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "plugins/search-backend-module-elasticsearch/src/engines/ElasticSearchSearchEngine.ts",
+    "line": 23,
+    "quote": "import { SearchEngine } from '@backstage/plugin-search-backend-node';",
+    "shows": "The engine implements the SearchEngine contract from the core package."
+   },
+   {
+    "file": "plugins/search-backend-module-elasticsearch/src/engines/ElasticSearchSearchEngineIndexer.ts",
+    "line": 17,
+    "quote": "import { BatchSearchEngineIndexer } from '@backstage/plugin-search-backend-node';",
+    "shows": "The indexer extends a base class from the public API of the core."
+   },
+   {
+    "file": "plugins/search-backend-module-elasticsearch/src/engines/ElasticSearchSearchEngine.ts",
+    "line": 36,
+    "quote": "import { MissingIndexError } from '@backstage/plugin-search-backend-node';",
+    "shows": "A second import uses the same public package, not a deep path."
+   }
+  ],
+  "reason": "The imports use the package name '@backstage/plugin-search-backend-node' for SearchEngine, BatchSearchEngineIndexer and MissingIndexError. The core has no import back to the engine module.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Elasticsearch module uses the public API of search-backend-node",
+  "explanation": "The Elasticsearch module imports base classes from the published package of the search backend core. This is normal layering. The core does not import the Elasticsearch module.",
+  "suggested_fix": "Keep the imports; make no change to ElasticSearchSearchEngine or ElasticSearchSearchEngineIndexer.",
+  "analysis": {
+   "summary": "The Elasticsearch module depends on the search backend core. It uses the core's public package for the SearchEngine contract, the BatchSearchEngineIndexer base class and MissingIndexError. The core does not import the module. The direction is the intended one.",
+   "expected_direction": "The engine module (search-backend-module-elasticsearch) depends on the core (search-backend-node). The core defines the contracts, and the module implements them.",
+   "targets": [
+    {
+     "target": "index",
+     "assessment": "inherent_to_design",
+     "reason": "The engine and the indexer must implement the core contracts SearchEngine and BatchSearchEngineIndexer. They import them from the published package entry point.",
+     "change": "Keep it; the import uses the public API."
+    }
+   ],
+   "start_with": "plugins/search-backend-module-elasticsearch/src/engines/ElasticSearchSearchEngine.ts",
+   "steps": [
+    "Make no code change to ElasticSearchSearchEngine.",
+    "Make no code change to ElasticSearchSearchEngineIndexer.",
+    "Keep imports on the package entry point only."
+   ],
+   "done_when": "No change is needed. The module imports from the core only through its public package name.",
+   "worth_it": "A change gives no benefit. The layering is already correct and stable for plugin authors.",
+   "caveats": "The facts show only this direction. The scattered group also includes search-react. The facts show no import between it and these modules, so this review cannot judge that link."
+  }
+ }
+}

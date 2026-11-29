@@ -1,0 +1,95 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Elasticsearch/Product/ProductSearchBuilder.php",
+    "line": 16,
+    "quote": "class ProductSearchBuilder implements ProductSearchBuilderInterface",
+    "shows": "Elasticsearch implements a Product interface and decorates it. This is the intended extension direction."
+   },
+   {
+    "file": "src/Elasticsearch/Framework/DataAbstractionLayer/ElasticsearchTokenizer.php",
+    "line": 26,
+    "quote": "final class ElasticsearchTokenizer implements TokenizerInterface",
+    "shows": "Elasticsearch implements a DAL interface. This is normal use of the framework layer."
+   },
+   {
+    "file": "src/Elasticsearch/Admin/Indexer/AbstractAdminIndexer.php",
+    "line": 72,
+    "quote": "abstract public function getIterator(): IterableQuery;",
+    "shows": "Indexers use a DAL iterator type. This is a shared tool."
+   },
+   {
+    "file": "src/Elasticsearch/Product/ProductUpdater.php",
+    "line": 30,
+    "quote": "ProductIndexerEvent::class => 'update',",
+    "shows": "Elasticsearch reacts to Product events. It does not change Product code."
+   },
+   {
+    "file": "src/Core/Content/Product/DataAbstractionLayer/ProductIndexer.php",
+    "line": 266,
+    "quote": "RetryableQuery::retryable($this->connection, function () use ($ids): void {",
+    "shows": "Product indexing uses DAL database helpers. This is the expected direction."
+   },
+   {
+    "file": "src/Elasticsearch/Product/SearchKeywordReplacement.php",
+    "line": 15,
+    "quote": "class SearchKeywordReplacement extends SearchKeywordUpdater",
+    "shows": "This is the tightest link: it extends a Product class that it also decorates."
+   }
+  ],
+  "reason": "The imports are framework tools (iterators, events, query helpers) used by indexers. Elasticsearch implements or decorates Product interfaces and listens to Product events, which is the intended plug-in direction. Product does not import Elasticsearch.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Elasticsearch and Product use the Data Abstraction Layer as designed",
+  "explanation": "Elasticsearch and Content/Product use shared tools from the Data Abstraction Layer, such as iterators, events and tokenizers. Elasticsearch also decorates Product services. The imports run in the normal direction. The code shows no layering problem.",
+  "suggested_fix": "Keep the structure; optionally replace the ProductIndexer constant in ProductAdminSearchIndexer with a local constant.",
+  "analysis": {
+   "summary": "Elasticsearch and Content/Product both import helper classes from Framework/DataAbstractionLayer, such as IterableQuery, IteratorFactory, EntityWrittenContainerEvent and RetryableQuery. Elasticsearch also imports a few Product classes to decorate or extend Product services. All imports run from feature modules to the framework layer, or from the add-on (Elasticsearch) to Product. The group changes together because Elasticsearch replaces Product search behavior.",
+   "expected_direction": "Feature modules depend on the Data Abstraction Layer. Elasticsearch depends on Content/Product, because it replaces or extends Product search. Product must not depend on Elasticsearch, and it does not.",
+   "targets": [
+    {
+     "target": "IterableQuery",
+     "assessment": "inherent_to_design",
+     "reason": "Admin indexers return it from getIterator() to page through entity IDs. It is a published API class.",
+     "change": "Keep it."
+    },
+    {
+     "target": "IteratorFactory",
+     "assessment": "inherent_to_design",
+     "reason": "Indexers receive it as a constructor argument to build iterators. It is not published API, but it is a framework tool.",
+     "change": "Keep it; consider marking it as public API."
+    },
+    {
+     "target": "EntityWrittenContainerEvent",
+     "assessment": "inherent_to_design",
+     "reason": "Indexers and AdminSearchRegistry listen to write events to refresh the index. This is a published API class.",
+     "change": "Keep it."
+    },
+    {
+     "target": "SearchKeywordUpdater",
+     "assessment": "needs_refactoring",
+     "reason": "SearchKeywordReplacement extends this class and also decorates it. This is a tight link to Product internals.",
+     "change": "Extract an interface for SearchKeywordUpdater and implement it in SearchKeywordReplacement."
+    },
+    {
+     "target": "ProductIndexer",
+     "assessment": "easy_to_move",
+     "reason": "ProductAdminSearchIndexer only reads the constant UPDATE_IDS_CHUNK_SIZE from it.",
+     "change": "Define a local chunk size constant in ProductAdminSearchIndexer."
+    }
+   ],
+   "start_with": "src/Elasticsearch/Product/SearchKeywordReplacement.php",
+   "steps": [
+    "Add an interface for SearchKeywordUpdater in Content/Product.",
+    "Make SearchKeywordReplacement implement that interface, not extend the class.",
+    "Define a chunk size constant in ProductAdminSearchIndexer.",
+    "Remove the ProductIndexer import from ProductAdminSearchIndexer."
+   ],
+   "done_when": "SearchKeywordReplacement no longer extends SearchKeywordUpdater, and ProductAdminSearchIndexer no longer imports ProductIndexer.",
+   "worth_it": "A small gain: Elasticsearch depends less on Product internals. Most imports need no change.",
+   "caveats": "The facts do not show whether the framework helper classes without published API are stable. The optional steps are minor and the current structure is acceptable."
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 14,
+    "comment": "The data layer field flag couples to the Api class AdminApiSource as a key. Use a neutral source identifier instead."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 15,
+    "comment": "The field flag maps SalesChannelApiSource to a URL. Use a neutral source identifier, or move the source class to a shared module."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 49,
+    "comment": "The field flag checks for the Api class SystemSource. Compare a neutral source identifier instead, so the check follows the same change."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 14,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -1,17 +1,51 @@
 [
  {
+  "name": "artemis",
+  "sha": "d8fc4519563de28366e80edd77d2020a2c7a5157",
+  "url": "https://github.com/ls1intum/Artemis",
+  "date": 1795784826,
+  "issues": 5
+ },
+ {
   "name": "backstage",
   "sha": "3e7b88dd5439be33672b146831f49c8d5a98b3da",
-  "issues": 0
+  "url": "https://github.com/backstage/backstage",
+  "date": 1795808285,
+  "issues": 1
  },
  {
   "name": "keycloak",
   "sha": "94ec569eb1fb59aa79f5a2dbd5d55621c9436717",
-  "issues": 5
+  "url": "https://github.com/keycloak/keycloak",
+  "date": 1795803827,
+  "issues": 4
+ },
+ {
+  "name": "n8n",
+  "sha": "5de543b001de93f1bb0169aa52c3a96236605025",
+  "url": "https://github.com/n8n-io/n8n",
+  "date": 1795876924,
+  "issues": 1
+ },
+ {
+  "name": "prestashop",
+  "sha": "10f52f090621f9d0bc23c223106457a9b94dc406",
+  "url": "https://github.com/prestashop/prestashop",
+  "date": 1795793787,
+  "issues": 2
  },
  {
   "name": "shopware",
   "sha": "ec8b7141762457f03741e59f85cb1eeb852b062d",
+  "url": "https://github.com/shopware/shopware",
+  "date": 1795820608,
   "issues": 5
+ },
+ {
+  "name": "turnierplaner",
+  "sha": "9021811d768fd06da3220acc6a4e9c71e840ce7c",
+  "url": "https://github.com/jonastahl/Turnierplaner",
+  "date": 1784272944,
+  "issues": 0
  }
 ]

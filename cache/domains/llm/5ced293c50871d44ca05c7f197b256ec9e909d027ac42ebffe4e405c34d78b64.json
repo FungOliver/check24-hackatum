@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 84,
+    "comment": "This field couples the programming service to the localvc GitService class. Define a Git operations interface in programming. Let GitService implement it."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 266,
+    "comment": "This line stores the localvc-specific URI type in a programming class. Return the VcsRepositoryUri base type instead."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 90,
+    "comment": "This Optional field couples programming to the localvc VersionControlService interface. Move the interface to programming."
+   }
+  ]
+ }
+}

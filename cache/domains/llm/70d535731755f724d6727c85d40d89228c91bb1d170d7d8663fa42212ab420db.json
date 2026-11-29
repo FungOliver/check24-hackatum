@@ -1,0 +1,97 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 31,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 148,
+    "comment": "Core resource returns account DTO EmailAllowedDTO. Move the resource and this DTO to the account module."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 148,
+    "comment": "Core resource takes account request DTO EmailAllowedRequestDTO. Move the resource to the account module."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 306,
+    "comment": "Core resource returns account DTO LoginOptionsDTO. Move the resource to the account module."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 117,
+    "comment": "Core resource takes account repository PasskeyCredentialsRepository. Move the resource to the account module."
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 36,
+    "comment": ""
+   },
+   {
+    "id": "c7",
+    "relevant": true,
+    "line": 118,
+    "comment": "Core resource calls AccountSecurityEventService. Move the resource to the account module."
+   },
+   {
+    "id": "c8",
+    "relevant": true,
+    "line": 116,
+    "comment": "Core resource takes AccountService in its constructor. Move the resource to the account module."
+   },
+   {
+    "id": "c9",
+    "relevant": true,
+    "line": 119,
+    "comment": "Core resource calls EmailChangeService for email checks. Move the resource to the account module."
+   },
+   {
+    "id": "c10",
+    "relevant": true,
+    "line": 117,
+    "comment": "Core resource takes LoginOptionsService in its constructor. Move the resource to the account module."
+   },
+   {
+    "id": "c11",
+    "relevant": true,
+    "line": 118,
+    "comment": "Core resource takes UserAiPreferenceService in its constructor. Move the resource to the account module."
+   },
+   {
+    "id": "c12",
+    "relevant": true,
+    "line": 118,
+    "comment": "Core resource takes UserRecoveryKeyService in its constructor. Move the resource to the account module."
+   },
+   {
+    "id": "c13",
+    "relevant": true,
+    "line": 116,
+    "comment": "Core resource takes UserService in its constructor. Move the resource to the account module."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 116,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 118,
+    "comment": ""
+   }
+  ]
+ }
+}

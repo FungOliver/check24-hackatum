@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 376,
+    "comment": "Line couples exercise deletion to QuizExercise, against the layering. Add a generic hook in exercise and implement it in quiz."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 71,
+    "comment": "Field couples exercise to QuizExerciseService, against the layering. Replace it with a generic cleanup hook interface from exercise."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 376,
+    "comment": ""
+   }
+  ]
+ }
+}

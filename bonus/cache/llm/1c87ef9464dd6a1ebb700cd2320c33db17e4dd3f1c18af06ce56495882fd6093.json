@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 1946,
+ "output_tokens": 1403,
+ "cost_usd": 0.00119,
+ "output": {
+  "intent": "modular_extraction",
+  "drift_assessment": "beneficial",
+  "summary": "The tax-rules module adds six new files and no net-new cycles. Commits replaced the tax rule grid JavaScript with an AJAX-driven list manager. Each concern now has its own class file.",
+  "cited_commits": [
+   "f972a11bb1",
+   "2c2a10185a",
+   "f58bb2bf39"
+  ],
+  "claims": [
+   {
+    "claim": "The country-state selector is a separate class in its own file.",
+    "snapshot": "after",
+    "file": "admin-dev/themes/new-theme/js/pages/tax-rules/country-state-selector.ts",
+    "start": 15,
+    "end": 15,
+    "quote": "export default class CountryStateSelector {"
+   },
+   {
+    "claim": "The tax rules manager is a separate class in its own file.",
+    "snapshot": "after",
+    "file": "admin-dev/themes/new-theme/js/pages/tax-rules/tax-rules-manager.ts",
+    "start": 20,
+    "end": 20,
+    "quote": "export default class TaxRulesManager {"
+   },
+   {
+    "claim": "The entry point imports the manager from its own module path.",
+    "snapshot": "after",
+    "file": "admin-dev/themes/new-theme/js/pages/tax-rules/index.ts",
+    "start": 7,
+    "end": 7,
+    "quote": "import TaxRulesManager from '@pages/tax-rules/tax-rules-manager';"
+   }
+  ]
+ }
+}

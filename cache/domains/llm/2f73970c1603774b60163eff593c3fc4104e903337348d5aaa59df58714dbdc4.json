@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 516,
+    "comment": "Line 516 couples the data layer to AdminApiSource, an Api class. Use a neutral source identifier instead of the class name."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 519,
+    "comment": "Line 519 couples the data layer to SalesChannelApiSource, an Api class. Use a neutral source identifier instead of the class name."
+   }
+  ]
+ }
+}

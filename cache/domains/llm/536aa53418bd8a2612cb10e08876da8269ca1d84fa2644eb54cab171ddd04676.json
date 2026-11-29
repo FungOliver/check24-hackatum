@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Three constants files may belong in editor-ui, not frontend-constants",
+  "explanation": "Three files in the constants package (durations, self-healing, views) are imported only by editor-ui, 6 times. The constants package imports nothing from editor-ui. The facts do not show if other packages need these files.",
+  "suggested_fix": "Check if other packages use durations, self-healing and views; if not, move them into editor-ui."
+ }
+}

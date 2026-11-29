@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Token and passkey files in account depend only on core security code",
+  "explanation": "PasskeyAuthenticationService.java and TokenResource.java in account import 16 times from core, mostly JWT and token classes. Core never imports account. These files look like core security code.",
+  "suggested_fix": "Move PasskeyAuthenticationService and TokenResource into the core security package, next to TokenProvider and JWTFilter."
+ }
+}

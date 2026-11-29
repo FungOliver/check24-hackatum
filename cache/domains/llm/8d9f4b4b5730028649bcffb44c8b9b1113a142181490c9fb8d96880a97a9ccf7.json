@@ -1,0 +1,121 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 46,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 50,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 41,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 44,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 51,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 52,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c7",
+    "relevant": true,
+    "line": 53,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c8",
+    "relevant": true,
+    "line": 42,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c9",
+    "relevant": true,
+    "line": 43,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c10",
+    "relevant": true,
+    "line": 66,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c11",
+    "relevant": true,
+    "line": 54,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c12",
+    "relevant": true,
+    "line": 55,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c13",
+    "relevant": true,
+    "line": 56,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c14",
+    "relevant": true,
+    "line": 49,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c15",
+    "relevant": true,
+    "line": 48,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "c16",
+    "relevant": true,
+    "line": 47,
+    "comment": "Framework registry hard-codes this Checkout class in its default list. Register it from the Checkout bundle through getActionEventClasses()."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 5,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 46,
+    "comment": ""
+   },
+   {
+    "id": "q3",
+    "relevant": true,
+    "line": 73,
+    "comment": ""
+   }
+  ]
+ }
+}

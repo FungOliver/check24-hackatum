@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Repository view component sits in localvc but depends on programming code",
+  "explanation": "The file repository-view.component.ts in localvc imports 9 classes from programming. Only one file in programming imports it back, for a route. The component belongs to the programming domain.",
+  "suggested_fix": "Move repository-view.component into the programming module, next to the programming-exercise-repository.route that uses it."
+ }
+}

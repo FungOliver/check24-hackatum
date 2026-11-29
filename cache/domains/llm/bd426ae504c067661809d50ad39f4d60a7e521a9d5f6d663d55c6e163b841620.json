@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "ACL role classes in Framework/Api and System form a two-way coupling",
+  "explanation": "Framework/Api imports User and Integration definitions from System, and System imports ACL role classes from Framework/Api. The ACL role concept needs users and integrations, so the cycle may be inherent.",
+  "suggested_fix": "Review AclRoleDefinition and define an interface for its links to UserDefinition and IntegrationDefinition."
+ }
+}

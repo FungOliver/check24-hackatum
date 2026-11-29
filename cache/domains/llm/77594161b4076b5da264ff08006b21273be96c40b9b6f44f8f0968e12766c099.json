@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "unclear",
+  "title": "Microsoft node helpers sit in the shared utils module",
+  "explanation": "Microsoft nodes import query-escaping and transport from utils, 20 times in total. No code in utils imports Microsoft nodes.",
+  "suggested_fix": "Move query-escaping and transport into the Microsoft node module, then update the import statements."
+ }
+}

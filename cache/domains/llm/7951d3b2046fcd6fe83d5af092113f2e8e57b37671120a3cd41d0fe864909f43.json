@@ -1,0 +1,84 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/StateMachine/Aggregation/StateMachineState/StateMachineStateDefinition.php",
+    "line": 71,
+    "quote": "new OneToManyAssociationField('orderTransactions', OrderTransactionDefinition::class, 'state_id'),",
+    "shows": "The state definition declares the reverse DAL association to order transactions."
+   },
+   {
+    "file": "src/Core/System/StateMachine/Aggregation/StateMachineState/StateMachineStateEntity.php",
+    "line": 47,
+    "quote": "protected ?OrderTransactionCollection $orderTransactions = null;",
+    "shows": "The collection import is only a typed property for that association."
+   },
+   {
+    "file": "src/Core/Checkout/Order/Aggregate/OrderTransaction/OrderTransactionDefinition.php",
+    "line": 74,
+    "quote": "(new ManyToOneAssociationField('stateMachineState', 'state_id', StateMachineStateDefinition::class, 'id'))",
+    "shows": "Checkout owns the forward association to the state; the System side is its mirror."
+   },
+   {
+    "file": "src/Core/Checkout/Order/Aggregate/OrderTransaction/OrderTransactionStateHandler.php",
+    "line": 21,
+    "quote": "public function __construct(private readonly StateMachineRegistry $stateMachineRegistry)",
+    "shows": "Checkout uses the System registry as a service, which is the normal direction."
+   }
+  ],
+  "reason": "The code shows the three System-to-Checkout imports are typed properties for DAL one-to-many associations. All other imports follow the normal direction, from payment code to the state machine.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Payment state handling uses the state machine; reverse entity links are by design",
+  "explanation": "Checkout and Framework/App use the System state machine in the normal direction. System imports three Order collections only for typed DAL back-references on the state entity. This is the usual Shopware entity pattern, not a layering fault.",
+  "suggested_fix": "Keep the structure; optionally remove the unused imports in OrderTransactionStateHandler and AppPaymentHandler.",
+  "analysis": {
+   "summary": "Order transaction handlers in Checkout and the app payment handler in Framework/App use the System state machine (registry, Transition, actions). This is the expected direction. System imports three Order collections in StateMachineStateEntity. They are typed properties for the reverse side of DAL associations declared in StateMachineStateDefinition.",
+   "expected_direction": "Checkout and Framework/App depend on System. The System-to-Checkout imports are a DAL mirror of the Checkout-to-System association and are accepted in this design.",
+   "targets": [
+    {
+     "target": "OrderTransactionCollection",
+     "assessment": "inherent_to_design",
+     "reason": "StateMachineStateEntity holds it as a typed property for the 'orderTransactions' one-to-many association in the definition.",
+     "change": "Keep it because the DAL needs the typed reverse association."
+    },
+    {
+     "target": "OrderTransactionCaptureCollection",
+     "assessment": "inherent_to_design",
+     "reason": "It types the orderTransactionCaptures property and its getter on the state entity.",
+     "change": "Keep it because it mirrors the Checkout association."
+    },
+    {
+     "target": "OrderTransactionCaptureRefundCollection",
+     "assessment": "inherent_to_design",
+     "reason": "It types the orderTransactionCaptureRefunds property and its getter on the state entity.",
+     "change": "Keep it because it mirrors the Checkout association."
+    },
+    {
+     "target": "StateMachineRegistry",
+     "assessment": "inherent_to_design",
+     "reason": "The Checkout handlers and AppPaymentHandler use it as a service to run transitions.",
+     "change": "Keep it; this is the normal use of the System service."
+    },
+    {
+     "target": "StateMachineStateEntity",
+     "assessment": "inherent_to_design",
+     "reason": "Checkout entities type their state relation with it.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/Checkout/Order/Aggregate/OrderTransaction/OrderTransactionStateHandler.php",
+   "steps": [
+    "Keep the StateMachineStateEntity collection imports as they are.",
+    "Remove the unused IllegalTransitionException import from OrderTransactionStateHandler.",
+    "Remove the unused StateMachineException import from OrderTransactionStateHandler.",
+    "Remove the unused OrderTransactionCollection import from AppPaymentHandler.",
+    "Remove the unused OrderTransactionCaptureRefundCollection import from AppPaymentHandler."
+   ],
+   "done_when": "The unused imports no longer exist, and the StateMachineStateEntity collection imports stay as they are.",
+   "worth_it": "Only a small clean-up helps. A new developer sees fewer false dependencies, and the design stays the same.",
+   "caveats": "The facts show some imports with no listed usage. They may be used in docblocks, so check before removal. The tools did not show how Framework/App is meant to be layered above Checkout."
+  }
+ }
+}

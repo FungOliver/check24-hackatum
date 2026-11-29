@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 77,
+    "comment": "Line 77 uses AbsolutePriceDefinition checkout struct inside DAL serializer. Move this price validation into Checkout, or pass a DAL-neutral rule set."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 93,
+    "comment": "Line 93 uses CurrencyPriceDefinition checkout struct inside DAL serializer. Move this price validation into Checkout, or pass a DAL-neutral rule set."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 112,
+    "comment": "Line 112 uses PercentagePriceDefinition checkout struct inside DAL serializer. Move this price validation into Checkout, or pass a DAL-neutral rule set."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 141,
+    "comment": "Line 141 returns the checkout PriceDefinitionInterface from the DAL serializer. Move decode into Checkout with the price field serializer."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 67,
+    "comment": "Line 67 uses QuantityPriceDefinition checkout struct inside DAL serializer. Move this price validation into Checkout, or pass a DAL-neutral rule set."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 74,
+    "comment": "Line 74 validates checkout TaxRule entries inside DAL serializer. Move the tax rule validation into Checkout with the price serializer."
+   }
+  ]
+ }
+}

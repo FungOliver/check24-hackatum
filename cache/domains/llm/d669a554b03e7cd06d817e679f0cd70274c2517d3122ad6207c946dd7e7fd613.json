@@ -1,0 +1,63 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Framework.php",
+    "line": 120,
+    "quote": "$container->addCompilerPass(new AttributeEntityCompilerPass(new AttributeEntityCompiler()), PassConfig::TYPE_BEFORE_OPTIMIZATION, 99);",
+    "shows": "The Framework bundle registers the DAL compiler pass, which is its normal wiring role."
+   },
+   {
+    "file": "src/Core/Framework/FrameworkException.php",
+    "line": 140,
+    "quote": "return new AssociationNotFoundException($association);",
+    "shows": "The framework exception factory creates the DAL association exception, a small use inside the same package tree."
+   },
+   {
+    "file": "src/Core/Framework/Context.php",
+    "line": 59,
+    "quote": "protected CashRoundingConfig $rounding = new CashRoundingConfig(2, 0.01, true)",
+    "shows": "Context carries a rounding config as a core context value, so the import is a deliberate design choice."
+   }
+  ],
+  "reason": "The DataAbstractionLayer is a sub-folder of Framework, so the parent and child import each other. The three back imports are small and match how the framework wires its own sub-package.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Framework imports three DAL classes, a small sub-package link",
+  "explanation": "The Framework root and its DataAbstractionLayer sub-folder import each other. The three imports from Framework into the sub-folder are small and fit the framework's own wiring.",
+  "suggested_fix": "Keep the imports. Optionally, review CashRoundingConfig only if Context should not hold pricing rules.",
+  "analysis": {
+   "summary": "The Framework root and its DataAbstractionLayer sub-folder import each other. The main direction (DataAbstractionLayer to Framework, 130 imports) is the expected layering, since the DAL is part of Framework. The back direction has only three imports, in three files.",
+   "expected_direction": "Imports from DataAbstractionLayer into Framework are expected, because the DAL is a sub-package of Framework and uses its context, exceptions and features. The three imports in the other direction are small and do not form a second domain.",
+   "targets": [
+    {
+     "target": "AttributeEntityCompiler",
+     "assessment": "inherent_to_design",
+     "reason": "Framework.php registers the DAL compiler pass in the bundle build. The bundle must know the compiler it uses.",
+     "change": "Keep it, because the bundle wires its own DAL compiler pass."
+    },
+    {
+     "target": "AssociationNotFoundException",
+     "assessment": "inherent_to_design",
+     "reason": "FrameworkException creates this DAL exception in a static factory method. This is a normal use of a sub-package exception.",
+     "change": "Keep it, because the framework exception factory uses the DAL exception type."
+    },
+    {
+     "target": "CashRoundingConfig",
+     "assessment": "inherent_to_design",
+     "reason": "Context stores a CashRoundingConfig as a default value and returns it from getRounding. Rounding is a context setting used across the framework.",
+     "change": "Keep it, unless the team later moves pricing rules out of the DAL package."
+    }
+   ],
+   "start_with": "src/Core/Framework/Framework.php",
+   "steps": [
+    "Keep the three back imports, because they are small and part of the framework wiring.",
+    "Review CashRoundingConfig placement only if the pricing rules should leave the DAL package."
+   ],
+   "done_when": "No change is required. The module pair stays as it is, with the three back imports kept.",
+   "worth_it": "No change is worth the effort, because the coupling is small and matches the package structure.",
+   "caveats": "The facts show import counts only. They do not show whether CashRoundingConfig is a pricing concept that should move. That is a design choice for the maintainers."
+  }
+ }
+}

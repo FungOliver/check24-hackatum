@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 12,
+    "comment": "This import couples the Framework/Mcp controller to System. UserCollection is used only in a PHPDoc generic. Remove the import from the controller."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 34,
+    "comment": ""
+   }
+  ]
+ }
+}

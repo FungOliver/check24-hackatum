@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 207,
+    "comment": "Line 207 uses an OIDC constant in util code. Move the OIDC check to the caller, or use a shared constant."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 221,
+    "comment": "Line 221 calls a TokenManager static method, which imports util back. Move UserSessionUtil to the OIDC package, or move the method."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 42,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 61,
+    "comment": ""
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 221,
+    "comment": ""
+   }
+  ]
+ }
+}

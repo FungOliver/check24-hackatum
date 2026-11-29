@@ -1,0 +1,64 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Form/IdentifiableObject/DataProvider/ProductFormDataProvider.php",
+    "line": 110,
+    "quote": "new GetProductForEditing($productId, $shopConstraint, $this->contextLangId)",
+    "shows": "The form provider asks the Product domain for data through the query bus, as a form layer should."
+   },
+   {
+    "file": "src/Core/Form/IdentifiableObject/CommandBuilder/Product/PackedProductsCommandsBuilder.php",
+    "line": 22,
+    "quote": "public function buildCommands(ProductId $productId, array $formData, ShopConstraint $singleShopConstraint): array",
+    "shows": "The builder turns form data into domain commands and needs the ProductId value object."
+   },
+   {
+    "file": "src/Core/Form/IdentifiableObject/DataProvider/CombinationFormDataProvider.php",
+    "line": 95,
+    "quote": "$combinationForEditing = $this->queryBus->handle(new GetCombinationForEditing(",
+    "shows": "The coupling uses the query bus and the query and result classes of the domain."
+   }
+  ],
+  "reason": "All 41 imports go from Form to Domain/Product, and none go back. The Form folders group classes by role (DataProvider, CommandBuilder), so many domains sit side by side.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Product form classes use Product domain queries: normal layering",
+  "explanation": "The form layer sends queries and commands to the Product domain and shows the results. The Product domain does not import Form. The form files sit with other form classes of the same type. The placement is intended.",
+  "suggested_fix": "Keep the files in Form; make no change.",
+  "analysis": {
+   "summary": "Nine Form files import Product domain queries, query results and value objects 41 times. The direction is Form to Domain/Product only. This is the normal layering: the form layer builds commands and reads query results from the domain. Product domain code does not import Form.",
+   "expected_direction": "Form depends on Domain/Product. The domain must not depend on Form. This is the current state.",
+   "targets": [
+    {
+     "target": "ProductId",
+     "assessment": "inherent_to_design",
+     "reason": "The command builders take ProductId as a method argument to build commands for the domain.",
+     "change": "Keep it, because the builders must know the domain identifier."
+    },
+    {
+     "target": "GetCombinationForEditing",
+     "assessment": "inherent_to_design",
+     "reason": "The form data providers send this query through the query bus to read combination data.",
+     "change": "Keep it, because the form layer must call domain queries."
+    },
+    {
+     "target": "ProductType",
+     "assessment": "inherent_to_design",
+     "reason": "The provider and builder compare with the ProductType constants to decide form behavior.",
+     "change": "Keep it, because it is a domain value object used for form logic."
+    }
+   ],
+   "start_with": "src/Core/Form/IdentifiableObject/DataProvider/ProductFormDataProvider.php",
+   "steps": [
+    "Leave the nine files in the Form module.",
+    "Keep the query bus as the only link to the Product domain.",
+    "Do not add imports from Domain/Product to Form."
+   ],
+   "done_when": "No change is needed. The check stays valid while Domain/Product has no import from Form.",
+   "worth_it": "A move gives little value. Form folders already group classes by role for all domains, so a move would break this pattern.",
+   "caveats": "ProductFormDataProvider is large and has an unused import of LocalizedTags. A later clean-up can fix this, but it is a separate topic."
+  }
+ }
+}

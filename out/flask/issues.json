@@ -1,0 +1,1448 @@
+[
+ {
+  "id": "8118aa5151",
+  "rank": 1,
+  "category": "tangle",
+  "title": "python/app ⇄ python/ctx: mutual dependency",
+  "pain": 11.0,
+  "commits": 11,
+  "modules": [
+   "python/app",
+   "python/ctx"
+  ],
+  "edges": [
+   [
+    "python/app",
+    "python/ctx"
+   ],
+   [
+    "python/ctx",
+    "python/app"
+   ]
+  ],
+  "files": [
+   "src/flask/app.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/app.py",
+    "commits": 11,
+    "severity": 1.0
+   }
+  ],
+  "findings": [
+   {
+    "id": "aabfe8c9f8",
+    "kind": "cycle",
+    "title": "python/app and python/ctx depend on each other; removing the 1 reference(s) python/app → python/ctx breaks the cycle",
+    "severity": 1.0,
+    "facts": {
+     "refs_to_cut": 1,
+     "refs_other_direction": 1,
+     "cut": "python/app → python/ctx",
+     "suggestion": "move or invert the 1 reference(s) from python/app to python/ctx"
+    },
+    "evidence": [
+     {
+      "file": "src/flask/app.py",
+      "start": 32,
+      "end": 32,
+      "note": "depends on flask/ctx.py",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py#L32"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "`Flask` in src/flask/app.py imports `AppContext` from src/flask/ctx.py at module level, and the tool reports one reference running back from ctx to app. The two modules therefore form a 1:1 cycle across 11 recent commits. The coupling is narrow and cheap to break, but it ties the central application class to the concrete context implementation in both directions.",
+   "responsibilities": [
+    "orchestration",
+    "state management"
+   ],
+   "root_cause": "The application module both orchestrates context creation by naming the concrete `AppContext` class directly and is referenced back by the context module, so neither module can load or change independently.",
+   "suggestion": "Remove the module-level `from .ctx import AppContext` in app.py by having `Flask` build contexts through an overridable class attribute (e.g. `app_ctx_class`). Bind that attribute outside app.py, or make ctx.py's back-reference to app a `TYPE_CHECKING`-only import, so only one direction remains at runtime.",
+   "claims": [
+    {
+     "claim": "app.py takes a direct runtime import of the concrete context class from ctx.py, which is the reference the tool identifies as the cut.",
+     "file": "src/flask/app.py",
+     "start": 32,
+     "end": 32,
+     "quote": "from .ctx import AppContext",
+     "verified": true
+    },
+    {
+     "claim": "app.py also reaches into global context state, so context handling is spread between app.py, ctx.py and globals.",
+     "file": "src/flask/app.py",
+     "start": 33,
+     "end": 34,
+     "quote": "from .globals import _cv_app",
+     "verified": true
+    },
+    {
+     "claim": "The importing class is the central `Flask` application object, so the cycle sits at the core of the framework.",
+     "file": "src/flask/app.py",
+     "start": 108,
+     "end": 110,
+     "quote": "class Flask(App):",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "src/flask/app.py",
+     "start": 30,
+     "end": 34
+    },
+    {
+     "file": "src/flask/app.py",
+     "start": 108,
+     "end": 110
+    }
+   ]
+  }
+ },
+ {
+  "id": "be19640734",
+  "rank": 2,
+  "category": "tangle",
+  "title": "python/app ⇄ python/cli: mutual dependency",
+  "pain": 11.0,
+  "commits": 11,
+  "modules": [
+   "python/app",
+   "python/cli"
+  ],
+  "edges": [
+   [
+    "python/app",
+    "python/cli"
+   ],
+   [
+    "python/cli",
+    "python/app"
+   ]
+  ],
+  "files": [
+   "src/flask/app.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/app.py",
+    "commits": 11,
+    "severity": 1.0
+   }
+  ],
+  "findings": [
+   {
+    "id": "3fd16fb88a",
+    "kind": "cycle",
+    "title": "python/app and python/cli depend on each other; removing the 1 reference(s) python/app → python/cli breaks the cycle",
+    "severity": 1.0,
+    "facts": {
+     "refs_to_cut": 1,
+     "refs_other_direction": 1,
+     "cut": "python/app → python/cli",
+     "suggestion": "move or invert the 1 reference(s) from python/app to python/cli"
+    },
+    "evidence": [
+     {
+      "file": "src/flask/app.py",
+      "start": 30,
+      "end": 30,
+      "note": "depends on flask/cli.py",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py#L30"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "`src/flask/app.py` imports the `cli` module at module level (line 30), and the tool reports one reference from `python/cli` back to `python/app`, so the two modules form a 2-node cycle. Over 11 commits in the window, any change to either side risks import-order breakage. The cycle is small, since only 1 reference in each direction, and cutting the app → cli edge is enough to break it.",
+   "responsibilities": [
+    "configuration",
+    "integration"
+   ],
+   "root_cause": "The core `Flask` application module reaches into the command-line layer at import time, while the CLI layer also depends on the application, so neither can be loaded or changed independently.",
+   "suggestion": "Remove the top-level `from . import cli` in `app.py` and invert the dependency. Have `flask.cli` attach its command group and server-related helpers to the `Flask` object. Alternatively, import `cli` lazily inside the one `Flask` method that needs it, so `app` no longer depends on `cli` at module load.",
+   "claims": [
+    {
+     "claim": "The application module imports the CLI module at module level, which is the single app → cli reference that closes the cycle.",
+     "file": "src/flask/app.py",
+     "start": 30,
+     "end": 30,
+     "quote": "from . import cli",
+     "verified": true
+    },
+    {
+     "claim": "The `Flask` class defined in this module is the central application object, so its module should not depend on the CLI layer that drives it.",
+     "file": "src/flask/app.py",
+     "start": 108,
+     "end": 110,
+     "quote": "class Flask(App):",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "src/flask/app.py",
+     "start": 28,
+     "end": 32
+    },
+    {
+     "file": "src/flask/app.py",
+     "start": 108,
+     "end": 110
+    }
+   ]
+  }
+ },
+ {
+  "id": "d1adb48c0b",
+  "rank": 3,
+  "category": "hotspot",
+  "title": "flask/app.py changed in 11 commits (5 bug fixes) and has 128 decision points",
+  "pain": 10.77,
+  "commits": 11,
+  "modules": [
+   "python/app"
+  ],
+  "edges": [],
+  "files": [
+   "src/flask/app.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/app.py",
+    "commits": 11,
+    "severity": 0.979
+   }
+  ],
+  "findings": [
+   {
+    "id": "664d0534f4",
+    "kind": "hotspot",
+    "title": "flask/app.py changed in 11 commits (5 bug fixes) and has 128 decision points",
+    "severity": 0.979,
+    "facts": {
+     "commits": 11,
+     "bugfix_commits": 5,
+     "ai_commits": 0,
+     "authors": 2,
+     "top_author_share": 0.909,
+     "loc": 1280,
+     "decision_points": 128,
+     "max_ccn": 16,
+     "commit_percentile": 0.9792,
+     "complexity_percentile": 0.9792
+    },
+    "evidence": [
+     {
+      "file": "src/flask/app.py",
+      "start": 1267,
+      "end": 1407,
+      "note": "Flask.make_response: cyclomatic complexity 16",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py#L1267-L1407"
+     },
+     {
+      "file": "src/flask/app.py",
+      "start": 1145,
+      "end": 1265,
+      "note": "Flask.url_for: cyclomatic complexity 13",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py#L1145-L1265"
+     },
+     {
+      "file": "src/flask/app.py",
+      "start": 641,
+      "end": 764,
+      "note": "Flask.run: cyclomatic complexity 12",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py#L641-L764"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "src/flask/app.py (1280 LOC, 128 decision points) changed in 11 commits, 5 of them bug fixes, with complexity concentrated in Flask.make_response (CCN 16), Flask.url_for (CCN 13) and Flask.run (CCN 12). The Flask class acts as a god object combining request dispatch, response coercion, URL building and dev-server startup, so any fix in one area touches the same large file. make_response and url_for are self-contained algorithms and good extraction candidates. Splitting them out would lower the risk of future fixes.",
+   "responsibilities": [
+    "computation",
+    "mapping",
+    "orchestration",
+    "validation"
+   ],
+   "root_cause": "Flask is the central application object, and features such as response coercion and URL building were added as methods on it instead of in dedicated collaborators, so branching logic for many concerns piles up in one class.",
+   "suggestion": "Extract the tuple-unpacking and body-type coercion of Flask.make_response into a separate helper or function (e.g. a ResponseConverter in a new module), leaving make_response as a thin delegator. Similarly move url_for's context and endpoint resolution (lines 1202-1238) into a private helper.",
+   "claims": [
+    {
+     "claim": "make_response handles unpacking of tuple return values of different lengths with nested branches.",
+     "file": "src/flask/app.py",
+     "start": 1328,
+     "end": 1346,
+     "quote": "# decide if a 2-tuple has status or headers",
+     "verified": true
+    },
+    {
+     "claim": "make_response also coerces many body types (str/bytes/iterator, dict/list as JSON, WSGI callables) into the response class.",
+     "file": "src/flask/app.py",
+     "start": 1357,
+     "end": 1370,
+     "quote": "elif isinstance(rv, (dict, list)):",
+     "verified": true
+    },
+    {
+     "claim": "url_for mixes request-context detection, blueprint-relative endpoint resolution and adapter creation before building the URL.",
+     "file": "src/flask/app.py",
+     "start": 1202,
+     "end": 1225,
+     "quote": "url_adapter = self.create_url_adapter(None)",
+     "verified": true
+    },
+    {
+     "claim": "url_for validates argument combinations inline, adding further branches.",
+     "file": "src/flask/app.py",
+     "start": 1242,
+     "end": 1243,
+     "quote": "if _scheme is not None and not _external:",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "src/flask/app.py",
+     "start": 108,
+     "end": 110
+    },
+    {
+     "file": "src/flask/app.py",
+     "start": 1145,
+     "end": 1407
+    }
+   ]
+  }
+ },
+ {
+  "id": "3276c45cfa",
+  "rank": 4,
+  "category": "tangle",
+  "title": "python/ctx ⇄ python/globals: mutual dependency",
+  "pain": 5.0,
+  "commits": 5,
+  "modules": [
+   "python/ctx",
+   "python/globals"
+  ],
+  "edges": [
+   [
+    "python/ctx",
+    "python/globals"
+   ],
+   [
+    "python/globals",
+    "python/ctx"
+   ]
+  ],
+  "files": [
+   "src/flask/ctx.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/ctx.py",
+    "commits": 5,
+    "severity": 1.0
+   }
+  ],
+  "findings": [
+   {
+    "id": "f09a235f4f",
+    "kind": "cycle",
+    "title": "python/ctx and python/globals depend on each other; removing the 1 reference(s) python/ctx → python/globals breaks the cycle",
+    "severity": 1.0,
+    "facts": {
+     "refs_to_cut": 1,
+     "refs_other_direction": 2,
+     "cut": "python/ctx → python/globals",
+     "suggestion": "move or invert the 1 reference(s) from python/ctx to python/globals"
+    },
+    "evidence": [
+     {
+      "file": "src/flask/ctx.py",
+      "start": 12,
+      "end": 12,
+      "note": "depends on flask/globals.py",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/ctx.py#L12"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "src/flask/ctx.py imports `_cv_app` from flask/globals.py, while globals.py references ctx.py in 2 places, forming a mutual dependency between the two modules. The tangle is small (1 reference to cut) and the modules changed in 5 commits in the window, so the pain is modest (5.0). The cycle exists because the context variable lives in globals.py but is managed by the context classes in ctx.py.",
+   "responsibilities": [
+    "configuration",
+    "state management"
+   ],
+   "root_cause": "The `_cv_app` ContextVar that ctx.py pushes and pops is defined in globals.py, which in turn depends on types from ctx.py, so neither module owns the shared state alone.",
+   "suggestion": "Define the `_cv_app` ContextVar in ctx.py (or in a small leaf module such as `_contextvars.py` that both import), and have globals.py import it from there so ctx.py no longer imports globals.py.",
+   "claims": [
+    {
+     "claim": "ctx.py depends on globals.py only to obtain the application context variable `_cv_app`.",
+     "file": "src/flask/ctx.py",
+     "start": 12,
+     "end": 12,
+     "quote": "from .globals import _cv_app",
+     "verified": true
+    },
+    {
+     "claim": "ctx.py defines the context-scoped state containers, such as the namespace object for application-context data.",
+     "file": "src/flask/ctx.py",
+     "start": 30,
+     "end": 32,
+     "quote": "class _AppCtxGlobals:",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "src/flask/ctx.py",
+     "start": 10,
+     "end": 14
+    },
+    {
+     "file": "src/flask/ctx.py",
+     "start": 30,
+     "end": 32
+    }
+   ]
+  }
+ },
+ {
+  "id": "7ec310b536",
+  "rank": 5,
+  "category": "tangle",
+  "title": "python/helpers ⇄ python/wrappers: mutual dependency",
+  "pain": 5.0,
+  "commits": 5,
+  "modules": [
+   "python/helpers",
+   "python/wrappers"
+  ],
+  "edges": [
+   [
+    "python/helpers",
+    "python/wrappers"
+   ],
+   [
+    "python/wrappers",
+    "python/helpers"
+   ]
+  ],
+  "files": [
+   "src/flask/helpers.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/helpers.py",
+    "commits": 5,
+    "severity": 1.0
+   }
+  ],
+  "findings": [
+   {
+    "id": "403fd5d8cf",
+    "kind": "cycle",
+    "title": "python/helpers and python/wrappers depend on each other; removing the 1 reference(s) python/helpers → python/wrappers breaks the cycle",
+    "severity": 1.0,
+    "facts": {
+     "refs_to_cut": 1,
+     "refs_other_direction": 1,
+     "cut": "python/helpers → python/wrappers",
+     "suggestion": "move or invert the 1 reference(s) from python/helpers to python/wrappers"
+    },
+    "evidence": [
+     {
+      "file": "src/flask/helpers.py",
+      "start": 25,
+      "end": 25,
+      "note": "depends on flask/wrappers.py",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/helpers.py#L25"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "The cycle between `flask/helpers.py` and `flask/wrappers.py` hinges on one reference, and it is a type-only import of `Response` inside `if t.TYPE_CHECKING:`. It creates no runtime import cycle, only a static one, so with 5 commits in the window and pain 5.0 it is low-urgency cleanup rather than a correctness risk.",
+   "responsibilities": [
+    "presentation"
+   ],
+   "root_cause": "helpers.py annotates its response-building helpers with the concrete Flask `Response` subclass from wrappers.py. wrappers.py in turn depends on helpers, so the two modules are statically entangled.",
+   "suggestion": "Change the helpers.py annotations to depend on a lower-level type instead of `.wrappers.Response`. One option is werkzeug's base `Response`. Another is a protocol or alias defined in a shared typing module that wrappers.py does not import back.",
+   "claims": [
+    {
+     "claim": "The only helpers→wrappers reference is a type-checking-only import of `Response`, so the cycle exists only for static analysis.",
+     "file": "src/flask/helpers.py",
+     "start": 24,
+     "end": 25,
+     "quote": "from .wrappers import Response",
+     "verified": true
+    },
+    {
+     "claim": "The import is guarded so it never executes at runtime.",
+     "file": "src/flask/helpers.py",
+     "start": 24,
+     "end": 24,
+     "quote": "if t.TYPE_CHECKING:  # pragma: no cover",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "src/flask/helpers.py",
+     "start": 23,
+     "end": 27
+    },
+    {
+     "file": "src/flask/helpers.py",
+     "start": 654,
+     "end": 656
+    }
+   ]
+  }
+ },
+ {
+  "id": "38c16ba8da",
+  "rank": 6,
+  "category": "hotspot",
+  "title": "sansio/app.py changed in 5 commits (2 bug fixes) and has 48 decision points",
+  "pain": 4.27,
+  "commits": 5,
+  "modules": [
+   "python/sansio"
+  ],
+  "edges": [],
+  "files": [
+   "src/flask/sansio/app.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/sansio/app.py",
+    "commits": 5,
+    "severity": 0.854
+   }
+  ],
+  "findings": [
+   {
+    "id": "1d2dc1c05a",
+    "kind": "hotspot",
+    "title": "sansio/app.py changed in 5 commits (2 bug fixes) and has 48 decision points",
+    "severity": 0.854,
+    "facts": {
+     "commits": 5,
+     "bugfix_commits": 2,
+     "ai_commits": 0,
+     "authors": 1,
+     "top_author_share": 1.0,
+     "loc": 679,
+     "decision_points": 48,
+     "max_ccn": 13,
+     "commit_percentile": 0.8958,
+     "complexity_percentile": 0.8542
+    },
+    "evidence": [
+     {
+      "file": "src/flask/sansio/app.py",
+      "start": 606,
+      "end": 662,
+      "note": "App.add_url_rule: cyclomatic complexity 13",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/sansio/app.py#L606-L662"
+     },
+     {
+      "file": "src/flask/sansio/app.py",
+      "start": 869,
+      "end": 892,
+      "note": "App._find_error_handler: cyclomatic complexity 7",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/sansio/app.py#L869-L892"
+     },
+     {
+      "file": "src/flask/sansio/app.py",
+      "start": 894,
+      "end": 927,
+      "note": "App.trap_http_exception: cyclomatic complexity 6",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/sansio/app.py#L894-L927"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "src/flask/sansio/app.py (679 LOC, 48 decision points) was changed in 5 commits, 2 of them bug fixes. The complexity sits mostly in App.add_url_rule (CCN 13). That function resolves HTTP methods, decides automatic OPTIONS handling, builds the Rule, and guards endpoint overwrites all in one body. The file is complex but stable framework code with a single author, so this is worth a targeted extraction rather than a broad rewrite.",
+   "responsibilities": [
+    "computation",
+    "configuration",
+    "state management",
+    "validation"
+   ],
+   "root_cause": "App acts as the central registry for routes, templates, and error handlers. Per-registration policy logic, such as method defaulting and OPTIONS handling, was inlined into the registration methods instead of being factored into helpers.",
+   "suggestion": "Extract the method/OPTIONS resolution in add_url_rule (lines 617-649) into a private helper such as `_resolve_rule_methods(view_func, methods, provide_automatic_options) -> (methods, provide_automatic_options)`. add_url_rule would then only build the Rule, add it to url_map, and register the view function.",
+   "claims": [
+    {
+     "claim": "add_url_rule validates the methods argument inline and raises on a bare string.",
+     "file": "src/flask/sansio/app.py",
+     "start": 624,
+     "end": 628,
+     "quote": "if isinstance(methods, str):",
+     "verified": true
+    },
+    {
+     "claim": "Automatic OPTIONS behavior is decided through nested fallbacks to view attributes and app config.",
+     "file": "src/flask/sansio/app.py",
+     "start": 634,
+     "end": 643,
+     "quote": "and self.config[\"PROVIDE_AUTOMATIC_OPTIONS\"]",
+     "verified": true
+    },
+    {
+     "claim": "The same function also mutates registry state and guards against overwriting an existing endpoint.",
+     "file": "src/flask/sansio/app.py",
+     "start": 654,
+     "end": 662,
+     "quote": "self.view_functions[endpoint] = view_func",
+     "verified": true
+    },
+    {
+     "claim": "_find_error_handler nests three loops across codes, blueprint names, and the exception MRO to resolve a handler.",
+     "file": "src/flask/sansio/app.py",
+     "start": 880,
+     "end": 891,
+     "quote": "for cls in exc_class.__mro__:",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "src/flask/sansio/app.py",
+     "start": 60,
+     "end": 62
+    },
+    {
+     "file": "src/flask/sansio/app.py",
+     "start": 606,
+     "end": 662
+    },
+    {
+     "file": "src/flask/sansio/app.py",
+     "start": 869,
+     "end": 892
+    }
+   ]
+  }
+ },
+ {
+  "id": "96e6fc8053",
+  "rank": 7,
+  "category": "tangle",
+  "title": "python/app ⇄ python/sessions: mutual dependency",
+  "pain": 4.0,
+  "commits": 4,
+  "modules": [
+   "python/app",
+   "python/sessions"
+  ],
+  "edges": [
+   [
+    "python/app",
+    "python/sessions"
+   ],
+   [
+    "python/sessions",
+    "python/app"
+   ]
+  ],
+  "files": [
+   "src/flask/sessions.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/sessions.py",
+    "commits": 4,
+    "severity": 1.0
+   }
+  ],
+  "findings": [
+   {
+    "id": "56a5ee46ed",
+    "kind": "cycle",
+    "title": "python/sessions and python/app depend on each other; removing the 1 reference(s) python/sessions → python/app breaks the cycle",
+    "severity": 1.0,
+    "facts": {
+     "refs_to_cut": 1,
+     "refs_other_direction": 2,
+     "cut": "python/sessions → python/app",
+     "suggestion": "move or invert the 1 reference(s) from python/sessions to python/app"
+    },
+    "evidence": [
+     {
+      "file": "src/flask/sessions.py",
+      "start": 19,
+      "end": 19,
+      "note": "depends on flask/app.py",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/sessions.py#L19"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "src/flask/sessions.py imports `Flask` from `.app` at line 19, while app.py references sessions twice, forming a small 1-vs-2 reference cycle with low pain (4.0, 4 commits). The import is indented next to `import typing_extensions as te`, which suggests it sits in a type-checking-only block, so the cycle likely affects static analysis rather than runtime. It is worth tidying but not urgent.",
+   "responsibilities": [
+    "integration"
+   ],
+   "root_cause": "The session module annotates its interface with the concrete `Flask` application class instead of a narrower abstraction, so the lower-level sessions module points back up to the app module that owns it.",
+   "suggestion": "Replace the `Flask` type in sessions.py with a small `typing.Protocol` defined in sessions.py, or in a shared typing module, that describes only the app attributes the session interface uses. app.py then still depends on sessions, but sessions no longer imports app.",
+   "claims": [
+    {
+     "claim": "sessions.py imports the concrete Flask class from the app module, which is the one reference that closes the cycle.",
+     "file": "src/flask/sessions.py",
+     "start": 19,
+     "end": 19,
+     "quote": "from .app import Flask",
+     "verified": true
+    },
+    {
+     "claim": "The import is indented alongside a typing_extensions import, suggesting it is a typing-only dependency rather than a runtime one.",
+     "file": "src/flask/sessions.py",
+     "start": 17,
+     "end": 19,
+     "quote": "import typing_extensions as te",
+     "verified": true
+    },
+    {
+     "claim": "sessions.py also defines core session abstractions such as SessionMixin, which app.py consumes, giving the opposite dependency direction.",
+     "file": "src/flask/sessions.py",
+     "start": 24,
+     "end": 25,
+     "quote": "class SessionMixin(MutableMapping[str, t.Any]):",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "src/flask/sessions.py",
+     "start": 17,
+     "end": 21
+    },
+    {
+     "file": "src/flask/sessions.py",
+     "start": 24,
+     "end": 26
+    }
+   ]
+  }
+ },
+ {
+  "id": "142620ce0a",
+  "rank": 8,
+  "category": "hotspot",
+  "title": "flask/cli.py changed in 4 commits (0 bug fixes) and has 127 decision points",
+  "pain": 3.75,
+  "commits": 4,
+  "modules": [
+   "python/cli"
+  ],
+  "edges": [],
+  "files": [
+   "src/flask/cli.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/cli.py",
+    "commits": 4,
+    "severity": 0.938
+   }
+  ],
+  "findings": [
+   {
+    "id": "2580782a53",
+    "kind": "hotspot",
+    "title": "flask/cli.py changed in 4 commits (0 bug fixes) and has 127 decision points",
+    "severity": 0.938,
+    "facts": {
+     "commits": 4,
+     "bugfix_commits": 0,
+     "ai_commits": 0,
+     "authors": 1,
+     "top_author_share": 1.0,
+     "loc": 825,
+     "decision_points": 127,
+     "max_ccn": 18,
+     "commit_percentile": 0.7917,
+     "complexity_percentile": 0.9375
+    },
+    "evidence": [
+     {
+      "file": "src/flask/cli.py",
+      "start": 1060,
+      "end": 1106,
+      "note": "routes_command: cyclomatic complexity 18",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L1060-L1106"
+     },
+     {
+      "file": "src/flask/cli.py",
+      "start": 120,
+      "end": 197,
+      "note": "find_app_by_string: cyclomatic complexity 14",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L120-L197"
+     },
+     {
+      "file": "src/flask/cli.py",
+      "start": 698,
+      "end": 763,
+      "note": "load_dotenv: cyclomatic complexity 13",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L698-L763"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "src/flask/cli.py packs 127 decision points into 825 lines, mixing app discovery (find_best_app, find_app_by_string at CCN 14), dotenv loading (load_dotenv, CCN 13), SSL cert parameter validation, and command implementations like routes_command (CCN 18). With only 4 commits and 0 bug fixes in the window, it is a moderate-priority cleanup rather than an urgent fix. The most tangled function, routes_command, interleaves gathering rule data, sorting, and text-table rendering.",
+   "responsibilities": [
+    "computation",
+    "integration",
+    "presentation",
+    "validation"
+   ],
+   "root_cause": "The CLI module grew into a catch-all for every command-line concern (app import resolution, env loading, cert validation, built-in commands), and individual commands inline both data extraction and formatting.",
+   "suggestion": "Extract the table rendering in routes_command (header/width computation and template formatting, lines 1100-1106) into a reusable `_format_table(headers, rows)` helper, and move app-discovery functions (find_best_app, find_app_by_string, prepare_import, locate_app) into a separate `flask/_cli_discovery.py` module.",
+   "claims": [
+    {
+     "claim": "routes_command computes row data from the URL map and also performs column-width and template-based text rendering in the same function.",
+     "file": "src/flask/cli.py",
+     "start": 1100,
+     "end": 1106,
+     "quote": "widths = [max(len(row[i]) for row in rows) for i in range(len(headers))]",
+     "verified": true
+    },
+    {
+     "claim": "routes_command branches repeatedly on host matching versus subdomain, adding decision points for presentation choices.",
+     "file": "src/flask/cli.py",
+     "start": 1079,
+     "end": 1090,
+     "quote": "headers.append(\"Host\" if host_matching else \"Subdomain\")",
+     "verified": true
+    },
+    {
+     "claim": "find_app_by_string mixes AST parsing of the app expression with import-time attribute lookup and factory invocation.",
+     "file": "src/flask/cli.py",
+     "start": 128,
+     "end": 178,
+     "quote": "expr = ast.parse(app_name.strip(), mode=\"eval\").body",
+     "verified": true
+    },
+    {
+     "claim": "find_app_by_string validates the result type and raises NoAppException at many separate points.",
+     "file": "src/flask/cli.py",
+     "start": 191,
+     "end": 197,
+     "quote": "if isinstance(app, Flask):",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "src/flask/cli.py",
+     "start": 37,
+     "end": 39
+    },
+    {
+     "file": "src/flask/cli.py",
+     "start": 120,
+     "end": 197
+    },
+    {
+     "file": "src/flask/cli.py",
+     "start": 1060,
+     "end": 1106
+    }
+   ]
+  }
+ },
+ {
+  "id": "058d159a74",
+  "rank": 9,
+  "category": "hotspot",
+  "title": "flask/helpers.py changed in 5 commits (0 bug fixes) and has 26 decision points",
+  "pain": 3.54,
+  "commits": 5,
+  "modules": [
+   "python/helpers"
+  ],
+  "edges": [],
+  "files": [
+   "src/flask/helpers.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/helpers.py",
+    "commits": 5,
+    "severity": 0.708
+   }
+  ],
+  "findings": [
+   {
+    "id": "b0ab26eb5e",
+    "kind": "hotspot",
+    "title": "flask/helpers.py changed in 5 commits (0 bug fixes) and has 26 decision points",
+    "severity": 0.708,
+    "facts": {
+     "commits": 5,
+     "bugfix_commits": 0,
+     "ai_commits": 0,
+     "authors": 1,
+     "top_author_share": 1.0,
+     "loc": 510,
+     "decision_points": 26,
+     "max_ccn": 9,
+     "commit_percentile": 0.8958,
+     "complexity_percentile": 0.7083
+    },
+    "evidence": [
+     {
+      "file": "src/flask/helpers.py",
+      "start": 587,
+      "end": 641,
+      "note": "get_root_path: cyclomatic complexity 9",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/helpers.py#L587-L641"
+     },
+     {
+      "file": "src/flask/helpers.py",
+      "start": 360,
+      "end": 399,
+      "note": "get_flashed_messages: cyclomatic complexity 6",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/helpers.py#L360-L399"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "src/flask/helpers.py is a 510-line grab-bag module touched in 5 commits by a single author, with 26 decision points but a max CCN of only 9 (get_root_path). It mixes unrelated concerns—request/session helpers like get_flashed_messages, import-system path discovery in get_root_path, and teardown error collection in _CollectErrors—so changes to any one area land in the same file. Pain is moderate (3.54, no bug fixes); a split is low-risk but not urgent.",
+   "responsibilities": [
+    "configuration",
+    "integration",
+    "orchestration",
+    "state management"
+   ],
+   "root_cause": "helpers.py serves as a catch-all for any function without an obvious home, so private internals (import-path resolution, teardown error collection) accumulate alongside public request-context helpers.",
+   "suggestion": "Move the private, non-request internals—get_root_path and _CollectErrors (and _split_blueprint_path)—into a separate internal module (e.g. flask/_internal.py), leaving helpers.py with the public request-context API.",
+   "claims": [
+    {
+     "claim": "get_flashed_messages reads and caches flash state from both the app context and the session.",
+     "file": "src/flask/helpers.py",
+     "start": 391,
+     "end": 394,
+     "quote": "flashes = session.pop(\"_flashes\") if \"_flashes\" in session else []",
+     "verified": true
+    },
+    {
+     "claim": "get_root_path, the most complex function, deals with Python import machinery rather than request handling.",
+     "file": "src/flask/helpers.py",
+     "start": 603,
+     "end": 611,
+     "quote": "spec = importlib.util.find_spec(import_name)",
+     "verified": true
+    },
+    {
+     "claim": "get_root_path has multiple fallback branches including forcing an import and raising for namespace packages.",
+     "file": "src/flask/helpers.py",
+     "start": 619,
+     "end": 631,
+     "quote": "__import__(import_name)",
+     "verified": true
+    },
+    {
+     "claim": "The same file also hosts a teardown error-collecting context manager, an unrelated concern.",
+     "file": "src/flask/helpers.py",
+     "start": 654,
+     "end": 656,
+     "quote": "Used to run all teardown functions, then raise any errors afterward.",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "src/flask/helpers.py",
+     "start": 360,
+     "end": 399
+    },
+    {
+     "file": "src/flask/helpers.py",
+     "start": 587,
+     "end": 641
+    },
+    {
+     "file": "src/flask/helpers.py",
+     "start": 654,
+     "end": 656
+    }
+   ]
+  }
+ },
+ {
+  "id": "33ae0b804e",
+  "rank": 10,
+  "category": "hotspot",
+  "title": "flask/ctx.py changed in 5 commits (0 bug fixes) and has 26 decision points",
+  "pain": 3.54,
+  "commits": 5,
+  "modules": [
+   "python/ctx"
+  ],
+  "edges": [],
+  "files": [
+   "src/flask/ctx.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/ctx.py",
+    "commits": 5,
+    "severity": 0.708
+   }
+  ],
+  "findings": [
+   {
+    "id": "fe0849881b",
+    "kind": "hotspot",
+    "title": "flask/ctx.py changed in 5 commits (0 bug fixes) and has 26 decision points",
+    "severity": 0.708,
+    "facts": {
+     "commits": 5,
+     "bugfix_commits": 0,
+     "ai_commits": 0,
+     "authors": 1,
+     "top_author_share": 1.0,
+     "loc": 393,
+     "decision_points": 26,
+     "max_ccn": 7,
+     "commit_percentile": 0.8958,
+     "complexity_percentile": 0.7083
+    },
+    "evidence": [
+     {
+      "file": "src/flask/ctx.py",
+      "start": 446,
+      "end": 504,
+      "note": "AppContext.pop: cyclomatic complexity 7",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/ctx.py#L446-L504"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "src/flask/ctx.py (393 LOC, 26 decision points, 5 commits by a single author) is a moderate hotspot whose most complex function is AppContext.pop (CCN 7). pop combines active-context validation, push-count bookkeeping, request teardown and close, app-context teardown, contextvar reset and signal dispatch in one method. The complexity is modest and there have been no bug fixes, so this is low urgency, but the merged app/request context makes pop branch on whether a request is present.",
+   "responsibilities": [
+    "messaging",
+    "orchestration",
+    "state management",
+    "validation"
+   ],
+   "root_cause": "AppContext now also carries request state, so its pop method must validate the context stack, track nested pushes, and conditionally tear down both request and app resources inline.",
+   "suggestion": "Extract the three RuntimeError guards in AppContext.pop into a private `_check_is_active()` helper, and move the request-specific teardown (do_teardown_request plus `_request.close()`) into a `_teardown_request(exc, collect_errors)` method, leaving pop as a short sequence of steps.",
+   "claims": [
+    {
+     "claim": "pop begins with three separate guard checks that raise RuntimeError when the context is not the active pushed one.",
+     "file": "src/flask/ctx.py",
+     "start": 465,
+     "end": 479,
+     "quote": "if ctx is not self:",
+     "verified": true
+    },
+    {
+     "claim": "pop manages nested push bookkeeping and returns early until the final pop.",
+     "file": "src/flask/ctx.py",
+     "start": 481,
+     "end": 484,
+     "quote": "self._push_count -= 1",
+     "verified": true
+    },
+    {
+     "claim": "Request teardown runs conditionally inside the app context pop, mixing request and app lifecycle.",
+     "file": "src/flask/ctx.py",
+     "start": 488,
+     "end": 493,
+     "quote": "self.app.do_teardown_request(self, exc)",
+     "verified": true
+    },
+    {
+     "claim": "pop also resets the contextvar and sends the appcontext_popped signal.",
+     "file": "src/flask/ctx.py",
+     "start": 498,
+     "end": 502,
+     "quote": "appcontext_popped.send(self.app, _async_wrapper=self.app.ensure_sync)",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "src/flask/ctx.py",
+     "start": 30,
+     "end": 32
+    },
+    {
+     "file": "src/flask/ctx.py",
+     "start": 446,
+     "end": 504
+    }
+   ]
+  }
+ },
+ {
+  "id": "a16befe22a",
+  "rank": 11,
+  "category": "hotspot",
+  "title": "flask/sessions.py changed in 4 commits (0 bug fixes) and has 13 decision points",
+  "pain": 1.58,
+  "commits": 4,
+  "modules": [
+   "python/sessions"
+  ],
+  "edges": [],
+  "files": [
+   "src/flask/sessions.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/sessions.py",
+    "commits": 4,
+    "severity": 0.396
+   }
+  ],
+  "findings": [
+   {
+    "id": "21369349f7",
+    "kind": "hotspot",
+    "title": "flask/sessions.py changed in 4 commits (0 bug fixes) and has 13 decision points",
+    "severity": 0.396,
+    "facts": {
+     "commits": 4,
+     "bugfix_commits": 0,
+     "ai_commits": 0,
+     "authors": 1,
+     "top_author_share": 1.0,
+     "loc": 279,
+     "decision_points": 13,
+     "max_ccn": 5,
+     "commit_percentile": 0.7917,
+     "complexity_percentile": 0.3958
+    },
+    "evidence": [
+     {
+      "file": "src/flask/sessions.py",
+      "start": 337,
+      "end": 385,
+      "note": "SecureCookieSessionInterface.save_session: cyclomatic complexity 5",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/sessions.py#L337-L385"
+     }
+    ]
+   }
+  ],
+  "judgment": null
+ },
+ {
+  "id": "6624df6923",
+  "rank": 12,
+  "category": "tangle",
+  "title": "python/app ⇄ python/testing: mutual dependency",
+  "pain": 1.0,
+  "commits": 1,
+  "modules": [
+   "python/app",
+   "python/testing"
+  ],
+  "edges": [
+   [
+    "python/app",
+    "python/testing"
+   ],
+   [
+    "python/testing",
+    "python/app"
+   ]
+  ],
+  "files": [
+   "src/flask/testing.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/testing.py",
+    "commits": 1,
+    "severity": 1.0
+   }
+  ],
+  "findings": [
+   {
+    "id": "e3d4d3ffd7",
+    "kind": "cycle",
+    "title": "python/testing and python/app depend on each other; removing the 1 reference(s) python/testing → python/app breaks the cycle",
+    "severity": 1.0,
+    "facts": {
+     "refs_to_cut": 1,
+     "refs_other_direction": 5,
+     "cut": "python/testing → python/app",
+     "suggestion": "move or invert the 1 reference(s) from python/testing to python/app"
+    },
+    "evidence": [
+     {
+      "file": "src/flask/testing.py",
+      "start": 24,
+      "end": 24,
+      "note": "depends on flask/app.py",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/testing.py#L24"
+     }
+    ]
+   }
+  ],
+  "judgment": null
+ },
+ {
+  "id": "580663e832",
+  "rank": 13,
+  "category": "tangle",
+  "title": "python/globals ⇄ python/wrappers: mutual dependency",
+  "pain": 0,
+  "commits": 0,
+  "modules": [
+   "python/globals",
+   "python/wrappers"
+  ],
+  "edges": [
+   [
+    "python/globals",
+    "python/wrappers"
+   ],
+   [
+    "python/wrappers",
+    "python/globals"
+   ]
+  ],
+  "files": [
+   "src/flask/globals.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/globals.py",
+    "commits": 0,
+    "severity": 1.0
+   }
+  ],
+  "findings": [
+   {
+    "id": "6fd1e431f5",
+    "kind": "cycle",
+    "title": "python/globals and python/wrappers depend on each other; removing the 1 reference(s) python/globals → python/wrappers breaks the cycle",
+    "severity": 1.0,
+    "facts": {
+     "refs_to_cut": 1,
+     "refs_other_direction": 1,
+     "cut": "python/globals → python/wrappers",
+     "suggestion": "move or invert the 1 reference(s) from python/globals to python/wrappers"
+    },
+    "evidence": [
+     {
+      "file": "src/flask/globals.py",
+      "start": 13,
+      "end": 13,
+      "note": "depends on flask/wrappers.py",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/globals.py#L13"
+     }
+    ]
+   }
+  ],
+  "judgment": null
+ },
+ {
+  "id": "6027357a8a",
+  "rank": 14,
+  "category": "tangle",
+  "title": "python/json ⇄ python/wrappers: mutual dependency",
+  "pain": 0,
+  "commits": 0,
+  "modules": [
+   "python/json",
+   "python/wrappers"
+  ],
+  "edges": [
+   [
+    "python/json",
+    "python/wrappers"
+   ],
+   [
+    "python/wrappers",
+    "python/json"
+   ]
+  ],
+  "files": [
+   "src/flask/json/__init__.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/json/__init__.py",
+    "commits": 0,
+    "severity": 1.0
+   }
+  ],
+  "findings": [
+   {
+    "id": "f4da5c42ef",
+    "kind": "cycle",
+    "title": "python/json and python/wrappers depend on each other; removing the 1 reference(s) python/json → python/wrappers breaks the cycle",
+    "severity": 1.0,
+    "facts": {
+     "refs_to_cut": 1,
+     "refs_other_direction": 1,
+     "cut": "python/json → python/wrappers",
+     "suggestion": "move or invert the 1 reference(s) from python/json to python/wrappers"
+    },
+    "evidence": [
+     {
+      "file": "src/flask/json/__init__.py",
+      "start": 10,
+      "end": 10,
+      "note": "depends on flask/wrappers.py",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/json/__init__.py#L10"
+     }
+    ]
+   }
+  ],
+  "judgment": null
+ },
+ {
+  "id": "7292d3d73a",
+  "rank": 15,
+  "category": "tangle",
+  "title": "python/debughelpers ⇄ python/wrappers: mutual dependency",
+  "pain": 0,
+  "commits": 0,
+  "modules": [
+   "python/debughelpers",
+   "python/wrappers"
+  ],
+  "edges": [
+   [
+    "python/debughelpers",
+    "python/wrappers"
+   ],
+   [
+    "python/wrappers",
+    "python/debughelpers"
+   ]
+  ],
+  "files": [
+   "src/flask/debughelpers.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/debughelpers.py",
+    "commits": 0,
+    "severity": 1.0
+   }
+  ],
+  "findings": [
+   {
+    "id": "7b2437181a",
+    "kind": "cycle",
+    "title": "python/debughelpers and python/wrappers depend on each other; removing the 1 reference(s) python/debughelpers → python/wrappers breaks the cycle",
+    "severity": 1.0,
+    "facts": {
+     "refs_to_cut": 1,
+     "refs_other_direction": 1,
+     "cut": "python/debughelpers → python/wrappers",
+     "suggestion": "move or invert the 1 reference(s) from python/debughelpers to python/wrappers"
+    },
+    "evidence": [
+     {
+      "file": "src/flask/debughelpers.py",
+      "start": 14,
+      "end": 14,
+      "note": "depends on flask/wrappers.py",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/debughelpers.py#L14"
+     }
+    ]
+   }
+  ],
+  "judgment": null
+ },
+ {
+  "id": "fb73c39b57",
+  "rank": 16,
+  "category": "tangle",
+  "title": "python/app ⇄ python/globals: mutual dependency",
+  "pain": 0,
+  "commits": 0,
+  "modules": [
+   "python/app",
+   "python/globals"
+  ],
+  "edges": [
+   [
+    "python/app",
+    "python/globals"
+   ],
+   [
+    "python/globals",
+    "python/app"
+   ]
+  ],
+  "files": [
+   "src/flask/globals.py"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "src/flask/globals.py",
+    "commits": 0,
+    "severity": 1.0
+   }
+  ],
+  "findings": [
+   {
+    "id": "e1cda18d5b",
+    "kind": "cycle",
+    "title": "python/globals and python/app depend on each other; removing the 1 reference(s) python/globals → python/app breaks the cycle",
+    "severity": 1.0,
+    "facts": {
+     "refs_to_cut": 1,
+     "refs_other_direction": 5,
+     "cut": "python/globals → python/app",
+     "suggestion": "move or invert the 1 reference(s) from python/globals to python/app"
+    },
+    "evidence": [
+     {
+      "file": "src/flask/globals.py",
+      "start": 9,
+      "end": 9,
+      "note": "depends on flask/app.py",
+      "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/globals.py#L9"
+     }
+    ]
+   }
+  ],
+  "judgment": null
+ }
+]

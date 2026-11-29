@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 38,
+    "comment": "Line 38 types the cache key generator with SalesChannelContext, a System class. Move the hash input to a data layer interface, or pass only the needed values."
+   }
+  ]
+ }
+}

@@ -1,0 +1,488 @@
+[
+ {
+  "id": "ec7c809869",
+  "rank": 1,
+  "category": "hotspot",
+  "title": "lib/response.js changed in 9 commits (4 bug fixes) and has 111 decision points",
+  "pain": 8.36,
+  "commits": 9,
+  "modules": [
+   "javascript/response"
+  ],
+  "edges": [],
+  "files": [
+   "lib/response.js"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "lib/response.js",
+    "commits": 9,
+    "severity": 0.929
+   }
+  ],
+  "findings": [
+   {
+    "id": "917f2f66be",
+    "kind": "hotspot",
+    "title": "lib/response.js changed in 9 commits (4 bug fixes) and has 111 decision points",
+    "severity": 0.929,
+    "facts": {
+     "commits": 9,
+     "bugfix_commits": 4,
+     "ai_commits": 1,
+     "authors": 9,
+     "top_author_share": 0.111,
+     "loc": 479,
+     "decision_points": 111,
+     "max_ccn": 23,
+     "commit_percentile": 0.9286,
+     "complexity_percentile": 0.9286
+    },
+    "evidence": [
+     {
+      "file": "lib/response.js",
+      "start": 126,
+      "end": 222,
+      "note": "send: cyclomatic complexity 23",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/response.js#L126-L222"
+     },
+     {
+      "file": "lib/response.js",
+      "start": 437,
+      "end": 486,
+      "note": "download: cyclomatic complexity 13",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/response.js#L437-L486"
+     },
+     {
+      "file": "lib/response.js",
+      "start": 748,
+      "end": 781,
+      "note": "<anonymous>: cyclomatic complexity 8",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/response.js#L748-L781"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "lib/response.js is a 479-line module with 111 decision points that changed in 9 commits (4 bug fixes) by 9 different authors. Its hottest function, res.send (complexity 23), handles body-type dispatch, Content-Length/ETag computation, freshness/status-based header stripping and HEAD handling in one body. res.download (complexity 13) spends most of its branches juggling overloaded arguments. These are the most likely places for regressions, and it is worth splitting them before further fixes land.",
+   "responsibilities": [
+    "computation",
+    "mapping",
+    "orchestration",
+    "validation"
+   ],
+   "root_cause": "Each new HTTP edge case (Transfer-Encoding, 205, ETag thresholds, optional overloaded arguments) was added inline to the single public method instead of to separate helpers.",
+   "suggestion": "Extract res.send's post-body logic into private helpers: computeLengthAndEtag(chunk, encoding) for lines 161-193 and applyStatusHeaderRules(res, req) for lines 195-211. Separately, move download's argument normalization (lines 442-457) into a normalizeDownloadArgs function.",
+   "claims": [
+    {
+     "claim": "send dispatches on the JavaScript type of the body to decide encoding and Content-Type, delegating objects to json.",
+     "file": "lib/response.js",
+     "start": 134,
+     "end": 159,
+     "quote": "return this.json(chunk);",
+     "verified": true
+    },
+    {
+     "claim": "send also computes Content-Length and ETag with branching based on buffer type, ETag presence and chunk size.",
+     "file": "lib/response.js",
+     "start": 165,
+     "end": 193,
+     "quote": "} else if (!generateETag && chunk.length < 1000) {",
+     "verified": true
+    },
+    {
+     "claim": "Status-code-specific header rules for 204/304/205 are hardcoded inline in send.",
+     "file": "lib/response.js",
+     "start": 199,
+     "end": 211,
+     "quote": "if (204 === this.statusCode || 304 === this.statusCode) {",
+     "verified": true
+    },
+    {
+     "claim": "download spends many branches normalizing overloaded optional arguments before doing its actual work.",
+     "file": "lib/response.js",
+     "start": 442,
+     "end": 457,
+     "quote": "// support function as second or third arg",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "lib/response.js",
+     "start": 126,
+     "end": 222
+    },
+    {
+     "file": "lib/response.js",
+     "start": 437,
+     "end": 486
+    }
+   ]
+  }
+ },
+ {
+  "id": "dac22603ad",
+  "rank": 2,
+  "category": "hotspot",
+  "title": "lib/request.js changed in 5 commits (4 bug fixes) and has 29 decision points",
+  "pain": 3.21,
+  "commits": 5,
+  "modules": [
+   "javascript/request"
+  ],
+  "edges": [],
+  "files": [
+   "lib/request.js"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "lib/request.js",
+    "commits": 5,
+    "severity": 0.643
+   }
+  ],
+  "findings": [
+   {
+    "id": "805369d164",
+    "kind": "hotspot",
+    "title": "lib/request.js changed in 5 commits (4 bug fixes) and has 29 decision points",
+    "severity": 0.643,
+    "facts": {
+     "commits": 5,
+     "bugfix_commits": 4,
+     "ai_commits": 0,
+     "authors": 5,
+     "top_author_share": 0.2,
+     "loc": 154,
+     "decision_points": 29,
+     "max_ccn": 7,
+     "commit_percentile": 0.7857,
+     "complexity_percentile": 0.6429
+    },
+    "evidence": [
+     {
+      "file": "lib/request.js",
+      "start": 469,
+      "end": 486,
+      "note": "<anonymous>: cyclomatic complexity 7",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/request.js#L469-L486"
+     },
+     {
+      "file": "lib/request.js",
+      "start": 64,
+      "end": 83,
+      "note": "header: cyclomatic complexity 6",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/request.js#L64-L83"
+     },
+     {
+      "file": "lib/request.js",
+      "start": 297,
+      "end": 315,
+      "note": "protocol: cyclomatic complexity 5",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/request.js#L297-L315"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "lib/request.js is a moderately churned file (5 commits, 4 of them bug fixes, 5 different authors) whose 29 decision points are spread across many small getters rather than concentrated in one function (max CCN 7). The complexity is mostly protocol-level HTTP rules embedded inline in req getters, such as the `fresh` getter reaching into the response object to evaluate status and method rules. This is a low-urgency fix. Focused extraction of the HTTP-semantics rules would make the bug-prone logic testable in isolation.",
+   "responsibilities": [
+    "computation",
+    "integration",
+    "validation"
+   ],
+   "root_cause": "HTTP-semantics rules (freshness conditions, header aliasing, argument checks) are written inline inside property getters on the req prototype, so each spec-related bug fix edits this shared file.",
+   "suggestion": "Extract the method/status freshness rule from the `fresh` getter into a small pure helper (e.g. `isFreshCandidate(method, status)`) and the referer/referrer aliasing in `header` into a lookup helper, leaving the getters as thin delegations.",
+   "claims": [
+    {
+     "claim": "The fresh getter mixes method checks, status-code rules and response header access in one function, the most complex in the file.",
+     "file": "lib/request.js",
+     "start": 474,
+     "end": 482,
+     "quote": "if ((status >= 200 && status < 300) || 304 === status) {",
+     "verified": true
+    },
+    {
+     "claim": "The request getter depends on the response object to compute its value, coupling req to res.",
+     "file": "lib/request.js",
+     "start": 471,
+     "end": 481,
+     "quote": "'etag': res.get('ETag'),",
+     "verified": true
+    },
+    {
+     "claim": "req.header combines argument validation with special-case header aliasing logic.",
+     "file": "lib/request.js",
+     "start": 65,
+     "end": 79,
+     "quote": "throw new TypeError('name must be a string to req.get');",
+     "verified": true
+    },
+    {
+     "claim": "Header name aliasing is hard-coded in a switch inside the accessor.",
+     "file": "lib/request.js",
+     "start": 75,
+     "end": 81,
+     "quote": "case 'referrer':",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "lib/request.js",
+     "start": 64,
+     "end": 83
+    },
+    {
+     "file": "lib/request.js",
+     "start": 469,
+     "end": 486
+    }
+   ]
+  }
+ },
+ {
+  "id": "463beb8535",
+  "rank": 3,
+  "category": "hotspot",
+  "title": "lib/application.js changed in 3 commits (0 bug fixes) and has 40 decision points",
+  "pain": 2.36,
+  "commits": 3,
+  "modules": [
+   "javascript/application"
+  ],
+  "edges": [],
+  "files": [
+   "lib/application.js"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "lib/application.js",
+    "commits": 3,
+    "severity": 0.786
+   }
+  ],
+  "findings": [
+   {
+    "id": "e94e81ad8d",
+    "kind": "hotspot",
+    "title": "lib/application.js changed in 3 commits (0 bug fixes) and has 40 decision points",
+    "severity": 0.786,
+    "facts": {
+     "commits": 3,
+     "bugfix_commits": 0,
+     "ai_commits": 0,
+     "authors": 3,
+     "top_author_share": 0.333,
+     "loc": 262,
+     "decision_points": 40,
+     "max_ccn": 10,
+     "commit_percentile": 0.6429,
+     "complexity_percentile": 0.7857
+    },
+    "evidence": [
+     {
+      "file": "lib/application.js",
+      "start": 522,
+      "end": 575,
+      "note": "render: cyclomatic complexity 10",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/application.js#L522-L575"
+     },
+     {
+      "file": "lib/application.js",
+      "start": 190,
+      "end": 244,
+      "note": "use: cyclomatic complexity 6",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/application.js#L190-L244"
+     },
+     {
+      "file": "lib/application.js",
+      "start": 351,
+      "end": 383,
+      "note": "set: cyclomatic complexity 5",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/application.js#L351-L383"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "lib/application.js is a moderate hotspot (3 commits, 40 decision points, 262 LOC) with app.render at complexity 10 and app.use at 6; churn is low and there are no bug fixes, so this is not urgent. The complexity comes from app.render mixing argument normalization, option merging, view-cache lookup/priming, view resolution and error-message formatting, while app.use mixes argument disambiguation with sub-app mounting logic.",
+   "responsibilities": [
+    "orchestration",
+    "presentation",
+    "state management",
+    "validation"
+   ],
+   "root_cause": "The application object acts as a facade that inlines view lookup/caching and sub-app mounting directly in its public methods instead of delegating to dedicated helpers.",
+   "suggestion": "Extract the view lookup-and-cache block of app.render (lines 549-571, including the 'Failed to lookup view' message construction) into a private helper such as lookupView(app, name, renderOptions) returning a view or error, leaving render to normalize args and call tryRender.",
+   "claims": [
+    {
+     "claim": "render manages the view cache inline, both reading and priming it.",
+     "file": "lib/application.js",
+     "start": 543,
+     "end": 570,
+     "quote": "cache[name] = view;",
+     "verified": true
+    },
+    {
+     "claim": "render builds a detailed lookup-failure error message inline, adding branching unrelated to rendering.",
+     "file": "lib/application.js",
+     "start": 558,
+     "end": 564,
+     "quote": "var dirs = Array.isArray(view.root) && view.root.length > 1",
+     "verified": true
+    },
+    {
+     "claim": "use disambiguates whether the first argument is a path by unwrapping nested arrays.",
+     "file": "lib/application.js",
+     "start": 196,
+     "end": 207,
+     "quote": "while (Array.isArray(arg) && arg.length !== 0) {",
+     "verified": true
+    },
+    {
+     "claim": "use also handles mounting sub-apps, restoring req/res prototypes and emitting a mount event.",
+     "file": "lib/application.js",
+     "start": 230,
+     "end": 240,
+     "quote": "fn.emit('mount', this);",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "lib/application.js",
+     "start": 190,
+     "end": 244
+    },
+    {
+     "file": "lib/application.js",
+     "start": 522,
+     "end": 575
+    }
+   ]
+  }
+ },
+ {
+  "id": "b5945d6a8a",
+  "rank": 4,
+  "category": "hotspot",
+  "title": "lib/utils.js changed in 2 commits (0 bug fixes) and has 26 decision points",
+  "pain": 1.0,
+  "commits": 2,
+  "modules": [
+   "javascript/utils"
+  ],
+  "edges": [],
+  "files": [
+   "lib/utils.js"
+  ],
+  "file_count": 1,
+  "pain_breakdown": [
+   {
+    "file": "lib/utils.js",
+    "commits": 2,
+    "severity": 0.5
+   }
+  ],
+  "findings": [
+   {
+    "id": "10d651991b",
+    "kind": "hotspot",
+    "title": "lib/utils.js changed in 2 commits (0 bug fixes) and has 26 decision points",
+    "severity": 0.5,
+    "facts": {
+     "commits": 2,
+     "bugfix_commits": 0,
+     "ai_commits": 0,
+     "authors": 2,
+     "top_author_share": 0.5,
+     "loc": 120,
+     "decision_points": 26,
+     "max_ccn": 7,
+     "commit_percentile": 0.5,
+     "complexity_percentile": 0.5
+    },
+    "evidence": [
+     {
+      "file": "lib/utils.js",
+      "start": 89,
+      "end": 120,
+      "note": "acceptParams: cyclomatic complexity 7",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/utils.js#L89-L120"
+     },
+     {
+      "file": "lib/utils.js",
+      "start": 130,
+      "end": 152,
+      "note": "<anonymous>: cyclomatic complexity 6",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/utils.js#L130-L152"
+     },
+     {
+      "file": "lib/utils.js",
+      "start": 162,
+      "end": 184,
+      "note": "compileQueryParser: cyclomatic complexity 6",
+      "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/utils.js#L162-L184"
+     }
+    ]
+   }
+  ],
+  "judgment": {
+   "assessment": "lib/utils.js is a low-pain hotspot (2 commits, 0 bug fixes, 120 LOC, 26 decision points, max CCN 7) that groups unrelated helpers: Accept-header parameter parsing (acceptParams), ETag setting compilation (compileETag), query parser compilation, charset setting and ETag generation. The individual functions are small and readable, so there is no urgent defect risk. The main cost is that a grab-bag utils module mixes HTTP header parsing with app-setting compilation, which is not worth fixing now beyond a cheap split.",
+   "responsibilities": [
+    "computation",
+    "configuration",
+    "mapping"
+   ],
+   "root_cause": "lib/utils.js is a catch-all module, so header-parsing logic and setting-value-to-function compilers accumulate in one file without a cohesive owner.",
+   "suggestion": "Move the setting compilers (compileETag, compileQueryParser, and the similar compile function at L194-214) into a dedicated lib/settings.js (or similar) module. Leave the header and ETag computation helpers (acceptParams, setCharset, createETagGenerator) in utils.",
+   "claims": [
+    {
+     "claim": "acceptParams hand-parses Accept-style header parameters with a loop and several branches, which accounts for the file's highest complexity (7).",
+     "file": "lib/utils.js",
+     "start": 95,
+     "end": 114,
+     "quote": "if (key === 'q') {",
+     "verified": true
+    },
+    {
+     "claim": "compileETag maps a configuration setting value to an ETag generator function, which is a configuration concern unrelated to header parsing.",
+     "file": "lib/utils.js",
+     "start": 137,
+     "end": 148,
+     "quote": "throw new TypeError('unknown value for etag function: ' + val);",
+     "verified": true
+    },
+    {
+     "claim": "compileETag returns user-supplied functions unchanged, so its branching exists only to normalize settings.",
+     "file": "lib/utils.js",
+     "start": 133,
+     "end": 135,
+     "quote": "if (typeof val === 'function') {",
+     "verified": true
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "excerpts": [
+    {
+     "file": "lib/utils.js",
+     "start": 89,
+     "end": 120
+    },
+    {
+     "file": "lib/utils.js",
+     "start": 130,
+     "end": 152
+    }
+   ]
+  }
+ }
+]

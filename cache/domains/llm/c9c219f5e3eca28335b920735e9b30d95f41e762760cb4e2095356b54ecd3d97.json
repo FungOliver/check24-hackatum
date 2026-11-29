@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 59,
+    "comment": "Line 59 couples this Framework/Api controller to the concrete System class SystemConfigService, against the layering. Move this config read out, or inject a published interface."
+   }
+  ]
+ }
+}

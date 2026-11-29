@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "frontend-internal and frontend-plugin-api import each other through their public index files",
+  "explanation": "Both modules use only the public index file of the other module. The frontend-internal module wraps the public ref types of frontend-plugin-api, so the two-way coupling follows the design.",
+  "suggested_fix": "Keep the imports as they are; optionally move shared types out of the index of frontend-plugin-api to remove the cycle."
+ }
+}

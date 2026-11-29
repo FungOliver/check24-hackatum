@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 42,
+    "comment": "Constructor injects the localvc GitService into programming. Define a Git operations interface in programming and inject that instead."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 56,
+    "comment": "Wraps the entity URI in the localvc type LocalVCRepositoryUri. Use VcsRepositoryUri from programming and remove this wrapper."
+   }
+  ]
+ }
+}

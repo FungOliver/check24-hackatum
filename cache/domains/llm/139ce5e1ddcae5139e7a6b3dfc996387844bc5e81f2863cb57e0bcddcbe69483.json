@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 284,
+    "comment": "The shared utils use Form CSS as a default value. This couples shared code to a node. Move cssVariables to a neutral shared folder and update the import."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 13,
+    "comment": "The shared utils import a constant from the Form.node class file. This couples shared code to a node. Move formFieldsProperties to a separate file and update the import."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 20,
+    "comment": "The shared utils import form helpers from a node folder. This couples shared code to a node. Move the shared form helpers to a neutral folder."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 12,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 13,
+    "comment": ""
+   }
+  ]
+ }
+}

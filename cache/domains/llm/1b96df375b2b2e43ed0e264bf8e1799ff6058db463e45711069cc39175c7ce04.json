@@ -1,0 +1,85 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+    "line": 88,
+    "quote": "new ManyToManyAssociationField('users', UserDefinition::class, AclUserRoleDefinition::class, 'acl_role_id', 'user_id'),",
+    "shows": "The ACL role entity defines a many-to-many link to users, so it must know UserDefinition."
+   },
+   {
+    "file": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+    "line": 90,
+    "quote": "new ManyToManyAssociationField('integrations', IntegrationDefinition::class, IntegrationRoleDefinition::class, 'acl_role_id', 'integration_id'),",
+    "shows": "The same entity links to integrations, which is an entity relation and not a layering error."
+   },
+   {
+    "file": "src/Core/Framework/Api/Controller/SalesChannelProxyController.php",
+    "line": 403,
+    "quote": "new SalesChannelContextServiceParameters(",
+    "shows": "The admin proxy controller builds sales channel contexts, so it needs these System classes."
+   },
+   {
+    "file": "src/Core/Framework/Api/Response/Type/Api/JsonType.php",
+    "line": 85,
+    "quote": "$fields = new ResponseFields(",
+    "shows": "The API response type creates ResponseFields, a class that sits in System but serves API encoding."
+   }
+  ],
+  "reason": "The code shows real entity relations and a proxy controller, not layering errors. The claimed fix (published interfaces) does not fit, because these are entity definitions and concrete services.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Framework/Api and System depend on each other mostly by design",
+  "explanation": "Most imports from Framework/Api to System are inherent. ACL entities link to users and integrations, and the proxy controller needs sales channel context. One small smell remains: the response encoder classes sit in System.",
+  "suggested_fix": "Keep the ACL and controller imports; optionally move StructEncoder and ResponseFields from System/SalesChannel/Api into Framework/Api.",
+  "analysis": {
+   "summary": "Framework/Api imports System 32 times, and System imports Framework/Api 44 times. Most Framework/Api imports are entity links (ACL roles to users and integrations) and the sales channel proxy controller. These are inherent. The one weak spot is that StructEncoder and ResponseFields live in System but serve API response encoding.",
+   "expected_direction": "System depends on Framework/Api (44 imports, the larger direction). Framework/Api should know little about System, except for entity relations that need both sides.",
+   "targets": [
+    {
+     "target": "UserDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "AclRoleDefinition and AclUserRoleDefinition use it in ManyToMany and FkField definitions. The ACL tables link roles to users.",
+     "change": "Keep it."
+    },
+    {
+     "target": "SalesChannelContextService",
+     "assessment": "inherent_to_design",
+     "reason": "SalesChannelProxyController uses it to create and switch sales channel contexts for the admin proxy.",
+     "change": "Keep it."
+    },
+    {
+     "target": "ResponseFields",
+     "assessment": "needs_refactoring",
+     "reason": "JsonApiType and JsonType create it to encode API responses. This is API logic placed in System.",
+     "change": "Move ResponseFields into Framework/Api."
+    },
+    {
+     "target": "StructEncoder",
+     "assessment": "needs_refactoring",
+     "reason": "JsonApiType and JsonType take it as a constructor argument for encoding. It is an API encoder in System.",
+     "change": "Move StructEncoder into Framework/Api, or put an interface in Framework/Api."
+    },
+    {
+     "target": "SalesChannelDefinitionInterface",
+     "assessment": "easy_to_move",
+     "reason": "Six API generator files import it, and it is already published API. Most uses show only the import.",
+     "change": "Keep it; it is a stable interface."
+    }
+   ],
+   "start_with": "src/Core/Framework/Api/Response/Type/Api/JsonType.php",
+   "steps": [
+    "Check who else uses StructEncoder and ResponseFields in System.",
+    "Decide if the encoder belongs to Framework/Api.",
+    "Move ResponseFields to Framework/Api if the check allows it.",
+    "Move StructEncoder or add an interface in Framework/Api.",
+    "Update JsonType and JsonApiType to use the new location.",
+    "Keep the ACL entity and proxy controller imports unchanged."
+   ],
+   "done_when": "JsonType and JsonApiType no longer import classes from System\\SalesChannel\\Api.",
+   "worth_it": "The API encoding code becomes easier to find for developers. The change is small and the risk is low.",
+   "caveats": "The facts do not show whether other bundles depend on the current class locations. Moving them may break extensions. The unused imports in UserController (UserCollection, UserAccessKeyCollection) may only be for docblocks."
+  }
+ }
+}

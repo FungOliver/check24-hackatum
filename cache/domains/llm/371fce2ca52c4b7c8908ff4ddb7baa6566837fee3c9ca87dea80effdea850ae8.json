@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 23,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 16,
+    "comment": "Line 16 injects the concrete SourceResolver from Framework/App into a System service. Replace it with a System interface that App implements."
+   }
+  ]
+ }
+}

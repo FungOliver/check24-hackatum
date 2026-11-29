@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "ProductCartDataContextHashEvent sits in Content/Product but depends only on Checkout",
+  "explanation": "ProductCartDataContextHashEvent imports Cart, CartBehavior and CartDataCollection from Checkout. Checkout does not import anything from Content/Product. The file works with cart data, so it seems to be in the wrong module.",
+  "suggested_fix": "Move ProductCartDataContextHashEvent from Content/Product to the Checkout module, near the Cart classes it uses."
+ }
+}

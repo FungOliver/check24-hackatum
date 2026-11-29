@@ -1,0 +1,69 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/nodes-base/eslint.config.mjs",
+    "line": 106,
+    "quote": "// This config fragment lives under nodes/ so it sits next to the code it",
+    "shows": "The comment states that the placement next to the governed code is on purpose."
+   },
+   {
+    "file": "packages/nodes-base/eslint.config.mjs",
+    "line": 5,
+    "quote": "import { databricksUserAgentRestriction } from './nodes/Databricks/eslint-user-agent-restriction.mjs';",
+    "shows": "The root config imports the fragment from the Databricks folder it governs."
+   },
+   {
+    "file": "packages/nodes-base/eslint.config.mjs",
+    "line": 6,
+    "quote": "import { kafkaImportRestrictions } from './nodes/Kafka/eslint-import-restrictions.mjs';",
+    "shows": "The root config imports the Kafka fragment from the Kafka folder."
+   },
+   {
+    "file": "packages/nodes-base/eslint.oxlint-residual.config.mjs",
+    "line": 6,
+    "quote": "import { resolvablesRestriction } from './utils/eslint-resolvables-restriction.mjs';",
+    "shows": "The second config imports the same fragments, so both configs share them."
+   }
+  ],
+  "reason": "A comment in eslint.config.mjs says the fragments live under nodes/ so they sit next to the code they govern. The root lint config must import them.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "ESLint rule files sit next to the code they govern",
+  "explanation": "Two ESLint config files import three small rule fragments. Each fragment sits in the folder it restricts. The code states this on purpose. The imports run from the package root to its sub-folders, which is the normal direction.",
+  "suggested_fix": "Keep the three rule files in their folders; do not move them to a shared lint folder.",
+  "analysis": {
+   "summary": "Two ESLint config files at the nodes-base root import three rule fragments. These sit in nodes/Databricks, nodes/Kafka and utils. The imports go from the root config to sub-folders. This is the normal direction. Each fragment restricts code in its own folder.",
+   "expected_direction": "The root lint config imports fragments from the folders they govern. This is the intended direction, so no change is needed.",
+   "targets": [
+    {
+     "target": "eslint-user-agent-restriction",
+     "assessment": "inherent_to_design",
+     "reason": "It restricts the Databricks node code and sits in that folder on purpose, as the comment in eslint.config.mjs says.",
+     "change": "Keep it in nodes/Databricks."
+    },
+    {
+     "target": "eslint-import-restrictions",
+     "assessment": "inherent_to_design",
+     "reason": "It limits imports in the Kafka node and sits next to that code.",
+     "change": "Keep it in nodes/Kafka."
+    },
+    {
+     "target": "eslint-resolvables-restriction",
+     "assessment": "inherent_to_design",
+     "reason": "It governs the shared utils code and sits in utils.",
+     "change": "Keep it in utils."
+    }
+   ],
+   "start_with": "packages/nodes-base/eslint.config.mjs",
+   "steps": [
+    "Keep the three rule files in their current folders.",
+    "Keep the global ignore entries for the three files in both config files."
+   ],
+   "done_when": "No change is needed; the rule files stay next to the code they govern.",
+   "worth_it": "A move would split each rule from its code and would make the owners of the node folders edit a distant folder.",
+   "caveats": "The two config files list the same three imports. A small shared helper could remove this duplication, but this is a separate and minor matter."
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 86,
+    "comment": "Line 86 uses AcrUtils from protocol, against the layering. Move the ACR helpers to a neutral package."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 83,
+    "comment": "Line 83 uses SamlProtocol to compare a protocol name. Replace it with a neutral protocol-name constant."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 40,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 41,
+    "comment": ""
+   }
+  ]
+ }
+}

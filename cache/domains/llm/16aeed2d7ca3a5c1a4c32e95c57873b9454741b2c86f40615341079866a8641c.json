@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "The devcontainer start script uses shared helper scripts",
+  "explanation": "The file post-start.mjs in .devcontainer imports agent-harness and codespace-env from scripts. The scripts module does not import from .devcontainer. A start hook that calls shared helpers is normal.",
+  "suggested_fix": "Keep post-start.mjs in .devcontainer; no change is necessary for agent-harness or codespace-env."
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/core/exception/ServiceUnavailableAlertException.java",
+    "line": 7,
+    "quote": "public class ServiceUnavailableAlertException extends HttpStatusException {",
+    "shows": "The class is a generic HTTP status exception in core, with no Hyperion-specific logic."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/core/exception/ServiceUnavailableAlertException.java",
+    "line": 14,
+    "quote": "super(type, defaultMessage, HttpStatus.SERVICE_UNAVAILABLE, entityName, errorKey, getAlertParameters(entityName, errorKey, skipAlert));",
+    "shows": "It only maps a message, entity name and error key to HTTP 503."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/hyperion/service/exercisegeneration/orchestration/GenerationAdmissionService.java",
+    "line": 155,
+    "quote": "throw new ServiceUnavailableAlertException(\"No compatible Hyperion worker currently has a free generation slot.\", ENTITY_NAME, \"generationCapacityUnavailable\");",
+    "shows": "Hyperion passes its own message and key to the generic exception."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/hyperion/service/HyperionFaqRewriteService.java",
+    "line": 114,
+    "quote": "throw new InternalServerErrorAlertException(\"Failed to process FAQ rewrite: \" + e.getMessage(), \"FAQ\", \"faqRewriteFailed\");",
+    "shows": "Hyperion uses the generic error exception with its own text and key."
+   }
+  ],
+  "reason": "The two classes are generic HTTP error types in core. Hyperion supplies its own message and key. Core has no import from hyperion, so the direction is the normal one.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Hyperion uses shared HTTP exception classes from core",
+  "explanation": "Hyperion services throw two generic HTTP error exceptions that core defines. Core does not import from hyperion. The direction is the normal one, and the classes have no Hyperion logic.",
+  "suggested_fix": "Make no change; keep InternalServerErrorAlertException and ServiceUnavailableAlertException in core.",
+  "analysis": {
+   "summary": "Twelve Hyperion files import two exception classes from core: InternalServerErrorAlertException and ServiceUnavailableAlertException. Both are generic HTTP error types. Core has no import from hyperion. The coupling goes in the normal direction: a feature module uses shared core error types.",
+   "expected_direction": "Hyperion depends on core. Core provides shared exception types, and feature modules throw them with their own message and error key.",
+   "targets": [
+    {
+     "target": "InternalServerErrorAlertException",
+     "assessment": "inherent_to_design",
+     "reason": "Hyperion services throw it with their own message, entity name and error key, for example in HyperionFaqRewriteService.",
+     "change": "Keep it in core because many modules share it."
+    },
+    {
+     "target": "ServiceUnavailableAlertException",
+     "assessment": "inherent_to_design",
+     "reason": "It only maps a message, entity name and error key to HTTP 503. Hyperion supplies all domain text itself.",
+     "change": "Keep it in core because it has no Hyperion logic."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/core/exception/ServiceUnavailableAlertException.java",
+   "steps": [
+    "Make no code change.",
+    "Keep both exception classes in the core exception package.",
+    "Let new Hyperion services reuse these classes for HTTP errors."
+   ],
+   "done_when": "No change is necessary; core still has no import from hyperion.",
+   "worth_it": "A move would add duplicate exception types and no benefit for developers.",
+   "caveats": "The facts show only two imported classes. The 'misplaced' label is not a real problem, because the files only use shared core types."
+  }
+ }
+}

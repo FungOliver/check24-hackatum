@@ -1,0 +1,136 @@
+{
+ "repo": "keycloak",
+ "url": "https://github.com/keycloak/keycloak",
+ "sha": "94ec569eb1fb59aa79f5a2dbd5d55621c9436717",
+ "commit_date": "2026-11-27",
+ "window": {
+  "since": "2025-11-27",
+  "until": "2026-11-27",
+  "months": 12
+ },
+ "generator": "codejudge 0.1.0",
+ "counts": {
+  "files": 6221,
+  "loc": 518823,
+  "modules": 69,
+  "file_edges": 39340,
+  "module_edges": 331,
+  "commits": 3165,
+  "skipped_bulk_commits": 41,
+  "skipped_bot_commits": 74,
+  "bugfix_commits": 597,
+  "ai_marked_commits": 182,
+  "findings": 141,
+  "issues": 115
+ },
+ "architecture": {
+  "java": {
+   "modules": 45,
+   "module_dependencies": 180,
+   "largest_cycle": 0,
+   "largest_cycle_modules": [],
+   "mutual_pairs": 0,
+   "foundation": [
+    "java/common"
+   ]
+  },
+  "typescript": {
+   "modules": 24,
+   "module_dependencies": 151,
+   "largest_cycle": 19,
+   "largest_cycle_modules": [
+    "typescript/apps/admin-ui/(files)",
+    "typescript/apps/admin-ui/authentication",
+    "typescript/apps/admin-ui/client-scopes",
+    "typescript/apps/admin-ui/clients",
+    "typescript/apps/admin-ui/components",
+    "typescript/apps/admin-ui/context",
+    "typescript/apps/admin-ui/dashboard",
+    "typescript/apps/admin-ui/events",
+    "typescript/apps/admin-ui/groups",
+    "typescript/apps/admin-ui/identity-providers",
+    "typescript/apps/admin-ui/organizations",
+    "typescript/apps/admin-ui/page",
+    "typescript/apps/admin-ui/permissions-configuration",
+    "typescript/apps/admin-ui/realm",
+    "typescript/apps/admin-ui/root",
+    "typescript/apps/admin-ui/sessions",
+    "typescript/apps/admin-ui/user",
+    "typescript/apps/admin-ui/utils",
+    "typescript/apps/admin-ui/workflows"
+   ],
+   "mutual_pairs": 41,
+   "foundation": [
+    "typescript/apps/admin-ui/(files)",
+    "typescript/apps/admin-ui/context",
+    "typescript/libs/keycloak-admin-client"
+   ]
+  }
+ },
+ "detected": {
+  "excluded": {
+   "dir:tests": 1297,
+   "dir:test": 1123,
+   "dir:testsuite": 1106,
+   "generated header": 38,
+   "dir:docs": 24,
+   "test": 23,
+   "dir:spec": 22,
+   "dir:resources": 13,
+   "dir:locale": 10,
+   "tooling": 7,
+   "declaration": 5,
+   "dir:scripts": 4,
+   "dir:__tests__": 3,
+   "dir:i18n": 2,
+   "dir:.github": 1
+  },
+  "languages": {
+   "java": {
+    "files": 5381,
+    "loc": 426673
+   },
+   "javascript": {
+    "files": 2,
+    "loc": 176
+   },
+   "typescript": {
+    "files": 838,
+    "loc": 91974
+   }
+  },
+  "modules": "auto",
+  "sides": {
+   "java": {
+    "languages": [
+     "java"
+    ],
+    "files": 5381,
+    "loc": 426673,
+    "trunk": "(repo root)",
+    "modules": 45
+   },
+   "typescript": {
+    "languages": [
+     "javascript",
+     "typescript"
+    ],
+    "files": 840,
+    "loc": 92150,
+    "trunk": "js",
+    "modules": 24
+   }
+  },
+  "layers": {}
+ },
+ "llm": {
+  "model": "claude-opus-5-5",
+  "calls": 12,
+  "input_tokens": 56032,
+  "output_tokens": 13496,
+  "cost_usd": 0.5598,
+  "refusals": 0,
+  "claims_total": 40,
+  "claims_verified": 39
+ }
+}

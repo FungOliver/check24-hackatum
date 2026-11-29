@@ -1,0 +1,72 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "classes/shop/Shop.php",
+    "line": 489,
+    "quote": "$themeManagerBuilder = new ThemeManagerBuilder(Context::getContext(), Db::getInstance());",
+    "shows": "Shop builds the Addon theme manager itself, with its own Context and Db."
+   },
+   {
+    "file": "classes/shop/Shop.php",
+    "line": 492,
+    "quote": "$this->theme_name = Theme::getDefaultTheme();",
+    "shows": "Shop calls a static method of the Addon Theme class."
+   },
+   {
+    "file": "classes/Language.php",
+    "line": 202,
+    "quote": "$themes = (new ThemeManagerBuilder(Context::getContext(), Db::getInstance()))",
+    "shows": "Language uses the theme repository only to rename language files in each theme."
+   },
+   {
+    "file": "classes/PaymentModule.php",
+    "line": 1022,
+    "quote": "$moduleManager = ModuleManagerBuilder::getInstance()->build();",
+    "shows": "PaymentModule gets the module manager by a static call."
+   }
+  ],
+  "reason": "The code shows legacy entities create ThemeManagerBuilder and call ModuleManagerBuilder::getInstance(). This is legacy service lookup, not domain logic. The claim is mostly right, but it wrongly says the classes need these builders by design.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Legacy classes call Addon builders; a mutual dependency remains",
+  "explanation": "Addon imports classes 14 times, the expected direction. The 6 back imports are in legacy classes that build theme and module managers directly. This is normal for the legacy code, but it makes a two-way link. The claim fits partly.",
+  "suggested_fix": "Keep the imports; later, hide ThemeManagerBuilder and ModuleManagerBuilder behind a small factory used by Shop, Language and PaymentModule.",
+  "analysis": {
+   "summary": "Legacy classes (Shop, Language, LocalizationPack, PaymentModule) import Core Addon builders and Theme. The Addon classes import many legacy classes (Shop, Context, Employee, Db). So the two modules depend on each other. The main direction (Addon to classes) is expected. The back direction is 6 imports of direct builder calls.",
+   "expected_direction": "Addon code may use the legacy classes, as they are the base entities. Legacy classes should not build Addon managers themselves; a thin service or factory should do it.",
+   "targets": [
+    {
+     "target": "ThemeManagerBuilder",
+     "assessment": "needs_refactoring",
+     "reason": "Shop and Language create it with Context and Db. It also imports Shop, so Shop and the builder depend on each other.",
+     "change": "Move theme loading out of Shop::setTheme and Language into a service that the callers inject."
+    },
+    {
+     "target": "Theme",
+     "assessment": "easy_to_move",
+     "reason": "Language uses it only in a docblock. Shop uses it for a static call to getDefaultTheme and in a docblock.",
+     "change": "Remove the Theme import from Language; in Shop, move the default theme name to the theme repository."
+    },
+    {
+     "target": "ModuleManagerBuilder",
+     "assessment": "inherent_to_design",
+     "reason": "LocalizationPack and PaymentModule call getInstance() to reach the module manager. This is the usual legacy service access.",
+     "change": "Keep it for now; later, wrap it in one factory."
+    }
+   ],
+   "start_with": "classes/shop/Shop.php",
+   "steps": [
+    "Change Shop::setTheme to take the theme repository from a service.",
+    "Remove the Theme import from Language and keep only the docblock type.",
+    "Move the theme file rename code in Language to a theme service.",
+    "Add a factory for module manager access in LocalizationPack and PaymentModule.",
+    "Run the shop and language tests."
+   ],
+   "done_when": "Shop.php and Language.php no longer import ThemeManagerBuilder or Theme from Core\\Addon.",
+   "worth_it": "The change breaks the two-way link between legacy entities and Addon. This helps developers who test or change themes. The gain is small.",
+   "caveats": "Only the 6 listed imports were checked. PaymentModule and LocalizationPack were not read in full. The legacy code may depend on static access on purpose."
+  }
+ }
+}

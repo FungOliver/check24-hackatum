@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 12,
+    "comment": "Line 12 puts the quiz batch type into the generic exercise interface. Remove this method from IExerciseLifecycle. Move the quiz batch date logic into the quiz module."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 12,
+    "comment": "Line 12 puts the quiz exercise type into the generic exercise interface. Remove this method from IExerciseLifecycle. Add a generic hook in the exercise module instead."
+   }
+  ]
+ }
+}

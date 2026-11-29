@@ -1,0 +1,75 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Api/ApiDefinition/Generator/EntitySchemaGenerator.php",
+    "line": 61,
+    "quote": "class EntitySchemaGenerator implements ApiDefinitionGeneratorInterface",
+    "shows": "The class is an API definition generator, so it belongs in the Api module."
+   },
+   {
+    "file": "src/Core/Framework/Api/ApiDefinition/Generator/EntitySchemaGenerator.php",
+    "line": 102,
+    "quote": "private function getEntitySchema(EntityDefinition $definition): array",
+    "shows": "It reads EntityDefinition as input and only produces an array schema."
+   },
+   {
+    "file": "src/Core/Framework/Api/ApiDefinition/Generator/EntitySchemaGenerator.php",
+    "line": 114,
+    "quote": "'write-protected' => $definition->getProtections()->get(WriteProtection::class) !== null,",
+    "shows": "It uses protection classes only to describe the entity in the schema."
+   },
+   {
+    "file": "src/Core/Framework/Api/ApiDefinition/Generator/EntitySchemaGenerator.php",
+    "line": 170,
+    "quote": "case $field instanceof FkField:",
+    "shows": "Many imports come from one switch that maps each field type to a schema type."
+   }
+  ],
+  "reason": "The class is an API schema generator that implements ApiDefinitionGeneratorInterface and maps each DAL field type to a schema type. The imports are one-way and inherent to this task.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "EntitySchemaGenerator reads DataAbstractionLayer types, as expected",
+  "explanation": "EntitySchemaGenerator builds an API schema from entity definitions and field types. It must know these classes. Nothing in DataAbstractionLayer imports Api, so the layering is correct.",
+  "suggested_fix": "Keep EntitySchemaGenerator in Framework/Api; make no change.",
+  "analysis": {
+   "summary": "EntitySchemaGenerator in Framework/Api builds a schema description from DataAbstractionLayer entity definitions. It imports about 43 DAL classes, mostly field types, because it maps each field type to a schema type. The imports go only from Api to DataAbstractionLayer. This is the expected direction.",
+   "expected_direction": "Api depends on DataAbstractionLayer. The DAL defines entities and fields. The Api layer shows them to clients. The reverse direction does not exist (0 imports).",
+   "targets": [
+    {
+     "target": "EntityDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "The generator takes EntityDefinition as input in getEntitySchema and parseField to read fields and protections.",
+     "change": "Keep it, because the generator must read entity definitions."
+    },
+    {
+     "target": "Field",
+     "assessment": "inherent_to_design",
+     "reason": "The generator uses instanceof checks on each concrete field class to choose the schema type.",
+     "change": "Keep it, because the type mapping needs the field classes."
+    },
+    {
+     "target": "EntityDefinitionQueryHelper",
+     "assessment": "easy_to_move",
+     "reason": "It is used once, for getTranslatedField, in the TranslatedField case. This is a small Dbal helper dependency.",
+     "change": "Keep it; optionally read the translated field through EntityDefinition if a method exists."
+    },
+    {
+     "target": "Flag",
+     "assessment": "easy_to_move",
+     "reason": "The import is not used in code, only in a phpstan type comment.",
+     "change": "Keep it, because the phpstan type comment needs it."
+    }
+   ],
+   "start_with": "src/Core/Framework/Api/ApiDefinition/Generator/EntitySchemaGenerator.php",
+   "steps": [
+    "Make no structural change to EntitySchemaGenerator.",
+    "Optionally check whether EntityDefinitionQueryHelper::getTranslatedField can be replaced by a method on EntityDefinition."
+   ],
+   "done_when": "No change is needed. The imports stay one-way from Framework/Api to Framework/DataAbstractionLayer.",
+   "worth_it": "A move would not help. The class belongs with the other API generators, and the DAL stays free of API code.",
+   "caveats": "The file also imports DynamicEntityDefinition from System/CustomEntity. This is a separate coupling that the facts do not cover."
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "MailDataSimulator depends almost only on the DataAbstractionLayer",
+  "explanation": "MailDataSimulator.php in Content/MailTemplate makes 64 imports from Framework/DataAbstractionLayer and none go the other way. The file works with entity and field internals, so it may belong in the framework layer.",
+  "suggested_fix": "Move MailDataSimulator to Framework/DataAbstractionLayer, or reduce its use of field classes through a smaller interface."
+ }
+}

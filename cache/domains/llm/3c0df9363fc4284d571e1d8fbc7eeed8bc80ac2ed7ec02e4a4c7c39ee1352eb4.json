@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 10,
+    "comment": "This import couples the exercise result service to programming code. Move the generic isResultPreliminary helper to exercise."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 12,
+    "comment": "This import couples the exercise result service to a programming submission subtype. Use the base Submission type instead."
+   }
+  ]
+ }
+}

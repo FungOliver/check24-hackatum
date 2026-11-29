@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 54,
+    "comment": "Line 54 checks the System class SalesChannelContext in the framework layer. Move this type check to a System-side provider."
+   }
+  ]
+ }
+}

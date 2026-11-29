@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "ExecuteWorkflow nodes import internal helpers from utils, the expected direction",
+  "explanation": "The ExecuteWorkflow nodes import helpers from the utils module, which is the expected direction. These helpers are internal and not published API.",
+  "suggested_fix": "Keep GenericFunctions, workflow-backtracking and constants in the utils module; no change is needed."
+ }
+}

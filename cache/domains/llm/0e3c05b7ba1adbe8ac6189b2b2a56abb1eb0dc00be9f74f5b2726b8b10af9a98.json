@@ -1,0 +1,76 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "model/jpa/src/main/java/org/keycloak/connections/jpa/updater/liquibase/lock/LiquibaseDBLockProvider.java",
+    "line": 23,
+    "quote": "import org.keycloak.common.util.Retry;",
+    "shows": "The JPA module uses Retry, so it is not Infinispan-only."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/protocol/oidc/refresh/AbstractRefreshTokenProvider.java",
+    "line": 22,
+    "quote": "import org.keycloak.common.util.Retry;",
+    "shows": "The services module also uses Retry."
+   },
+   {
+    "file": "quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/logging/KeycloakLogFilter.java",
+    "line": 35,
+    "quote": "import org.keycloak.common.util.MultiSiteUtils;",
+    "shows": "The Quarkus runtime uses MultiSiteUtils."
+   },
+   {
+    "file": "model/storage-private/src/main/java/org/keycloak/models/session/PersistentUserSessionAdapter.java",
+    "line": 27,
+    "quote": "import org.keycloak.common.util.MultiSiteUtils;",
+    "shows": "The storage-private module uses MultiSiteUtils."
+   },
+   {
+    "file": "testsuite/integration-arquillian/tests/base/src/main/java/org/keycloak/testsuite/util/TestCleanup.java",
+    "line": 27,
+    "quote": "import org.keycloak.common.util.ConcurrentMultivaluedHashMap;",
+    "shows": "ConcurrentMultivaluedHashMap is used outside the Infinispan module."
+   }
+  ],
+  "reason": "A search shows other modules import the same classes: model/jpa, model/storage-private, services, quarkus and the tests. They are not Infinispan-only.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Shared helpers in common/util are used by many modules",
+  "explanation": "Retry, MultiSiteUtils and ConcurrentMultivaluedHashMap are general helpers. Many modules use them, not only the Infinispan module. The import direction from model/infinispan to common/util is the normal layering.",
+  "suggested_fix": "Keep Retry, MultiSiteUtils and ConcurrentMultivaluedHashMap in common/util.",
+  "analysis": {
+   "summary": "Retry, MultiSiteUtils and ConcurrentMultivaluedHashMap are in common/util. The model/infinispan module imports them often. But other modules import them too: model/jpa, model/storage-private, services, quarkus and the tests. They are shared helpers, not Infinispan code.",
+   "expected_direction": "model/infinispan depends on common/util. This is the correct direction, because common is a low layer that many modules share.",
+   "targets": [
+    {
+     "target": "Retry",
+     "assessment": "inherent_to_design",
+     "reason": "The JPA module (LiquibaseDBLockProvider) and services (AbstractRefreshTokenProvider) also use Retry.",
+     "change": "Keep it in common/util because many modules share it."
+    },
+    {
+     "target": "MultiSiteUtils",
+     "assessment": "inherent_to_design",
+     "reason": "The JPA, storage-private and Quarkus modules also import it to check the multi-site feature.",
+     "change": "Keep it in common/util because many modules share it."
+    },
+    {
+     "target": "ConcurrentMultivaluedHashMap",
+     "assessment": "easy_to_move",
+     "reason": "Mostly the Infinispan module uses it, but the test suite also uses it in TestCleanup. A move gives little gain.",
+     "change": "Keep it in common/util because a move gives little gain."
+    }
+   ],
+   "start_with": "model/infinispan/src/main/java/org/keycloak/cluster/infinispan/InfinispanClusterProvider.java",
+   "steps": [
+    "Keep Retry in common/util.",
+    "Keep MultiSiteUtils in common/util.",
+    "Keep ConcurrentMultivaluedHashMap in common/util."
+   ],
+   "done_when": "No change is needed. The imports from model/infinispan to common/util stay.",
+   "worth_it": "A move would force the other modules to depend on model/infinispan. That would make the layering worse.",
+   "caveats": "Five search hits were not shown. The shown hits already prove that other modules use these classes."
+  }
+ }
+}

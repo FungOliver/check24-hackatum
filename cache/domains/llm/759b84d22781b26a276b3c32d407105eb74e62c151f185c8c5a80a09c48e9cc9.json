@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 46,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 39,
+    "comment": "Line 39 makes System depend on the App source resolver. Hide it behind a small interface in System that App implements."
+   }
+  ]
+ }
+}

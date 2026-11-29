@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Authentication and protocol modules depend on each other in a normal way",
+  "explanation": "Authentication code uses OIDC protocol classes such as OIDCLoginProtocol and RedirectUtils, because login flows end with protocol responses. The protocol module uses authentication more (33 imports against 32). This two-way link is inherent to the design.",
+  "suggested_fix": "No change needed; optionally move shared helpers like AcrUtils and LoAUtil to one neutral place to reduce the cycle."
+ }
+}

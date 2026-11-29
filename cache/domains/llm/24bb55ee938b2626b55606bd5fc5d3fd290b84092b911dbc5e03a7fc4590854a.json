@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "CIBA signing executor sits in protocol but only uses clientpolicy classes",
+  "explanation": "SecureCibaAuthenticationRequestSigningAlgorithmExecutor is in the protocol module. It imports five classes from clientpolicy and nothing imports back. It is a client policy executor, so it is in the wrong module.",
+  "suggested_fix": "Move SecureCibaAuthenticationRequestSigningAlgorithmExecutor to the clientpolicy executor package, next to FapiConstant."
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 4573,
+ "output_tokens": 3624,
+ "cost_usd": 0.002643,
+ "output": {
+  "verdict": "mixed_improving",
+  "headline": "The codebase is mixed but improving: boundary and API metrics improved, while cycle and complexity metrics worsened.",
+  "narrative": "Foundation-to-feature references fell 69% per 100 KLOC, and API-guarded modules rose from 12% to 72%. However, the largest cycle now holds 98.5% of modules, mutual cycles rose 47%, and high-complexity functions doubled. Risky drift impact, 34,663, exceeds healthy impact, 30,376. The back-test is strong, with 80% top-decile precision against 13% baseline, but AI rework evidence rests on only 46 eligible cases.",
+  "top_improvements": [
+   "Modules with a public api/ package rose from 2 to 23 after March 2025.",
+   "Upward references fell from 203.6 to 62.9 per 100 KLOC, a 69.1% drop.",
+   "File coupling per KLOC fell 11.4%, from 78.97 to 69.99."
+  ],
+  "top_risks": [
+   "Modules in largest cycle rose from 91.3% to 98.5%, so cycle concentration worsened.",
+   "Mutual cycles per 10 modules rose 46.8%, from 26.52 to 38.94.",
+   "High-complexity function rate (CCN≥15) rose from 0.39% to 0.85%.",
+   "Public API compliance fell from 100% to 70.0%, so some external references bypass APIs."
+  ],
+  "recommended_actions": [
+   "Break the account ↔ core cycle first, since it has the largest risky impact.",
+   "Route external references through public api/ packages to restore API compliance.",
+   "Review each AI-marked bugfix commit within 30 days after it merges."
+  ]
+ }
+}

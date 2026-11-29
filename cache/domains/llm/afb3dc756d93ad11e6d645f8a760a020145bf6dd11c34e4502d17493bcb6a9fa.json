@@ -1,0 +1,72 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/nodes-base/utils/sendAndWait/utils.ts",
+    "line": 13,
+    "quote": "import { formFieldsProperties } from '../../nodes/Form/Form.node';",
+    "shows": "The shared utils file imports a constant from a node class file."
+   },
+   {
+    "file": "packages/nodes-base/nodes/Form/Form.node.ts",
+    "line": 58,
+    "quote": "export const formFieldsProperties: INodeProperties[] = [",
+    "shows": "The constant is defined inside the Form node file."
+   },
+   {
+    "file": "packages/nodes-base/nodes/Form/Form.node.ts",
+    "line": 20,
+    "quote": "import { limitWaitTimeProperties } from '../../utils/sendAndWait/descriptions';",
+    "shows": "Form.node imports back from the sendAndWait folder, so the modules form a cycle."
+   },
+   {
+    "file": "packages/nodes-base/utils/sendAndWait/utils.ts",
+    "line": 12,
+    "quote": "import { cssVariables } from '../../nodes/Form/cssVariables';",
+    "shows": "A Form CSS constant is also used by the shared utils (line 284)."
+   }
+  ],
+  "reason": "The claim is right that utils depends on Form, but the real problem is mainly the Form.node import. The cssVariables and Form utils imports are plain helpers, and Form uses sendAndWait on purpose.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Send-and-wait utils import the Form node file",
+  "explanation": "One shared file, sendAndWait/utils.ts, imports Form code. Form.node also imports sendAndWait files. The worst import is Form.node, a node class file that holds the shared formFieldsProperties constant. The other two imports are plain helpers.",
+  "suggested_fix": "Move formFieldsProperties from Form.node into a separate Form file, then import it in sendAndWait/utils.ts.",
+  "analysis": {
+   "summary": "sendAndWait/utils.ts builds a form response for send-and-wait nodes. It reuses Form code: formFieldsProperties, cssVariables and form helper functions. Form.node also imports sendAndWait files. This makes a module-level cycle. The Form.node import is the weakest, because it pulls a whole node class file into shared utils.",
+   "expected_direction": "Form nodes import the shared utils. Shared utils should not import a node class file. Shared form pieces should sit in a neutral file.",
+   "targets": [
+    {
+     "target": "Form.node",
+     "assessment": "easy_to_move",
+     "reason": "Only the constant formFieldsProperties is used, and it is a plain INodeProperties list defined in Form.node.ts.",
+     "change": "Move formFieldsProperties to a separate Form file and import it from there."
+    },
+    {
+     "target": "cssVariables",
+     "assessment": "easy_to_move",
+     "reason": "It is a constant used once as a default value at line 284.",
+     "change": "Keep it in Form, or move it to shared utils if other nodes need it."
+    },
+    {
+     "target": "utils",
+     "assessment": "inherent_to_design",
+     "reason": "The form helpers (parseFormFields, prepareFormData and others) are Form logic that the custom form response reuses.",
+     "change": "Keep it, because the reuse is intended and the helper file is not a node class."
+    }
+   ],
+   "start_with": "packages/nodes-base/nodes/Form/Form.node.ts",
+   "steps": [
+    "Create a new file in the Form folder for formFieldsProperties.",
+    "Move formFieldsProperties out of Form.node.ts into this file.",
+    "Import the new file in Form.node.ts and in sendAndWait/utils.ts.",
+    "Remove the Form.node import from sendAndWait/utils.ts.",
+    "Run the build and the existing Form and sendAndWait tests."
+   ],
+   "done_when": "sendAndWait/utils.ts no longer imports Form.node, and the tests pass.",
+   "worth_it": "The cycle between the two modules is smaller, and developers can load the shared utils without loading a node class.",
+   "caveats": "The cssVariables and Form utils imports can stay. The facts do not show how many other files use formFieldsProperties."
+  }
+ }
+}

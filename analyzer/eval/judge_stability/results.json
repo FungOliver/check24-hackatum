@@ -1,0 +1,393 @@
+{
+ "artemis": {
+  "candidates": 24,
+  "same_candidates": true,
+  "committed_match": true,
+  "keep_agree": {
+   "AB": 21,
+   "AC": 22,
+   "BC": 23
+  },
+  "keep_all3": 21,
+  "top5_overlap": {
+   "AB": 4,
+   "AC": 5,
+   "BC": 4
+  },
+  "same_relative_order": {
+   "AB": true,
+   "AC": true,
+   "BC": true
+  },
+  "shown_in_all3": [
+   "back-3",
+   "back-6",
+   "scattered-7",
+   "back-8"
+  ],
+  "shown_union": [
+   "back-3",
+   "back-5",
+   "back-6",
+   "scattered-7",
+   "back-8",
+   "back-9"
+  ],
+  "n_shown": {
+   "A": 5,
+   "B": 5,
+   "C": 5
+  },
+  "verdict_agree": {
+   "AB": [
+    4,
+    4
+   ],
+   "AC": [
+    5,
+    5
+   ],
+   "BC": [
+    4,
+    4
+   ]
+  },
+  "cost": {
+   "A": 2.49,
+   "B": 2.75
+  },
+  "confirm": {
+   "A": 3,
+   "B": 3
+  },
+  "revise": {
+   "A": 9,
+   "B": 8
+  },
+  "discard": {
+   "A": 12,
+   "B": 13
+  },
+  "borderline": [
+   {
+    "id": "back-5",
+    "impact": 340.7,
+    "kept_in": "AC",
+    "titleA": "Course import service reaches into programming internals; other course imports are fine",
+    "reasonA": "The claim is partly right. CourseManagementExerciseDTO is a deliberate union of all five exercise types, so it is fine. The real problem is CourseMaterialImportService, which knows programming details that other exercise types hide behind Optional APIs.",
+    "reasonB": "The course module also unions text, modeling, quiz and file-upload types, so the DTO and entity coupling is general. CourseMaterialImportService uses Api classes for exam and file upload, but not for programming."
+   },
+   {
+    "id": "scattered-10",
+    "impact": 241.0,
+    "kept_in": "A",
+    "titleA": "Text and modeling use assessment code, but assessment imports text back",
+    "reasonA": "The imports from text and modeling are in the expected direction. But the claim of no reverse imports is wrong: assessment and exercise files import text and modeling classes.",
+    "reasonB": "The imports go from specific exercise types to shared modules, as expected. Grading criteria and submissions apply to all exercise types, so exercise and assessment are the right owners."
+   },
+   {
+    "id": "scattered-14",
+    "impact": 86.0,
+    "kept_in": "BC",
+    "titleA": "Delete dialog code in shared-ui is used by exam, exercise and account",
+    "reasonA": "All imports run from feature modules to shared-ui, as the layering expects. The only reverse link is a small shared-ui import of the exercise model plus exam target helpers inside shared-ui.",
+    "reasonB": "The claim says no import goes back from shared-ui to a feature module. The code shows the delete dialog util imports the exercise model and holds exam and exercise group logic."
+   }
+  ],
+  "shown_detail": [
+   {
+    "id": "back-3",
+    "impact": 458.1,
+    "in": "ABC",
+    "title": "Exercise module holds quiz-specific logic and quiz-only method signatures"
+   },
+   {
+    "id": "back-5",
+    "impact": 340.7,
+    "in": "AC",
+    "title": "Course import service uses programming internals; most other imports are fine"
+   },
+   {
+    "id": "back-6",
+    "impact": 337.4,
+    "in": "ABC",
+    "title": "Programming imports localvc classes, but the fix needs more than one interface"
+   },
+   {
+    "id": "scattered-7",
+    "impact": 337.0,
+    "in": "ABC",
+    "title": "Exercise module depends back on programming and course code, forming cycles"
+   },
+   {
+    "id": "back-8",
+    "impact": 315.5,
+    "in": "ABC",
+    "title": "Core holds account-specific endpoints and DTOs that depend on account"
+   },
+   {
+    "id": "back-9",
+    "impact": 286.1,
+    "in": "B",
+    "title": "Assessment code depends on programming services and entities"
+   }
+  ]
+ },
+ "shopware": {
+  "candidates": 19,
+  "same_candidates": true,
+  "committed_match": true,
+  "keep_agree": {
+   "AB": 17,
+   "AC": 18,
+   "BC": 18
+  },
+  "keep_all3": 17,
+  "top5_overlap": {
+   "AB": 3,
+   "AC": 4,
+   "BC": 4
+  },
+  "same_relative_order": {
+   "AB": true,
+   "AC": true,
+   "BC": true
+  },
+  "shown_in_all3": [
+   "back-4",
+   "back-8",
+   "back-9"
+  ],
+  "shown_union": [
+   "back-1",
+   "back-4",
+   "back-5",
+   "back-8",
+   "back-9",
+   "back-12"
+  ],
+  "n_shown": {
+   "A": 5,
+   "B": 4,
+   "C": 5
+  },
+  "verdict_agree": {
+   "AB": [
+    1,
+    3
+   ],
+   "AC": [
+    4,
+    4
+   ],
+   "BC": [
+    2,
+    4
+   ]
+  },
+  "cost": {
+   "A": 1.61,
+   "B": 1.73
+  },
+  "confirm": {
+   "A": 1,
+   "B": 1
+  },
+  "revise": {
+   "A": 5,
+   "B": 3
+  },
+  "discard": {
+   "A": 13,
+   "B": 15
+  },
+  "borderline": [
+   {
+    "id": "back-1",
+    "impact": 387.1,
+    "kept_in": "A",
+    "titleA": "System imports Checkout mostly for entity links and context data",
+    "reasonA": "Most imports are inverse DAL associations and typed fields in SalesChannelContext. The cart persister imports in the Context folder are real cart logic inside System. The claim mixes both groups.",
+    "reasonB": "The code shows that most imports are one-to-many field declarations and typed properties in the context. The claim's fix, to move Checkout parts out of System, is too broad."
+   },
+   {
+    "id": "back-5",
+    "impact": 167.4,
+    "kept_in": "AC",
+    "titleA": "Framework/Api and System: mostly intended, but the response encoder sits in System",
+    "reasonA": "The claim's verdict is mostly right, but the encoder classes are a real misplacement. The ACL, user and proxy imports are inherent to the design.",
+    "reasonB": "Entity definitions and the proxy controller must know System classes. ResponseFields and StructEncoder are the only back imports that are weakly placed, and they also depend on the API layer."
+   }
+  ],
+  "shown_detail": [
+   {
+    "id": "back-1",
+    "impact": 387.1,
+    "in": "A",
+    "title": "System imports Checkout mostly for entity links and context data"
+   },
+   {
+    "id": "back-4",
+    "impact": 174.8,
+    "in": "ABC",
+    "title": "System uses generic XML helpers from Framework/App; other imports are intended"
+   },
+   {
+    "id": "back-5",
+    "impact": 167.4,
+    "in": "AC",
+    "title": "Framework/Api and System cycle: mostly inherent, two encoder classes are movable"
+   },
+   {
+    "id": "back-8",
+    "impact": 128.0,
+    "in": "ABC",
+    "title": "DataAbstractionLayer core code depends on Api classes"
+   },
+   {
+    "id": "back-9",
+    "impact": 124.9,
+    "in": "ABC",
+    "title": "Data layer imports System: language is inherent, other imports are leaks"
+   },
+   {
+    "id": "back-12",
+    "impact": 76.9,
+    "in": "BC",
+    "title": "Data layer depends on Checkout price, tax and exception classes"
+   }
+  ]
+ },
+ "keycloak": {
+  "candidates": 23,
+  "same_candidates": true,
+  "committed_match": true,
+  "keep_agree": {
+   "AB": 21,
+   "AC": 21,
+   "BC": 19
+  },
+  "keep_all3": 19,
+  "top5_overlap": {
+   "AB": 1,
+   "AC": 2,
+   "BC": 1
+  },
+  "same_relative_order": {
+   "AB": true,
+   "AC": true,
+   "BC": true
+  },
+  "shown_in_all3": [
+   "back-10"
+  ],
+  "shown_union": [
+   "misplaced-1",
+   "back-2",
+   "back-3",
+   "misplaced-8",
+   "back-10"
+  ],
+  "n_shown": {
+   "A": 2,
+   "B": 2,
+   "C": 4
+  },
+  "verdict_agree": {
+   "AB": [
+    1,
+    1
+   ],
+   "AC": [
+    2,
+    2
+   ],
+   "BC": [
+    1,
+    1
+   ]
+  },
+  "cost": {
+   "A": 2.08,
+   "B": 2.17
+  },
+  "confirm": {
+   "A": 1,
+   "B": 1
+  },
+  "revise": {
+   "A": 1,
+   "B": 1
+  },
+  "discard": {
+   "A": 21,
+   "B": 21
+  },
+  "borderline": [
+   {
+    "id": "misplaced-1",
+    "impact": 625.5,
+    "kept_in": "C",
+    "titleA": "Protocol-specific classes sit in server-spi-private but only protocol uses them",
+    "reasonA": "Several of the eight classes are used by other code in server-spi-private, and OAuth2GrantType is a published SPI. The one-way import direction is the expected layering.",
+    "reasonB": "The code shows server-spi-private classes use CredentialScopeModel and ImpersonationSessionNote themselves. OAuth2GrantType is a published SPI. The imports run from the upper layer to the lower layer."
+   },
+   {
+    "id": "back-2",
+    "impact": 354.0,
+    "kept_in": "C",
+    "titleA": "Protocol and resources modules import each other in a normal web layering",
+    "reasonA": "Most back imports build URLs or read constants, which is fine. But the session check classes and the identity provider lookup are shared logic placed in the resources package.",
+    "reasonB": "Protocol files use only static helpers (RealmsResource path, AUTHENTICATE_PATH, getIdentityProvider) and session-check classes. Both directions have about the same size, so this is a mutual web-layer dependency, not a wrong layering."
+   },
+   {
+    "id": "back-3",
+    "impact": 346.0,
+    "kept_in": "AC",
+    "titleA": "Generic authentication code depends on OIDC and SAML classes",
+    "reasonA": "The claim is partly right, because client authenticators are OIDC features. But the flow engine, action tokens and AcrStore use OIDC and SAML classes directly. AcrStore and AcrUtils also form a loop.",
+    "reasonB": "The code shows the back imports are mostly constants, config wrappers and URL helpers. The client authenticators are OIDC-specific by nature, so the coupling is normal for this design."
+   },
+   {
+    "id": "misplaced-8",
+    "impact": 187.0,
+    "kept_in": "B",
+    "titleA": "Two client policy files depend almost only on protocol classes",
+    "reasonA": "Many sibling executors and contexts import protocol.oidc classes. The folder holds a plug-in family, so these files belong with it.",
+    "reasonB": "The executor must know OIDC classes, so moving it is wrong. Only TokenResponseContext is out of place, because CIBA and device grants keep their contexts in the protocol module."
+   }
+  ],
+  "shown_detail": [
+   {
+    "id": "misplaced-1",
+    "impact": 625.5,
+    "in": "C",
+    "title": "Some protocol-only classes in server-spi-private could move; others must stay"
+   },
+   {
+    "id": "back-2",
+    "impact": 354.0,
+    "in": "C",
+    "title": "Protocol and resources form a cycle; a few shared helpers sit in the wrong place"
+   },
+   {
+    "id": "back-3",
+    "impact": 346.0,
+    "in": "AC",
+    "title": "Authentication code depends on OIDC and SAML protocol classes, and protocol depends back"
+   },
+   {
+    "id": "misplaced-8",
+    "impact": 187.0,
+    "in": "B",
+    "title": "Two client policy files depend almost only on protocol classes"
+   },
+   {
+    "id": "back-10",
+    "impact": 133.8,
+    "in": "ABC",
+    "title": "General util package depends on OIDC protocol classes"
+   }
+  ]
+ }
+}

@@ -1,0 +1,109 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 150,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 73,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the BitbucketIdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 74,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the FacebookIdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 75,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the GitHubIdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 76,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the GitLabIdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 77,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the GoogleIdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "c7",
+    "relevant": true,
+    "line": 78,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the InstagramIdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "c8",
+    "relevant": true,
+    "line": 79,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the LinkedInOIDCIdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "c9",
+    "relevant": true,
+    "line": 80,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the MicrosoftIdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "c10",
+    "relevant": true,
+    "line": 81,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the OpenshiftV4IdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "c11",
+    "relevant": true,
+    "line": 82,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the PayPalIdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "c12",
+    "relevant": true,
+    "line": 83,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the StackoverflowIdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "c13",
+    "relevant": true,
+    "line": 84,
+    "comment": "Broker mapper couples to a concrete social factory to read PROVIDER_ID. Replace the TwitterIdentityProviderFactory reference with a shared provider ID string."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 70,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 73,
+    "comment": ""
+   },
+   {
+    "id": "q3",
+    "relevant": true,
+    "line": 84,
+    "comment": ""
+   },
+   {
+    "id": "q4",
+    "relevant": true,
+    "line": 132,
+    "comment": ""
+   }
+  ]
+ }
+}

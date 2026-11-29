@@ -1,0 +1,44 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2674,
+ "output_tokens": 2147,
+ "cost_usd": 0.001679,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "The filter-predicates package adds seven files with no net-new module cycles. No existing module gains new exposed references. Recent commits refine predicate validation, and half of them used AI assistance.",
+  "cited_commits": [
+   "7a94cdeb99",
+   "11f608b1d5",
+   "603e70405d",
+   "6dcb08aa97"
+  ],
+  "claims": [
+   {
+    "claim": "The evaluate module takes its predicate types from the local types module.",
+    "snapshot": "after",
+    "file": "packages/filter-predicates/src/predicates/evaluate.ts",
+    "start": 23,
+    "end": 23,
+    "quote": "} from './types';"
+   },
+   {
+    "claim": "The schema module loads both the Zod v3 and Zod v4 entry points.",
+    "snapshot": "after",
+    "file": "packages/filter-predicates/src/predicates/schema.ts",
+    "start": 19,
+    "end": 20,
+    "quote": "import * as zodV3 from 'zod/v3';"
+   },
+   {
+    "claim": "The predicates index re-exports the config readers from the local config module.",
+    "snapshot": "after",
+    "file": "packages/filter-predicates/src/predicates/index.ts",
+    "start": 20,
+    "end": 20,
+    "quote": "} from './config';"
+   }
+  ]
+ }
+}

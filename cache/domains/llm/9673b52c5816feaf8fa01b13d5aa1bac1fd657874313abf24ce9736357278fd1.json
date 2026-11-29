@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Stores package is used by editor-ui in the expected direction",
+  "explanation": "All 336 imports go from editor-ui to the stores package, the expected direction. The stores hold app state such as settings and user data, which is a framework concept.",
+  "suggested_fix": "Keep useRootStore and users.store in @n8n/stores; no change is needed."
+ }
+}

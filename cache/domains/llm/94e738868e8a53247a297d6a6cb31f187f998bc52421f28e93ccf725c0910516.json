@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/quiz/service/QuizExerciseWithSubmissionsExportService.java",
+    "line": 73,
+    "quote": "dataExportQuizExerciseCreationService.exportStudentSubmissionsForArchival(quizExercise, exerciseExportDir, exportErrors, reportEntries);",
+    "shows": "The quiz module calls the admin service back for archival of quiz submissions."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/admin/service/export/DataExportQuizExerciseCreationService.java",
+    "line": 95,
+    "quote": "Set<QuizQuestion> quizQuestions = quizQuestionRepository.findByExercise_Id(quizExercise.getId());",
+    "shows": "The service reads quiz data directly from quiz repositories."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/admin/service/export/DataExportExerciseCreationService.java",
+    "line": 264,
+    "quote": "dataExportQuizExerciseCreationService.createQuizAnswersExport((QuizExercise) exercise, participation, exerciseDir, includeResults);",
+    "shows": "Admin also uses the service, so a move needs a quiz API for this caller."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/admin/service/export/DataExportQuizExerciseCreationService.java",
+    "line": 52,
+    "quote": "static final String TXT_FILE_EXTENSION = \".txt\";",
+    "shows": "Admin imports this package-private constant statically, so it must move to a shared place."
+   }
+  ],
+  "reason": "The service handles only quiz data, and quiz calls it back, so it is misplaced. The claim misses that admin also uses it and a package-private constant, so a plain move is not enough.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Quiz export service sits in admin but only handles quiz data",
+  "explanation": "DataExportQuizExerciseCreationService is in admin but works only on quiz classes. The quiz module calls it back. The service belongs in quiz. A plain move is not enough, because admin also uses it and a package-private constant.",
+  "suggested_fix": "Move DataExportQuizExerciseCreationService to quiz, expose it through a quiz API, and make DataExportExerciseCreationService call that API.",
+  "analysis": {
+   "summary": "DataExportQuizExerciseCreationService is in the admin module. It uses 13 quiz classes: entities, two repositories and a conversion service. QuizExerciseWithSubmissionsExportService in quiz calls it back, so the two modules depend on each other. The service holds quiz knowledge, so it should live in quiz.",
+   "expected_direction": "Admin should depend on quiz through a quiz API. The quiz module should not import an admin service that only handles quiz data.",
+   "targets": [
+    {
+     "target": "QuizSubmissionRepository",
+     "assessment": "easy_to_move",
+     "reason": "The service uses it to load a quiz submission with its answers (line 98). It is a quiz repository.",
+     "change": "Keep it as a normal import after the service moves into quiz."
+    },
+    {
+     "target": "QuizQuestionRepository",
+     "assessment": "easy_to_move",
+     "reason": "The service loads quiz questions by exercise id (line 95). Quiz owns this data.",
+     "change": "Keep it as a normal import after the service moves into quiz."
+    },
+    {
+     "target": "DragAndDropQuizAnswerConversionService",
+     "assessment": "easy_to_move",
+     "reason": "It is a quiz service injected into the export service. It is a quiz internal detail.",
+     "change": "Keep it as an internal import in quiz after the move."
+    },
+    {
+     "target": "QuizExercise",
+     "assessment": "inherent_to_design",
+     "reason": "The export code uses quiz entities such as QuizExercise and the submitted answer types in pattern matching. Admin data export must know about them.",
+     "change": "Keep it. Admin will use QuizExercise only through the new quiz API."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/admin/service/export/DataExportQuizExerciseCreationService.java",
+   "steps": [
+    "Move DataExportQuizExerciseCreationService into the quiz service package, next to QuizExerciseWithSubmissionsExportService.",
+    "Move the TXT_FILE_EXTENSION constant to a shared place, or make it public.",
+    "Add a quiz API class with a method for createQuizAnswersExport.",
+    "Change DataExportExerciseCreationService to call the quiz API instead of the service.",
+    "Remove the admin import from QuizExerciseWithSubmissionsExportService."
+   ],
+   "done_when": "No file in quiz imports a class from admin.service.export, and the admin export package has no quiz repository imports.",
+   "worth_it": "The quiz module owns all its export logic and the two-way dependency ends. Developers find quiz code in one place.",
+   "caveats": "Admin DataExportExerciseCreationService still needs a call into quiz, so one admin-to-quiz dependency stays. It will go through an API class. I did not check the API conventions of the quiz module."
+  }
+ }
+}

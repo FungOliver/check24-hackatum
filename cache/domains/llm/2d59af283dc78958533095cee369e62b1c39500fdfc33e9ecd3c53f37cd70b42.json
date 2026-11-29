@@ -1,0 +1,84 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Dbal/EntitySearcher.php",
+    "line": 59,
+    "quote": "if ($field instanceof NumberRangeField) {",
+    "shows": "Generic searcher code checks a System field class by name, instead of using a data layer interface."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Dbal/SchemaBuilder.php",
+    "line": 142,
+    "quote": "NumberRangeField::class => Types::STRING,",
+    "shows": "The schema builder maps a System field class to a column type."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/FieldSerializer/PasswordFieldSerializer.php",
+    "line": 36,
+    "quote": "private readonly SystemConfigService $configService,",
+    "shows": "A field serializer depends on the System config service."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/EntityTranslationDefinition.php",
+    "line": 66,
+    "quote": "(new FkField('language_id', 'languageId', LanguageDefinition::ENTITY_NAME, 'id'))->addFlags(new ApiAware(), new PrimaryKey(), new Required()),",
+    "shows": "Translation needs the language concept, so this import is inherent to the design."
+   }
+  ],
+  "reason": "The claim is partly right: language and user links are inherent. But EntitySearcher and SchemaBuilder name a System field class directly, and sales channel classes are used in generic data layer code. These are real leaks.",
+  "decision": "revise",
+  "verdict": "unclear",
+  "title": "Data layer imports System: language is inherent, other imports are leaks",
+  "explanation": "The 1157 imports from System to the data layer are the normal direction. Of the 26 back imports, language ones are inherent. Others, such as NumberRangeField and SalesChannel classes, are hard-coded System details in generic data layer code.",
+  "suggested_fix": "Move NumberRangeField handling behind a data layer interface and move the SalesChannel classes out of the data layer.",
+  "analysis": {
+   "summary": "System uses the data layer in 1157 imports. This is the normal direction. The data layer imports System in 26 statements. Some of these are inherent, such as language for translations. Others are leaks of System details into generic data layer code, for example NumberRangeField, SystemConfigService and the SalesChannel classes.",
+   "expected_direction": "System depends on the data layer. The data layer must not name System classes, except the language concept that translation needs.",
+   "targets": [
+    {
+     "target": "LanguageDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "EntityTranslationDefinition adds a language_id key and a language association to every translation. Language is a core platform concept.",
+     "change": "Keep it because translation needs the language concept."
+    },
+    {
+     "target": "NumberRangeField",
+     "assessment": "needs_refactoring",
+     "reason": "EntitySearcher uses instanceof and SchemaBuilder maps the class to a type. The field class is in System, but the data layer logic depends on it.",
+     "change": "Move NumberRangeField into the data layer, or add a data layer interface for it."
+    },
+    {
+     "target": "SystemConfigService",
+     "assessment": "needs_refactoring",
+     "reason": "PasswordFieldSerializer and RemoteAddressFieldSerializer read configuration through a System service.",
+     "change": "Pass the needed config values through a small data layer interface."
+    },
+    {
+     "target": "SalesChannelContext",
+     "assessment": "needs_refactoring",
+     "reason": "The cache key generator, the event factory and the iterator use sales channel types in generic data layer code.",
+     "change": "Move the sales channel parts to the System or SalesChannel module, or use a context interface."
+    },
+    {
+     "target": "UserDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CreatedByField and UpdatedByField point to the user entity as a built-in feature.",
+     "change": "Keep it because these fields are made for the user entity."
+    }
+   ],
+   "start_with": "src/Core/Framework/DataAbstractionLayer/Dbal/EntitySearcher.php",
+   "steps": [
+    "Add a data layer interface for fields that the searcher reads by storage name.",
+    "Make NumberRangeField implement this interface.",
+    "Replace the NumberRangeField checks in EntitySearcher and SchemaBuilder with the interface.",
+    "Inject config values into PasswordFieldSerializer and RemoteAddressFieldSerializer, not SystemConfigService.",
+    "Review the SalesChannel classes in EntityLoadedEventFactory and SalesChannelRepositoryFacade for a move."
+   ],
+   "done_when": "EntitySearcher and SchemaBuilder no longer import NumberRangeField, and the serializers no longer import SystemConfigService.",
+   "worth_it": "The data layer becomes more generic and easier to test. Developers of System features need to change less in the data layer.",
+   "caveats": "Many of the 26 imports, such as language and user, must stay. Moving the SalesChannel classes may break public API, because some are published API."
+  }
+ }
+}

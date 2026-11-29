@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "federation/ipatuura/src/main/java/org/keycloak/ipatuura_user_spi/IpatuuraUserStorageProvider.java",
+    "line": 60,
+    "quote": "public class IpatuuraUserStorageProvider implements UserStorageProvider, UserLookupProvider, CredentialInputValidator,",
+    "shows": "A federation plugin implements the storage SPI interfaces, which is the intended extension model."
+   },
+   {
+    "file": "model/storage/src/main/java/org/keycloak/storage/UserStorageProviderFactory.java",
+    "line": 39,
+    "quote": "public interface UserStorageProviderFactory<T extends UserStorageProvider> extends ComponentFactory<T, UserStorageProvider> {",
+    "shows": "model/storage extends a generic server-spi factory interface, so the dependency runs downward."
+   },
+   {
+    "file": "model/jpa/src/main/java/org/keycloak/models/jpa/JpaUserProvider.java",
+    "line": 103,
+    "quote": "public class JpaUserProvider implements UserProvider, UserCredentialStore, JpaUserPartialEvaluationProvider {",
+    "shows": "The JPA module implements SPI interfaces from server-spi."
+   },
+   {
+    "file": "federation/kerberos/src/main/java/org/keycloak/federation/kerberos/ReadOnlyKerberosUserModelDelegate.java",
+    "line": 26,
+    "quote": "public class ReadOnlyKerberosUserModelDelegate extends UserModelDelegate {",
+    "shows": "Federation code reuses a shared delegate base class from server-spi."
+   }
+  ],
+  "reason": "The code shows plugins implementing SPI interfaces (UserStorageProvider, UserStorageProviderFactory) and extending base classes (UserModelDelegate). No import goes from server-spi back to the plugin modules in the facts.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "User storage modules depend on the shared SPI as designed",
+  "explanation": "All imports run from federation, model/storage and model/jpa toward server-spi, and from federation toward model/storage. Federation providers implement the storage SPI interfaces. This is normal plugin layering, not a violation.",
+  "suggested_fix": "Make no change; optionally document that these modules form one user storage feature.",
+  "analysis": {
+   "summary": "Federation providers (LDAP, Kerberos, SSSD, Ipatuura) import types from server-spi and model/storage. model/storage and model/jpa also import from server-spi. All imports run toward the shared SPI. This is the normal layering for a plugin design. The files change together because they form one user storage feature.",
+   "expected_direction": "Plugin and implementation modules (federation, model/jpa, model/storage) depend on the contracts in server-spi. Federation may also depend on model/storage for the user storage contracts.",
+   "targets": [
+    {
+     "target": "ComponentModel",
+     "assessment": "inherent_to_design",
+     "reason": "Every provider and factory receives its configuration as a ComponentModel. Ipatuura and IpatuuraUserModelDelegate store it as a field.",
+     "change": "Keep it; this is the base configuration type of the SPI."
+    },
+    {
+     "target": "UserStorageProvider",
+     "assessment": "inherent_to_design",
+     "reason": "Federation classes implement this interface to become user storage plugins.",
+     "change": "Keep it; this is the plugin contract."
+    },
+    {
+     "target": "UserCredentialManager",
+     "assessment": "needs_refactoring",
+     "reason": "Ipatuura and Kerberos cast user.credentialManager() to the model/storage UserCredentialManager. A class with the same name also exists in server-spi, which can confuse readers.",
+     "change": "Optionally expose isConfiguredLocally on SubjectCredentialManager to remove the cast."
+    },
+    {
+     "target": "UserCache",
+     "assessment": "inherent_to_design",
+     "reason": "LDAPStorageProvider uses UserStorageUtil.userCache(session) to evict cached users after changes.",
+     "change": "Keep it; the LDAP provider must know the cache."
+    }
+   ],
+   "start_with": "federation/kerberos/src/main/java/org/keycloak/federation/kerberos/KerberosFederationProvider.java",
+   "steps": [
+    "Make no required change to the imports.",
+    "Optionally add a short document that lists the modules of the user storage feature.",
+    "Optionally review the cast to UserCredentialManager in KerberosFederationProvider.",
+    "Optionally review the same cast in IpatuuraUserStorageProvider."
+   ],
+   "done_when": "No change is needed. If the optional cast is removed, the federation modules no longer import the model/storage UserCredentialManager.",
+   "worth_it": "A small gain for new developers who read the code. No structural change is worth the risk.",
+   "caveats": "The facts show only import counts and the listed uses. They do not show whether server-spi imports back from these modules."
+  }
+ }
+}

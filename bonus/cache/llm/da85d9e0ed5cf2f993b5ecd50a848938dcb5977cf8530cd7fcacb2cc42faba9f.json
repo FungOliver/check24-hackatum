@@ -1,0 +1,39 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2287,
+ "output_tokens": 1502,
+ "cost_usd": 0.001094,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "The new module scripts/generate-public-api adds 49 files and no net-new cycles. It exposes no existing references, and no recent commits touch the involved files.",
+  "cited_commits": [],
+  "claims": [
+   {
+    "claim": "The break-check rules for blocks are a separate file in the new module.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-public-api/break-check/rules/block-rules.ts",
+    "start": 4,
+    "end": 4,
+    "quote": "The rules of the break check for blocks."
+   },
+   {
+    "claim": "The registry file finds Component register, extend and override calls in the source.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-public-api/read/component-registry.ts",
+    "start": 4,
+    "end": 4,
+    "quote": "Finds the `Component.register`, `Component.extend` and `Component.override` calls"
+   },
+   {
+    "claim": "The option reader parses syntax only, so code inside methods does not change its result.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/generate-public-api/read/options/option-members.ts",
+    "start": 5,
+    "end": 5,
+    "quote": "Only the syntax is read, so code inside a method never changes the result."
+   }
+  ]
+ }
+}

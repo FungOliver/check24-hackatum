@@ -1,0 +1,72 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+    "line": 26,
+    "quote": "import { InternalServiceFactory } from '../../../backend-plugin-api/src/services/system/types';",
+    "shows": "A relative import goes into the source of another package."
+   },
+   {
+    "file": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+    "line": 25,
+    "quote": "// eslint-disable-next-line @backstage/no-relative-monorepo-imports",
+    "shows": "The lint rule against this pattern is switched off on purpose."
+   },
+   {
+    "file": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+    "line": 37,
+    "quote": " * Keep in sync with `@backstage/backend-plugin-api/src/services/system/types.ts`",
+    "shows": "Types are copied by hand and need manual sync, a sign of hidden coupling."
+   },
+   {
+    "file": "packages/backend-app-api/src/wiring/BackendInitializer.ts",
+    "line": 42,
+    "quote": "} from '../../../backend-plugin-api/src/wiring/types';",
+    "shows": "A second file also imports backend-plugin-api internals."
+   },
+   {
+    "file": "packages/backend-plugin-api/src/alpha/refs.ts",
+    "line": 26,
+    "quote": "import('@backstage/connections').ConnectionsService",
+    "shows": "The connections link uses the public package name, so it is fine."
+   }
+  ],
+  "reason": "The direction is expected, so the claim is partly right. But three files use '../../../backend-plugin-api/src/...' and disable the no-relative-monorepo-imports lint rule. The claim of \"normal layering\" misses this.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "backend-app-api reaches into backend-plugin-api source with relative paths",
+  "explanation": "The package layering is correct. But backend-app-api imports internal files of backend-plugin-api through relative paths, not through the package entry point. This breaks the package boundary and creates hidden coupling.",
+  "suggested_fix": "Expose the internal types from a package sub-path of backend-plugin-api, or move them, and remove the relative imports.",
+  "analysis": {
+   "summary": "The packages are layered as expected: backend-defaults uses backend-app-api, which uses backend-plugin-api and connections. The problem is how backend-app-api reaches backend-plugin-api. Three files import its internal src files by relative path, which bypasses the package boundary. Changes inside backend-plugin-api can then break backend-app-api without any public API change.",
+   "expected_direction": "backend-app-api may depend on backend-plugin-api, but only through its package entry points. The imports to connections and from backend-defaults already use package names and are correct.",
+   "targets": [
+    {
+     "target": "types",
+     "assessment": "needs_refactoring",
+     "reason": "InternalServiceFactory and wiring types come from backend-plugin-api/src by relative path, with the lint rule disabled in ServiceRegistry.ts.",
+     "change": "Export these internal types through a package sub-path and import them by package name."
+    },
+    {
+     "target": "index",
+     "assessment": "inherent_to_design",
+     "reason": "The imports of ConnectionsService and createSpecializedBackend use package names and follow the layering.",
+     "change": "Keep it; these use public package entry points."
+    }
+   ],
+   "start_with": "packages/backend-app-api/src/wiring/ServiceRegistry.ts",
+   "steps": [
+    "Choose a package sub-path in backend-plugin-api for internal types, such as InternalServiceFactory.",
+    "Export InternalServiceFactory and the wiring types from that sub-path.",
+    "Change ServiceRegistry.ts to import from the package name.",
+    "Change validateBackendFeature.ts and BackendInitializer.ts in the same way.",
+    "Remove the eslint-disable comment and the 'keep in sync' note."
+   ],
+   "done_when": "No file in backend-app-api imports '../../../backend-plugin-api/src/...' and no no-relative-monorepo-imports disable comment remains for it.",
+   "worth_it": "Maintainers of backend-plugin-api can change internals safely, and the lint rule protects the package boundary again.",
+   "caveats": "The comment 'Direct internal import to avoid duplication' shows the choice was deliberate, possibly to keep types out of the public API. I did not check API report rules."
+  }
+ }
+}

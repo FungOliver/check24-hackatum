@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/Language/LanguageDefinition.php",
+    "line": 176,
+    "quote": "(new OneToManyAssociationField('productReviews', ProductReviewDefinition::class, 'language_id'))->addFlags(new CascadeDelete()),",
+    "shows": "A System definition declares the reverse association to a Product aggregate."
+   },
+   {
+    "file": "src/Core/System/Language/LanguageEntity.php",
+    "line": 181,
+    "quote": "protected ?ProductReviewCollection $productReviews = null;",
+    "shows": "The entity only holds a typed collection for the association; it has no product logic."
+   },
+   {
+    "file": "src/Core/System/DeliveryTime/DeliveryTimeDefinition.php",
+    "line": 60,
+    "quote": "new OneToManyAssociationField('products', ProductDefinition::class, 'delivery_time_id'),",
+    "shows": "The product link is the inverse of a delivery_time_id field in the Product definition."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/ProductAssignment/Api/SalesChannelProductAssignmentRequest.php",
+    "line": 45,
+    "quote": "ProductVisibilityDefinition::VISIBILITY_LINK,",
+    "shows": "One small System feature uses Product constants directly; this is the only non-association use."
+   }
+  ],
+  "reason": "The code shows OneToMany and ManyToMany fields and typed collection properties in LanguageDefinition, SalesChannelDefinition and others. These are reverse associations of Product-owned links, not business logic in System.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "System entities declare product associations: inherent to the DAL design",
+  "explanation": "Most of the 41 imports are association fields in System definitions and entities. Each one is the reverse side of a link that Product definitions declare. The data layer needs both sides, so this coupling is normal.",
+  "suggested_fix": "Keep the association imports; optionally review SalesChannelProductAssigner and SalesChannelProductAssignmentRequest for product-specific code inside System.",
+  "analysis": {
+   "summary": "System classes such as LanguageDefinition, SalesChannelDefinition, TagDefinition and CustomFieldSetDefinition import Product definitions and collections. They use them only to declare reverse associations and typed collection properties. The DAL needs both sides of a link, so this is normal. The larger direction, Content/Product to System, is the real layering.",
+   "expected_direction": "Content/Product depends on System (SalesChannelContext, Language, Tax). System only declares reverse association fields for Product entities, which is accepted in this DAL design.",
+   "targets": [
+    {
+     "target": "ProductCollection",
+     "assessment": "inherent_to_design",
+     "reason": "Used as the typed property and getter type for the products association in CustomFieldSetEntity and DeliveryTimeEntity.",
+     "change": "Keep it; the entity needs the collection type for the association."
+    },
+    {
+     "target": "ProductDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "Used as the target class in OneToMany and ManyToMany association fields in DeliveryTimeDefinition and CustomFieldSetDefinition.",
+     "change": "Keep it; the DAL needs the reverse association."
+    },
+    {
+     "target": "ProductVisibilityDefinition",
+     "assessment": "needs_refactoring",
+     "reason": "SalesChannelProductAssignmentRequest uses the VISIBILITY_LINK and VISIBILITY_SEARCH constants, which is feature logic, not an association.",
+     "change": "Move the visibility constants to a neutral class or pass them in from Product code."
+    }
+   ],
+   "start_with": "src/Core/System/SalesChannel/ProductAssignment/Api/SalesChannelProductAssignmentRequest.php",
+   "steps": [
+    "Check whether the product assignment feature belongs in Content/Product instead of System.",
+    "Replace the ProductVisibilityDefinition constants in SalesChannelProductAssignmentRequest with local or shared constants.",
+    "Remove the unused ProductVisibilityCollection import in SalesChannelProductAssigner if the check confirms it is unused.",
+    "Keep all association imports in LanguageDefinition, LanguageEntity and SalesChannelDefinition."
+   ],
+   "done_when": "SalesChannelProductAssignmentRequest and SalesChannelProductAssigner no longer import Content/Product classes, or the team accepts them; association imports remain.",
+   "worth_it": "A small gain: it removes the only non-association product dependency in System. A large refactoring of association fields gives no benefit.",
+   "caveats": "The facts show no use of ProductVisibilityCollection in SalesChannelProductAssigner; the CODE list shows no usage lines. I did not read the full file. Other imports in the facts, such as TaxEntity and TagDefinition, follow the same association pattern."
+  }
+ }
+}

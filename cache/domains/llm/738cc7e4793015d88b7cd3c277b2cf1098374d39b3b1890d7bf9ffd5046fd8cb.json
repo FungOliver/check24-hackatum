@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 96,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 30,
+    "comment": "The line uses internal System class StructEncoder, against the layering. Inject a published encoder interface from System instead."
+   }
+  ]
+ }
+}

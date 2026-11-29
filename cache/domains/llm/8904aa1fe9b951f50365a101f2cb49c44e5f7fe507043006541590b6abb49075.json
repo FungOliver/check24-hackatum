@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 13,
+    "comment": "This line extends an App base class from System, against the layering. Move XmlElement to a neutral Framework XML namespace."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 39,
+    "comment": "This line calls an App manifest helper from System, against the layering. Move XmlParserUtils next to XmlParser in Framework/Util."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 39,
+    "comment": ""
+   }
+  ]
+ }
+}

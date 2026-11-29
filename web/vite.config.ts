@@ -9,6 +9,7 @@ export default defineConfig({
   // two pages: index.html (radar dashboard) and domains.html (domain violations, data in public/domains-data/)
   build: { rollupOptions: { input: { index: 'index.html', domains: 'domains.html' } } },
   server: {
-    proxy: { '/api': 'http://127.0.0.1:8080' },
+    // the domains server (`domains serve`, port 8090) first, then the radar API
+    proxy: { '/api/domains': 'http://127.0.0.1:8090', '/api': 'http://127.0.0.1:8080' },
   },
 })

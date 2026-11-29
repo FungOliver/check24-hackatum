@@ -1,0 +1,89 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+    "line": 88,
+    "quote": "new ManyToManyAssociationField('users', UserDefinition::class, AclUserRoleDefinition::class, 'acl_role_id', 'user_id'),",
+    "shows": "The ACL role entity declares a many-to-many association to the User entity by class name."
+   },
+   {
+    "file": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+    "line": 90,
+    "quote": "new ManyToManyAssociationField('integrations', IntegrationDefinition::class, IntegrationRoleDefinition::class, 'acl_role_id', 'integration_id'),",
+    "shows": "The ACL role entity declares a many-to-many association to the Integration entity by class name."
+   },
+   {
+    "file": "src/Core/System/User/UserDefinition.php",
+    "line": 121,
+    "quote": "new ManyToManyAssociationField('aclRoles', AclRoleDefinition::class, AclUserRoleDefinition::class, 'user_id', 'acl_role_id'),",
+    "shows": "The User entity declares the reverse association back to the ACL role entity, as a normal bidirectional link."
+   },
+   {
+    "file": "src/Core/System/Integration/Aggregate/IntegrationRole/IntegrationRoleDefinition.php",
+    "line": 39,
+    "quote": "new ManyToOneAssociationField('role', 'acl_role_id', AclRoleDefinition::class, 'id', false),",
+    "shows": "The integration-role junction entity links to the ACL role entity, which is the expected join table pattern."
+   },
+   {
+    "file": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+    "line": 76,
+    "quote": "new WriteProtection(Context::SYSTEM_SCOPE, Context::USER_SCOPE),",
+    "shows": "The ACL role entity uses DAL write protection, which is a framework-level concept in the normal layering."
+   }
+  ],
+  "reason": "The two-way imports are DAL association declarations between the ACL role entity and the user and integration entities. This is how Shopware links these entities, so the cycle is inherent and needs no interface.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "ACL role and user/integration entities reference each other by design",
+  "explanation": "The ACL role entities and the user and integration entities refer to each other through normal association fields. This link is part of the API access model, so the two-way import is intended.",
+  "suggested_fix": "Keep the association definitions between AclRoleDefinition, UserDefinition and IntegrationDefinition as they are.",
+  "analysis": {
+   "summary": "Framework/Api defines the ACL role entities, and System defines the user and integration entities. Each side refers to the other through DAL association fields, which is a two-way link by class name. The links match the API access model, where users and integrations hold roles. The cycle is part of the design and does not need a new interface.",
+   "expected_direction": "System and Framework/Api both depend on Framework/DataAbstractionLayer, which is the expected layering. The Framework/Api to System and System to Framework/Api links are the coupling under review, and they are two-way by design.",
+   "targets": [
+    {
+     "target": "UserDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "The ACL role entity and the ACL user-role entity name UserDefinition as an association target. User is a platform concept, so the API layer must know it.",
+     "change": "Keep it."
+    },
+    {
+     "target": "IntegrationDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "The ACL role entity links to integrations for API access. This matches the integration-role join table in System.",
+     "change": "Keep it."
+    },
+    {
+     "target": "IntegrationRoleDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "It is the join entity between integrations and ACL roles. Its reference to AclRoleDefinition is the normal join table pattern.",
+     "change": "Keep it."
+    },
+    {
+     "target": "AclRoleDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "System entities such as IntegrationDefinition and UserDefinition reference it to build the many-to-many links. These links are the ACL role model itself.",
+     "change": "Keep it."
+    },
+    {
+     "target": "AclUserRoleDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "It is the join entity between users and ACL roles, and UserDefinition uses it for the reverse association.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+   "steps": [
+    "Keep the many-to-many associations between AclRoleDefinition and UserDefinition.",
+    "Keep the association between AclRoleDefinition and IntegrationDefinition.",
+    "Keep the join entities AclUserRoleDefinition and IntegrationRoleDefinition as they are.",
+    "Document the two-way link as intended in the ACL role model."
+   ],
+   "done_when": "No code change is made. The Framework/Api and System link is recorded as intended API access design.",
+   "worth_it": "No refactoring is worth doing here. Changing the link would add an interface layer with no gain for developers.",
+   "caveats": "I read only the import and association lines in the given code. I did not check every use of AclRoleDefinition or the ACL checks in the API controller, so the full set of uses is not confirmed."
+  }
+ }
+}

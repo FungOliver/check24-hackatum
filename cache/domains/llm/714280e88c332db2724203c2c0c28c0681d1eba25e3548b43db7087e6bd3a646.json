@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "ConfigResource uses db classes in the normal direction",
+  "explanation": "ConfigResource in the resources module imports four classes from the db module. The db module does not import anything from resources. A REST resource that uses entities and repositories is normal layering.",
+  "suggested_fix": "Keep ConfigResource in the resources module and make no change to the Config and DefaultConfig classes."
+ }
+}

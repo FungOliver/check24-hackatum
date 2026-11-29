@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 135,
+    "comment": "Line couples a required action to the OIDC endpoint class AuthorizationEndpointBase. Move APP_INITIATED_FLOW to a neutral package, then update this import."
+   }
+  ]
+ }
+}

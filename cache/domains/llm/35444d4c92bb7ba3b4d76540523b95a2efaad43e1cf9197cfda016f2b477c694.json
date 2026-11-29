@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Grading, bonus and course score files form one group across four modules",
+  "explanation": "Assessment files use course title bar parts and generated OpenAPI bonus classes. Course scores use assessment grading models and shared export tools. These imports follow normal layering, and no domain depends against it.",
+  "suggested_fix": "Keep the structure; optionally move the course-title-bar directives from course to shared-ui, so assessment does not import from course."
+ }
+}

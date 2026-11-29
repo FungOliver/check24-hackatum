@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 34,
+    "comment": "Line 34 checks the System SalesChannelContext type at runtime, coupling the framework layer to System. Move this check to a System-side provider."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 34,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Docs files import UI components, which is normal for a documentation module",
+  "explanation": "The docs-ui files import 69 times from ui, such as Flex, Button and Text. The ui module imports nothing from docs-ui. The docs show the components, so this direction is normal.",
+  "suggested_fix": "Keep the files in docs-ui; no change is needed, except to move them only if they are not documentation."
+ }
+}

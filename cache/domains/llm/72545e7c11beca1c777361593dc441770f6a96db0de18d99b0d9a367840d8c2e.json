@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Checkout/Cart/Address/AddressValidator.php",
+    "line": 49,
+    "quote": "$isPhysicalLineItem = $cart->getLineItems()->hasLineItemWithProductType(ProductDefinition::TYPE_PHYSICAL);",
+    "shows": "Checkout uses a Product constant as a plain string value, not product logic."
+   },
+   {
+    "file": "src/Core/Content/Product/State.php",
+    "line": 13,
+    "quote": "public const IS_PHYSICAL = 'is-physical';",
+    "shows": "The imported State class only holds constants."
+   },
+   {
+    "file": "src/Core/Checkout/Customer/CustomerDefinition.php",
+    "line": 161,
+    "quote": "new OneToManyAssociationField('productReviews', ProductReviewDefinition::class, 'customer_id'),",
+    "shows": "Entity association definition: inherent to the data model."
+   },
+   {
+    "file": "src/Core/Checkout/Customer/Aggregate/CustomerWishlistProduct/CustomerWishlistProductCollection.php",
+    "line": 24,
+    "quote": "return new ProductCollection($this->fmap(static fn (CustomerWishlistProductEntity $wishlistProductEntity) => $wishlistProductEntity->getProduct()));",
+    "shows": "The wishlist is a product feature, so it needs ProductCollection."
+   }
+  ],
+  "reason": "The code shows Checkout uses Product mostly for entity relations, wishlist and constants. Product's cart processor must implement Checkout interfaces. Both directions are inherent to the design.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Checkout and Product depend on each other, mostly as expected",
+  "explanation": "Product code uses cart and price classes from Checkout to build line items and prices. Checkout uses Product constants, entities and associations for line items, reviews and wishlist. This is normal shop structure. Only a few constant imports are weak points.",
+  "suggested_fix": "Keep the structure; optionally move the type and state constants used by AddressValidator and CustomCartProcessor to a neutral class.",
+  "analysis": {
+   "summary": "Content/Product imports Checkout 73 times, mainly for cart, line item and price classes. This is the expected direction, because the product cart processor plugs into the cart. Checkout imports Product 37 times, mostly for entity relations, wishlist and a few constants. This is normal for a shop.",
+   "expected_direction": "Content/Product depends on Checkout for cart and price types. Checkout should depend on Product only for entity relations and the wishlist, which are inherent to the data model.",
+   "targets": [
+    {
+     "target": "ProductDefinition",
+     "assessment": "easy_to_move",
+     "reason": "AddressValidator and CustomCartProcessor use only TYPE_PHYSICAL and TYPE_DIGITAL as string values.",
+     "change": "Move the product type constants to a neutral class in Checkout or a shared place."
+    },
+    {
+     "target": "State",
+     "assessment": "easy_to_move",
+     "reason": "State only holds the constants IS_PHYSICAL and IS_DOWNLOAD, which Checkout uses to check line item states.",
+     "change": "Move the state constants to a neutral class that both modules use."
+    },
+    {
+     "target": "ProductCollection",
+     "assessment": "inherent_to_design",
+     "reason": "The wishlist collection and routes return product data, so they need the collection.",
+     "change": "Keep it because the wishlist is a product feature."
+    },
+    {
+     "target": "ProductReviewDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CustomerDefinition declares a OneToMany association to product reviews.",
+     "change": "Keep it because it is part of the data model."
+    }
+   ],
+   "start_with": "src/Core/Checkout/Cart/Address/AddressValidator.php",
+   "steps": [
+    "Create a neutral class for the line item type and state constants.",
+    "Change AddressValidator to use the neutral constants.",
+    "Change CustomCartProcessor to use the neutral constants.",
+    "Change LineItemProductTypeRule to use the neutral constants where possible.",
+    "Make ProductDefinition and State refer to the neutral constants."
+   ],
+   "done_when": "AddressValidator and CustomCartProcessor no longer import ProductDefinition or State.",
+   "worth_it": "A small gain: Checkout code has fewer links to Product. The large coupling stays as designed.",
+   "caveats": "The facts do not show how often the constants change. Entity, wishlist and review imports should stay. The change is optional."
+  }
+ }
+}

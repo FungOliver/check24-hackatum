@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+    "line": 5,
+    "quote": "import de.secretj12.turnierplaner.model.user.jUserSet;",
+    "shows": "The db layer imports a class from model/user, against the expected direction."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+    "line": 26,
+    "quote": "public void updateSets(Match match, List<jUserSet> sets) {",
+    "shows": "The import is only used in this method, whose body is empty."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserSet.java",
+    "line": 17,
+    "quote": "public jUserSet(Set set) {",
+    "shows": "jUserSet is a view class built from a db entity, so model-to-db imports are expected."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/model/user/jUserMatch.java",
+    "line": 31,
+    "quote": "public jUserMatch(Match match) {",
+    "shows": "The other model/user classes follow the same pattern of wrapping entities."
+   }
+  ],
+  "reason": "The model-to-db imports are view classes built from entities. The db-to-model import in SetRepository is a real layering problem. It is a small, empty stub with no callers, so the fix is easy.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Repository in db imports a user view class; the rest is intended",
+  "explanation": "The jUser classes wrap db entities, so model/user depending on db is normal. The one reverse import, in SetRepository, makes a cycle. The method that uses it is empty and has no callers.",
+  "suggested_fix": "Remove the unused updateSets method and the jUserSet import from SetRepository, or move the logic to a service.",
+  "analysis": {
+   "summary": "The jUser classes in model/user and model/user/group are view objects built from db entities such as Match, Team, Set and Group. This direction is intended. One import goes the other way: SetRepository in db imports jUserSet. This creates a cycle between db and model/user. The method that uses it is empty.",
+   "expected_direction": "model/user and model/user/group depend on db. The db module must not know the view classes.",
+   "targets": [
+    {
+     "target": "jUserSet",
+     "assessment": "easy_to_move",
+     "reason": "SetRepository uses jUserSet only as a parameter type of updateSets. The method body is empty and grep finds no caller.",
+     "change": "Remove updateSets and the jUserSet import from SetRepository."
+    },
+    {
+     "target": "Match",
+     "assessment": "inherent_to_design",
+     "reason": "The jUser classes take a Match entity in their constructors to build the view object.",
+     "change": "Keep it, because the view classes must read the entity."
+    },
+    {
+     "target": "Group",
+     "assessment": "inherent_to_design",
+     "reason": "jUserGroup and jUserGroupSystem take Group entities to build their view data.",
+     "change": "Keep it, because this is the expected direction."
+    },
+    {
+     "target": "jUserMatch",
+     "assessment": "inherent_to_design",
+     "reason": "The group classes in model/user/group extend or wrap jUserMatch. This is normal use inside one feature area.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/main/java/de/secretj12/turnierplaner/db/repositories/SetRepository.java",
+   "steps": [
+    "Remove the empty updateSets method from SetRepository.",
+    "Remove the import of jUserSet from SetRepository.",
+    "If the feature is needed, add a service in model/user that calls SetRepository.",
+    "Make the service accept jUserSet and update the Set entities."
+   ],
+   "done_when": "No file in db imports a class from model/user.",
+   "worth_it": "The db module has no dependency on the view classes, so the cycle is gone. This helps all developers.",
+   "caveats": "The facts do not show whether updateSets is planned for future work. The three folders may also be one feature area, so moving files is not necessary."
+  }
+ }
+}

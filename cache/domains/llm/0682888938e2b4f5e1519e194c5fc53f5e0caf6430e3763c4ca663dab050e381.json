@@ -1,0 +1,96 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/FieldSerializer/CalculatedPriceFieldSerializer.php",
+    "line": 104,
+    "quote": "return new CalculatedPrice(",
+    "shows": "A generic data-layer serializer constructs a concrete Checkout cart struct."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/FieldSerializer/PriceDefinitionFieldSerializer.php",
+    "line": 67,
+    "quote": "case QuantityPriceDefinition::TYPE:",
+    "shows": "The serializer switches on concrete Checkout price definition types, so the interface alone is not enough."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/TechnicalNameExceptionHandler.php",
+    "line": 26,
+    "quote": "return PaymentException::duplicateTechnicalName($matches['technicalName']);",
+    "shows": "The data layer hard-codes Checkout table names and exceptions (payment_method, shipping_method)."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Dbal/FieldAccessorBuilder/PriceFieldAccessorBuilder.php",
+    "line": 37,
+    "quote": "if ($context->getTaxState() === CartPrice::TAX_STATE_GROSS) {",
+    "shows": "The accessor builder only needs a tax-state constant owned by Checkout."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/FieldSerializer/EmailFieldSerializer.php",
+    "line": 34,
+    "quote": "$data->setValue(EmailIdnConverter::encode($data->getValue()));",
+    "shows": "A generic email field depends on a Checkout Customer helper."
+   }
+  ],
+  "reason": "The data layer defines CalculatedPriceField, CartPriceField and PriceDefinitionField. Its serializers build concrete Checkout structs, and other classes pull in Checkout exceptions and an email converter. This runs against the framework-below-Checkout layering.",
+  "decision": "confirm",
+  "verdict": "likely_violation",
+  "title": "Data layer depends on Checkout price structs, tax structs and exceptions",
+  "explanation": "The framework data layer imports Checkout classes 28 times. Its price field serializers build cart price and tax objects, and it also uses Checkout exceptions and an email helper. Checkout depending on the data layer is the normal direction. This reverse dependency is the one to fix.",
+  "suggested_fix": "Move the price serializers and price field types (CalculatedPriceFieldSerializer, CartPriceFieldSerializer, PriceDefinitionFieldSerializer) into Checkout, and decouple the cache key, exception handler and email serializer through small interfaces.",
+  "analysis": {
+   "summary": "The framework data layer (DataAbstractionLayer) imports 28 times from Checkout, in 9 files. Most are the cart price and tax structs that the price field serializers create when decoding JSON. The rest are one-off dependencies: a tax-state constant, a cache key helper, Checkout exceptions and an email converter. Checkout imports the data layer 1112 times, which is the expected direction. The reverse imports make the framework layer impossible to separate from Checkout, and they create a cycle.",
+   "expected_direction": "Checkout should depend on the data layer (entity definitions, criteria, repositories). The data layer should only know generic field types and extension points, and Checkout should plug its price types in.",
+   "targets": [
+    {
+     "target": "CalculatedPrice",
+     "assessment": "needs_refactoring",
+     "reason": "CalculatedPriceFieldSerializer builds CalculatedPrice, CalculatedTax, TaxRule, ListPrice, ReferencePrice and RegulationPrice from decoded JSON. EntityGenerator also references it.",
+     "change": "Move CalculatedPriceField and its serializer into Checkout, registered as a tagged field serializer."
+    },
+    {
+     "target": "CartPrice",
+     "assessment": "needs_refactoring",
+     "reason": "CartPriceFieldSerializer builds CartPrice and tax objects. PriceFieldAccessorBuilder only uses the constant CartPrice::TAX_STATE_GROSS, and EntityGenerator only uses the class name.",
+     "change": "Move the serializer into Checkout. Put the tax-state constants into a small neutral class or enum in the framework."
+    },
+    {
+     "target": "QuantityPriceDefinition",
+     "assessment": "needs_refactoring",
+     "reason": "PriceDefinitionFieldSerializer switches on the TYPE constants and getConstraints() of the Quantity, Absolute, Percentage and Currency price definitions. Depending only on PriceDefinitionInterface would not be enough.",
+     "change": "Move the serializer into Checkout, or add a registry that each definition type fills in."
+    },
+    {
+     "target": "TaxRuleFingerprint",
+     "assessment": "easy_to_move",
+     "reason": "EntityCacheKeyGenerator calls TaxRuleFingerprint::build($context) to add to the cache key.",
+     "change": "Put TaxRuleFingerprint behind a generic cache-key contributor interface that Checkout implements, or move the class into the framework."
+    },
+    {
+     "target": "PaymentException",
+     "assessment": "easy_to_move",
+     "reason": "TechnicalNameExceptionHandler hard-codes Checkout table names and exceptions. It implements ExceptionHandlerInterface, so each domain can supply its own handler.",
+     "change": "Split it into one handler in Payment and one in Shipping, registered through the existing ExceptionHandlerInterface."
+    },
+    {
+     "target": "EmailIdnConverter",
+     "assessment": "easy_to_move",
+     "reason": "EmailFieldSerializer makes a single static call to EmailIdnConverter::encode.",
+     "change": "Move the converter into the framework or a shared utility, since it is generic."
+    }
+   ],
+   "start_with": "src/Core/Framework/DataAbstractionLayer/TechnicalNameExceptionHandler.php",
+   "steps": [
+    "Split TechnicalNameExceptionHandler into a Payment handler and a Shipping handler. Keep the import-export check where it is, and register each through ExceptionHandlerInterface.",
+    "Move EmailIdnConverter to a neutral location and update EmailFieldSerializer.",
+    "Move the tax-state constants out of CartPrice, so PriceFieldAccessorBuilder no longer imports it.",
+    "Replace the TaxRuleFingerprint call in EntityCacheKeyGenerator with an interface that Checkout implements.",
+    "Move CalculatedPriceFieldSerializer, CartPriceFieldSerializer and PriceDefinitionFieldSerializer, and their field classes, into Checkout. Change EntityGenerator to resolve type names generically."
+   ],
+   "done_when": "No file under Framework/DataAbstractionLayer has a use statement for Shopware\\Core\\Checkout.",
+   "worth_it": "The framework layer becomes independent of Checkout, and the cycle between the two modules goes away. This helps framework maintainers and anyone who wants to reuse or test the data layer on its own.",
+   "caveats": "The price field types are public and used by many Order definitions, and plugins may rely on them. Moving them would be a backward-compatibility break and needs a deprecation path. The 1112 imports from Checkout into the data layer are the expected direction and should stay."
+  }
+ }
+}

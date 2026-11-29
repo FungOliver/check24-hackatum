@@ -1,0 +1,75 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/resources/ConfigResource.java",
+    "line": 20,
+    "quote": "@Path(\"/config\")",
+    "shows": "The class is a REST endpoint, which belongs to the resources layer."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/resources/ConfigResource.java",
+    "line": 24,
+    "quote": "DefaultConfigRepository defaultConfigRepository;",
+    "shows": "The resource injects a db repository to read and save the default configuration."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/resources/ConfigResource.java",
+    "line": 26,
+    "quote": "ConfigRepository configRepository;",
+    "shows": "The resource injects the Config repository to access user settings."
+   },
+   {
+    "file": "src/main/java/de/secretj12/turnierplaner/resources/ConfigResource.java",
+    "line": 60,
+    "quote": "config = new Config();",
+    "shows": "The resource creates the Config entity and saves it through the repository."
+   }
+  ],
+  "reason": "The code shows a JAX-RS resource with @Path that injects repositories and uses entities. The db module has no import back to resources, so the direction is correct.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "ConfigResource uses db classes in the normal direction",
+  "explanation": "ConfigResource is a REST endpoint. It uses db entities and repositories to load and save settings. The db module does not import from resources. This is normal layering, so the file is not misplaced.",
+  "suggested_fix": "Keep ConfigResource in the resources module; make no change.",
+  "analysis": {
+   "summary": "ConfigResource is a REST endpoint in the resources module. It imports Config, DefaultConfig and their repositories from the db module. The db module does not import from resources. The 'misplaced' signal arises because this one file has only db imports.",
+   "expected_direction": "The resources module (REST layer) depends on the db module (entities and repositories). This is the direction in the code.",
+   "targets": [
+    {
+     "target": "ConfigRepository",
+     "assessment": "inherent_to_design",
+     "reason": "The resource injects it to find and save a user Config by UUID.",
+     "change": "Keep it; the REST layer must use the repository."
+    },
+    {
+     "target": "Config",
+     "assessment": "inherent_to_design",
+     "reason": "The resource creates and changes Config objects in saveConfig.",
+     "change": "Keep it."
+    },
+    {
+     "target": "DefaultConfigRepository",
+     "assessment": "inherent_to_design",
+     "reason": "The resource injects it to read and persist the default configuration.",
+     "change": "Keep it."
+    },
+    {
+     "target": "DefaultConfig",
+     "assessment": "inherent_to_design",
+     "reason": "The resource changes language and title of DefaultConfig in admin endpoints.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/main/java/de/secretj12/turnierplaner/resources/ConfigResource.java",
+   "steps": [
+    "Make no code change.",
+    "Optionally, move the entity logic into a service class if the resource grows."
+   ],
+   "done_when": "No change is needed; ConfigResource stays in the resources module.",
+   "worth_it": "A move would not help. The file belongs to the REST layer.",
+   "caveats": "The resource also uses jUserConfig from the model module and does persistence work in the endpoint. A service layer could be cleaner, but this is a style choice."
+  }
+ }
+}

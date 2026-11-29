@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 37,
+    "comment": "Line 37 couples the data layer Field class to the Api class AdminApiSource. Use a neutral source identifier instead of the class name."
+   }
+  ]
+ }
+}

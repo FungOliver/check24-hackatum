@@ -1,0 +1,64 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/PrestaShopBundle/Controller/Admin/Sell/Catalog/CategoryController.php",
+    "line": 723,
+    "quote": "$categoriesTree = $this->dispatchQuery(new GetCategoriesTree($langId, $this->getShopContext()->getId()));",
+    "shows": "The controller sends a domain query through the query bus, as a controller should."
+   },
+   {
+    "file": "src/PrestaShopBundle/Controller/Admin/Sell/Catalog/CategoryController.php",
+    "line": 460,
+    "quote": "$isEnabled = $this->dispatchQuery(new GetCategoryIsEnabled((int) $categoryId));",
+    "shows": "Another query dispatch; the controller does not use domain internals."
+   },
+   {
+    "file": "src/PrestaShopBundle/Controller/Admin/Sell/Catalog/CategoryController.php",
+    "line": 806,
+    "quote": "private function getErrorMessages()",
+    "shows": "The exception imports serve an error message map for the UI layer."
+   }
+  ],
+  "reason": "The code shows the controller dispatches Query objects and translates exceptions. It holds no Category business logic. The 'misplaced' signal comes only from one controller file for one domain.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "CategoryController uses Category domain classes in the expected direction",
+  "explanation": "The controller sends domain queries and maps domain exceptions to user messages. This is the normal job of an admin controller. The Category domain does not import the controller, so the layering is correct.",
+  "suggested_fix": "Keep CategoryController in PrestaShopBundle/Controller and make no change.",
+  "analysis": {
+   "summary": "CategoryController in PrestaShopBundle/Controller imports 14 classes from Domain/Category. They are queries, query results and exceptions. The Category domain imports nothing from the controller. The direction is the intended layering: UI layer to domain.",
+   "expected_direction": "The controller (UI layer) depends on the Domain/Category queries, results and exceptions. The domain does not depend on the controller.",
+   "targets": [
+    {
+     "target": "GetCategoriesTree",
+     "assessment": "inherent_to_design",
+     "reason": "The controller creates this query and sends it with dispatchQuery. This is the CQRS pattern used in the project.",
+     "change": "Keep it: a controller must know the queries it sends."
+    },
+    {
+     "target": "CategoryNotFoundException",
+     "assessment": "inherent_to_design",
+     "reason": "The controller catches it and uses it as a key in the error message map in getErrorMessages.",
+     "change": "Keep it: the UI layer must translate domain errors to messages."
+    },
+    {
+     "target": "CategoryForTree",
+     "assessment": "easy_to_move",
+     "reason": "The import has no use in the file; only the import line exists.",
+     "change": "Remove the unused import of CategoryForTree."
+    }
+   ],
+   "start_with": "src/PrestaShopBundle/Controller/Admin/Sell/Catalog/CategoryController.php",
+   "steps": [
+    "Keep CategoryController in PrestaShopBundle/Controller.",
+    "Remove the unused CategoryForTree import from CategoryController.",
+    "Keep the other domain imports without change."
+   ],
+   "done_when": "The unused CategoryForTree import no longer exists. All other Domain/Category imports stay in CategoryController.",
+   "worth_it": "Only a small cleanup of one unused import helps readers. No move is needed.",
+   "caveats": "The facts show only one controller file. The 'misplaced' signal is a side effect of this small sample, not a real layering problem."
+  }
+ }
+}

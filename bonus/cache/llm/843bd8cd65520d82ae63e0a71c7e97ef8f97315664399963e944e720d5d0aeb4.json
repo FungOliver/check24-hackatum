@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2021,
+ "output_tokens": 1496,
+ "cost_usd": 0.001249,
+ "output": {
+  "intent": "unclear",
+  "drift_assessment": "beneficial",
+  "summary": "The drift story reports a broken cycle between client/entities and client/shared. Before, 82 references existed; after, zero references remain. No listed commit states this cycle fix as its goal, so intent is unclear.",
+  "cited_commits": [],
+  "claims": [
+   {
+    "claim": "The before snapshot shows the competency model in entities importing BaseEntity from client shared.",
+    "snapshot": "before",
+    "file": "src/main/webapp/app/entities/competency.model.ts",
+    "start": 2,
+    "end": 2,
+    "quote": "import { BaseEntity } from 'app/shared/model/base-entity';"
+   },
+   {
+    "claim": "The before snapshot shows the build log model in entities importing safeUnescape from client shared.",
+    "snapshot": "before",
+    "file": "src/main/webapp/app/entities/programming/build-log.model.ts",
+    "start": 1,
+    "end": 1,
+    "quote": "import { safeUnescape } from 'app/shared/util/security.util';"
+   }
+  ]
+ }
+}

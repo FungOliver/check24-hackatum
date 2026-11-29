@@ -1,0 +1,44 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 1381,
+ "output_tokens": 769,
+ "cost_usd": 0.020904,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "acceptable_tradeoff",
+  "summary": "The backend connections-node package and the shared connections package changed together 26 times while one author developed the connections feature. The commits change connection auth types, lookup strategies and URL derivation in both packages at the same time. The coupling comes from shared type definitions, but it is hidden and will need a stable contract.",
+  "cited_commits": [
+   "8db8a60eb3",
+   "e3b418c9b0",
+   "1d8824ac2e",
+   "041c7c97be"
+  ],
+  "claims": [
+   {
+    "claim": "The backend service derives its query type from the connection type definition that the shared connections package declares.",
+    "snapshot": "after",
+    "file": "packages/connections-node/src/DefaultConnectionsService.ts",
+    "start": 33,
+    "end": 38,
+    "quote": "? TDefinition['query']"
+   },
+   {
+    "claim": "The backend service uses identity lookup functions, which agrees with the commit that replaced lookup strategies with identity callbacks.",
+    "snapshot": "after",
+    "file": "packages/connections-node/src/DefaultConnectionsService.ts",
+    "start": 30,
+    "end": 30,
+    "quote": "import { getConnectionType, lookupIdentityFromQuery } from './lookup';"
+   },
+   {
+    "claim": "The shared connections package defines the auth method schema shape that the connection types use.",
+    "snapshot": "after",
+    "file": "packages/connections/src/system/createConnectionType.ts",
+    "start": 27,
+    "end": 34,
+    "quote": "type ConnectionAuthMethodSchema<"
+   }
+  ]
+ }
+}

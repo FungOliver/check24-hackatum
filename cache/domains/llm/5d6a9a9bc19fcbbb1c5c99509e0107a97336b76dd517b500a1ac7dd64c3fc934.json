@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Product controllers use Domain/Product commands and queries as expected",
+  "explanation": "CombinationController.php and ImageController.php import 25 times from Domain/Product. They use its queries, exceptions and value objects. Domain/Product does not import the controllers. The direction is the normal layering.",
+  "suggested_fix": "No change needed; keep CombinationController and ImageController as thin controllers that call Domain/Product queries."
+ }
+}

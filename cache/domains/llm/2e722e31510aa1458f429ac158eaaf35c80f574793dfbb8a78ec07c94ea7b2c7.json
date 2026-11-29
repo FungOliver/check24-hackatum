@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Protocol and resources modules import each other as part of the login flow",
+  "explanation": "The protocol code uses endpoint classes such as RealmsResource and LoginActionsService to build URLs and start login steps. The resources code also calls protocol classes. This two-way link is normal for a login server.",
+  "suggested_fix": "Keep the coupling; if needed, move URL-building code from RealmsResource into a small helper class that both modules use."
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 1,
+    "comment": "Exercise service imports a websocket service from course, against the layering. Move the service into the exercise participation folder."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 13,
+    "comment": "Exercise service imports a course route file, against the layering. Move participation-child-route into exercise and import it from course."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 17,
+    "comment": ""
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 1,
+    "comment": ""
+   }
+  ]
+ }
+}

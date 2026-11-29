@@ -1,0 +1,83 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/ExtraProperty/Form/ExtraPropertyFormTypeMap.php",
+    "line": 47,
+    "quote": "ExtraPropertyType::BOOL => [SwitchType::class, []],",
+    "shows": "The map only names a shared form type as a class string for each logical type."
+   },
+   {
+    "file": "src/Core/ExtraProperty/Form/ExtraPropertyFormTypeMap.php",
+    "line": 24,
+    "quote": " * Maps a logical extra property type to the Symfony form type (and base options) used to render",
+    "shows": "The class purpose is mapping to Symfony form types, so it must know them."
+   },
+   {
+    "file": "src/Core/ExtraProperty/Form/ExtraPropertiesFormBuilderModifier.php",
+    "line": 420,
+    "quote": "if ($current->getInnerType() instanceof NavigationTabType) {",
+    "shows": "The modifier must detect the tab type to insert fields into product forms."
+   },
+   {
+    "file": "src/Core/ExtraProperty/Catalog/FormFieldTreeProvider.php",
+    "line": 134,
+    "quote": "if (is_a($formTypeClass, EditProductFormType::class, true)) {",
+    "shows": "The catalog needs to know the product form type to list its fields."
+   },
+   {
+    "file": "src/PrestaShopBundle/Form/Admin/Configure/AdvancedParameters/ExtraPropertyDefinition/ExtraPropertyDefinitionType.php",
+    "line": 39,
+    "quote": "class ExtraPropertyDefinitionType extends TranslatorAwareType",
+    "shows": "The admin form type is in PrestaShopBundle/Form and imports Core, which is the expected direction."
+   }
+  ],
+  "reason": "The code shows form types used as class constants and instanceof checks inside classes whose job is to build forms. The module already holds Symfony form code, so these imports are natural.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "ExtraProperty uses shared back-office form types; the cycle is mild",
+  "explanation": "The ExtraProperty module builds Symfony forms, so it names shared form types as strings or in type checks. The Form module imports ExtraProperty in the expected direction. The back imports are inherent to this form-building feature.",
+  "suggested_fix": "Keep the imports; optionally move form-building classes out of Core/ExtraProperty into PrestaShopBundle to remove the cycle.",
+  "analysis": {
+   "summary": "Core/ExtraProperty and PrestaShopBundle/Form import each other. The admin form types in PrestaShopBundle/Form use ExtraProperty parsers, catalogs and serializers. This is the expected direction. The 13 back imports come from classes in Core/ExtraProperty that build or modify Symfony forms. They name shared form types such as SwitchType, TranslatableType and NavigationTabType.",
+   "expected_direction": "PrestaShopBundle/Form depends on Core/ExtraProperty. Core/ExtraProperty should ideally not know the form layer, but its Form, Grid and Catalog parts exist to build back-office forms.",
+   "targets": [
+    {
+     "target": "TranslatableType",
+     "assessment": "inherent_to_design",
+     "reason": "The class is used as a class constant in the field catalog and in the form builder modifier. The feature must handle translatable fields.",
+     "change": "Keep it because the feature builds translatable form fields."
+    },
+    {
+     "target": "NavigationTabType",
+     "assessment": "inherent_to_design",
+     "reason": "The modifier and persister use instanceof to find the tab in the product form. This needs the concrete type.",
+     "change": "Keep it because the code must find the tab form."
+    },
+    {
+     "target": "EditProductFormType",
+     "assessment": "needs_refactoring",
+     "reason": "FormFieldTreeProvider checks is_a against this concrete product form. This ties Core to one specific admin form.",
+     "change": "Replace the check with a marker interface or a configured list of form types."
+    },
+    {
+     "target": "SwitchType",
+     "assessment": "easy_to_move",
+     "reason": "ExtraPropertyFormTypeMap uses SwitchType, DatePickerType and FormattedTextareaType only as class strings in a map.",
+     "change": "Move ExtraPropertyFormTypeMap into PrestaShopBundle/Form, or inject the map from the bundle."
+    }
+   ],
+   "start_with": "src/Core/ExtraProperty/Form/ExtraPropertyFormTypeMap.php",
+   "steps": [
+    "Decide if Core/ExtraProperty may depend on the form layer.",
+    "Move ExtraPropertyFormTypeMap to PrestaShopBundle/Form or inject its data from a service definition.",
+    "Replace the EditProductFormType check in FormFieldTreeProvider with a marker interface.",
+    "Move the form and grid modifier classes to PrestaShopBundle if they should stay with the UI."
+   ],
+   "done_when": "Core/ExtraProperty classes no longer import any PrestaShopBundle\\Form class, or the team accepts the imports.",
+   "worth_it": "A clean one-way dependency helps developers who reuse the ExtraProperty domain code without the admin UI. The gain is small today.",
+   "caveats": "The facts do not show how much the team wants a strict Core and Bundle split. Many Core modules in this repository use Symfony form code, so this may be accepted."
+  }
+ }
+}

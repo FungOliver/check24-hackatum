@@ -1,0 +1,76 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/EntityTranslationDefinition.php",
+    "line": 68,
+    "quote": "new ManyToOneAssociationField('language', 'language_id', LanguageDefinition::ENTITY_NAME, 'id', false),",
+    "shows": "Translations in the data layer link to the language entity, which is a core platform concept."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Field/CreatedByField.php",
+    "line": 27,
+    "quote": "parent::__construct('created_by_id', 'createdById', UserDefinition::class);",
+    "shows": "The generic created-by field points to the built-in user definition, a platform concept every entity can use."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Dbal/EntityForeignKeyResolver.php",
+    "line": 193,
+    "quote": "if (!$restrictDeleteOnlyFirstLevel && $definition->getClass() === LanguageDefinition::class) {",
+    "shows": "The foreign key resolver has one special case for the language definition, which is a shared platform rule."
+   },
+   {
+    "file": "src/Core/Framework/DataAbstractionLayer/Event/EntityLoadedEventFactory.php",
+    "line": 67,
+    "quote": "$salesGenerator = static fn (EntityDefinition $definition, array $entities) => new SalesChannelEntityLoadedEvent($definition, $entities, $context);",
+    "shows": "The event factory creates sales channel events, the one sales channel import that is less generic."
+   }
+  ],
+  "reason": "The back-direction imports are few (26) compared with the expected direction (1157). The used classes are core platform concepts, such as the language foreign key and the created-by user field.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Small back-import from data layer to System is intended",
+  "explanation": "The data layer imports a few System classes for language, user and sales channel concepts. These are platform concepts, so the coupling is expected.",
+  "suggested_fix": "Keep the language and user imports; consider moving SalesChannelEntityLoadedEvent creation out of EntityLoadedEventFactory.",
+  "analysis": {
+   "summary": "The data layer (Framework/DataAbstractionLayer) imports 26 classes from System. Most imports cover the language, user and state machine concepts, which are core platform parts. The System module imports the data layer far more often, which is the expected layering. The back-direction imports are small and mostly generic.",
+   "expected_direction": "The expected direction is System depending on the data layer, because System defines its entities with data layer base classes. The few imports from the data layer to System are the back direction. They are acceptable because they point to shared platform concepts, not to feature logic.",
+   "targets": [
+    {
+     "target": "LanguageDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "Translation fields and foreign key handling refer to the language entity directly. Every translated entity needs this link.",
+     "change": "Keep it, because the language link is a core platform rule."
+    },
+    {
+     "target": "UserDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "The created-by and updated-by fields name the user definition. Every entity can use these generic audit fields.",
+     "change": "Keep it, because the audit fields are part of the platform."
+    },
+    {
+     "target": "SalesChannelContext",
+     "assessment": "needs_refactoring",
+     "reason": "Cache key generation and repository iteration take a sales channel context. This is the widest feature-specific coupling in the data layer.",
+     "change": "Keep it for now, but consider passing a neutral context type in later work."
+    },
+    {
+     "target": "SalesChannelEntityLoadedEvent",
+     "assessment": "needs_refactoring",
+     "reason": "The event factory creates sales channel specific events. This ties a generic factory to one feature.",
+     "change": "Consider moving sales channel event creation to a System class."
+    }
+   ],
+   "start_with": "src/Core/Framework/DataAbstractionLayer/Event/EntityLoadedEventFactory.php",
+   "steps": [
+    "Review the sales channel event creation in EntityLoadedEventFactory.",
+    "Decide whether a System class can create the sales channel events.",
+    "Keep the language and user imports unchanged."
+   ],
+   "done_when": "EntityLoadedEventFactory no longer imports SalesChannelEntityLoadedEvent, or the team accepts the import as intended.",
+   "worth_it": "The change would reduce feature coupling in the data layer. The gain is small, because the back-direction count is low.",
+   "caveats": "The facts show import counts only. They do not show whether the sales channel imports are intended by the maintainers. The claim's fix says no change is needed, which is fine for the language and user imports but not fully for the sales channel imports."
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "Order handlers in Adapter use legacy Order classes and Domain contracts as designed",
+  "explanation": "The Adapter/Order handlers import legacy entities such as Order, Cart and Customer from classes, and commands and exceptions from Domain/Order. Both imports run in the expected direction: the adapter layer depends on the other two.",
+  "suggested_fix": "Keep the layering; optionally group the order handlers with Domain/Order interfaces in one module to reduce the scatter."
+ }
+}

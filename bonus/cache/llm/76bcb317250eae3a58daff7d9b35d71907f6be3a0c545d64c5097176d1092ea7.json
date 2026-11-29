@@ -1,0 +1,27 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 3993,
+ "output_tokens": 4624,
+ "cost_usd": 0.003129,
+ "output": {
+  "verdict": "mixed_improving",
+  "headline": "Structure improved after March 2025, but bugfix share and issue pain regressed, so the verdict is mixed.",
+  "narrative": "File coupling per KLOC fell 40.9 percent, and no upward or layering violations appeared after March 2025. Eight healthy drift stories were recorded, while no risky drift stories appeared. Bugfix commit share rose from 18.9 to 26.1 percent, and top-10 issue pain reached 3.21 per 100 commits. AI-marked commits showed 38.9 percent 30-day rework, against 13.8 percent unmarked, but the same-file control on four shared files shows no difference.",
+  "top_improvements": [
+   "File coupling per KLOC fell from 46.4 to 27.43, a 40.9 percent reduction.",
+   "Eight healthy drift stories were recorded, with 494.76 impact and zero net-new refs.",
+   "Upward and layering violations stayed at zero, and mutual cycles per 10 modules fell from 0.31 to 0.26."
+  ],
+  "top_risks": [
+   "Bugfix commit share rose 37.9 percent, from 18.92 to 26.09 percent.",
+   "Decision density per KLOC rose 16.7 percent, from 61.8 to 72.14.",
+   "Back-test at k=0 shows no lift, and p-values of 1.0 for both tests."
+  ],
+  "recommended_actions": [
+   "Review the causes of the rising bugfix share after March 2025.",
+   "Collect more AI-marked commits before judging the 30-day rework gap.",
+   "Reduce decision density in new TypeScript modules through focused refactoring."
+  ]
+ }
+}

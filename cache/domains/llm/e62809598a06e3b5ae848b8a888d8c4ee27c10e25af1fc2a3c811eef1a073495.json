@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 67,
+    "comment": "Line 67 checks the Api class AdminApiSource with instanceof, so the data layer depends on Api. Use a neutral source flag or interface instead."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 67,
+    "comment": "Line 67 checks the Api class SystemSource with instanceof, so the data layer depends on Api. Use a neutral source flag or interface instead."
+   }
+  ]
+ }
+}

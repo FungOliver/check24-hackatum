@@ -1,0 +1,27 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "input_tokens": 4165,
+ "output_tokens": 971,
+ "cost_usd": 0.045556,
+ "output": {
+  "verdict": "mixed_improving",
+  "headline": "The structure of keycloak improved after March 2025, but bugfix share and AI-related rework increased.",
+  "narrative": "Healthy drift impact (5227.69) is much larger than risky drift impact (1524.5), and new modules such as ssf/transmitter added no net-new cycles. The scim/core ↔ scim/model pair is the main risky story, with hidden coupling and an impact of 997.5. Hotspots are balanced: 9 emerging, 11 persisting and 9 resolved, and the back-test gives 0.7 top-decile precision against a 0.0815 baseline. AI commits have a 30.65% 30-day bugfix rework rate against 18.81% for unmarked commits, but the same-file delta is only 1.38 points.",
+  "top_improvements": [
+   "Mutual cycles per 10 modules decreased from 7.89 to 6.67, and the largest cycle share decreased from 38.6% to 33.3%.",
+   "Top-10 issue pain per 100 commits decreased by 18%, from 10.26 to 8.41, while the LOC increased by 28%.",
+   "The overall test touch rate increased from 51.5% to 70.5% of commits, and file coupling per KLOC stayed stable at 76."
+  ],
+  "top_risks": [
+   "The bugfix commit share increased from 16.5% to 18.9%, and the monthly 30-day bugfix rework rate increased from 17.3% to 19.8%.",
+   "The AI bugfix rework rate (30.65%, CI 23.2–39.2%) is higher than the unmarked rate (18.81%), and the confidence intervals do not overlap.",
+   "Decision density per KLOC increased by 6.2%, from 80.69 to 85.68, and the scim/core ↔ scim/model pair has new hidden coupling."
+  ],
+  "recommended_actions": [
+   "Remove the hidden coupling between scim/core and scim/model.",
+   "Review the 9 emerging and 11 persisting hotspots first, because the back-test lift is 29x.",
+   "Make test changes mandatory in AI-assisted commits, because their test touch rate is 68.6%."
+  ]
+ }
+}

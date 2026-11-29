@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Framework event module imports concrete Checkout event classes",
+  "explanation": "Framework/Event imports 31 statements from Checkout, against the expected direction. BusinessEventRegistry and BusinessEvents import concrete Checkout event classes, so the framework depends on business code.",
+  "suggested_fix": "Move the Checkout event imports out of BusinessEventRegistry and BusinessEvents, or register events through an interface."
+ }
+}

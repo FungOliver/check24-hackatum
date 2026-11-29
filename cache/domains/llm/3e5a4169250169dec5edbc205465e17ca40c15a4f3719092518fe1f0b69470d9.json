@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 26,
+    "comment": "System event class uses the App entity type in the webhook payload method, so System depends on App. Pass the needed app data through a small interface."
+   }
+  ]
+ }
+}

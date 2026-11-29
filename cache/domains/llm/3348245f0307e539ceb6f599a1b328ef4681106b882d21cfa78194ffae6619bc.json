@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 88,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 85,
+    "comment": "Line 85 creates an Api SyncOperation in a data layer facade. Move SyncOperation to the DataAbstractionLayer Write namespace."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 78,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 28,
+    "comment": ""
+   }
+  ]
+ }
+}

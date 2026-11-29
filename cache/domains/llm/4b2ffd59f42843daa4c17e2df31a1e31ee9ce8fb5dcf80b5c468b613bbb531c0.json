@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Tutor suggestion component sits in communication but depends only on iris",
+  "explanation": "The file tutor-suggestion.component.ts is in the communication module. It makes 8 imports from iris and none go back. Its code looks like Iris chatbot code, so it is probably in the wrong module.",
+  "suggested_fix": "Move tutor-suggestion.component.ts from the communication module to the iris module, or add a small public API for iris."
+ }
+}

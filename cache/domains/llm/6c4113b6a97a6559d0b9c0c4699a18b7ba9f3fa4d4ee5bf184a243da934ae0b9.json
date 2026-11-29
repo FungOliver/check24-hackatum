@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "conversation-options.component sits in course but depends on communication",
+  "explanation": "The file conversation-options.component.ts is in the course module. It makes 8 imports from the communication module and nothing else. It handles conversations, so it belongs with the communication code.",
+  "suggested_fix": "Move conversation-options.component to the communication module and keep course-sidebar.service in course for the communication components to use."
+ }
+}

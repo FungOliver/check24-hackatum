@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/programming/dto/CreateProgrammingExerciseDTO.java",
+    "line": 103,
+    "quote": "implements CompetencyLinksHolderDTO, ProgrammingExerciseRequestDTO {",
+    "shows": "The programming DTO implements a shared exercise DTO interface, which is the expected direction."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/modeling/dto/UpdateModelingExerciseDTO.java",
+    "line": 35,
+    "quote": "Set<CompetencyLinkDTO> competencyLinks) implements CompetencyLinksHolderDTO, ExerciseMetadataDTO {",
+    "shows": "The modeling DTO reuses the same shared exercise contracts."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/dto/ExerciseDetailsExerciseDTO.java",
+    "line": 38,
+    "quote": "@Nullable UpdateProgrammingExerciseBuildConfigDTO buildConfig, @Nullable List<QuizBatchWithPasswordDTO> quizBatches,",
+    "shows": "The exercise aggregate DTO holds optional subtype fields, which causes the reverse import."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/dto/ExerciseResponseDTO.java",
+    "line": 133,
+    "quote": "@Nullable DiagramType diagramType, @Nullable String exampleSolutionModel,",
+    "shows": "The exercise response DTO carries a modeling-only field, which causes the reverse import of DiagramType."
+   }
+  ],
+  "reason": "The 53 imports into exercise use base concepts and shared DTO interfaces. The 5 reverse imports are in DTOs that carry subtype fields, which is a small and bounded coupling.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Programming and modeling DTOs use shared exercise types as expected",
+  "explanation": "Programming and modeling DTOs reuse exercise enums and DTO interfaces. This is the normal layering. Only five imports go back from exercise, and they sit in aggregate DTOs that must show subtype data.",
+  "suggested_fix": "Keep the structure; optionally move DiagramType and the two programming DTOs out of the exercise-to-subtype imports later.",
+  "analysis": {
+   "summary": "Programming and modeling DTOs import exercise enums (ExerciseMode, DifficultyLevel, IncludedInOverallScore) and shared DTO contracts. This follows the layering: subtypes depend on the base exercise module. Five imports go the other way, from exercise DTOs to programming and modeling types. They exist because aggregate DTOs show subtype data in one response.",
+   "expected_direction": "Programming and modeling depend on exercise. Exercise should not know its subtypes, but aggregate response and snapshot DTOs make a small exception.",
+   "targets": [
+    {
+     "target": "ExerciseMode",
+     "assessment": "inherent_to_design",
+     "reason": "Programming and modeling request and response DTOs use it as a field type for every exercise.",
+     "change": "Keep it in the exercise module."
+    },
+    {
+     "target": "CompetencyLinksHolderDTO",
+     "assessment": "inherent_to_design",
+     "reason": "Subtype DTO records implement it as a shared contract.",
+     "change": "Keep it as a shared exercise DTO interface."
+    },
+    {
+     "target": "DiagramType",
+     "assessment": "easy_to_move",
+     "reason": "ExerciseResponseDTO and ModelingExerciseSnapshotDTO use it as a field type; it is the only modeling type imported by exercise.",
+     "change": "Optionally move DiagramType to a shared exercise package or use a string in the response DTO."
+    },
+    {
+     "target": "UpdateProgrammingExerciseBuildConfigDTO",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseDetailsExerciseDTO uses it and SubmissionPolicyDTO as optional programming fields in an exercise DTO.",
+     "change": "Optionally let the programming module build these parts, or move the DTOs to a shared package."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/exercise/dto/ExerciseResponseDTO.java",
+   "steps": [
+    "Decide if the reverse imports are a real problem for the team.",
+    "Move DiagramType to a shared exercise package if you want to remove the modeling import.",
+    "Check ExerciseDetailsExerciseDTO for the programming DTO fields.",
+    "Move SubmissionPolicyDTO and the build config DTO to a shared package, or keep them."
+   ],
+   "done_when": "Either the team accepts the five reverse imports, or the exercise module has no imports from programming or modeling.",
+   "worth_it": "A small gain for module boundaries. The current structure works and the change is optional.",
+   "caveats": "The facts do not show the packaging rules of the project. The reverse imports may be accepted for aggregate DTOs."
+  }
+ }
+}

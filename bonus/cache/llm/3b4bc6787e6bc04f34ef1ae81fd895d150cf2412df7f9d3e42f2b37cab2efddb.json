@@ -1,0 +1,39 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 535,
+ "output_tokens": 1051,
+ "cost_usd": 0.000812,
+ "output": {
+  "intent": "planned_refactoring",
+  "drift_assessment": "acceptable_tradeoff",
+  "summary": "The new composables use-notification.ts and use-notification-translation.ts are described as experimental alternatives to the existing notification mixins, gated behind the ADMIN_MIXIN_COMPOSABLES feature flag. Both import only types from the store module, so the reported cycle with typescript/store is type-level and carries no runtime import from the store into these composables in the excerpts shown. The cycle is still new and should be watched, but the excerpts show a deliberate migration path rather than accidental coupling.",
+  "cited_commits": [],
+  "claims": [
+   {
+    "claim": "use-notification-translation.ts imports a type-only NotificationType from the store module.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/app/composables/use-notification-translation.ts",
+    "start": 8,
+    "end": 8,
+    "quote": "import type { NotificationType } from '../store/notification.store';"
+   },
+   {
+    "claim": "use-notification.ts imports type-only NotificationType and NotificationVariant from the store module.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/app/composables/use-notification.ts",
+    "start": 6,
+    "end": 6,
+    "quote": "import type { NotificationType, NotificationVariant } from '../store/notification.store';"
+   },
+   {
+    "claim": "The notification composable is documented as an experimental alternative to the notification mixin, gated by a feature flag.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/src/app/composables/use-notification.ts",
+    "start": 4,
+    "end": 9,
+    "quote": "@experimental stableVersion:v6.9.0 feature:ADMIN_MIXIN_COMPOSABLES"
+   }
+  ]
+ }
+}

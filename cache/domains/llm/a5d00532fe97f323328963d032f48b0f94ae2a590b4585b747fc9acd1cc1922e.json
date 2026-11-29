@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 72,
+    "comment": "Constructor injects Api class AclWriteValidator into the data layer. Move the ACL check out of VersionManager."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 350,
+    "comment": "Data layer checks for AdminApiSource and reads its user ID. Use a neutral source identifier instead of this Api class."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 634,
+    "comment": "Data layer builds Api class SyncOperation directly. Move SyncOperation to the data layer Write namespace."
+   }
+  ]
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+    "line": 88,
+    "quote": "new ManyToManyAssociationField('users', UserDefinition::class, AclUserRoleDefinition::class, 'acl_role_id', 'user_id'),",
+    "shows": "The ACL role entity needs UserDefinition for its relation."
+   },
+   {
+    "file": "src/Core/System/User/UserDefinition.php",
+    "line": 121,
+    "quote": "new ManyToManyAssociationField('aclRoles', AclRoleDefinition::class, AclUserRoleDefinition::class, 'user_id', 'acl_role_id'),",
+    "shows": "The inverse side of the same relation needs AclRoleDefinition."
+   },
+   {
+    "file": "src/Core/System/Integration/IntegrationDefinition.php",
+    "line": 91,
+    "quote": "new ManyToManyAssociationField('aclRoles', AclRoleDefinition::class, IntegrationRoleDefinition::class, 'integration_id', 'acl_role_id'),",
+    "shows": "Integration has the same two-way relation with the ACL role."
+   }
+  ],
+  "reason": "The code shows the cycle comes from ManyToManyAssociationField links on both sides. The DataAbstractionLayer imports only supply protection classes used in defineProtections().",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Entity definitions and ACL role definitions link to each other by design",
+  "explanation": "User, Integration and ACL role entities point at each other through many-to-many fields. This is how entity definitions describe relations. The protection classes are a DataAbstractionLayer feature that definitions must use.",
+  "suggested_fix": "Keep the structure; optionally move the ACL role definitions next to the User and Integration definitions.",
+  "analysis": {
+   "summary": "User, Integration and ACL role definitions describe a many-to-many relation, so each side must name the other. This makes a cycle between System and Framework/Api. Both sides also use protection classes from the DataAbstractionLayer. These are normal entity definition imports.",
+   "expected_direction": "Definitions import DataAbstractionLayer protection classes (expected). Relation fields between entity definitions need both sides to know each other, so the cycle is inherent.",
+   "targets": [
+    {
+     "target": "AclRoleDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "UserDefinition and IntegrationDefinition use it in ManyToManyAssociationField for 'aclRoles'. The inverse side must exist too.",
+     "change": "Keep it; optionally move it near UserDefinition."
+    },
+    {
+     "target": "UserDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "AclRoleDefinition and AclUserRoleDefinition use it in a many-to-many field and in FkField and ManyToOneAssociationField.",
+     "change": "Keep it as it is."
+    },
+    {
+     "target": "EntityProtectionCollection",
+     "assessment": "inherent_to_design",
+     "reason": "Definitions return it from defineProtections(). It is a DataAbstractionLayer feature meant for definitions.",
+     "change": "Keep it; this is the expected direction."
+    },
+    {
+     "target": "WriteProtection",
+     "assessment": "inherent_to_design",
+     "reason": "Definitions declare it. ApiController uses the class name as a filter in buildEntityPath.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/Core/Framework/Api/Acl/Role/AclRoleDefinition.php",
+   "steps": [
+    "Check that no non-definition code in System imports Framework/Api.",
+    "Optionally move AclRoleDefinition next to UserDefinition in System.",
+    "Optionally move AclUserRoleDefinition to the same place.",
+    "Update the imports and the service configuration after the move."
+   ],
+   "done_when": "No change is needed. If you move the files, the ACL role definitions and their related definitions live in one module.",
+   "worth_it": "A move gives a small gain in navigation only. The current code works as designed.",
+   "caveats": "The facts do not show whether the ACL role entities belong to the API or to the user domain. The unused EntityProtection import in ApiController can be removed."
+  }
+ }
+}

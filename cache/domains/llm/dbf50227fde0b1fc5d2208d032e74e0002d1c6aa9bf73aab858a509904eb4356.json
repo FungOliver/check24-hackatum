@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 112,
+    "comment": "Protocol code uses the AUTHENTICATE_PATH constant of a resource class. Move the constant to a neutral class."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 112,
+    "comment": ""
+   }
+  ]
+ }
+}

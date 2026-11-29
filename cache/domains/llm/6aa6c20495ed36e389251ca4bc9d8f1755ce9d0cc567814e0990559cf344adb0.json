@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 7,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 350,
+    "comment": "Line couples the DAL to the Api context source AdminApiSource, against the layering. Move AdminApiSource to a neutral context namespace that both modules import."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 634,
+    "comment": "Line builds an Api sync object in the DAL, against the layering. Move the sync operation contract to the DAL."
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 90,
+    "comment": "This line uses the OIDC constant LOGIN_HINT_PARAM, so authentication depends on the OIDC protocol class. Move the constant to a neutral class that both modules import."
+   }
+  ]
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/nodes-base/nodes/S3/S3.node.ts",
+    "line": 16,
+    "quote": "import { bucketFields, bucketOperations } from '../Aws/S3/V1/BucketDescription';",
+    "shows": "The node imports shared V1 description data from the Aws folder."
+   },
+   {
+    "file": "packages/nodes-base/nodes/S3/S3.node.ts",
+    "line": 14,
+    "quote": "import { s3ApiRequestREST, s3ApiRequestSOAP, s3ApiRequestSOAPAllItems } from './GenericFunctions';",
+    "shows": "The node has its own request code, so it is a separate node."
+   },
+   {
+    "file": "packages/nodes-base/nodes/S3/S3.node.ts",
+    "line": 46,
+    "quote": "\"This node is for services that use the S3 standard, e.g. Minio or Digital Ocean Spaces. For AWS S3 use the 'AWS S3' node.\",",
+    "shows": "The node targets S3-compatible services, which are distinct from AWS but share the S3 standard."
+   },
+   {
+    "file": "packages/nodes-base/nodes/S3/S3.node.ts",
+    "line": 73,
+    "quote": "...bucketOperations,",
+    "shows": "The imported descriptions are spread into the node properties: plain data reuse."
+   }
+  ],
+  "reason": "S3.node.ts is a separate node with its own GenericFunctions, credentials and icon. It only reuses V1 description arrays and one helper from the Aws/S3 folder.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "Generic S3 node reuses the AWS S3 V1 property descriptions",
+  "explanation": "The generic S3 node reuses the UI property descriptions of the AWS S3 V1 node. Both nodes use the same S3 standard. The one-way import is deliberate reuse, not a misplaced file.",
+  "suggested_fix": "Keep S3.node.ts where it is; optionally move the shared descriptions and objectKeyPath to a neutral shared S3 folder.",
+  "analysis": {
+   "summary": "S3.node.ts is the generic S3-compatible node (for example Minio). It reuses the V1 property descriptions and the objectKeyPath helper from the AWS S3 node folder. The imports go one way, from S3 to Aws. The two nodes share the S3 standard, so the reuse is natural.",
+   "expected_direction": "The generic S3 node may depend on shared S3 descriptions. The AWS node must not depend on the generic node. This is already true.",
+   "targets": [
+    {
+     "target": "BucketDescription",
+     "assessment": "easy_to_move",
+     "reason": "S3.node.ts spreads bucketOperations and bucketFields into its properties. This is plain data reuse.",
+     "change": "Keep it, or move it to a shared S3 folder later."
+    },
+    {
+     "target": "FileDescription",
+     "assessment": "easy_to_move",
+     "reason": "S3.node.ts spreads fileOperations and fileFields into its properties.",
+     "change": "Keep it, or move it to a shared S3 folder later."
+    },
+    {
+     "target": "FolderDescription",
+     "assessment": "easy_to_move",
+     "reason": "S3.node.ts spreads folderOperations and folderFields into its properties.",
+     "change": "Keep it, or move it to a shared S3 folder later."
+    },
+    {
+     "target": "utils",
+     "assessment": "easy_to_move",
+     "reason": "S3.node.ts imports only the objectKeyPath helper. It is a small pure function.",
+     "change": "Keep it, or move it to a shared S3 folder later."
+    }
+   ],
+   "start_with": "packages/nodes-base/nodes/S3/S3.node.ts",
+   "steps": [
+    "Keep S3.node.ts in the S3 folder, because it is a separate node.",
+    "Optionally create a shared S3 folder for the V1 description files.",
+    "Optionally move objectKeyPath from Aws/S3/utils to the same shared folder.",
+    "Update the four import lines in S3.node.ts if you move files."
+   ],
+   "done_when": "No action is needed. If you move the files, S3.node.ts no longer imports from the Aws folder.",
+   "worth_it": "A move gives a small gain in clarity. The risk is that the AWS V1 node would also need import changes.",
+   "caveats": "The facts show only one importing file. The two nodes may change at different speeds, which would break the shared descriptions."
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 14,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 142,
+    "comment": "Line 142 checks the concrete DeliveryOptionsProvider class, so legacy code depends on an adapter class. Add getProductsByCarrier to DeliveryOptionsInterface and remove this check."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 142,
+    "comment": ""
+   }
+  ]
+ }
+}

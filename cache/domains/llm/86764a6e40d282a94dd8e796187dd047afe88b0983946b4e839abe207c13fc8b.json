@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 93,
+    "comment": "Line 93 injects localvc GitService into a programming service. Replace the field type with a Git operations interface defined in programming."
+   }
+  ]
+ }
+}

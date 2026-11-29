@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 37,
+    "comment": "Line 37 uses the CartPrice constant TAX_STATE_GROSS, a Checkout class, in a framework file. Define that constant in the Framework. Then use it here."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 37,
+    "comment": ""
+   }
+  ]
+ }
+}

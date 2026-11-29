@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Adapter/BusinessEntity/CommandHandler/AddBusinessEntityHandler.php",
+    "line": 30,
+    "quote": "final class AddBusinessEntityHandler implements AddBusinessEntityHandlerInterface",
+    "shows": "The Adapter implements a Domain contract, which is the expected direction."
+   },
+   {
+    "file": "src/Adapter/BusinessEntity/CommandHandler/AddBusinessEntityHandler.php",
+    "line": 45,
+    "quote": "$businessEntity = new BusinessEntity();",
+    "shows": "The Adapter creates the Doctrine entity, which is normal for a handler."
+   },
+   {
+    "file": "src/Core/Domain/BusinessEntity/QueryResult/BusinessEntityForViewing.php",
+    "line": 12,
+    "quote": "use PrestaShopBundle\\Entity\\Enum\\BusinessEntityStatus;",
+    "shows": "Domain reuses an enum that lives in the Entity folder."
+   },
+   {
+    "file": "src/PrestaShopBundle/Entity/Enum/BusinessEntityStatus.php",
+    "line": 9,
+    "quote": "use Symfony\\Contracts\\Translation\\TranslatableInterface;",
+    "shows": "The enum has only a light Symfony contract dependency and no entity or persistence logic."
+   }
+  ],
+  "reason": "The code shows handlers implement Domain interfaces and use Doctrine entities. The Domain only uses two enums from the Entity folder, which are simple value types.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "BusinessEntity layers follow the normal Adapter, Domain and Entity split",
+  "explanation": "Adapter handlers implement Domain interfaces and use Entity classes. This is the expected direction. Domain imports only two plain enums from the Entity folder. This is a small and acceptable link.",
+  "suggested_fix": "Keep the layering; optionally move BusinessEntityStatus and AddressTypeEnum to Domain/BusinessEntity/ValueObject if you want a pure Domain.",
+  "analysis": {
+   "summary": "The BusinessEntity feature has Domain contracts, Adapter handlers and Doctrine entities in PrestaShopBundle/Entity. The Adapter depends on the Domain and on the Entity classes. This is the expected layering. Only Domain files import two enums from the Entity folder: BusinessEntityStatus and AddressTypeEnum.",
+   "expected_direction": "Adapter depends on Domain and on Entity. Domain should not depend on Entity, but the two shared enums are a small exception.",
+   "targets": [
+    {
+     "target": "BusinessEntityStatus",
+     "assessment": "easy_to_move",
+     "reason": "Domain commands, query results and a value object use this enum. It has no entity logic, only a translation interface.",
+     "change": "Move the enum to Domain/BusinessEntity/ValueObject and let the Entity import it."
+    },
+    {
+     "target": "AddressTypeEnum",
+     "assessment": "easy_to_move",
+     "reason": "AddressForViewing in Domain uses it, and the Adapter handlers use it too. It is a plain string enum.",
+     "change": "Move the enum to Domain/BusinessEntity/ValueObject and update the Adapter imports."
+    },
+    {
+     "target": "BusinessEntityRepository",
+     "assessment": "inherent_to_design",
+     "reason": "Adapter handlers use the repository to read and save entities. This is the job of the Adapter layer.",
+     "change": "Keep it; the Adapter must know the persistence classes."
+    },
+    {
+     "target": "BusinessEntityNotFoundException",
+     "assessment": "inherent_to_design",
+     "reason": "Handlers throw Domain exceptions and implement Domain interfaces. This is how the Adapter serves the Domain contract.",
+     "change": "Keep it."
+    }
+   ],
+   "start_with": "src/PrestaShopBundle/Entity/Enum/BusinessEntityStatus.php",
+   "steps": [
+    "Move BusinessEntityStatus to the Domain BusinessEntity ValueObject folder.",
+    "Move AddressTypeEnum to the same Domain folder.",
+    "Update the imports in the Domain commands, query results and value object.",
+    "Update the imports in the Adapter handlers and repository classes.",
+    "Update the Doctrine entity mappings that use the two enums."
+   ],
+   "done_when": "No file in Domain/BusinessEntity imports a class from PrestaShopBundle\\Entity.",
+   "worth_it": "A small gain: the Domain no longer depends on the Entity folder. The change is optional, and the current layout works.",
+   "caveats": "The facts do not show whether the project accepts shared enums in the Entity folder. Moving the enums changes Doctrine mappings and the public namespace of the enums."
+  }
+ }
+}

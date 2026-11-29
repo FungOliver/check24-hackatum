@@ -1,0 +1,75 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Domain/Attachment/Exception/CannotUnlinkAttachmentException.php",
+    "line": 16,
+    "quote": "class CannotUnlinkAttachmentException extends CannotUnlinkFileException",
+    "shows": "The only Domain to File import is a generic base exception."
+   },
+   {
+    "file": "src/Core/Image/Exception/CannotUnlinkImageException.php",
+    "line": 16,
+    "quote": "class CannotUnlinkImageException extends CannotUnlinkFileException",
+    "shows": "Image also extends the same File exception, so it is a shared base class."
+   },
+   {
+    "file": "src/Adapter/Attachment/CommandHandler/AddAttachmentHandler.php",
+    "line": 28,
+    "quote": "final class AddAttachmentHandler extends AbstractAttachmentHandler implements AddAttachmentHandlerInterface",
+    "shows": "The Adapter implements the Domain contract, which is the expected direction."
+   },
+   {
+    "file": "src/Adapter/Attachment/CommandHandler/AddAttachmentHandler.php",
+    "line": 39,
+    "quote": "public function __construct(ValidatorInterface $validator, AttachmentFileUploaderInterface $fileUploader)",
+    "shows": "The Adapter depends on a Domain interface, not on a concrete class."
+   }
+  ],
+  "reason": "The code shows Adapter handlers implementing Domain interfaces and throwing Domain exceptions. The only reverse import is a shared base exception that Image also extends.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Attachment handlers implement Domain contracts as designed",
+  "explanation": "Adapter handlers import Domain commands, queries, exceptions and interfaces. This is the normal layering. The Domain imports only one shared File exception, which is a generic base class also used by Image.",
+  "suggested_fix": "Keep the structure; make no change to the imports between Adapter/Attachment, Domain/Attachment and File.",
+  "analysis": {
+   "summary": "Adapter/Attachment handlers import Domain/Attachment interfaces, queries, value objects and exceptions. This is the expected direction: the Domain defines contracts and the Adapter implements them. Domain/Attachment imports one class from File, a generic base exception. The group looks scattered only because one feature spans three folders.",
+   "expected_direction": "Adapter/Attachment depends on Domain/Attachment. Domain/Attachment depends on the shared File module for a generic exception. Both directions are as designed.",
+   "targets": [
+    {
+     "target": "AttachmentNotFoundException",
+     "assessment": "inherent_to_design",
+     "reason": "Handlers and the repository throw this Domain exception when an attachment is missing.",
+     "change": "Keep it: Adapter code must throw Domain exceptions."
+    },
+    {
+     "target": "AddAttachmentHandlerInterface",
+     "assessment": "inherent_to_design",
+     "reason": "AddAttachmentHandler implements this Domain interface. It is the contract of the command.",
+     "change": "Keep it: the Adapter must implement the Domain interface."
+    },
+    {
+     "target": "AttachmentFileUploaderInterface",
+     "assessment": "inherent_to_design",
+     "reason": "Handlers receive this Domain interface in the constructor, so the Adapter depends on an abstraction.",
+     "change": "Keep it: this is dependency inversion."
+    },
+    {
+     "target": "CannotUnlinkFileException",
+     "assessment": "inherent_to_design",
+     "reason": "CannotUnlinkAttachmentException extends this generic File exception. CannotUnlinkImageException does the same.",
+     "change": "Keep it: it is a shared base class for file errors."
+    }
+   ],
+   "start_with": "src/Core/Domain/Attachment/Exception/CannotUnlinkAttachmentException.php",
+   "steps": [
+    "Make no change to the Adapter handler imports.",
+    "Keep CannotUnlinkAttachmentException extending CannotUnlinkFileException."
+   ],
+   "done_when": "No change is needed. The imports stay as they are.",
+   "worth_it": "A change gives no gain. The current layering is clear for developers.",
+   "caveats": "The facts do not show co-change history. The grouping may only come from files that change together in one feature."
+  }
+ }
+}

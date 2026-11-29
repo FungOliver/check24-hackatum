@@ -1,0 +1,69 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+    "line": 28,
+    "quote": "        private readonly CartDataCollection $data,",
+    "shows": "CartDataCollection is a required constructor input of the event, not a stray helper import."
+   },
+   {
+    "file": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+    "line": 29,
+    "quote": "        private readonly Cart $original,",
+    "shows": "Cart is the original cart the event describes, so the event is about cart state by design."
+   },
+   {
+    "file": "src/Core/Content/DependencyInjection/flow.php",
+    "line": 7,
+    "quote": "use Shopware\\Core\\Checkout\\Cart\\Order\\OrderConverter;",
+    "shows": "Other Content code also imports Checkout classes, so Content depending on Checkout is the normal direction here."
+   },
+   {
+    "file": "src/Core/Content/Flow/Dispatching/FlowExecutor.php",
+    "line": 9,
+    "quote": "use Shopware\\Core\\Checkout\\Order\\OrderEntity;",
+    "shows": "Flow code in Content imports Checkout entities, which confirms the usual Content-to-Checkout dependency."
+   }
+  ],
+  "reason": "The event is a product-side extension point that receives cart objects. Content code imports Checkout classes widely, and Checkout does not import Content/Product back.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Product event imports Checkout cart classes in the usual direction",
+  "explanation": "One Product event takes three Checkout cart classes as constructor arguments. Other Content code imports Checkout the same way, and Checkout does not depend on Product.",
+  "suggested_fix": "Keep the Cart, CartBehavior and CartDataCollection imports in ProductCartDataContextHashEvent.",
+  "analysis": {
+   "summary": "The Product event file imports three Checkout cart classes. These types form the event's constructor and getter contract. Content code imports Checkout the same way across the codebase. Checkout does not import Product back, so the coupling follows the normal layering.",
+   "expected_direction": "Content/Product depending on Checkout is the expected direction, because Checkout is the commerce domain. The facts show no import from Checkout back to Content/Product.",
+   "targets": [
+    {
+     "target": "Cart",
+     "assessment": "inherent_to_design",
+     "reason": "The event stores the original cart and returns it from getOriginalCart(). The type is part of the event contract.",
+     "change": "Keep it, because the event must expose the cart."
+    },
+    {
+     "target": "CartBehavior",
+     "assessment": "inherent_to_design",
+     "reason": "The event passes the cart behavior to listeners through getBehavior(). The type is required by the event API.",
+     "change": "Keep it, because listeners need the behavior object."
+    },
+    {
+     "target": "CartDataCollection",
+     "assessment": "inherent_to_design",
+     "reason": "The event exposes the cart data through getData(). Listeners read this type directly.",
+     "change": "Keep it, because listeners need the collection type."
+    }
+   ],
+   "start_with": "src/Core/Content/Product/Events/ProductCartDataContextHashEvent.php",
+   "steps": [
+    "Keep the Checkout cart imports in ProductCartDataContextHashEvent.",
+    "Move the event only if Product listeners must not see cart types."
+   ],
+   "done_when": "No change is needed. The event keeps its current Checkout cart types.",
+   "worth_it": "There is no clear gain. Moving the event would break listeners that use its current namespace and types.",
+   "caveats": "I did not read the dispatching code, so I cannot confirm every caller. The facts show only three imports from one file."
+  }
+ }
+}

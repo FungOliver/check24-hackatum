@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 1806,
+ "output_tokens": 1587,
+ "cost_usd": 0.001088,
+ "output": {
+  "intent": "unclear",
+  "drift_assessment": "beneficial",
+  "summary": "The analysis shows 29 references before and zero after the change. Core files in the before snapshot import shared modules directly. Commit messages do not name a cycle fix, so the intent is unclear.",
+  "cited_commits": [],
+  "claims": [
+   {
+    "claim": "The before snapshot shows a core component importing a profile service from the shared layouts folder.",
+    "snapshot": "before",
+    "file": "src/main/webapp/app/core/about-us/about-us.component.ts",
+    "start": 2,
+    "end": 2,
+    "quote": "import { ProfileService } from 'app/shared/layouts/profiles/profile.service';"
+   },
+   {
+    "claim": "The before snapshot shows a core service importing a feature toggle service from the shared folder.",
+    "snapshot": "before",
+    "file": "src/main/webapp/app/core/auth/account.service.ts",
+    "start": 9,
+    "end": 9,
+    "quote": "import { FeatureToggleService } from 'app/shared/feature-toggle/feature-toggle.service';"
+   }
+  ]
+ }
+}

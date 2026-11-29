@@ -1,0 +1,9 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "EntitySchemaGenerator uses DataAbstractionLayer in the expected direction",
+  "explanation": "All 43 imports come from one class, EntitySchemaGenerator, and go to DataAbstractionLayer. No import goes the other way. This matches the expected layering, so the coupling is intended.",
+  "suggested_fix": "Keep the class EntitySchemaGenerator in its current module; no change is needed."
+ }
+}

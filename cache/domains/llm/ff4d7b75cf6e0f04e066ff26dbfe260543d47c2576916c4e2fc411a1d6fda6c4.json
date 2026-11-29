@@ -1,0 +1,84 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/shared-ui/delete-dialog/entity-deletion-target.util.ts",
+    "line": 3,
+    "quote": "import { Exercise, ExerciseType } from 'app/exercise/shared/entities/exercise/exercise.model';",
+    "shows": "A shared-ui file imports from the exercise module, against the normal layering."
+   },
+   {
+    "file": "src/main/webapp/app/shared-ui/delete-dialog/entity-deletion-target.util.ts",
+    "line": 31,
+    "quote": "export function examDeletionTarget(courseId: number, examId: number, title: string | undefined): EntityDeletionTarget {",
+    "shows": "Exam-specific logic lives in the shared-ui layer."
+   },
+   {
+    "file": "src/main/webapp/app/shared-ui/delete-dialog/entity-deletion-target.util.ts",
+    "line": 38,
+    "quote": "export function exerciseGroupDeletionTarget(courseId: number, examId: number, exerciseGroupId: number, title: string | undefined): EntityDeletionTarget {",
+    "shows": "Exercise group logic is also in shared-ui, so exam code imports it back from there."
+   },
+   {
+    "file": "src/main/webapp/app/exam/manage/exercise-groups/exercise-groups.component.ts",
+    "line": 12,
+    "quote": "import { exerciseGroupDeletionTarget, isDeletionCompleted, isDeletionOutcomeUnknown, trackAlive } from 'app/shared-ui/delete-dialog/entity-deletion-target.util'",
+    "shows": "Exam code mixes a domain-specific builder with generic helpers from one shared file."
+   }
+  ],
+  "reason": "The claim is right about the main direction. But one shared-ui file holds exam and exercise logic and imports Exercise from the exercise module, so shared-ui also depends on a feature module.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Delete dialog helpers in shared-ui know exam and exercise concepts",
+  "explanation": "Most imports into shared-ui are normal. But one shared-ui file builds exam and exercise group deletion targets and imports Exercise from the exercise module. This creates a cycle between shared-ui and exercise.",
+  "suggested_fix": "Move examDeletionTarget, exerciseGroupDeletionTarget and exerciseDeletionTarget out of entity-deletion-target.util into the exam and exercise modules.",
+  "analysis": {
+   "summary": "Exam, exercise and account import the delete dialog from shared-ui. This is the normal direction. But entity-deletion-target.util in shared-ui holds exam, exercise group and exercise target builders. It also imports Exercise from the exercise module. So shared-ui depends on a feature module, and the feature modules depend on shared-ui.",
+   "expected_direction": "Feature modules (exam, exercise, account) depend on shared-ui. Shared-ui must stay generic and must not import feature entities.",
+   "targets": [
+    {
+     "target": "entity-deletion-target.util",
+     "assessment": "needs_refactoring",
+     "reason": "It mixes generic helpers (isDeletionCompleted, trackAlive) with exam and exercise builders. It imports Exercise from the exercise module.",
+     "change": "Move the domain-specific target builders to the exam and exercise modules; keep the generic helpers here."
+    },
+    {
+     "target": "delete-dialog.model",
+     "assessment": "inherent_to_design",
+     "reason": "It is the shared model of the delete dialog, used by exam, exercise and account.",
+     "change": "Keep it in shared-ui."
+    },
+    {
+     "target": "delete-button.directive",
+     "assessment": "inherent_to_design",
+     "reason": "It is a reusable UI directive used by account and exercise.",
+     "change": "Keep it in shared-ui."
+    },
+    {
+     "target": "entity-deletion.service",
+     "assessment": "inherent_to_design",
+     "reason": "It is a generic service used by exam and exercise code.",
+     "change": "Keep it in shared-ui."
+    },
+    {
+     "target": "exam-exercise-row-buttons.component",
+     "assessment": "needs_refactoring",
+     "reason": "The exam table imports this component from exercise. This is a small direct link between two feature modules.",
+     "change": "Keep it if exam may depend on exercise; otherwise make the component generic."
+    }
+   ],
+   "start_with": "src/main/webapp/app/shared-ui/delete-dialog/entity-deletion-target.util.ts",
+   "steps": [
+    "Create an exam deletion target file in the exam module with examDeletionTarget and exerciseGroupDeletionTarget.",
+    "Move exerciseDeletionTarget into the exercise module.",
+    "Change exam-detail.component and exercise-groups.component to import the moved functions.",
+    "Change exercise components that use exerciseDeletionTarget to import it from exercise.",
+    "Keep isDeletionCompleted, isDeletionOutcomeUnknown and trackAlive in shared-ui."
+   ],
+   "done_when": "entity-deletion-target.util no longer imports from app/exercise or app/exam, and exam code imports its own target builders.",
+   "worth_it": "Shared-ui becomes a real base layer with no cycle to exercise. Developers can find domain-specific code in the domain module.",
+   "caveats": "Many other shared-ui files also import from exercise, exam and account. This review only checked the delete dialog group. The rest of the delete dialog coupling is normal."
+  }
+ }
+}

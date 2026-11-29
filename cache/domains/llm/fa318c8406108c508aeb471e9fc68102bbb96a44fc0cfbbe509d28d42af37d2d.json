@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 35,
+    "comment": "Domain handler takes Adapter class CombinationRepository in its constructor, against the layering. Inject a Domain repository interface instead."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 10,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 18,
+    "comment": ""
+   },
+   {
+    "id": "q3",
+    "relevant": true,
+    "line": 35,
+    "comment": ""
+   },
+   {
+    "id": "q4",
+    "relevant": true,
+    "line": 47,
+    "comment": ""
+   }
+  ]
+ }
+}

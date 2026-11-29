@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 14,
+    "comment": "This line makes the DAL depend on the Api module against the layering. Move AdminApiSource to a neutral context namespace that both modules import."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 15,
+    "comment": "This line makes the DAL depend on the Api module against the layering. Move SalesChannelApiSource to the same shared context namespace."
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 49,
+    "comment": "This line makes the DAL depend on the Api module against the layering. Move SystemSource to the same shared context namespace."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 13,
+    "comment": ""
+   }
+  ]
+ }
+}

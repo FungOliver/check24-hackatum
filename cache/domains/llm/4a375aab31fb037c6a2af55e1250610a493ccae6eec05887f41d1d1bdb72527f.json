@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "classes/ProductPresenterFactory.php",
+    "line": 70,
+    "quote": "return new ProductListingPresenter(",
+    "shows": "The factory exists to create presenters, so it must know the concrete classes."
+   },
+   {
+    "file": "classes/ProductPresenterFactory.php",
+    "line": 79,
+    "quote": "return new ProductPresenter(",
+    "shows": "The second concrete presenter is created in the same factory."
+   },
+   {
+    "file": "classes/Meta.php",
+    "line": 572,
+    "quote": "$objectPresenter = new ObjectPresenter();",
+    "shows": "Meta creates ObjectPresenter directly to present an ObjectModel."
+   },
+   {
+    "file": "classes/checkout/DeliveryOptionsFinder.php",
+    "line": 21,
+    "quote": "ObjectPresenter $objectPresenter,",
+    "shows": "DeliveryOptionsFinder takes ObjectPresenter as a constructor type."
+   }
+  ],
+  "reason": "The back imports are direct creations of presenters in front-facing classes (Meta, FrontController, ProductPresenterFactory). The factory and finder exist to build or use presenters, so the import is part of their job.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Presenters depend on core classes; few core classes use presenters",
+  "explanation": "Presenters import core classes 101 times, which is the expected direction. The 6 imports back come from front-facing code and factories that build views. The coupling is normal for this legacy design.",
+  "suggested_fix": "Keep the structure; optionally add a presenter interface for FrontController, ProductPresenterFactory and DeliveryOptionsFinder.",
+  "analysis": {
+   "summary": "Adapter/Presenter builds view data from core classes such as Hook, Language, Link and Cart. This is the expected direction (101 imports). Four core files import presenters back (6 imports). They are Meta, DeliveryOptionsFinder, FrontController and ProductPresenterFactory. The cycle is small and limited to front-facing code.",
+   "expected_direction": "Presenters depend on core classes in classes. Core code should depend on presenters only in front-facing or factory code, which is the case here.",
+   "targets": [
+    {
+     "target": "ObjectPresenter",
+     "assessment": "easy_to_move",
+     "reason": "Meta creates it with new, and DeliveryOptionsFinder uses it as a constructor type. Only the method present() is needed.",
+     "change": "Add a small presenter interface and use it as the type in DeliveryOptionsFinder and Meta."
+    },
+    {
+     "target": "ProductPresenter",
+     "assessment": "inherent_to_design",
+     "reason": "ProductPresenterFactory exists to create this class, so it must name it.",
+     "change": "Keep it; the factory is the single place that knows the concrete class."
+    },
+    {
+     "target": "ProductListingPresenter",
+     "assessment": "inherent_to_design",
+     "reason": "The factory returns it when the controller is a listing controller.",
+     "change": "Keep it in the factory."
+    },
+    {
+     "target": "CartPresenter",
+     "assessment": "inherent_to_design",
+     "reason": "FrontController creates it with new to prepare the cart for views.",
+     "change": "Keep it; optionally inject it through a factory."
+    }
+   ],
+   "start_with": "classes/checkout/DeliveryOptionsFinder.php",
+   "steps": [
+    "Define a presenter interface with a present() method in Adapter/Presenter.",
+    "Make ObjectPresenter implement the new interface.",
+    "Change the constructor type in DeliveryOptionsFinder to the interface.",
+    "Change Meta to receive the presenter instead of calling new ObjectPresenter.",
+    "Leave ProductPresenterFactory and FrontController as they are."
+   ],
+   "done_when": "DeliveryOptionsFinder and Meta no longer import ObjectPresenter; only the factory and FrontController import presenter classes.",
+   "worth_it": "The gain is small. It reduces the cycle slightly and makes testing easier, but the current design works.",
+   "caveats": "The facts do not show whether other code relies on the concrete ObjectPresenter type. Most of the 6 back imports are normal factory or controller code and should stay."
+  }
+ }
+}

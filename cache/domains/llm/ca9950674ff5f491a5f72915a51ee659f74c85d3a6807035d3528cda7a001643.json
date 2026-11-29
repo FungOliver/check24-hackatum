@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "editor-ui uses shared composables from @n8n/composables as designed",
+  "explanation": "The editor-ui module imports 222 times from @n8n/composables, such as useTelemetry and useToast. The shared module imports nothing from editor-ui. This is the normal direction for a shared library.",
+  "suggested_fix": "Make no change; keep @n8n/composables free of imports from editor-ui."
+ }
+}

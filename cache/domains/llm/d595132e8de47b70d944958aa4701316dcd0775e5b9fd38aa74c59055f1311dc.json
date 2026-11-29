@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 67,
+    "comment": "Line 67 checks the Api class AdminApiSource in the DAL validator, against the layering. Move AdminApiSource to a neutral context namespace that both modules import."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 67,
+    "comment": ""
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 67,
+    "comment": ""
+   }
+  ]
+ }
+}

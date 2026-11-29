@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Token utility classes depend on OIDC protocol classes and the protocol module",
+  "explanation": "The protocol module uses services/util in 47 imports, which is expected. But services/util imports 26 times from protocol. DPoPUtil, UserSessionUtil and DefaultClientSessionContext use OIDCLoginProtocol, TokenManager and OIDC mapper classes.",
+  "suggested_fix": "Move the OIDC-specific token classes DPoPUtil, MtlsHoKTokenUtil, UserSessionUtil and DefaultClientSessionContext from services/util into the protocol module."
+ }
+}

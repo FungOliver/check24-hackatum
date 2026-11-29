@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/course/service/CourseStatsService.java",
+    "line": 47,
+    "quote": "import de.tum.cit.aet.artemis.core.util.TimeUtil;",
+    "shows": "The course module also uses TimeUtil."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/quiz/web/QuizTrainingResource.java",
+    "line": 40,
+    "quote": "import de.tum.cit.aet.artemis.core.util.TimeUtil;",
+    "shows": "The quiz module also uses TimeUtil."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/programming/service/ProgrammingExerciseScheduleService.java",
+    "line": 31,
+    "quote": "import de.tum.cit.aet.artemis.core.util.TimeUtil;",
+    "shows": "The programming module also uses TimeUtil."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/communication/config/OneToOneChatCreationDeserializer.java",
+    "line": 10,
+    "quote": "import de.tum.cit.aet.artemis.core.config.StrictStringDeserializer;",
+    "shows": "The communication module also uses StrictStringDeserializer."
+   }
+  ],
+  "reason": "Grep shows TimeUtil is also imported by course, programming and quiz, and StrictStringDeserializer by communication. Only RawJsonStringDeserializer is iris-only, and it is a generic Jackson helper.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Shared helpers in core are correctly placed",
+  "explanation": "TimeUtil and StrictStringDeserializer are generic helpers that other modules also use. Iris imports core, which is the expected direction. The claim that only iris uses them is not correct.",
+  "suggested_fix": "Keep TimeUtil and StrictStringDeserializer in core; optionally move RawJsonStringDeserializer to iris if it stays iris-only.",
+  "analysis": {
+   "summary": "Iris imports three generic helpers from core: TimeUtil, RawJsonStringDeserializer and StrictStringDeserializer. The direction is iris to core, which is the normal layering. TimeUtil and StrictStringDeserializer also have users in other modules, so they are shared helpers.",
+   "expected_direction": "Feature modules such as iris depend on core for shared utilities. Core must not import iris, and it does not.",
+   "targets": [
+    {
+     "target": "TimeUtil",
+     "assessment": "inherent_to_design",
+     "reason": "Iris, course, programming and quiz all import it. It gives the current time to many modules.",
+     "change": "Keep it in core."
+    },
+    {
+     "target": "StrictStringDeserializer",
+     "assessment": "inherent_to_design",
+     "reason": "Communication also imports it, next to the three iris DTOs. It is a generic Jackson deserializer.",
+     "change": "Keep it in core."
+    },
+    {
+     "target": "RawJsonStringDeserializer",
+     "assessment": "easy_to_move",
+     "reason": "Only iris files import it in the search results. It is a generic Jackson helper, so core is still acceptable.",
+     "change": "Keep it in core, or move it to iris if no other module needs it."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/core/config/RawJsonStringDeserializer.java",
+   "steps": [
+    "Check that no other module will use RawJsonStringDeserializer.",
+    "Decide if the team wants one owner for single-use helpers.",
+    "Leave TimeUtil in core.",
+    "Leave StrictStringDeserializer in core."
+   ],
+   "done_when": "No change is needed for TimeUtil and StrictStringDeserializer. Any move of RawJsonStringDeserializer leaves no import from the core package.",
+   "worth_it": "A move gives little benefit. The current layering is already correct and other modules need the shared helpers.",
+   "caveats": "The grep covers src/main/java only. Test code and future use are not checked."
+  }
+ }
+}

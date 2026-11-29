@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "intended",
+  "title": "User profile and validation code is split across four modules by layering",
+  "explanation": "The userprofile and server-spi-private modules import validation and user profile types from server-spi and core. This is the normal layering: implementations depend on the SPI and the representation classes. No import runs against it.",
+  "suggested_fix": "Keep the layers as they are; optionally document that ValidatorConfig, ValidationContext and UPConfig are the shared base for the user profile modules."
+ }
+}

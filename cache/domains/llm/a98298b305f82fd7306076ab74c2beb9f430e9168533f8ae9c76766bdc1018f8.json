@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 19,
+    "comment": "Domain value object imports AddressTypeEnum from the bundle Entity folder, against the layering. Move the enum to Core/Domain/BusinessEntity/ValueObject. Update this import."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 11,
+    "comment": ""
+   }
+  ]
+ }
+}

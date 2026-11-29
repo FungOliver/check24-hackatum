@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 115,
+    "comment": "Line 115 uses the OIDC constant REDIRECT_URI_PARAM in generic authentication code. Move the constant to a neutral class."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 109,
+    "comment": "Line 109 calls protocol class RedirectUtils from generic authentication code. Expose the redirect URI check through a small interface that authentication can call."
+   }
+  ]
+ }
+}

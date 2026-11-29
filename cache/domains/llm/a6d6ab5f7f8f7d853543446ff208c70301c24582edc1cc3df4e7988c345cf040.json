@@ -1,0 +1,64 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/@n8n/nodes-langchain/nodes/tools/ToolWorkflow/v2/methods/localResourceMapping.ts",
+    "line": 1,
+    "quote": "import { loadWorkflowInputMappings } from 'n8n-nodes-base/dist/utils/workflowInputsResourceMapping/GenericFunctions';",
+    "shows": "The langchain package uses the same helper, so it is shared code."
+   },
+   {
+    "file": "packages/@n8n/nodes-langchain/nodes/tools/ToolWorkflow/v2/utils/WorkflowToolService.ts",
+    "line": 7,
+    "quote": "import { getCurrentWorkflowInputData } from 'n8n-nodes-base/dist/utils/workflowInputsResourceMapping/GenericFunctions';",
+    "shows": "A second langchain file uses a shared helper from nodes-base utils."
+   },
+   {
+    "file": "packages/nodes-base/nodes/ExecuteWorkflow/ExecuteWorkflow/ExecuteWorkflow.node.ts",
+    "line": 16,
+    "quote": "import { getCurrentWorkflowInputData } from '../../../utils/workflowInputsResourceMapping/GenericFunctions';",
+    "shows": "The Execute Workflow node imports the same helper in the expected direction (node to utils)."
+   }
+  ],
+  "reason": "The code shows the langchain ToolWorkflow also imports GenericFunctions from n8n-nodes-base, so the helpers have more than one user. The claim to move them next to ExecuteWorkflow would break this sharing.",
+  "decision": "discard",
+  "verdict": "intended",
+  "title": "Shared workflow input helpers in nodes-base/utils are intended",
+  "explanation": "The Execute Workflow nodes use shared helpers in the utils folder. The langchain ToolWorkflow node uses the same helpers through the built package. The helpers are shared code, so they belong in utils.",
+  "suggested_fix": "Keep the helpers in nodes-base/utils; do not move them next to the ExecuteWorkflow node.",
+  "analysis": {
+   "summary": "The Execute Workflow nodes import helper code from nodes-base/utils. The langchain ToolWorkflow node imports the same GenericFunctions helpers from the built n8n-nodes-base package. So the helpers are shared by two packages, and the scattered group comes from this shared use. The direction (node to utils) is normal.",
+   "expected_direction": "Nodes depend on shared utils. The langchain package depends on nodes-base through its public dist path. Utils must not depend on the nodes.",
+   "targets": [
+    {
+     "target": "GenericFunctions",
+     "assessment": "inherent_to_design",
+     "reason": "Both ExecuteWorkflow and the langchain ToolWorkflow import it for workflow input mapping, so it is shared code.",
+     "change": "Keep it in nodes-base/utils because more than one package uses it."
+    },
+    {
+     "target": "workflow-backtracking",
+     "assessment": "easy_to_move",
+     "reason": "Only ExecuteWorkflow.node.ts imports it in the code seen, and it has its own test in utils.",
+     "change": "Keep it in utils unless a team wants to move it with its test; this is optional."
+    },
+    {
+     "target": "constants",
+     "assessment": "inherent_to_design",
+     "reason": "It sits with GenericFunctions and defines shared workflow input names, such as WORKFLOW_INPUTS.",
+     "change": "Keep it with GenericFunctions in utils."
+    }
+   ],
+   "start_with": "packages/nodes-base/utils/workflowInputsResourceMapping/GenericFunctions.ts",
+   "steps": [
+    "Keep workflowInputsResourceMapping in nodes-base/utils.",
+    "Check that langchain imports only use the n8n-nodes-base dist path.",
+    "Optionally move workflow-backtracking next to ExecuteWorkflow if no other file uses it."
+   ],
+   "done_when": "No change is needed. Optionally, workflow-backtracking is next to ExecuteWorkflow with its test.",
+   "worth_it": "A move gives little value. It could break the langchain package that uses the shared helpers.",
+   "caveats": "The facts show no import from nodes-langchain into ExecuteWorkflow. The grep shows only that langchain uses the same helpers. Other users of workflow-backtracking may exist outside the search."
+  }
+ }
+}

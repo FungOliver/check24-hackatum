@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 26,
+    "comment": "Imports types from backend-plugin-api by relative path, which bypasses its package boundary. Export these types through a package sub-path. Import them by package name."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 25,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 26,
+    "comment": ""
+   },
+   {
+    "id": "q3",
+    "relevant": true,
+    "line": 37,
+    "comment": ""
+   }
+  ]
+ }
+}

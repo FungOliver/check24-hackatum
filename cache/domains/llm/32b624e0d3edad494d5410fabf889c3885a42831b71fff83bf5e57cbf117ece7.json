@@ -1,0 +1,58 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "packages/cli-module-build/src/commands/package/bundle/command.ts",
+    "line": 30,
+    "quote": "import { loadConfigSchema } from '@backstage/config-loader';",
+    "shows": "The build CLI uses the public package entry point to load the config schema."
+   },
+   {
+    "file": "packages/cli-module-build/src/lib/bundler/types.ts",
+    "line": 19,
+    "quote": "import { ConfigSchema } from '@backstage/config-loader';",
+    "shows": "Only a public type is imported."
+   },
+   {
+    "file": "packages/backend-dynamic-feature-service/src/schemas/rootLogger.ts",
+    "line": 27,
+    "quote": "import { loadConfigSchema } from '@backstage/config-loader';",
+    "shows": "The dynamic feature service also uses the public API."
+   },
+   {
+    "file": "plugins/app-backend/src/service/router.ts",
+    "line": 39,
+    "quote": "import type { ConfigSchema } from '@backstage/config-loader';",
+    "shows": "app-backend imports a public type only."
+   }
+  ],
+  "reason": "All imports use the package name '@backstage/config-loader' and no internal path. Many other packages do the same, so this is a shared library, not a hidden module group.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Packages use the config-loader public API as expected",
+  "explanation": "The packages import from the package name @backstage/config-loader, which is its published entry point. Each package uses it to load or read config schemas. This is normal use of a shared library, not a layering problem.",
+  "suggested_fix": "Make no change; keep imports on the @backstage/config-loader package entry point.",
+  "analysis": {
+   "summary": "Four packages import config-loader through its package entry point. They use it to load config schemas or to read the ConfigSchema type. Imports go from consumers to a shared library, which is the normal direction. The group only looks scattered because many packages need config schemas.",
+   "expected_direction": "Consumer packages depend on config-loader. config-loader must not depend on them. This is the case here.",
+   "targets": [
+    {
+     "target": "index",
+     "assessment": "inherent_to_design",
+     "reason": "It is the published entry point of config-loader. Callers use loadConfigSchema, ConfigSources and ConfigSchema from it.",
+     "change": "Keep it as the only import path for config-loader."
+    }
+   ],
+   "start_with": "packages/cli-module-build/src/lib/bundler/types.ts",
+   "steps": [
+    "Make no code change.",
+    "Keep imports on the @backstage/config-loader package name.",
+    "Do not import internal config-loader files."
+   ],
+   "done_when": "No import of an internal config-loader path exists in these packages.",
+   "worth_it": "No change is needed. The current structure already keeps the API boundary clear.",
+   "caveats": "The facts do not show the co-change history. The grouping may only come from shared edits when the config-loader API changes."
+  }
+ }
+}

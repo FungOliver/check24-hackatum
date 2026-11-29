@@ -1,0 +1,78 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "services/src/main/java/org/keycloak/services/resources/admin/ClientResource.java",
+    "line": 736,
+    "quote": "public AuthorizationService authorization() {",
+    "shows": "The admin client resource exposes the authorization REST service as a sub-resource, so the import is by design."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/resources/admin/ClientResource.java",
+    "line": 739,
+    "quote": "return new AuthorizationService(this.session, this.client, this.auth, adminEvent);",
+    "shows": "The admin auth and event builder are passed into the authorization service, which explains the main-direction imports."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/resources/admin/fgap/ClientPermissions.java",
+    "line": 370,
+    "quote": "EvaluationContext context = new DefaultEvaluationContext(identity, session) {",
+    "shows": "Admin fine-grained permissions reuse the authorization evaluation context to run permission checks."
+   },
+   {
+    "file": "services/src/main/java/org/keycloak/services/resources/admin/fgap/ClientPermissions.java",
+    "line": 369,
+    "quote": "ClientModelIdentity identity = new ClientModelIdentity(session, authorizedClient, token);",
+    "shows": "The permission code uses an authorization identity class as the engine's input."
+   }
+  ],
+  "reason": "The code shows ClientResource exposes AuthorizationService as an /authz sub-resource, and the fgap permission classes build evaluation contexts with authorization classes. Each import has a clear functional reason.",
+  "decision": "confirm",
+  "verdict": "intended",
+  "title": "Admin and authorization depend on each other by design",
+  "explanation": "The authorization REST services are mounted inside the admin API, so they use admin event and permission classes. The admin fine-grained permission code is built on authorization services, so it uses their common classes. Both directions are natural.",
+  "suggested_fix": "Keep the design; optionally move DefaultEvaluationContext and ClientModelIdentity to a shared package if the cycle must be broken.",
+  "analysis": {
+   "summary": "The admin module and the authorization module import each other. The larger direction, authorization to admin, is because the authorization REST services run inside the admin API. They need AdminEventBuilder, AdminPermissionEvaluator and AdminAuth. The smaller direction is the admin fgap permission code. It uses authorization classes to evaluate permissions.",
+   "expected_direction": "Authorization services import admin classes, because they are exposed as admin REST sub-resources. Admin fgap classes import authorization common classes, because they are built on the authorization engine. Both directions are expected.",
+   "targets": [
+    {
+     "target": "DefaultEvaluationContext",
+     "assessment": "easy_to_move",
+     "reason": "ClientPermissions and IdentityProviderPermissions create it directly and override getBaseAttributes. It is a common helper for the authorization engine.",
+     "change": "Keep it; optionally move it to a neutral shared package if the cycle must be removed."
+    },
+    {
+     "target": "ClientModelIdentity",
+     "assessment": "easy_to_move",
+     "reason": "The permission classes create it with session and client to represent a client as an identity in the permission check.",
+     "change": "Keep it; optionally move it with DefaultEvaluationContext to a shared package."
+    },
+    {
+     "target": "AuthorizationService",
+     "assessment": "inherent_to_design",
+     "reason": "ClientResource and ClientsResource create it to expose the /authz sub-resource of a client.",
+     "change": "Keep it, because the admin API must route to this service."
+    },
+    {
+     "target": "KeycloakIdentity",
+     "assessment": "inherent_to_design",
+     "reason": "MgmtPermissions builds the admin identity from the access token for the permission checks.",
+     "change": "Keep it, because the permission engine needs an identity object."
+    }
+   ],
+   "start_with": "services/src/main/java/org/keycloak/authorization/common/DefaultEvaluationContext.java",
+   "steps": [
+    "Decide if the package cycle is a real problem for the team.",
+    "If yes, move DefaultEvaluationContext to a neutral shared package.",
+    "Move ClientModelIdentity to the same shared package.",
+    "Update the imports in ClientPermissions and IdentityProviderPermissions.",
+    "Leave AuthorizationService and AdminEventBuilder imports as they are."
+   ],
+   "done_when": "No change is needed. If the optional move is done, the fgap classes no longer import org.keycloak.authorization.common for these two classes.",
+   "worth_it": "A small gain for maintainers who want fewer package cycles. The current design works and has a clear reason.",
+   "caveats": "The facts do not show whether the team wants no package cycles. The authorization-to-admin imports must stay, because the services run in the admin API."
+  }
+ }
+}

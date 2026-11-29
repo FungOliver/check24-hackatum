@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 64,
+    "comment": "Field injects localvc GitService directly, so programming depends on one VCS implementation. Define a Git operations interface in programming."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 37,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 441,
+    "comment": "Constant MAX_BLOB_SIZE_BYTES lives in localvc; this resource couples to it. Move the constant to a shared programming class."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 109,
+    "comment": "Abstract method returns localvc type LocalVCRepositoryUri, so programming depends on localvc. Return VcsRepositoryUri from this method instead."
+   }
+  ]
+ }
+}

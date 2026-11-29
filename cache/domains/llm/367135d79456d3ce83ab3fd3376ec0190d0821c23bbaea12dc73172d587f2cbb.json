@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 92,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 46,
+    "comment": "Core service field holds the account passkey repository. Move the passkey renewal check into the account module."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 48,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 50,
+    "comment": "Core service field uses the account activity service. Move the activity update to account, or call it through an account API."
+   }
+  ]
+ }
+}

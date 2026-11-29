@@ -1,0 +1,42 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "input_tokens": 2250,
+ "output_tokens": 1810,
+ "cost_usd": 0.001259,
+ "output": {
+  "intent": "feature_expansion",
+  "drift_assessment": "beneficial",
+  "summary": "The new scripts/extensionTooling module adds 32 files with no net-new cycles. Two commits add the admin:test-extensions command and codemods to the tooling. The module separates orchestration, shared helpers, and selection into distinct files.",
+  "cited_commits": [
+   "a62bcaccb3",
+   "8fbc4898b8"
+  ],
+  "claims": [
+   {
+    "claim": "The check.ts header states that the module owns orchestration and the CLI entrypoint.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/extensionTooling/check.ts",
+    "start": 16,
+    "end": 16,
+    "quote": "This module owns the orchestration and the CLI entrypoint"
+   },
+   {
+    "claim": "The shared module defines the marker that identifies generated files.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/extensionTooling/shared.ts",
+    "start": 15,
+    "end": 15,
+    "quote": "export const GENERATED_MARKER"
+   },
+   {
+    "claim": "Test runs use the extension's own Jest when its config is not on the Administration harness.",
+    "snapshot": "after",
+    "file": "src/Administration/Resources/app/administration/scripts/extensionTooling/test.ts",
+    "start": 7,
+    "end": 7,
+    "quote": "any other config runs on the Jest the extension installs."
+   }
+  ]
+ }
+}

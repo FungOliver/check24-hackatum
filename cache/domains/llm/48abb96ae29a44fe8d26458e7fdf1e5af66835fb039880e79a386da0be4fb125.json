@@ -1,0 +1,9 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "verdict": "likely_violation",
+  "title": "Generic utility classes sit in core but only iris uses them",
+  "explanation": "TimeUtil, RawJsonStringDeserializer and StrictStringDeserializer are in core. Only iris files import them (16 imports), and core does not import iris. These helpers look misplaced in core.",
+  "suggested_fix": "Move TimeUtil, RawJsonStringDeserializer and StrictStringDeserializer into the iris module, or make them shared helpers with a clear owner."
+ }
+}

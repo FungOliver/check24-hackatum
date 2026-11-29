@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 26,
+    "comment": "This line makes the DataAbstractionLayer call a Checkout payment exception, against the layering. Move this handler call into Checkout."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 34,
+    "comment": "This line makes the DataAbstractionLayer call a Checkout shipping exception, against the layering. Move this handler call into Checkout."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 26,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "model": "claude-sonnet-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/Core/System/Currency/CurrencyDefinition.php",
+    "line": 77,
+    "quote": "(new OneToManyAssociationField('orders', OrderDefinition::class, 'currency_id', 'id'))->addFlags(new RestrictDelete()),",
+    "shows": "A System definition declares an inverse link to Checkout. This is a normal data model link."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/BaseSalesChannelContext.php",
+    "line": 35,
+    "quote": "protected ShippingLocation $shippingLocation,",
+    "shows": "The context holds Checkout types as its data. The context is a shared object for the shop request."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/SalesChannelContext.php",
+    "line": 72,
+    "quote": "protected ?CustomerEntity $customer,",
+    "shows": "The sales channel context carries the customer. This is inherent to the context design."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/Context/SalesChannelContextPersister.php",
+    "line": 132,
+    "quote": "$this->cartPersister->replace($oldToken, $newToken, $context);",
+    "shows": "A real behaviour link from System to the cart. This is the one coupling that could change."
+   },
+   {
+    "file": "src/Core/System/SalesChannel/Context/BaseSalesChannelContextFactory.php",
+    "line": 10,
+    "quote": "use Shopware\\Core\\Checkout\\Shipping\\ShippingMethodCollection;",
+    "shows": "This import is not used in the file. It is dead coupling."
+   }
+  ],
+  "reason": "The code shows that most of the 152 imports are DAL association fields, entity collection properties and context fields. These are inherent to the design. The claim's fix of interfaces or a move is too large.",
+  "decision": "revise",
+  "verdict": "intended",
+  "title": "System imports Checkout mostly through entity links and the sales channel context",
+  "explanation": "Most System imports of Checkout are inverse database links in entities and definitions, or parts of the sales channel context. These are inherent to the design. Only a few unused imports and the cart persister calls need a small cleanup.",
+  "suggested_fix": "Remove the unused imports in the context factories; keep the entity links and the context fields as they are.",
+  "analysis": {
+   "summary": "System imports Checkout 152 times. Most imports are inverse links in entities and definitions, such as orders on CurrencyEntity or customer addresses on CountryEntity. The rest come from SalesChannelContext, which holds the customer, the payment method and the shipping method. The larger direction, Checkout to System, is the expected layering.",
+   "expected_direction": "Checkout depends on System (550 imports). The System to Checkout imports are mostly data model links and context fields. They are normal for this design. Only a few can be cleaned.",
+   "targets": [
+    {
+     "target": "OrderDefinition",
+     "assessment": "inherent_to_design",
+     "reason": "CurrencyDefinition and LanguageDefinition use it in OneToManyAssociationField to declare the inverse side of an order link.",
+     "change": "Keep it, because the data layer needs both sides of the link."
+    },
+    {
+     "target": "CustomerEntity",
+     "assessment": "inherent_to_design",
+     "reason": "SalesChannelContext keeps the current customer as a constructor field and returns it from getCustomer.",
+     "change": "Keep it, because the context must carry the customer."
+    },
+    {
+     "target": "ShippingLocation",
+     "assessment": "inherent_to_design",
+     "reason": "BaseSalesChannelContext holds it as a field and the factory creates it from the country.",
+     "change": "Keep it, or move the struct to System in a later, larger change."
+    },
+    {
+     "target": "AbstractCartPersister",
+     "assessment": "needs_refactoring",
+     "reason": "SalesChannelContextPersister and CartRestorer call the cart persister directly, so System code knows about carts.",
+     "change": "Move the cart handling to a Checkout listener or service that reacts to the token change."
+    },
+    {
+     "target": "ShippingMethodCollection",
+     "assessment": "easy_to_move",
+     "reason": "BaseSalesChannelContextFactory imports it but does not use it. CustomerCollection and CustomerGroupCollection are also unused in the factories.",
+     "change": "Remove the unused import statements."
+    }
+   ],
+   "start_with": "src/Core/System/SalesChannel/Context/BaseSalesChannelContextFactory.php",
+   "steps": [
+    "Remove the unused ShippingMethodCollection import from BaseSalesChannelContextFactory.",
+    "Remove the unused CustomerGroupCollection import from BaseSalesChannelContextFactory.",
+    "Remove the unused CustomerGroupCollection and CustomerCollection imports from SalesChannelContextFactory.",
+    "Review how SalesChannelContextPersister calls AbstractCartPersister::replace.",
+    "Decide if a Checkout listener can do the cart token replace instead."
+   ],
+   "done_when": "The unused Checkout imports no longer exist in the two context factories, and the team has decided about the cart persister calls.",
+   "worth_it": "The cleanup is small and cheap. It removes false coupling for developers who read the System module.",
+   "caveats": "The facts show only the first 20 imported classes. I did not check every import. The entity links and the context fields should stay."
+  }
+ }
+}
