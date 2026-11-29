@@ -1,0 +1,108 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseService.java",
+    "line": 243,
+    "quote": "numberOfSubmissions = new DueDateStat(programmingExerciseRepository.countSubmissionsByExerciseIdSubmitted(exerciseId), 0L);",
+    "shows": "The generic exercise service runs programming-specific queries directly on a programming repository."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseService.java",
+    "line": 614,
+    "quote": "programmingFeedbackSynthesizerService.hydrateTypedFeedback(results);",
+    "shows": "The generic exercise service calls a programming business service."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ParticipationService.java",
+    "line": 580,
+    "quote": "ProgrammingExercise programmingExercise = programmingExerciseRepository.findByIdWithTemplateAndSolutionParticipationElseThrow(exercise.getId());",
+    "shows": "The participation service contains programming-specific repository logic."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/web/ExerciseResource.java",
+    "line": 511,
+    "quote": "BuildTimeWindow buildTimeWindow = exercise instanceof ProgrammingExercise ? programmingExerciseBuildConfigRepository.getBuildTimeWindowByProgrammingExerciseId(exerciseId)",
+    "shows": "The exercise REST resource reads programming build configuration directly."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/Exercise.java",
+    "line": 85,
+    "quote": "@JsonSubTypes.Type(value = ProgrammingExercise.class, name = \"programming\"),",
+    "shows": "The base entity must list its subtypes for polymorphic JSON, so this import is inherent."
+   }
+  ],
+  "reason": "The domain imports are JSON subtype registrations and type checks that a polymorphic base entity needs. The service-layer imports put programming-specific queries and feedback logic inside generic exercise code, and this code goes against the main direction.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Exercise services call programming repositories and services directly",
+  "explanation": "The polymorphic entity links (subtypes in Exercise, Participation and Submission) are inherent to the design. But generic exercise services and resources call ProgrammingExerciseRepository, ProgrammingExerciseBuildConfigRepository and programming services directly.",
+  "suggested_fix": "Move the programming calls in ExerciseService and ParticipationService behind a programming module API class.",
+  "analysis": {
+   "summary": "The programming module extends the exercise module: ProgrammingExercise extends Exercise, and programming services use exercise repositories. This is the main direction, with 212 imports. In the back direction, the exercise module imports 133 programming items. The entity subtype registrations are inherent to the design, but services and resources in exercise call programming repositories and services directly, so the base module knows programming internals.",
+   "expected_direction": "The programming module should depend on the exercise module, because programming is one exercise type that is built on the generic exercise base.",
+   "targets": [
+    {
+     "target": "ProgrammingExerciseRepository",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseService, ParticipationService, ExerciseVariantGroupService and ExerciseResource call programming-specific queries such as findBranchByExerciseId and countAssessmentsByExerciseIdSubmitted.",
+     "change": "Expose the needed queries through a programming API class and inject that class in the exercise services."
+    },
+    {
+     "target": "ProgrammingExerciseBuildConfigRepository",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseVersionService and ExerciseResource read the build config and BuildTimeWindow only when the exercise is a ProgrammingExercise.",
+     "change": "Move the build config lookup behind a programming API method that returns a DTO."
+    },
+    {
+     "target": "ProgrammingFeedbackSynthesizerService",
+     "assessment": "easy_to_move",
+     "reason": "ExerciseService and SubmissionResource call it only to add programming feedback to results.",
+     "change": "Call it through a programming API class or an optional hook interface."
+    },
+    {
+     "target": "ProgrammingExerciseStudentParticipationRepository",
+     "assessment": "needs_refactoring",
+     "reason": "ParticipationDeletionService and ParticipationResource use programming participation data inside generic participation flows.",
+     "change": "Move the programming-specific deletion steps into a programming API class."
+    },
+    {
+     "target": "BuildLogEntryService",
+     "assessment": "easy_to_move",
+     "reason": "ParticipationDeletionService and SubmissionResource use it only for programming build logs.",
+     "change": "Call it through a programming API class from the deletion flow."
+    },
+    {
+     "target": "ProgrammingExercise",
+     "assessment": "inherent_to_design",
+     "reason": "Exercise registers ProgrammingExercise as a JSON subtype, and the type checks need the concrete subclass.",
+     "change": "Keep it, because the polymorphic base entity must know its subtypes."
+    },
+    {
+     "target": "ProgrammingExerciseStudentParticipation",
+     "assessment": "inherent_to_design",
+     "reason": "Participation registers it in @JsonSubTypes for polymorphic serialization.",
+     "change": "Keep it, because the polymorphic participation hierarchy needs it."
+    },
+    {
+     "target": "ProgrammingSubmission",
+     "assessment": "inherent_to_design",
+     "reason": "Submission registers it in @JsonSubTypes, and the DTOs switch on the concrete submission type.",
+     "change": "Keep it, because the polymorphic submission hierarchy needs it."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ParticipationService.java",
+   "steps": [
+    "Add a ProgrammingParticipationApi class in the programming api package, next to ProgrammingDemoApi.",
+    "Move the ProgrammingExerciseRepository and build config calls from ParticipationService into that API.",
+    "Inject the API into ParticipationService as an Optional bean, as the code already does with HyperionExerciseMutationApi.",
+    "Move the calls to ProgrammingFeedbackSynthesizerService and the count queries in ExerciseService behind the API.",
+    "Move the BuildTimeWindow and build config lookups in ExerciseResource and ExerciseVersionService behind the API."
+   ],
+   "done_when": "No class in the exercise service or web packages imports from programming.repository or programming.service. Only domain and DTO imports of programming types stay.",
+   "worth_it": "The exercise module becomes independent of programming internals. Developers can then change programming queries without changes to the generic exercise services.",
+   "caveats": "Programming-related DTOs and enums, for example ProgrammingLanguage and ProgrammingExerciseSnapshotDTO, can stay as they are in the exercise module. Tools did not fully check every service import, and some calls can need a larger redesign."
+  }
+ }
+}

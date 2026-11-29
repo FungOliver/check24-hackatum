@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 58,
+    "comment": "Line 58 uses the localvc type LocalVCRepositoryUri in a programming service. Use the programming type VcsRepositoryUri here instead, or move the type to the programming domain."
+   }
+  ]
+ }
+}

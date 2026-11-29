@@ -1,0 +1,97 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/programming/domain/ProgrammingExercise.java",
+    "line": 501,
+    "quote": "    public LocalVCRepositoryUri getVcsTemplateRepositoryUri() {",
+    "shows": "A programming domain entity returns a type from the localvc service package."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/programming/domain/ProgrammingExercise.java",
+    "line": 510,
+    "quote": "        catch (LocalVCInternalException e) {",
+    "shows": "The entity also catches an exception that the localvc module defines."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/localvc/service/LocalVCRepositoryUri.java",
+    "line": 12,
+    "quote": "import de.tum.cit.aet.artemis.programming.domain.VcsRepositoryUri;",
+    "shows": "LocalVCRepositoryUri extends a programming domain class, so the two modules form a cycle at the domain level."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/localvc/service/LocalVCRepositoryUri.java",
+    "line": 19,
+    "quote": "public class LocalVCRepositoryUri extends VcsRepositoryUri {",
+    "shows": "The URI type is a value object. It is not a service, so it can move to a shared domain place."
+   }
+  ],
+  "reason": "The localvc module is built on the programming domain: it imports ProgrammingExercise, Repository and the repositories of the programming module. But programming domain entities and services also use localvc internals, such as LocalVCRepositoryUri, LocalVCInternalException, constants and helpers. VersionControlService and GitService are the normal ways to use the VCS, so these imports are inherent to the design.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Programming entities depend on LocalVCRepositoryUri and other localvc internals",
+  "explanation": "The programming domain entities create and return LocalVCRepositoryUri and catch LocalVCInternalException. Some programming services also use small localvc helpers. This gives a cycle at the domain level. The use of the VCS service interface is normal.",
+  "suggested_fix": "Move LocalVCRepositoryUri and LocalVCInternalException out of localvc, next to VcsRepositoryUri in the programming domain.",
+  "analysis": {
+   "summary": "The localvc module depends on the programming module in the main direction. It uses ProgrammingExercise, Repository, AuthenticationMechanism and the programming repositories. In the back direction, programming entities such as ProgrammingExercise, AuxiliaryRepository and ProgrammingExerciseParticipation create LocalVCRepositoryUri objects and catch LocalVCInternalException. Because of this, the domain layer of programming cannot compile without the service package of localvc. Some small helpers, such as LocalVCReceivePackLimits, HashUtils and BranchRegexSyntax, also add back imports that are not necessary.",
+   "expected_direction": "localvc is the version control backend for programming exercises, so localvc must depend on programming domain types. Programming must use localvc only through service entry points such as VersionControlService and GitService.",
+   "targets": [
+    {
+     "target": "LocalVCRepositoryUri",
+     "assessment": "needs_refactoring",
+     "reason": "This value object extends VcsRepositoryUri. Domain entities in programming create it and return it from getters such as getVcsTemplateRepositoryUri. It has 18 imports, so many files must change.",
+     "change": "Move LocalVCRepositoryUri to the programming domain package next to VcsRepositoryUri."
+    },
+    {
+     "target": "LocalVCInternalException",
+     "assessment": "easy_to_move",
+     "reason": "The domain entities only catch it around the LocalVCRepositoryUri constructor. It already extends VersionControlException from programming.",
+     "change": "Move LocalVCInternalException together with LocalVCRepositoryUri into the programming exception package."
+    },
+    {
+     "target": "LocalVCReceivePackLimits",
+     "assessment": "easy_to_move",
+     "reason": "RepositoryService and RepositoryResource only read the constant MAX_BLOB_SIZE_BYTES.",
+     "change": "Move the MAX_BLOB_SIZE_BYTES constant to a programming constants class and refer to it from localvc."
+    },
+    {
+     "target": "HashUtils",
+     "assessment": "easy_to_move",
+     "reason": "SharingConnectorService and PublicProgrammingExerciseResultResource only use the generic hashSha256 helper. This helper is not specific to VCS.",
+     "change": "Move HashUtils to a shared core utility package."
+    },
+    {
+     "target": "BranchRegexSyntax",
+     "assessment": "easy_to_move",
+     "reason": "ProgrammingExerciseValidationService only calls isSupported and reads DESCRIPTION to validate exercise settings.",
+     "change": "Move BranchRegexSyntax to the programming service package because exercise validation owns this rule."
+    },
+    {
+     "target": "VersionControlService",
+     "assessment": "inherent_to_design",
+     "reason": "This is the published VCS interface, and programming services get it as an Optional. This is the intended way to use the VCS.",
+     "change": "Keep it, because this interface is the API of localvc."
+    },
+    {
+     "target": "GitService",
+     "assessment": "inherent_to_design",
+     "reason": "Programming services must clone, export and delete Git repositories. GitService is the entry point for these actions.",
+     "change": "Keep it, because programming exercises need Git operations."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/localvc/service/LocalVCRepositoryUri.java",
+   "steps": [
+    "Move LocalVCRepositoryUri into the programming domain package next to VcsRepositoryUri.",
+    "Move LocalVCInternalException into the programming exception package.",
+    "Update the imports in ProgrammingExercise, AuxiliaryRepository and ProgrammingExerciseParticipation.",
+    "Move the LocalVCReceivePackLimits.MAX_BLOB_SIZE_BYTES constant into a programming constants class.",
+    "Move HashUtils into a shared core utility package.",
+    "Move BranchRegexSyntax into the programming service package."
+   ],
+   "done_when": "No file in the programming domain package imports a class from de.tum.cit.aet.artemis.localvc. LocalVCReceivePackLimits, HashUtils and BranchRegexSyntax have no imports from programming.",
+   "worth_it": "After the change, the programming entities do not depend on the localvc service code, and the cycle at the domain level is gone. This makes the module border clearer for developers who change either module.",
+   "caveats": "The imports of service and resource classes such as GitService, VersionControlService, LocalVCPushProcessingService and the token services can stay, because they are runtime uses of the VCS backend. Moving LocalVCRepositoryUri touches many files, so the change needs a careful refactoring."
+  }
+ }
+}

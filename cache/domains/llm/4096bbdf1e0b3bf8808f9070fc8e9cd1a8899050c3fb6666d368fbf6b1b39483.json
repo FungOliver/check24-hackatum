@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 40,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 41,
+    "comment": "This exercise file imports a route constant from course overview. Move participationChildRouteSegments into the exercise module and let course import it."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 41,
+    "comment": ""
+   }
+  ]
+ }
+}

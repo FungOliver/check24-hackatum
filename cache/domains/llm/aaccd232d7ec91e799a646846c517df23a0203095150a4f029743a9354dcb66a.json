@@ -1,0 +1,109 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 7,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 10,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 11,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 12,
+    "comment": ""
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 14,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 15,
+    "comment": ""
+   },
+   {
+    "id": "c7",
+    "relevant": false,
+    "line": 31,
+    "comment": ""
+   },
+   {
+    "id": "c8",
+    "relevant": false,
+    "line": 32,
+    "comment": ""
+   },
+   {
+    "id": "c9",
+    "relevant": false,
+    "line": 35,
+    "comment": ""
+   },
+   {
+    "id": "c10",
+    "relevant": false,
+    "line": 37,
+    "comment": ""
+   },
+   {
+    "id": "c11",
+    "relevant": false,
+    "line": 39,
+    "comment": ""
+   },
+   {
+    "id": "c12",
+    "relevant": false,
+    "line": 42,
+    "comment": ""
+   },
+   {
+    "id": "c13",
+    "relevant": false,
+    "line": 44,
+    "comment": ""
+   },
+   {
+    "id": "c14",
+    "relevant": false,
+    "line": 48,
+    "comment": ""
+   },
+   {
+    "id": "c15",
+    "relevant": false,
+    "line": 49,
+    "comment": ""
+   },
+   {
+    "id": "c16",
+    "relevant": false,
+    "line": 50,
+    "comment": ""
+   },
+   {
+    "id": "c17",
+    "relevant": false,
+    "line": 51,
+    "comment": ""
+   }
+  ]
+ }
+}

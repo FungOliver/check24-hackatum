@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 7,
+    "comment": "Shared exercise code imports a programming service. Move the repository logic into a programming component that the generic screen hosts."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 9,
+    "comment": "Shared exercise code imports the programming submission service to show build state. Move the build-state display into a programming component."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 11,
+    "comment": ""
+   }
+  ]
+ }
+}

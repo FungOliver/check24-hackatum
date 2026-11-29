@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 14,
+    "comment": "This generic exercise file imports a programming-only service. Hide the type-specific calls behind an interface that each exercise type provides."
+   }
+  ]
+ }
+}

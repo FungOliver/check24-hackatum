@@ -1,0 +1,102 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/Exercise.java",
+    "line": 153,
+    "quote": "    @OneToMany(mappedBy = \"exercise\", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)",
+    "shows": "GradingCriterion is a two-way JPA relation that Exercise owns with cascade, so the entity import is inherent."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/Submission.java",
+    "line": 107,
+    "quote": "    @OneToMany(mappedBy = \"submission\", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)",
+    "shows": "Submission maps its Result set with a cascade, so the Result import in the domain is inherent."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/SubmissionService.java",
+    "line": 395,
+    "quote": "            result = resultRepository.save(result);",
+    "shows": "An exercise service writes assessment data directly through ResultRepository."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseService.java",
+    "line": 278,
+    "quote": "        final long numberOfMoreFeedbackRequests = complaintRepository.countComplaintsByExerciseIdAndComplaintType(exerciseId, ComplaintType.MORE_FEEDBACK);",
+    "shows": "An exercise service queries assessment complaint data for statistics through ComplaintRepository."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ParticipationDeletionService.java",
+    "line": 126,
+    "quote": "            participantScoreRepository.deleteAllByExerciseId(exercise.getId());",
+    "shows": "Exercise deletion removes assessment score data directly through ParticipantScoreRepository."
+   }
+  ],
+  "reason": "The entity imports are JPA mappedBy and cascade relations, so they are inherent to the design. But exercise services such as SubmissionService and ExerciseService call assessment repositories directly. The assessment module has an api package that they do not use.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Exercise services use assessment repositories directly",
+  "explanation": "The exercise entities must know Result, GradingCriterion and other assessment entities because of two-way JPA relations. But exercise services also read and write ResultRepository, ParticipantScoreRepository, TeamScoreRepository and ComplaintRepository directly, against the layering.",
+  "suggested_fix": "Add an assessment Api class that ResultRepository, ParticipantScoreRepository and ComplaintRepository callers in exercise services use.",
+  "analysis": {
+   "summary": "The exercise and assessment modules import each other. Most imports from assessment into exercise come from JPA entities and DTOs: Exercise and Submission hold two-way relations to Result, GradingCriterion, TutorParticipation and ExampleSubmission. The part that goes against the layering is in the service layer. ExerciseService, SubmissionService, ExerciseDeletionService, ParticipationDeletionService and ExerciseScoresChartService call assessment repositories directly.",
+   "expected_direction": "Assessment depends on exercise (164 imports), because results, complaints and scores belong to exercises and submissions. Exercise services must not use assessment persistence directly. They should call a published assessment Api, or assessment should react to exercise events.",
+   "targets": [
+    {
+     "target": "ResultRepository",
+     "assessment": "needs_refactoring",
+     "reason": "SubmissionService saves Result objects and ExerciseService counts assessments through ResultRepository, so exercise logic does assessment persistence.",
+     "change": "Move the result save and count calls into an assessment Api class that exercise services call."
+    },
+    {
+     "target": "ParticipantScoreRepository",
+     "assessment": "needs_refactoring",
+     "reason": "ParticipationDeletionService deletes scores and ExerciseScoresChartService aggregates scores directly through it.",
+     "change": "Expose score deletion and aggregation through an assessment Api class."
+    },
+    {
+     "target": "TeamScoreRepository",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseScoresChartService and ParticipationDeletionService use it directly for score data that the assessment module owns.",
+     "change": "Route team score access through the same assessment Api class."
+    },
+    {
+     "target": "ComplaintRepository",
+     "assessment": "easy_to_move",
+     "reason": "ExerciseService only counts complaints for a statistics value.",
+     "change": "Add a complaint count method to an assessment Api class and call it."
+    },
+    {
+     "target": "Result",
+     "assessment": "inherent_to_design",
+     "reason": "Submission maps its results with mappedBy and a cascade, so the domain must know the entity.",
+     "change": "Keep it, because the JPA relation needs the type."
+    },
+    {
+     "target": "GradingCriterion",
+     "assessment": "inherent_to_design",
+     "reason": "Exercise owns its grading criteria with CascadeType.ALL and orphanRemoval.",
+     "change": "Keep it, because the exercise aggregate owns the criteria."
+    },
+    {
+     "target": "AssessmentType",
+     "assessment": "inherent_to_design",
+     "reason": "BaseExercise stores assessmentType as a field, so every exercise has an assessment type.",
+     "change": "Keep it, or move the enum to exercise if the team prefers this."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseService.java",
+   "steps": [
+    "Create an assessment Api class in the assessment api package for result and complaint queries.",
+    "Replace the ResultRepository and ComplaintRepository calls in ExerciseService with calls to that Api class.",
+    "Replace the ResultRepository save calls in SubmissionService with an Api method.",
+    "Move the ParticipantScoreRepository and TeamScoreRepository calls in ParticipationDeletionService behind the Api class.",
+    "Move the score aggregation in ExerciseScoresChartService behind the Api class."
+   ],
+   "done_when": "No class in the exercise service package imports ResultRepository, ParticipantScoreRepository, TeamScoreRepository or ComplaintRepository. The imports of assessment domain entities can stay.",
+   "worth_it": "Developers of the assessment module can change their repositories without breaking exercise services. The module border also becomes clear for new developers.",
+   "caveats": "The entity and DTO imports, for example Result, GradingCriterion, TutorParticipation, ExampleSubmission and AssessmentType, come from JPA relations and should stay. This review did not check every one of the 41 importing files."
+  }
+ }
+}

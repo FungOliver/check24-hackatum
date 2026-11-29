@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 510,
+    "comment": "The entity catches a localvc exception around the URI constructor. Move LocalVCInternalException to the programming exception package."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 501,
+    "comment": "The entity returns a localvc type from its public getter. Move LocalVCRepositoryUri to the programming domain package."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 501,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 510,
+    "comment": ""
+   }
+  ]
+ }
+}

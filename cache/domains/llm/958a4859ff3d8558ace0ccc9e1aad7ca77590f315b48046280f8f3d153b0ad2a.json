@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 4,
+    "comment": "Line 4 imports a generic hash helper from localvc, a back import. Move HashUtils to a shared core utility package."
+   }
+  ]
+ }
+}

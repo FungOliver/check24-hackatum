@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 55,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 56,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 662,
+    "comment": "Reads the constant MAX_BLOB_SIZE_BYTES from localvc. Move that constant to a programming constants class."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 171,
+    "comment": "Method parameter couples programming to localvc value object LocalVCRepositoryUri, which programming entities create. Move the class to the programming domain package."
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 59,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 60,
+    "comment": ""
+   }
+  ]
+ }
+}

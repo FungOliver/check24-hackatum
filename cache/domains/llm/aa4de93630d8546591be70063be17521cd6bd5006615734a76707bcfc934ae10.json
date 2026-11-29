@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 17,
+    "comment": "This line imports a programming UI component into the shared exercise header. Move the component to programming, or inject it through a type-specific slot."
+   }
+  ]
+ }
+}

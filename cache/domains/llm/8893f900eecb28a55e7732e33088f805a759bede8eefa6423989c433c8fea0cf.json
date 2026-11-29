@@ -1,0 +1,103 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/domain/Exercise.java",
+    "line": 87,
+    "quote": "@JsonSubTypes.Type(value = QuizExercise.class, name = \"quiz\"),",
+    "shows": "The base entity must name its subtypes for polymorphic JSON, so this import is inherent to the design."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseDeletionService.java",
+    "line": 413,
+    "quote": "quizExerciseService.resetExercise(exerciseId);",
+    "shows": "A generic exercise service calls quiz service logic directly."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseService.java",
+    "line": 395,
+    "quote": "quizExercise.setQuizBatches(quizBatchService.getQuizBatchForStudentByLogin(quizExercise, user.getLogin()).stream().collect(Collectors.toSet()));",
+    "shows": "The exercise module contains quiz-specific batch logic that uses an internal quiz service."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/quiz/api/QuizQuestionApi.java",
+    "line": 21,
+    "quote": "public class QuizQuestionApi implements AbstractApi {",
+    "shows": "The repository has a cross-module Api pattern, but the exercise services skip it and use quiz services directly."
+   }
+  ],
+  "reason": "The quiz module depends on exercise as its base, which is the expected direction. Some back imports are inherent to the design, for example the polymorphic JSON subtype lists in Exercise and Submission. Other imports are quiz business logic inside generic exercise services and DTOs, for example QuizBatchService, QuizExerciseService and the quiz snapshot DTO. These imports also skip the module Api pattern.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Exercise services call quiz services and quiz question types directly",
+  "explanation": "The exercise module is the base for quiz. The subtype lists in the base entities must name quiz classes. But generic exercise services call QuizBatchService and QuizExerciseService directly, and QuizExerciseSnapshotDTO maps quiz question types.",
+  "suggested_fix": "Replace the direct QuizBatchService and QuizExerciseService imports with a new quiz Api class.",
+  "analysis": {
+   "summary": "The quiz module builds on the exercise module: QuizExercise extends Exercise, and QuizSubmission extends Submission. That direction is correct. The exercise module also imports 16 quiz classes. Some of these imports are needed for polymorphism. Others put quiz business logic into generic exercise services, DTOs and the versioning code, and they skip the module Api pattern that the project already uses.",
+   "expected_direction": "The quiz module should depend on the exercise module, because quiz is one exercise type. The exercise module should only name quiz classes where a base type must list its subtypes.",
+   "targets": [
+    {
+     "target": "QuizExerciseService",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseDeletionService calls resetExercise and collectDragAndDropImagePaths. ExerciseVariantGroupService calls isEditable. All of these are internal quiz service calls.",
+     "change": "Expose these three methods through a new QuizExerciseApi class in the quiz api package."
+    },
+    {
+     "target": "QuizBatchService",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseService and ExerciseResource both load the quiz batches for a student with the same line of code.",
+     "change": "Move the batch loading behind a quiz Api method, or move it into a quiz-side hook."
+    },
+    {
+     "target": "QuizExerciseRepository",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseVersionService injects the quiz repository to make quiz-specific snapshots.",
+     "change": "Get the quiz data through a quiz Api class instead of the repository."
+    },
+    {
+     "target": "QuizQuestion",
+     "assessment": "easy_to_move",
+     "reason": "QuizExerciseSnapshotDTO lives in the exercise module, but it only maps quiz question types to quiz DTOs.",
+     "change": "Move QuizExerciseSnapshotDTO and its question mapping into the quiz module."
+    },
+    {
+     "target": "QuizSubmittedAnswerCount",
+     "assessment": "easy_to_move",
+     "reason": "StudentParticipationRepository has a quiz-only query that builds a quiz record.",
+     "change": "Move findSubmittedAnswerCountForQuizzesInExam into a quiz repository."
+    },
+    {
+     "target": "QuizExercise",
+     "assessment": "inherent_to_design",
+     "reason": "Exercise lists QuizExercise in @JsonSubTypes, and ExerciseType must map to the subtype classes.",
+     "change": "Keep it, because the polymorphic base type must know its subtypes."
+    },
+    {
+     "target": "QuizSubmission",
+     "assessment": "inherent_to_design",
+     "reason": "Submission lists QuizSubmission in @JsonSubTypes for polymorphic JSON.",
+     "change": "Keep it in Submission, because the base type must list its subtypes."
+    },
+    {
+     "target": "QuizBatch",
+     "assessment": "needs_refactoring",
+     "reason": "IExerciseLifecycle and ExerciseLifecycle have a quiz-only method, getDateFromQuizBatch, inside the generic lifecycle.",
+     "change": "Move the quiz batch date logic into the quiz module, for example into QuizScheduleService."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/exercise/service/ExerciseDeletionService.java",
+   "steps": [
+    "Create a QuizExerciseApi class in the quiz api package that implements AbstractApi.",
+    "Add resetExercise, collectDragAndDropImagePaths and isEditable to QuizExerciseApi.",
+    "Inject QuizExerciseApi in ExerciseDeletionService and ExerciseVariantGroupService, not QuizExerciseService.",
+    "Add the quiz batch loading to the Api, and use it in ExerciseService and ExerciseResource.",
+    "Move QuizExerciseSnapshotDTO into the quiz module, and use it through the Api from ExerciseVersionService.",
+    "Move the QuizSubmittedAnswerCount query from StudentParticipationRepository into a quiz repository."
+   ],
+   "done_when": "No exercise service, resource or DTO imports QuizExerciseService, QuizBatchService, QuizExerciseRepository or a quiz question class. Only the subtype lists in Exercise, Submission and ExerciseType still import quiz domain classes.",
+   "worth_it": "The exercise module becomes a cleaner base for all exercise types. Quiz developers can then change their services without breaking exercise code.",
+   "caveats": "The @JsonSubTypes lists in Exercise and Submission, and the ExerciseType mapping, must stay. The facts do not show all uses of QuizMode in ExerciseResponseDTO. Some quiz fields in response DTOs can stay as published data."
+  }
+ }
+}

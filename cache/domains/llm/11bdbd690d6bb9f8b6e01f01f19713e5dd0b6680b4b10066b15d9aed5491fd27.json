@@ -1,0 +1,108 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/exercise/synchronization/metadata/exercise-metadata-snapshot-programming.mapper.ts",
+    "line": 6,
+    "quote": "import { BuildConfigAdvancedSettingsDTO } from 'app/programming/manage/services/update-programming-exercise-dto.model';",
+    "shows": "A mapper that only handles programming data lives in exercise and imports a programming manage DTO."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/participation/participation.component.ts",
+    "line": 10,
+    "quote": "import { ProgrammingSubmissionService } from 'app/programming/shared/services/programming-submission.service';",
+    "shows": "The generic participation screen depends on a programming service."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/participation/participation.component.ts",
+    "line": 54,
+    "quote": "import { ProgrammingExerciseInstructorTriggerBuildButtonComponent } from 'app/programming/shared/actions/trigger-build-button/instructor/programming-exercise-instructor-trigger-build-button.component'",
+    "shows": "The generic participation screen embeds a programming UI component."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/result/result.utils.ts",
+    "line": 546,
+    "quote": "return !!isProgrammingSubmission && !!(submission as ProgrammingSubmission).buildFailed;",
+    "shows": "Generic result code checks the type and then casts to a programming entity, which is a normal type-dispatch use."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/synchronization/metadata/exercise-metadata-snapshot-programming.mapper.ts",
+    "line": 1,
+    "quote": "import { TemplateProgrammingExerciseParticipation } from 'app/exercise/shared/entities/participation/template-programming-exercise-participation.model';",
+    "shows": "Some programming-specific entities already live in exercise, so the layering of the entity models is mixed."
+   }
+  ],
+  "reason": "The main direction (203 imports) is programming building on the shared exercise entities, and that direction is correct. Some back-imports are inherent, because the shared code must handle each exercise type. But the programming-only mapper, the services and the UI components sit in exercise or are pulled into it, and they can move.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Shared exercise code uses programming services, UI parts and a mapper",
+  "explanation": "Shared exercise screens use programming services, programming buttons and a programming-only snapshot mapper. These parts can move into programming. The imports of the programming entity models are part of the design, because the shared code must recognize each exercise type.",
+  "suggested_fix": "Move exercise-metadata-snapshot-programming.mapper into programming and inject ProgrammingExerciseInstructorTriggerBuildButtonComponent through a type-specific slot.",
+  "analysis": {
+   "summary": "The programming module builds on exercise (203 imports), and this direction is correct. Exercise imports programming back 79 times from 39 files. Many of these imports are entity models that the shared code uses to dispatch by exercise type. The other back-imports are programming services, UI components and a programming-only mapper, and they make exercise depend on programming internals.",
+   "expected_direction": "Programming must depend on exercise, because a programming exercise is a specialized exercise. Exercise must know only the shared concepts and some type tags, not programming services, UI parts or manage DTOs.",
+   "targets": [
+    {
+     "target": "update-programming-exercise-dto.model",
+     "assessment": "easy_to_move",
+     "reason": "Only the programming snapshot mapper and the snapshot DTO use BuildConfigAdvancedSettingsDTO, and that code is all programming-specific.",
+     "change": "Move exercise-metadata-snapshot-programming.mapper and its programming DTO parts into the programming module."
+    },
+    {
+     "target": "programming-exercise-instructor-trigger-build-button.component",
+     "assessment": "needs_refactoring",
+     "reason": "participation.component and participation-submission.component embed this programming button directly in generic screens.",
+     "change": "Supply programming actions to the generic screens through a content projection slot or a registered component."
+    },
+    {
+     "target": "programming-submission.service",
+     "assessment": "needs_refactoring",
+     "reason": "Generic participation screens inject this service to show the build state of programming submissions.",
+     "change": "Move the programming build-state display into a programming component that the generic screen hosts."
+    },
+    {
+     "target": "programming-assessment-manual-result.service",
+     "assessment": "needs_refactoring",
+     "reason": "The generic assessment buttons and the submission list call this programming manage service directly.",
+     "change": "Hide the type-specific assessment calls behind an interface that each exercise type provides."
+    },
+    {
+     "target": "programming-exercise-paging.service",
+     "assessment": "needs_refactoring",
+     "reason": "The generic import dialog selects a paging service for each exercise type.",
+     "change": "Register the paging services for each type, so that exercise-import.component does not import them."
+    },
+    {
+     "target": "programming-exercise.model",
+     "assessment": "inherent_to_design",
+     "reason": "The shared exercise code dispatches on the exercise type and returns ProgrammingExercise lists, for example in course-exercise.service.",
+     "change": "Keep it, because the shared code must recognize the concrete exercise type."
+    },
+    {
+     "target": "programming-submission.model",
+     "assessment": "inherent_to_design",
+     "reason": "result.utils checks submissionExerciseType and then casts to ProgrammingSubmission to read buildFailed.",
+     "change": "Keep it, or move only the buildFailed check to a field on the shared submission model."
+    },
+    {
+     "target": "code-editor.model",
+     "assessment": "easy_to_move",
+     "reason": "The exercise files import only the RepositoryType enum, which is a small shared concept.",
+     "change": "Move the RepositoryType enum to a shared entity file in exercise or in the programming shared entities."
+    }
+   ],
+   "start_with": "src/main/webapp/app/exercise/synchronization/metadata/exercise-metadata-snapshot-programming.mapper.ts",
+   "steps": [
+    "Move exercise-metadata-snapshot-programming.mapper into the programming module.",
+    "Move the programming parts of exercise-metadata-snapshot.dto next to that mapper.",
+    "Move the RepositoryType enum out of code-editor.model into a shared entity file.",
+    "Replace ProgrammingExerciseInstructorTriggerBuildButtonComponent in participation.component with a type-specific action slot.",
+    "Register the paging services for each exercise type so that exercise-import.component does not import them."
+   ],
+   "done_when": "No file in exercise imports from app/programming/manage, and no exercise file imports programming components or programming services. Only entity models and utility types stay.",
+   "worth_it": "Programming developers can change their services and UI without effects on the generic exercise screens. The exercise module also becomes easier to test without programming internals.",
+   "caveats": "The entity-model imports, for example ProgrammingExercise and ProgrammingSubmission, stay because the shared code dispatches on the exercise type. Exercise also imports quiz code in a similar way, so this pattern is a project-wide decision."
+  }
+ }
+}

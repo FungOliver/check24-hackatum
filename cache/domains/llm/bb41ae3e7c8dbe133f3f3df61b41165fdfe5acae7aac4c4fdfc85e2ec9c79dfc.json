@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 13,
+    "comment": "Line 13 couples shared exercise code to a programming service. Move the programming-only service call into the programming module."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 41,
+    "comment": "Line 41 imports RepositoryType, a small enum, from the programming module into exercise. Move RepositoryType to a shared entity file."
+   }
+  ]
+ }
+}

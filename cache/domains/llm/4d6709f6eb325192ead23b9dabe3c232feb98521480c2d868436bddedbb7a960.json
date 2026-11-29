@@ -1,0 +1,108 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/assessment/shared/entities/feedback.model.ts",
+    "line": 3,
+    "quote": "import { TextBlock } from 'app/text/shared/entities/text-block.model';",
+    "shows": "The shared feedback model depends on a class from the text module, so the shared model is not neutral."
+   },
+   {
+    "file": "src/main/webapp/app/assessment/shared/entities/feedback.model.ts",
+    "line": 328,
+    "quote": "public static forText(textBlock: TextBlock, credits = 0, detailText?: string): Feedback {",
+    "shows": "A factory method for text feedback lives in the shared model and not in the text module."
+   },
+   {
+    "file": "src/main/webapp/app/assessment/manage/assessment-instructions/assessment-instructions/assessment-instructions.component.ts",
+    "line": 12,
+    "quote": "import { ModelingEditorComponent } from 'app/modeling/shared/modeling-editor/modeling-editor.component';",
+    "shows": "The shared instructions component, which text and modeling both use, contains the modeling editor itself."
+   },
+   {
+    "file": "src/main/webapp/app/assessment/manage/assessment-instructions/assessment-instructions/assessment-instructions.component.ts",
+    "line": 105,
+    "quote": "sampleSolutionMarkdown = (exercise as TextExercise).exampleSolution;",
+    "shows": "The shared component casts the exercise to TextExercise to get data that is special to text exercises."
+   },
+   {
+    "file": "src/main/webapp/app/assessment/manage/assessment-locks/assessment-locks.component.ts",
+    "line": 16,
+    "quote": "import { TextAssessmentService } from 'app/text/manage/assess/service/text-assessment.service';",
+    "shows": "The assessment module calls a text service, so the dependency also goes from assessment back to text."
+   },
+   {
+    "file": "src/main/webapp/app/assessment/manage/assessment-header/assessment-header.component.ts",
+    "line": 7,
+    "quote": "import { TextAssessmentAnalytics } from 'app/text/manage/assess/analytics/text-assessment-analytics.service';",
+    "shows": "The header inside the shared assessment layout depends on the text analytics service."
+   }
+  ],
+  "reason": "The listed imports from text and modeling to assessment, and from assessment to exercise, run in the expected direction. But feedback.model, assessment-instructions.component, assessment-locks and assessment-header import text and modeling classes, so these imports go back against that direction.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Shared assessment code imports text and modeling classes in return",
+  "explanation": "The text and modeling modules use the shared assessment and exercise code, and that is correct. The problem is that some shared assessment classes also import text and modeling classes. This makes cycles between the modules.",
+  "suggested_fix": "Remove the text and modeling imports from feedback.model, assessment-instructions.component and the assessment header and locks components.",
+  "analysis": {
+   "summary": "The text and modeling modules import shared assessment classes, for example feedback.model and assessment-layout.component, and shared exercise classes, for example result.model. These imports go in the expected direction. But some shared assessment classes also import classes from text and modeling, for example TextBlock, TextExercise, ModelingEditorComponent and TextAssessmentService. These back imports cause cycles, so the modules always change together.",
+   "expected_direction": "Exercise-type modules (text, modeling) depend on the shared assessment module, and assessment depends on exercise. The shared assessment module must not know the concrete exercise types.",
+   "targets": [
+    {
+     "target": "feedback.model",
+     "assessment": "needs_refactoring",
+     "reason": "Text and modeling import this model correctly, but the model itself imports TextBlock and has a forText factory for text feedback.",
+     "change": "Move the forText factory into the text module and remove the TextBlock import."
+    },
+    {
+     "target": "assessment-instructions.component",
+     "assessment": "needs_refactoring",
+     "reason": "The component embeds ModelingEditorComponent and casts the exercise to TextExercise to show the sample solution.",
+     "change": "Give the sample solution view to the component through an input or content projection."
+    },
+    {
+     "target": "assessment-layout.component",
+     "assessment": "needs_refactoring",
+     "reason": "The layout uses the assessment header, and that header imports TextAssessmentAnalytics from the text module.",
+     "change": "Move the text analytics calls out of the header into the text assessment component."
+    },
+    {
+     "target": "athena.service",
+     "assessment": "needs_refactoring",
+     "reason": "The shared Athena service imports TextBlock from the text module to build text feedback suggestions.",
+     "change": "Move the text-specific suggestion mapping into the text module."
+    },
+    {
+     "target": "result.model",
+     "assessment": "inherent_to_design",
+     "reason": "Text and assessment read the result of a submission, and the exercise module owns that entity.",
+     "change": "Keep it, because the result is a core exercise entity that both modules must use."
+    },
+    {
+     "target": "grading-criterion.model",
+     "assessment": "inherent_to_design",
+     "reason": "Structured grading criteria are part of the general exercise definition, and assessors of all types use them.",
+     "change": "Keep it, because the import goes in the expected direction."
+    },
+    {
+     "target": "complaint.service",
+     "assessment": "inherent_to_design",
+     "reason": "Text assessment must show and answer student complaints, and the shared assessment module provides this feature.",
+     "change": "Keep it, because the import goes in the expected direction."
+    }
+   ],
+   "start_with": "src/main/webapp/app/assessment/shared/entities/feedback.model.ts",
+   "steps": [
+    "Move the Feedback.forText factory into a helper in the text module.",
+    "Remove the TextBlock import from feedback.model and athena.service.",
+    "Replace the ModelingEditorComponent and TextExercise usage in AssessmentInstructionsComponent with an input.",
+    "Move the TextAssessmentAnalytics calls from the assessment header into the text components.",
+    "Replace the TextAssessmentService and ModelingAssessmentService usage in assessment-locks with an injected interface."
+   ],
+   "done_when": "No non-spec file in app/assessment imports from app/text or app/modeling.",
+   "worth_it": "The shared assessment code can then change without a change in text or modeling, and a new exercise type does not need edits in assessment.",
+   "caveats": "The FACTS count only the expected direction. I found the back imports with grep, so their exact count is not known. Spec files that use text or modeling test data can stay."
+  }
+ }
+}

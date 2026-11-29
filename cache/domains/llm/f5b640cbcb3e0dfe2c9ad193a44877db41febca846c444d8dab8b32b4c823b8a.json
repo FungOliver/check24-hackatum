@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 187,
+    "comment": "This catch uses a localvc exception in programming. Move LocalVCInternalException to the programming exception package."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 53,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 184,
+    "comment": "This line couples programming to a localvc class. Move LocalVCRepositoryUri to the programming domain package."
+   }
+  ]
+ }
+}

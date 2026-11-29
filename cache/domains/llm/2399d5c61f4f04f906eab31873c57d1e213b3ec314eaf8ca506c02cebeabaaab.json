@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 95,
+    "comment": "This programming default method catches a localvc exception. Move LocalVCInternalException into the programming exception package."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 86,
+    "comment": "This programming getter returns a localvc type. Move LocalVCRepositoryUri into the programming domain package next to VcsRepositoryUri."
+   }
+  ]
+ }
+}

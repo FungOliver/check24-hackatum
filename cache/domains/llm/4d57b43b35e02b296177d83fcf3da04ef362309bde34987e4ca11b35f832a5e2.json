@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 104,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 108,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 154,
+    "comment": "Line 154 couples programming to localvc: the programming entity returns LocalVCRepositoryUri, a localvc class. Move LocalVCRepositoryUri to the programming domain package."
+   }
+  ]
+ }
+}

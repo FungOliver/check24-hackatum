@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 3,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 4,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 5,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 6,
+    "comment": "This import couples exercise to a programming manage DTO, against the layering. Move exercise-metadata-snapshot-programming.mapper into the programming module."
+   },
+   {
+    "id": "q1",
+    "relevant": false,
+    "line": 1,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 6,
+    "comment": ""
+   }
+  ]
+ }
+}

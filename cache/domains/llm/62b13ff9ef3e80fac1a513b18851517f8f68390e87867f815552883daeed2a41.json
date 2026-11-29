@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 7,
+    "comment": "This import makes exercise depend on a programming model. Move the RepositoryType enum to a shared exercise entity file."
+   }
+  ]
+ }
+}

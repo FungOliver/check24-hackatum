@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 24,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 56,
+    "comment": "Line 56 creates a localvc class in a programming service. Move LocalVCRepositoryUri to the programming domain package."
+   }
+  ]
+ }
+}

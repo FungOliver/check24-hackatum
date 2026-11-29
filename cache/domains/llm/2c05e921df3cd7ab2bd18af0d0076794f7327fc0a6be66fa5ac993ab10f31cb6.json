@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 3,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 145,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 114,
+    "comment": "Field injects a localci class into a programming service, against the layering. Change it to a programming-owned date interface."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 47,
+    "comment": ""
+   }
+  ]
+ }
+}

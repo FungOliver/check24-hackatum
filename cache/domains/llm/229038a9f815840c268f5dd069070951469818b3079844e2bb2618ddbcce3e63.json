@@ -1,0 +1,19 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 3,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 48,
+    "comment": "Line couples programming to a localci class against the layering. Move ContinuousIntegrationService into the programming service package."
+   }
+  ]
+ }
+}

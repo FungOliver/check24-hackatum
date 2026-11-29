@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 98,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 626,
+    "comment": "Line 626 uses the localvc class LocalVCRepositoryUri as a method parameter in a programming service. Move that class into the programming domain package next to VcsRepositoryUri."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 116,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 96,
+    "comment": ""
+   }
+  ]
+ }
+}

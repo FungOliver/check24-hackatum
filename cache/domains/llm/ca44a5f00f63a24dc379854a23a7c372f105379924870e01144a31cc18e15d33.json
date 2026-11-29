@@ -1,0 +1,120 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/exercise/shared/entities/exercise/exercise.model.ts",
+    "line": 115,
+    "quote": "    public course?: Course;",
+    "shows": "An exercise belongs to a course, so the import of course.model is part of the domain model and is inherent."
+   },
+   {
+    "file": "src/main/webapp/app/course/manage/detail/course-detail.component.ts",
+    "line": 46,
+    "quote": "export enum DoughnutChartType {",
+    "shows": "Exercise statistics charts take a shared enum from a course page component, which is a small misplaced type."
+   },
+   {
+    "file": "src/main/webapp/app/course/shared/services/participation-websocket.service.ts",
+    "line": 89,
+    "quote": "export class ParticipationWebsocketService implements IParticipationWebsocketService, OnDestroy {",
+    "shows": "A service for participations, which is an exercise concept, is in the course module, so exercise code must import it from course."
+   },
+   {
+    "file": "src/main/webapp/app/course/overview/exercise-details/participation-child-route.ts",
+    "line": 19,
+    "quote": "export function participationChildRouteSegments(exercise: Exercise, participation: StudentParticipation): (string | number)[] | undefined {",
+    "shows": "This helper only uses exercise types, but it is in course. This causes an import cycle with exercise."
+   },
+   {
+    "file": "src/main/webapp/app/course/overview/exercise-details/request-feedback-button/request-feedback-button.component.ts",
+    "line": 32,
+    "quote": "export const DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT = 10;",
+    "shows": "The exercise header reads a constant from a course overview button component."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/shared/entities/exercise/exercise.model.ts",
+    "line": 41,
+    "quote": "export type ScoresPerExerciseType = Map<ExerciseType, CourseScores>;",
+    "shows": "The core exercise entity depends on a course score-page type."
+   }
+  ],
+  "reason": "The Course entity import is inherent, because an exercise has a course. But many back imports are exercise-level items in the course folder: participation services, exercise route helpers, exercise header buttons, chart enums and constants. These imports cause the cycle.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Exercise code imports participation helpers and widgets from course",
+  "explanation": "The exercise module needs the Course entity, and that import is correct. But ParticipationWebsocketService, participationChildRouteSegments, DoughnutChartType, the practice and feedback buttons, and CourseScores are in course. Exercise code must import them back, and this causes a cycle.",
+  "suggested_fix": "Move ParticipationWebsocketService, participationChildRouteSegments, DoughnutChartType and the exercise buttons into the exercise module.",
+  "analysis": {
+   "summary": "The course module imports exercise 194 times. This is the main direction, because course pages show exercises, participations and results. Exercise imports course 48 times. Some of these imports go to the Course entity and are correct. Many others go to exercise-level code that is in course folders. That code makes a cycle, so the exercise code cannot be built or tested without the course pages.",
+   "expected_direction": "Course should depend on exercise, because course overview and management pages show exercises. Exercise should only know the Course entity and maybe a few course data services.",
+   "targets": [
+    {
+     "target": "participation-websocket.service",
+     "assessment": "easy_to_move",
+     "reason": "ParticipationWebsocketService handles participation and result updates. This is an exercise concept, and exercise services and result components use it.",
+     "change": "Move ParticipationWebsocketService into the exercise/participation folder."
+    },
+    {
+     "target": "participation-child-route",
+     "assessment": "easy_to_move",
+     "reason": "participationChildRouteSegments only uses Exercise and StudentParticipation, and exercise components call it.",
+     "change": "Move participationChildRouteSegments into the exercise/participation folder."
+    },
+    {
+     "target": "start-practice-mode-button.component",
+     "assessment": "needs_refactoring",
+     "reason": "Exercise header actions and programming participation actions use this button. The button also imports CourseExerciseService and participation models from exercise.",
+     "change": "Move StartPracticeModeButtonComponent into the exercise module and update the course imports."
+    },
+    {
+     "target": "request-feedback-button.component",
+     "assessment": "needs_refactoring",
+     "reason": "Exercise headers use the component and its DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT constant. The component itself uses exercise services and result utils.",
+     "change": "Move RequestFeedbackButtonComponent and its constant into the exercise module."
+    },
+    {
+     "target": "course-detail.component",
+     "assessment": "easy_to_move",
+     "reason": "Exercise charts only import the DoughnutChartType enum, which is declared inside a course page component.",
+     "change": "Move DoughnutChartType to a shared statistics model file in exercise."
+    },
+    {
+     "target": "course-scores",
+     "assessment": "needs_refactoring",
+     "reason": "exercise.model uses CourseScores only to declare ScoresPerExerciseType. This is score-page logic in the core entity.",
+     "change": "Move ScoresPerExerciseType next to CourseScores in the course module."
+    },
+    {
+     "target": "submission-result-status.component",
+     "assessment": "easy_to_move",
+     "reason": "The exercise headers information component uses this component. Its content is about submissions and results.",
+     "change": "Move SubmissionResultStatusComponent into the exercise/result folder."
+    },
+    {
+     "target": "course.model",
+     "assessment": "inherent_to_design",
+     "reason": "Exercise has a course property, and exercise components need course data such as dates and permissions.",
+     "change": "Keep it, because an exercise belongs to a course."
+    },
+    {
+     "target": "course-management.service",
+     "assessment": "inherent_to_design",
+     "reason": "Team search and course utils must load course data from the server, and this service is the API for course data.",
+     "change": "Keep it, because exercise code must load course data."
+    }
+   ],
+   "start_with": "src/main/webapp/app/course/shared/services/participation-websocket.service.ts",
+   "steps": [
+    "Move ParticipationWebsocketService into the exercise/participation folder.",
+    "Move participationChildRouteSegments into the exercise/participation folder.",
+    "Move DoughnutChartType from CourseDetailComponent to an exercise statistics model file.",
+    "Move StartPracticeModeButtonComponent and RequestFeedbackButtonComponent into the exercise module.",
+    "Move ScoresPerExerciseType out of exercise.model into the course-scores file."
+   ],
+   "done_when": "Exercise files no longer import from course/overview/exercise-details, course/manage/detail, course/manage/course-scores or course/shared/services/participation-websocket.service.",
+   "worth_it": "The cycle becomes much smaller. Developers who work on exercise headers and participations can change and test that code without the course page code.",
+   "caveats": "Imports of course.model, course-management.service, course-storage.service and the course DTOs can stay, because they show course data that an exercise needs. The title bar directives and the sidebar toggle are a layout question, and the facts do not decide it."
+  }
+ }
+}

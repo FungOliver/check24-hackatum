@@ -1,0 +1,67 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 10,
+    "comment": "Line 10 couples a generic screen to a programming service. Move the build-state display into a programming component."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 45,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 54,
+    "comment": "Line 54 embeds a programming build button in a generic screen. Supply programming actions through a content projection slot."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 59,
+    "comment": "Line 59 imports RepositoryType from a programming model. Move the RepositoryType enum to a shared entity file."
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 72,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": false,
+    "line": 73,
+    "comment": ""
+   },
+   {
+    "id": "c7",
+    "relevant": false,
+    "line": 74,
+    "comment": ""
+   },
+   {
+    "id": "c8",
+    "relevant": false,
+    "line": 82,
+    "comment": ""
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 10,
+    "comment": ""
+   },
+   {
+    "id": "q2",
+    "relevant": true,
+    "line": 54,
+    "comment": ""
+   }
+  ]
+ }
+}

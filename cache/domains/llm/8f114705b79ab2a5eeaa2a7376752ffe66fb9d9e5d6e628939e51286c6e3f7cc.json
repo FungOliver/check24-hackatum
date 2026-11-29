@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 3,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 20,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 44,
+    "comment": "This field couples programming to the concrete localci class BuildPhasesTemplateService. Call it through a programming-owned interface instead."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 40,
+    "comment": "This field injects a localci class into programming. Move ContinuousIntegrationService into the programming service package."
+   }
+  ]
+ }
+}

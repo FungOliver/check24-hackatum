@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 262,
+    "comment": "Line 262 creates LocalVCRepositoryUri in a programming resource. Move LocalVCRepositoryUri to the programming domain package."
+   }
+  ]
+ }
+}

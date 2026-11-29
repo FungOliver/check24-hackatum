@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 3,
+    "comment": "Line 3 imports a programming-only date helper into exercise, against the layering. Move the build time helper into programming, and keep exercise free of it."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 5,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 9,
+    "comment": ""
+   }
+  ]
+ }
+}

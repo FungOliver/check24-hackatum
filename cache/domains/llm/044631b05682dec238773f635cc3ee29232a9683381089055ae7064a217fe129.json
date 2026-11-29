@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 84,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 266,
+    "comment": "This use couples programming to the localvc value class LocalVCRepositoryUri. Move LocalVCRepositoryUri to the programming domain package."
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 90,
+    "comment": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 20,
+    "comment": "Line 20 imports a programming service into exercise, against the layering. Move the cloning service use to programming, or inject it through a type-specific slot."
+   }
+  ]
+ }
+}

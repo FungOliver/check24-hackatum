@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 12,
+    "comment": "This line makes exercise code depend on a course overview component, against the layering. Move DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT to an exercise constants file."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 17,
+    "comment": ""
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 12,
+    "comment": ""
+   }
+  ]
+ }
+}

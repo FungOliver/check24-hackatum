@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 14,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 16,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 24,
+    "comment": "Generic screen imports the programming assessment service directly. Hide type-specific assessment calls behind an interface that each exercise type provides."
+   },
+   {
+    "id": "c4",
+    "relevant": true,
+    "line": 39,
+    "comment": "Generic screen injects the programming submission service to show build state. Move the build-state display into a programming component that the screen hosts."
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 44,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 45,
+    "comment": "Generic participation screen embeds the programming build button directly. Supply programming actions through a content projection slot instead."
+   }
+  ]
+ }
+}

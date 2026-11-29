@@ -1,0 +1,120 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/exercise/shared/entities/exercise/exercise.model.ts",
+    "line": 102,
+    "quote": "public assessmentType?: AssessmentType;",
+    "shows": "The core Exercise entity has an AssessmentType field, so the entity link to assessment is part of the domain model."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/shared/entities/exercise/exercise.model.ts",
+    "line": 116,
+    "quote": "public exampleSubmissions?: ExampleSubmission[];",
+    "shows": "The Exercise entity holds ExampleSubmission objects, which is an inherent entity relationship."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/unreferenced-feedback/unreferenced-feedback.component.ts",
+    "line": 8,
+    "quote": "import { UnreferencedFeedbackDetailComponent } from 'app/assessment/manage/unreferenced-feedback-detail/unreferenced-feedback-detail.component';",
+    "shows": "An exercise UI component embeds a UI component from assessment/manage."
+   },
+   {
+    "file": "src/main/webapp/app/assessment/manage/unreferenced-feedback-detail/unreferenced-feedback-detail.component.ts",
+    "line": 5,
+    "quote": "import { FeedbackService } from 'app/exercise/feedback/services/feedback.service';",
+    "shows": "The same assessment component imports a service from exercise, so there is a direct cycle between the two UI files."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/rating/rating.component.ts",
+    "line": 14,
+    "quote": "imports: [TranslateDirective, StarRatingComponent],",
+    "shows": "An exercise component depends on an assessment/manage UI widget."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/participation/participation.component.ts",
+    "line": 461,
+    "quote": "this.gradeStepsDTOSub = this.gradingService.findGradeStepsForCourse(courseId).subscribe((gradeStepsDTO) => {",
+    "shows": "Exercise code calls the assessment/manage GradingService to load the course grade steps."
+   }
+  ],
+  "reason": "Most of the back imports are shared entity models, such as AssessmentType, Feedback, ExampleSubmission and DueDateStat. The Exercise and Result entities use them as fields, so these imports are inherent to the design. A small group of exercise files depends on UI components and on a service in assessment/manage, and one of these components imports exercise code again. These imports go against the main direction.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Exercise UI uses assessment/manage components and GradingService",
+  "explanation": "Most imports from exercise into assessment are shared entity models and are normal. But exercise UI files embed StarRatingComponent, UnreferencedFeedbackDetailComponent and AssessmentWarningComponent, and they call GradingService. These imports go against the layering.",
+  "suggested_fix": "Move StarRatingComponent, UnreferencedFeedbackDetailComponent and AssessmentWarningComponent to a shared folder that exercise can import.",
+  "analysis": {
+   "summary": "The assessment module mainly depends on the exercise module, because assessment screens work on Exercise, Submission and Result. The exercise module also imports from assessment. Most of these imports are entity models that Exercise and Result use as fields. Some exercise UI files embed components from assessment/manage or call GradingService, and these imports make cycles between the two UI layers.",
+   "expected_direction": "The main direction is assessment to exercise, because assessment features use the exercise entities and services. The exercise module can use shared entity models, but it must not depend on the assessment/manage UI layer.",
+   "targets": [
+    {
+     "target": "unreferenced-feedback-detail.component",
+     "assessment": "needs_refactoring",
+     "reason": "UnreferencedFeedbackComponent in exercise embeds this component, and the component imports FeedbackService and StructuredGradingCriterionService from exercise. This is a direct cycle.",
+     "change": "Move UnreferencedFeedbackDetailComponent into the exercise unreferenced-feedback folder, next to its only parent."
+    },
+    {
+     "target": "star-rating.component",
+     "assessment": "easy_to_move",
+     "reason": "RatingComponent in exercise uses this component only as a generic UI widget. It has no assessment logic in this usage.",
+     "change": "Move StarRatingComponent to a shared UI folder or next to RatingComponent."
+    },
+    {
+     "target": "assessment-warning.component",
+     "assessment": "needs_refactoring",
+     "reason": "TeamParticipationTableComponent embeds it, and the component imports exercise.model and submission.model from exercise.",
+     "change": "Move AssessmentWarningComponent to a shared folder that both modules can import."
+    },
+    {
+     "target": "grading-service",
+     "assessment": "needs_refactoring",
+     "reason": "ParticipationComponent and PresentationScoreComponent call findGradeStepsForCourse to get grade steps. This makes exercise depend on a service in assessment/manage.",
+     "change": "Move the grade-step lookup of GradingService into a shared service under assessment/shared."
+    },
+    {
+     "target": "assessment-type.model",
+     "assessment": "inherent_to_design",
+     "reason": "It is an enum, and Exercise declares it as the assessmentType field. Many exercise screens must show it.",
+     "change": "Keep it, because it is a shared entity type in assessment/shared."
+    },
+    {
+     "target": "feedback.model",
+     "assessment": "inherent_to_design",
+     "reason": "Feedback is part of a Result. The exercise feedback screens must show and build Feedback objects.",
+     "change": "Keep it, because it is a shared domain entity."
+    },
+    {
+     "target": "example-submission.model",
+     "assessment": "inherent_to_design",
+     "reason": "Exercise holds an exampleSubmissions field of this type, which is an entity relationship.",
+     "change": "Keep it, because the entity graph needs it."
+    },
+    {
+     "target": "due-date-stat.model",
+     "assessment": "inherent_to_design",
+     "reason": "Exercise.model and the tutor participation graph use it as a plain data type.",
+     "change": "Keep it, because it is a plain data model in a shared folder."
+    },
+    {
+     "target": "complaint.service",
+     "assessment": "inherent_to_design",
+     "reason": "It is in assessment/shared, which is the shared layer of assessment. The exercise headers use it to show complaint information.",
+     "change": "Keep it, because the module publishes it as shared code."
+    }
+   ],
+   "start_with": "src/main/webapp/app/assessment/manage/unreferenced-feedback-detail/unreferenced-feedback-detail.component.ts",
+   "steps": [
+    "Move UnreferencedFeedbackDetailComponent into the exercise unreferenced-feedback folder.",
+    "Move StarRatingComponent to a shared UI folder.",
+    "Move AssessmentWarningComponent to a shared folder outside assessment/manage.",
+    "Put findGradeStepsForCourse into a service under assessment/shared.",
+    "Update ParticipationComponent and PresentationScoreComponent to use the new shared service."
+   ],
+   "done_when": "No file under app/exercise imports from app/assessment/manage. Exercise files import from assessment only through assessment/shared.",
+   "worth_it": "The change removes cycles between the two UI layers. Developers can then change assessment/manage screens and not break exercise screens.",
+   "caveats": "The entity imports, such as AssessmentType, Feedback, ExampleSubmission, Complaint and AssessmentNote, must stay because the Exercise and Result models refer to them. The facts do not show if other modules also use GradingService."
+  }
+ }
+}

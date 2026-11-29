@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 3,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 145,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 99,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 47,
+    "comment": ""
+   },
+   {
+    "id": "c5",
+    "relevant": false,
+    "line": 47,
+    "comment": ""
+   },
+   {
+    "id": "c6",
+    "relevant": true,
+    "line": 58,
+    "comment": "The field injects a localci class into programming, against the layering. Move ContinuousIntegrationService into programming, then inject it there."
+   }
+  ]
+ }
+}

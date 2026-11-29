@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 20,
+    "comment": "The shared exercise view uses a programming service directly. Move the build log display into programming and inject it through a slot."
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 21,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": false,
+    "line": 22,
+    "comment": ""
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 23,
+    "comment": ""
+   },
+   {
+    "id": "c5",
+    "relevant": true,
+    "line": 49,
+    "comment": "The shared exercise view uses a programming participation service. Move the programming participation loading into programming, or inject it through a slot."
+   }
+  ]
+ }
+}

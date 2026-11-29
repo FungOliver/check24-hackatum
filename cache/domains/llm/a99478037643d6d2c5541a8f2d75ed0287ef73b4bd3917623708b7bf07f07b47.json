@@ -1,0 +1,31 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 71,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 69,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 210,
+    "comment": "Programming method accepts the localvc value object LocalVCRepositoryUri as parameter, coupling programming to localvc. Move LocalVCRepositoryUri to the programming domain package."
+   },
+   {
+    "id": "c4",
+    "relevant": false,
+    "line": 67,
+    "comment": ""
+   }
+  ]
+ }
+}

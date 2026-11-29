@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 35,
+    "comment": "Exercise header imports a course button and a constant from it. Move DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT to an exercise constants file."
+   },
+   {
+    "id": "c2",
+    "relevant": true,
+    "line": 36,
+    "comment": "Exercise header uses course practice button as a child component. Move StartPracticeModeButtonComponent into the exercise participation folder."
+   },
+   {
+    "id": "q1",
+    "relevant": true,
+    "line": 36,
+    "comment": ""
+   }
+  ]
+ }
+}

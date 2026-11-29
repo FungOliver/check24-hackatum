@@ -1,0 +1,102 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/programming/service/ProgrammingExerciseCreationUpdateService.java",
+    "line": 47,
+    "quote": "import de.tum.cit.aet.artemis.localci.service.AutomaticAfterDueDateService;",
+    "shows": "A programming service imports a concrete localci service class, which goes against the main direction."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/localci/service/AutomaticAfterDueDateService.java",
+    "line": 42,
+    "quote": "@Profile(PROFILE_LOCALCI)",
+    "shows": "The imported class is a profile-bound implementation of localci, not a neutral API."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/localci/service/ci/ContinuousIntegrationService.java",
+    "line": 19,
+    "quote": "public interface ContinuousIntegrationService {",
+    "shows": "The CI interface that programming needs lives in localci."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/localci/service/ci/ContinuousIntegrationService.java",
+    "line": 9,
+    "quote": "import de.tum.cit.aet.artemis.programming.domain.ProgrammingExercise;",
+    "shows": "The interface uses only programming domain types, so it can be moved to programming."
+   },
+   {
+    "file": "src/main/java/de/tum/cit/aet/artemis/programming/web/ProgrammingExerciseCreationResource.java",
+    "line": 68,
+    "quote": "@FeatureUsage(UserFeature.PROGRAMMING_AUTHORING)",
+    "shows": "The imports from core are framework annotations for feature tracking. This is inherent platform use."
+   }
+  ],
+  "reason": "The code shows that the imports from programming into localci go against the main direction and use concrete localci classes. The core imports are inherent. So only the programming-to-localci part of the group is a real violation.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Programming depends on concrete localci services and the CI interface",
+  "explanation": "The core imports are normal platform use, and localci correctly builds on the programming domain. The problem is the opposite direction: programming services inject localci classes such as AutomaticAfterDueDateService and ContinuousIntegrationService, so the two modules form a cycle.",
+  "suggested_fix": "Move ContinuousIntegrationService into programming, and inject AutomaticAfterDueDateService only through a programming-owned interface.",
+  "analysis": {
+   "summary": "The programming, core and localci modules form one group. The imports from programming and localci into core use platform items (Constants, BadRequestAlertException, FeatureToggle, FeatureUsage), and this is normal. The imports from localci into programming are expected, because localci is the CI implementation for programming exercises. The 15 imports from programming into localci make a cycle against this direction.",
+   "expected_direction": "localci should depend on programming and core, and programming should depend only on core. Programming owns the exercise domain, and localci is one CI implementation of it.",
+   "targets": [
+    {
+     "target": "AutomaticAfterDueDateService",
+     "assessment": "needs_refactoring",
+     "reason": "This is a concrete @Profile(PROFILE_LOCALCI) service. Six programming files inject it to compute the build-and-test date, and it uses only programming repositories, BuildPhasesTemplateService and exam APIs.",
+     "change": "Define a date-calculation interface in programming and let AutomaticAfterDueDateService implement it."
+    },
+    {
+     "target": "ContinuousIntegrationService",
+     "assessment": "easy_to_move",
+     "reason": "It is an interface that uses only programming domain types and core items. Programming calls it as a port, and localci implements it.",
+     "change": "Move ContinuousIntegrationService into the programming service package."
+    },
+    {
+     "target": "BuildPhasesTemplateService",
+     "assessment": "needs_refactoring",
+     "reason": "Only ProgrammingExerciseBuildPlanService imports it to get the default build phases. This is a concrete localci class.",
+     "change": "Call BuildPhasesTemplateService through a programming-owned interface."
+    },
+    {
+     "target": "LegacyBuildPlanConverterService",
+     "assessment": "needs_refactoring",
+     "reason": "Only ProgrammingExerciseImportFromFileService imports it to convert old build plan configurations.",
+     "change": "Call LegacyBuildPlanConverterService through an interface that programming defines."
+    },
+    {
+     "target": "Constants",
+     "assessment": "inherent_to_design",
+     "reason": "It holds shared platform constants, such as TITLE_NAME_PATTERN and the directory names.",
+     "change": "Keep it, because core is the shared base layer."
+    },
+    {
+     "target": "FeatureToggle",
+     "assessment": "inherent_to_design",
+     "reason": "It is a framework annotation for REST resources, used together with Feature, FeatureUsage and UserFeature.",
+     "change": "Keep it, because feature toggles are a platform concern."
+    },
+    {
+     "target": "ProgrammingExercise",
+     "assessment": "inherent_to_design",
+     "reason": "localci builds and tests programming exercises, so it must know the exercise entity.",
+     "change": "Keep it, because this import runs in the expected direction."
+    }
+   ],
+   "start_with": "src/main/java/de/tum/cit/aet/artemis/localci/service/ci/ContinuousIntegrationService.java",
+   "steps": [
+    "Move the ContinuousIntegrationService interface into the programming module.",
+    "Add an interface in programming for the after-due-date calculation.",
+    "Make AutomaticAfterDueDateService implement that programming interface.",
+    "Make programming services and resources inject the new interface, not AutomaticAfterDueDateService.",
+    "Expose BuildPhasesTemplateService and LegacyBuildPlanConverterService through programming-owned interfaces."
+   ],
+   "done_when": "No file under the programming module imports AutomaticAfterDueDateService, BuildPhasesTemplateService, LegacyBuildPlanConverterService or ContinuousIntegrationService from localci.",
+   "worth_it": "The cycle between programming and localci goes away. Programming can then compile and be tested without the concrete localci implementation, and new CI implementations become easier to add.",
+   "caveats": "The programming module also imports other localci classes, such as ContinuousIntegrationTriggerService, BuildJobRepository and SharedQueueManagementService. The FACTS do not list these classes, but they need the same treatment. Keep the imports into core."
+  }
+ }
+}

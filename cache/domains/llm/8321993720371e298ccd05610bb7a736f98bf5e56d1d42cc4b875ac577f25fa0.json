@@ -1,0 +1,25 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": false,
+    "line": 43,
+    "comment": ""
+   },
+   {
+    "id": "c2",
+    "relevant": false,
+    "line": 44,
+    "comment": ""
+   },
+   {
+    "id": "c3",
+    "relevant": true,
+    "line": 89,
+    "comment": "This programming resource method returns a localvc value object, which couples programming to localvc. Move LocalVCRepositoryUri to the programming domain package."
+   }
+  ]
+ }
+}

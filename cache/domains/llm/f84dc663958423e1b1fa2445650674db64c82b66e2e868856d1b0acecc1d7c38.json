@@ -1,0 +1,102 @@
+{
+ "model": "claude-opus-5-5",
+ "output": {
+  "evidence": [
+   {
+    "file": "src/main/webapp/app/exercise/exercise-headers/exercise-header/exercise-header.component.ts",
+    "line": 12,
+    "quote": "import { DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT } from 'app/course/overview/exercise-details/request-feedback-button/request-feedback-button.component';",
+    "shows": "The shared exercise header gets a plain constant from a course page component."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/exercise-headers/exercise-headers-information/result-history-dropdown/result-history-dropdown.component.ts",
+    "line": 41,
+    "quote": "import { participationChildRouteSegments } from 'app/course/overview/exercise-details/participation-child-route';",
+    "shows": "An exercise component depends on a route constant that is defined in the course overview."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/result/updating-result/updating-result.component.ts",
+    "line": 6,
+    "quote": "import { ParticipationWebsocketService } from 'app/course/shared/services/participation-websocket.service';",
+    "shows": "A participation service, which is exercise behavior, is stored in the course module, so exercise code must import it from course."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/exercise-headers/exercise-header-actions/exercise-header-actions.component.ts",
+    "line": 36,
+    "quote": "import { StartPracticeModeButtonComponent } from 'app/course/overview/exercise-details/start-practice-mode-button/start-practice-mode-button.component';",
+    "shows": "The exercise header actions use a button component from the course overview, so the arrow points back to course."
+   },
+   {
+    "file": "src/main/webapp/app/exercise/result/result.utils.ts",
+    "line": 6,
+    "quote": "import { ProgrammingSubmission } from 'app/programming/shared/entities/programming-submission.model';",
+    "shows": "The general result helpers check for programming-specific submissions. This dependency on the programming module comes from the shared result feature."
+   }
+  ],
+  "reason": "The imports from course and programming into exercise go in the expected direction, because exercise holds the shared entities and services. Some of the 8 reverse imports from exercise into course are real violations: they bring constants, a route helper, a service and buttons from course pages into shared exercise code. Most exercise-to-programming imports come from type-specific result logic and are inherent to the design.",
+  "decision": "revise",
+  "verdict": "likely_violation",
+  "title": "Shared exercise UI imports constants, a service and buttons from course",
+  "explanation": "Course and programming code depending on the exercise module is normal. But shared exercise components import a constant, a route helper, a websocket service and button components from course overview pages.",
+  "suggested_fix": "Move ParticipationWebsocketService, participation-child-route and the feedback limit constant into the exercise module.",
+  "analysis": {
+   "summary": "Three modules form one group. Course (89 imports) and programming (42 imports) depend on exercise, and that is the intended direction. The reverse directions are smaller: exercise imports course 8 times and programming 24 times. The exercise-to-course imports put course overview pages under the shared exercise header and result components, so a change in course pages can break shared exercise code.",
+   "expected_direction": "Course and programming must depend on exercise, because exercise holds the shared Exercise, Participation, Result and Submission entities and services. Exercise code must not depend on course overview pages.",
+   "targets": [
+    {
+     "target": "participation-websocket.service",
+     "assessment": "easy_to_move",
+     "reason": "Only exercise code (UpdatingResultComponent) imports it in this group, and it handles participation and result updates, not course logic.",
+     "change": "Move ParticipationWebsocketService into the exercise participation folder."
+    },
+    {
+     "target": "participation-child-route",
+     "assessment": "easy_to_move",
+     "reason": "result-history-dropdown.component imports only the constant participationChildRouteSegments from it.",
+     "change": "Move participationChildRouteSegments into the exercise module and let course import it."
+    },
+    {
+     "target": "request-feedback-button.component",
+     "assessment": "needs_refactoring",
+     "reason": "The exercise header components import DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT from it, and exercise-header-actions also uses the component.",
+     "change": "Move DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT to an exercise constants file, then move the button into exercise-headers."
+    },
+    {
+     "target": "start-practice-mode-button.component",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseHeaderActionsComponent and ProgrammingExerciseParticipationActionsComponent in the exercise module use it as a child component.",
+     "change": "Move StartPracticeModeButtonComponent into the exercise participation folder."
+    },
+    {
+     "target": "submission-result-status.component",
+     "assessment": "needs_refactoring",
+     "reason": "ExerciseHeadersInformationComponent shows it, but it is in the course overview folder.",
+     "change": "Move SubmissionResultStatusComponent into the exercise result folder."
+    },
+    {
+     "target": "programming-submission.model",
+     "assessment": "inherent_to_design",
+     "reason": "result.utils and result.service must treat programming submissions in a special way, for example for build failures and preliminary results.",
+     "change": "Keep it, because the shared result logic must know the programming submission subtype."
+    },
+    {
+     "target": "programming-exercise.utils",
+     "assessment": "inherent_to_design",
+     "reason": "The result code uses functions such as isResultPreliminary and isProgrammingExerciseStudentParticipation to decide how to show a result.",
+     "change": "Keep it, because these checks are part of type-specific result display."
+    }
+   ],
+   "start_with": "src/main/webapp/app/course/shared/services/participation-websocket.service.ts",
+   "steps": [
+    "Move ParticipationWebsocketService into the exercise participation folder and update all imports.",
+    "Move participationChildRouteSegments from participation-child-route into the exercise module.",
+    "Move DEFAULT_ATHENA_FEEDBACK_REQUEST_LIMIT into an exercise constants file.",
+    "Move RequestFeedbackButtonComponent and StartPracticeModeButtonComponent into exercise-headers or exercise participation.",
+    "Move SubmissionResultStatusComponent into the exercise result folder."
+   ],
+   "done_when": "No non-spec file under app/exercise imports from app/course/overview or app/course/shared/services.",
+   "worth_it": "Developers can change course overview pages without breaking the shared exercise header and result components. The layering also becomes clear: course depends on exercise.",
+   "caveats": "The imports from exercise into programming, such as ProgrammingSubmission and programming-exercise.utils in the result code, are mostly inherent and must stay. The imports of the Course entity from course/shared are a separate topic and are not part of this fix."
+  }
+ }
+}

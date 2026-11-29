@@ -1,0 +1,13 @@
+{
+ "model": "claude-haiku-5-5",
+ "output": {
+  "items": [
+   {
+    "id": "c1",
+    "relevant": true,
+    "line": 3,
+    "comment": "Line 3 imports the hashSha256 helper from the localvc module. The helper is generic, not VCS-specific. Move HashUtils to a shared core utility package."
+   }
+  ]
+ }
+}
